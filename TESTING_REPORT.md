@@ -3,62 +3,63 @@
 **Project:** RustxCraft  
 **Creator / Developer:** chrolo  
 **Date:** 2026-12-13  
-**Test Host:** `aarch64-linux-android` (`rustc 1.100.1`, `cargo 1.100.1`, `clippy 0.1.100`, `rustfmt 1.11.0`)
 
 ---
 
-## 1. Executed Checks & Observed Results
+## 1. Local Linux/Android Host Verification (`aarch64-linux-android`, `rustc 1.100.1`)
 
 ### 1.1 Formatting (`rustfmt`)
-- **Command:** `cargo fmt -p rustxcraft-resources -p rustxcraft-accounts -p rustxcraft-cli -- --check`
-- **Result:** **PASS** (exit code `0`).
+- **Command:** `cargo fmt --check -p rustxcraft-resources -p rustxcraft-accounts -p rustxcraft-cli -p kurizon-prepare`
+- **Result:** **PASS** (`exit 0`).
 
 ### 1.2 Unit & Integration Tests (`cargo test`)
-- **Command:** `cargo test -p rustxcraft-resources -p rustxcraft-accounts -p rustxcraft-cli -p kurizon-prepare`
-- **Results (exit code `0`):**
+- **Command:** `cargo test -p rustxcraft-resources -p rustxcraft-accounts -p rustxcraft-cli -p kurizon-prepare` (`exit 0`):
   - `rustxcraft-resources`: **10 passed, 0 failed, 0 ignored**
-    - `pins::tests::parses_research_lock_and_rejects_traversal`
-    - `pins::tests::parses_version_manifest_v2`
-    - `planner::tests::builds_windows_plan_with_client_server_natives_and_deduped_assets`
-    - `planner::tests::rejects_mismatched_pinned_sha1`
-    - `downloader::tests::downloads_with_retry_skips_valid_cache_and_verifies_sha1` (local `TcpListener` HTTP mock verifying 503 retry, valid-SHA-1 cache skip, and SHA-1 check)
-    - `java_bootstrap::tests::recognizes_windows_platforms`
-    - `activation::tests::activates_atomically_and_recovers_interrupted_swap`
-    - `activation::tests::recovers_leftover_backup_when_destination_is_absent`
-    - `importer::tests::classifies_and_installs_starling_and_pack_archives`
-    - `windows_paths::tests::constructs_consistent_roots`
   - `rustxcraft-accounts`: **4 passed, 0 failed, 0 ignored**
-    - `store::tests::chunked_credential_store_splits_updates_and_cleans_tail`
-    - `store::tests::encrypted_file_store_seals_and_roundtrips`
-    - `auth::tests::verifies_minecraft_ownership_and_rejects_non_owners` (local `TcpListener` mock verifying XBL -> XSTS -> Minecraft login -> `entitlements/mcstore` enforcement)
-    - `profiles::tests::manages_offline_and_microsoft_profiles_without_leaking_tokens`
-  - `rustxcraft-cli`:
-    - Unit test (`src/lib.rs`): **1 passed, 0 failed, 0 ignored** (`builds_offline_multiplayer_launch_command_without_developer_single_player_lock`)
-    - Integration tests (`tests/engine_compat.rs`): **4 passed, 0 failed, 0 ignored**
-      - `prepared_resources_are_consumed_by_kurizon_core_and_assets_engine`
-      - `imported_starling_resource_bundle_normalizes_for_kurizon_engine`
-      - `offline_profile_handoff_matches_kurizon_protocol_offline_uuid_and_login_contract`
-      - `missing_resources_invalid_archives_and_failed_staging_preserve_installation`
-  - `kurizon-prepare`: **59 passed, 0 failed, 16 ignored (`daily`)** (57 lib tests + 2 binary tests + 1 ignored integration test `java_selection`)
-
-### 1.3 Static Analysis (`clippy`)
-- **Command:** `cargo clippy --no-deps -p rustxcraft-resources -p rustxcraft-accounts -p rustxcraft-cli --all-targets -- -D warnings -A dead_code`
-- **Result:** **PASS** (exit code `0`; zero warnings in `rustxcraft-resources`, `rustxcraft-accounts`, `rustxcraft-cli`).
-- *Note:* Upstream `crates/kurizon-guest-stack/src/lib.rs:311` emits an unused-constant `dead_code` warning on this `aarch64-linux-android` host target, which `-A dead_code` accommodates when checking path dependencies.
-
-### 1.4 End-to-End CLI Smoke Run (`rustxcraft` binary in isolated `RUSTXCRAFT_HOME`/`RUSTXCRAFT_CACHE`)
-- `rustxcraft check` on empty home -> `rc=1` (`MISSING: ... is not prepared`)
-- `rustxcraft import <complete.starling>` -> `rc=0` (normalized `horizon-resources.json` / `horizon-prepare.json` → `kurizon-resources.json` / `kurizon-prepare.json`)
-- `rustxcraft check` after import -> `rc=0` (`OK: ... is complete and current for Minecraft 26.3`)
-- `rustxcraft import <corrupt.starling>` -> `rc=1` (`Unrecognized archive or file format`)
-- `rustxcraft account add-offline ChroloSmoke` / `add-offline AltUser` / `select offline:ChroloSmoke` / `list` / `remove offline:AltUser` -> all `rc=0`
-- `rustxcraft launch ... --server 127.0.0.1:25565 --dry-run` -> `rc=0` (`--resources ... --game-dir ... --name ChroloSmoke --server 127.0.0.1:25565`)
-- `rustxcraft diagnostics` -> `rc=0` (`"resources_ready": true`, `"resource_gaps": []`, `"creator": "chrolo"`)
+  - `rustxcraft-cli`: **1 lib passed + 4 `engine_compat` integration tests passed** (`0 failed`, including diagnostics ZIP export & Mojang/Starling/Kurizon engine format verification)
+  - `kurizon-prepare`: **57 lib + 2 bin tests passed (`59 passed, 0 failed`), 16 ignored (`daily`)**
+- **Command:** `cargo test -p kurizon-mod-package --features index --lib` (`exit 0`):
+  - **229 passed, 0 failed, 2 ignored** (verifying repaired binary fixtures `coords_hud-0.1.0.hmod`, `cozy-1.0.0.hpack`, `glow-1.0.0.hshader`, `test.pub`, and `coords_hud-0.1.0.hmod.minisig` with `minisign-verify`).
 
 ---
 
-## 2. Checks Not Executed or Blocked on This Host (Environment Constraints)
+## 2. Windows x64 CI Verification (`windows-latest`, GitHub Actions `ChroloxPC/RustxCraft`)
 
-- `cargo check -p kurizon-client --lib` on `aarch64-linux-android` **FAILED** in `hidapi-2.6.7/build.rs` (`Unable to find libudev` via `pkg-config`). (`kurizon-core`, `kurizon-assets`, `kurizon-world`, `kurizon-protocol`, `kurizon-platform`, and `kurizon-prepare` build and pass on host.)
-- `x86_64-pc-windows-msvc` / `x86_64-pc-windows-gnu` target compilation and `launcher/` GPUI build/tests (`launcher/Cargo.toml` requires desktop Wayland/X11 or Windows SDK + MSVC + `x86_64-pc-windows-msvc` target stdlib).
-- Live Windows runtime testing, JDK 25 Mojang export, live Microsoft device-code auth, and live multiplayer server connections (automated Windows build/test CI is defined in `.github/workflows/rustxcraft-windows.yml`).
+### 2.1 Run `49121666459` (commit `ded3455`) — Builds, Unit/Integration Suites & Live Bootstrap
+- **`Checks & Live Mojang Bootstrap (Windows x64)` (Job `151104156262` — PASS in `8m9s`):**
+  - `cargo fmt --check`, `cargo clippy --no-deps ... -- -D warnings -A dead_code` on RustxCraft crates: **PASS**.
+  - Windows `cargo test` (`rustxcraft-resources` 10, `rustxcraft-accounts` 4, `rustxcraft-cli` 1 + 4, `kurizon-prepare` 56 + 2 + 1/ignored + 1 ignored `java_selection`, `0` failed): **PASS**.
+  - Live Mojang `26.3` download + Temurin JDK 25 `kurizon-prepare.exe` export (`Done in 46.8 s`) + `rustxcraft.exe check` (`OK: ... is complete and current for Minecraft 26.3`): **PASS**.
+  - Built `rustxcraft.exe` (`5,027,840` B, SHA-256 `1eba402a...372fc`) & `kurizon-prepare.exe` (`2,313,728` B, SHA-256 `e54e54b7...70464`).
+- **`Build kurizon-client.exe (Windows x64)` (Job `151104156238` — PASS in `51m13s`):**
+  - Built `kurizon-client.exe` (`166,452,224` B, SHA-256 `83789abd...1bee98`); passed `check_pe_arch.py x64` and `check_imports.py`.
+- **`Build & Test kurizon-launcher.exe (Windows x64)` (Job `151104155989` — PASS in `55m52s`):**
+  - Built `kurizon-launcher.exe` (`85,425,664` B, SHA-256 `7f8ab45c...6d8e851`); passed `check_pe_arch.py x64`, `check_imports.py`, and `--version`.
+  - `cargo test --release --manifest-path launcher/Cargo.toml --lib -- --test-threads=2`: **1047 passed, 0 failed, 28 ignored** (up from `1021 passed, 26 failed` in Run `49100737096`).
+  - `cargo test --release --manifest-path launcher/Cargo.toml --test owner_gate --test logs --test storage_consent --test modpack_headline --test desktop -- --test-threads=2`: **7 passed (`1+2+3+1`), 0 failed**.
+- **Downstream Jobs (`Windows Runtime Engine` `151121073810` & `Package` `151122673896`):**
+  - **BLOCKED BEFORE START:** GitHub Actions private-repo billing/spending limit reached (`The job was not started because recent account payments have failed or your spending limit needs to be increased`).
+
+### 2.2 Run `49114798044` (commit `2d9bca7`) — Windows Engine Offscreen Single-Player & Dedicated Server Validation
+- **Single-Player (`kurizon-client.exe --offscreen --world SmokeWorld --seed 1 --render-distance 2 --world-frames 15`):** **PASS** (`sp-smoke.json`):
+  - Bootstrapped Mojang `26.3` with JDK 25 (`Done in 67.1 s`, `Sound assets ready: 4962 files, 377.3 MB`).
+  - Engine loaded `35723 block states, 1658 items, 67 biomes`, initialized DirectX 12 (`Microsoft Basic Render Driver`), generated `49` chunks, meshed `355` sections, rendered `19` frames in `28.95 s`, spawned player `[167.5, 75.0, 164.5]`, saved `saves/SmokeWorld/level.dat`, exited with `"error": null`.
+- **Offline Multiplayer (`--dedicated --nogui --port 25575` + `--offscreen --name ChroloMP --server 127.0.0.1:25575`):** **PARTIAL / HANDSHAKE VERIFIED**:
+  - Dedicated server started in offline mode (`**** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!`, `Done (5.320s)!`) and accepted client connection on `127.0.0.1:25575` (`Disconnecting ChroloMP (/127.0.0.1:62526): You are not white-listed on this server!`).
+  - Commit `ded3455` added `white-list=false` to `server.properties`, awaiting GitHub Actions billing/minute renewal or local Windows run to verify full `mp-smoke.json` chunk/frame completion.
+
+---
+
+## 3. REA Static PE Verification (Windows x64 Artifacts from Run `49121666459`)
+
+- `rustxcraft.exe`: `inspect_pe_imports` (`ev_50c297ef06e1c7176fbfda8317cca45f95536dd40083ce3d1f49903d0bef8754`) -> PE32+ x86_64, `7` Windows system DLLs only (`160` imports, zero non-system/VCRuntime DLLs), `advapi32.dll` (`CredReadW`, `CredWriteW`, `CredDeleteW`, `CredFree`).
+- `kurizon-launcher.exe`: `inspect_pe_imports` (`ev_b3454280b6c425dc28b8e51fc3dce33ec8f89429cc3a2789261d74377a6769f4`) -> `30` Windows system DLLs (`393` imports, zero MSVC CRT DLLs); `inspect_pe_resources` (`ev_ddeb37717be94e3ad1936177183878079e554e13136a1c18da94cda8d18de5d6`) -> `10` PE resources (`RT_GROUP_ICON`, `RT_VERSION`, `RT_MANIFEST`).
+- `kurizon-client.exe` (Run `49107770991`): `inspect_pe_imports` (`ev_6dd8a755...`) -> `26` system DLLs (`413` imports); `inspect_pe_resources` (`ev_d7a1213b...`) -> `9` PE resources (`RT_GROUP_ICON`, `RT_VERSION`).
+
+---
+
+## 4. Not Yet Verified (Requires Physical Windows GPU Desktop / CI Minutes)
+
+- Full `mp-smoke.json` completion after `white-list=false` (`ded3455`, blocked by GitHub Actions billing limit).
+- Interactive GPUI window rendering (`kurizon-launcher.exe`) and interactive hardware GPU gameplay (`kurizon-client.exe`).
+- Live Microsoft device-code authentication (`RUSTXCRAFT_MSA_CLIENT_ID`), Windows Credential Manager token persistence, and connecting to an external `online-mode=true` server.
