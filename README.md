@@ -111,9 +111,14 @@ Zero-JVM rendering and simulation engine (`rustxcraft-client.exe`) tuned for pre
 | **Java 25 (First-Run Prep)** | **JDK 25** (`javac` + `java`) or temporary Mojang runtime fetch during `rustxcraft bootstrap`; use `--cleanup-java` to remove temporary Java after `rustxcraft-data.bin` preparation completes. |
 | **Accounts** | Microsoft Account (with Minecraft: Java Edition entitlement) for **online-mode** servers; **Offline Profile** works standalone for single-player, LAN, and `online-mode=false` servers. |
 
-### Build-from-Source Prerequisites (Windows 11 x64 MSVC)
+### Release Downloads (`v1.0.0-beta.1` Windows 11 x64)
 
-> **Beta Notice (`v1.0.0-beta.1`):** This is a **source/test beta release**. Precompiled `.exe` release binaries are not yet attached because GitHub Actions Windows runners are paused on billing; build directly from source below using Windows 11 x64 MSVC.
+Download prebuilt static-CRT Windows x64 binaries from the **[v1.0.0-beta.1 Release](https://github.com/ChroloxPC/RustxCraft/releases/tag/v1.0.0-beta.1)**:
+
+- **`RustxCraft-v1.0.0-beta.1-Windows-x64.zip`** — Complete portable Windows x64 bundle (`rustxcraft-client.exe`, `rustxcraft-launcher.exe`, `rustxcraft.exe`, `rustxcraft-prepare.exe`, `rustxcraft-launcher-setup.exe`, `dxcompiler.dll`, notices & `SHA256SUMS.txt`).
+- **`rustxcraft-launcher-setup.exe`** — Standalone user-space installer for `rustxcraft-launcher.exe` (`%LOCALAPPDATA%\Programs\RustxCraft Launcher`).
+
+### Build-from-Source Prerequisites (Windows 11 x64 MSVC)
 
 1. **Git (with LF preservation):** Install Git for Windows and run `git config --global core.autocrlf false` **before cloning** so fixture tests pass.
 2. **Visual Studio 2022 / 2026 Build Tools:** Install the **Desktop development with C++** workload (MSVC v143+ x64 compiler/linker + Windows 10/11 SDK for `rc.exe` and Win32 `.lib` dependencies). Run Cargo from the **x64 Native Tools Command Prompt for VS** (or PowerShell with MSVC in `PATH`).

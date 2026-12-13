@@ -176,11 +176,11 @@ fn a_zip_has_the_instance_and_the_picked_world_and_nothing_private() {
     assert_eq!(
         names(&out),
         [
-            "rustxcraft-graphics.txt",
-            "rustxcraft-mods/coords/rustxcraft-mod.toml",
             "options.txt",
             "resourcepacks/Glass.zip",
             "resourcepacks/Own.zip",
+            "rustxcraft-graphics.txt",
+            "rustxcraft-mods/coords/rustxcraft-mod.toml",
             "saves/Base/level.dat",
             "saves/Base/region/r.0.0.mca",
             "servers.dat",
@@ -295,10 +295,10 @@ fn an_mrpack_lists_what_modrinth_serves_and_carries_the_rest() {
         names(&out),
         [
             "modrinth.index.json",
-            "overrides/rustxcraft-graphics.txt",
-            "overrides/rustxcraft-mods/coords/rustxcraft-mod.toml",
             "overrides/options.txt",
             "overrides/resourcepacks/Own.zip",
+            "overrides/rustxcraft-graphics.txt",
+            "overrides/rustxcraft-mods/coords/rustxcraft-mod.toml",
             "overrides/servers.dat",
         ]
     );

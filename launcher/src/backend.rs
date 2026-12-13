@@ -4949,7 +4949,7 @@ mod tests {
         assert_eq!(dir.parent(), Some(public.as_path()));
         let name = dir.file_name().unwrap().to_str().unwrap();
         assert!(
-            name.starts_with("rustxcraft-launcher-") && name.len() == 25,
+            name.starts_with("rustxcraft-launcher-") && name.len() == 28,
             "{name}"
         );
         assert_eq!(dir, ascii_build_dir(pavlo, Some(public.clone())), "stable");

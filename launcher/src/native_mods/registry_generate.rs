@@ -367,8 +367,8 @@ mod tests {
         assert_eq!(
             named.unwrap(),
             [
-                ("mod_api".to_owned(), "mod_api"),
-                ("points".to_owned(), "mod_points")
+                ("points".to_owned(), "mod_points"),
+                ("mod_api".to_owned(), "mod_api")
             ]
         );
         let dependencies = manifest["dependencies"].as_table().unwrap();

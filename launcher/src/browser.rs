@@ -75,6 +75,7 @@ pub enum SourceId {
     Modrinth,
     CurseForge,
     /// RustxCraft's own registry of reviewed mods, modpacks and resource packs ([`rustxcraft`]).
+    #[serde(rename = "rustxcraft")]
     RustxCraft,
 }
 
