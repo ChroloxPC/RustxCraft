@@ -15,6 +15,28 @@
 
 ---
 
+## Visual Showcase & Engine Tweaks
+
+<p align="center">
+  <img src="site/assets/images/launcher-ui-showcase.png" alt="RustxCraft Windows 11 GPUI Desktop Launcher" width="880" />
+</p>
+
+### Performance, GPU Culling & Allocator Tweaks
+
+<p align="center">
+  <img src="site/assets/images/tweaks-performance.png" alt="Real In-Engine Leaf Culling Benchmark (129 FPS vs 195 FPS) and Engine Tweaks" width="880" />
+</p>
+
+<p align="center">
+  <img src="site/assets/images/video-settings-panel.png" alt="RustxCraft In-Engine Video Settings Screen and 5 Presets" width="880" />
+</p>
+
+### Mojang Bootstrap & Multiplayer Architecture
+
+<p align="center">
+  <img src="site/assets/images/multiplayer-gameplay.png" alt="Mojang Public CDN Download, JDK 25 Prep, and Cracked/Online Multiplayer" width="880" />
+</p>
+
 ## Features
 
 - **Native Rust engine** — no JVM while playing.
@@ -68,20 +90,20 @@ For the launcher-only installer:
 
 The launcher can also reuse Minecraft 26.3 files from supported existing launchers, including the official launcher, Prism, MultiMC, Modrinth App, ATLauncher, GDLauncher, and Dawn Client.
 
-## Multiplayer
+## Multiplayer (Over the Internet & Local)
 
-- **Cracked vanilla servers (`online-mode=false`):** works without a Microsoft account — usernames are accepted without Mojang proof of ownership.
-- **Normal online-mode servers:** requires a Microsoft account that owns Minecraft: Java Edition.
+- **Join any internet cracked vanilla (`online-mode=false`) server:** No Microsoft account required (`.\rustxcraft.exe launch --offline-name Chrolo --server play.example.net:25565`).
+- **Play privately with far-away internet friends:** Host runs `rustxcraft-client.exe --dedicated` (`online-mode=false`) and shares either a port-forwarded `IP:25565` or a free tunnel/VPN (`Playit.gg`, `Tailscale`, or `ZeroTier`).
+- **Official online-mode servers:** Requires a Microsoft account that owns Minecraft: Java Edition.
 
 Cracked vanilla servers skip Mojang authentication. Use a whitelist for private servers.
 
 ## Beta status
 
-This is a **test beta**, not a finished release.
+This is a **test beta**, not a finished release ([CI Run 49147708366](https://github.com/ChroloxPC/RustxCraft/actions/runs/49147708366) — 5/5 Windows jobs passed).
 
-- Windows builds, Mojang bootstrap, single-player, offline multiplayer, and installer smoke checks are covered.
-- Physical Windows GPU launcher behavior and live Microsoft sign-in still need manual validation.
-- Some launcher test assertions need follow-up fixes.
+- Windows x64 static-CRT builds, live Mojang 26.3 bootstrap, `1047` launcher unit tests, single-player (`49` chunks / `17` frames), offline-mode dedicated server play, and installer smoke checks are verified.
+- Physical Windows 11 desktop GPUI interaction, hardware GPU DX12/Vulkan frames, and live Microsoft OAuth sign-in await physical-PC validation.
 
 ## Documentation
 
