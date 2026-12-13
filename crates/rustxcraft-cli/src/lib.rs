@@ -5,8 +5,11 @@ use rustxcraft_accounts::{
 };
 use rustxcraft_resources::{RustxCraftPaths, VersionPins};
 use serde_json::json;
+use std::fs::{self, File};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use zip::write::SimpleFileOptions;
 
 /// Parameters for building a `kurizon-client` engine launch command.
 #[derive(Clone, Debug)]
@@ -160,6 +163,96 @@ pub fn collect_diagnostics(repo_root: &Path, paths: &RustxCraftPaths) -> serde_j
         "profile_count": catalog.profiles().len(),
         "discovered_launchers": discovered,
     })
+}
+
+/// Exports a shareable, secret-free diagnostic ZIP bundle containing `diagnostics.json` plus
+/// recent game logs and crash reports from `paths.game_dir`.
+pub fn export_diagnostics_zip(
+    repo_root: &Path,
+    paths: &RustxCraftPaths,
+    output_zip: &Path,
+) -> Result<usize, String> {
+    if let Some(parent) = output_zip.parent()
+        && !parent.as_os_str().is_empty()
+    {
+        fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+    }
+    let tmp_zip = output_zip.with_extension("zip.part");
+    let report = collect_diagnostics(repo_root, paths);
+    let report_bytes = serde_json::to_vec_pretty(&report).map_err(|e| e.to_string())?;
+
+    let count = (|| -> Result<usize, String> {
+        let file = File::create(&tmp_zip).map_err(|e| format!("{}: {e}", tmp_zip.display()))?;
+        let mut writer = zip::ZipWriter::new(file);
+        let opts = SimpleFileOptions::default();
+
+        writer
+            .start_file("diagnostics.json", opts)
+            .map_err(|e| format!("Failed starting diagnostics.json in bundle: {e}"))?;
+        writer
+            .write_all(&report_bytes)
+            .map_err(|e| format!("Failed writing diagnostics.json to bundle: {e}"))?;
+        let mut entries = 1usize;
+
+        for subdir in ["logs", "crash-reports"] {
+            let folder = paths.game_dir.join(subdir);
+            let Ok(read_dir) = fs::read_dir(&folder) else {
+                continue;
+            };
+            let mut candidates: Vec<(std::time::SystemTime, PathBuf)> = Vec::new();
+            for item in read_dir.flatten() {
+                let p = item.path();
+                if !p.is_file() {
+                    continue;
+                }
+                let modified = item
+                    .metadata()
+                    .and_then(|m| m.modified())
+                    .unwrap_or(std::time::SystemTime::UNIX_EPOCH);
+                candidates.push((modified, p));
+            }
+            candidates.sort_by_key(|a| std::cmp::Reverse(a.0));
+            for (_, path) in candidates.into_iter().take(5) {
+                let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+                    continue;
+                };
+                if let Ok(mut bytes) = fs::read(&path) {
+                    const MAX_LOG_BYTES: usize = 512 * 1024;
+                    if bytes.len() > MAX_LOG_BYTES {
+                        bytes.truncate(MAX_LOG_BYTES);
+                    }
+                    let zip_name = format!("{subdir}/{name}");
+                    writer
+                        .start_file(&zip_name, opts)
+                        .map_err(|e| format!("Failed starting {zip_name} in bundle: {e}"))?;
+                    writer
+                        .write_all(&bytes)
+                        .map_err(|e| format!("Failed writing {zip_name} to bundle: {e}"))?;
+                    entries += 1;
+                }
+            }
+        }
+
+        writer
+            .finish()
+            .map_err(|e| format!("Failed finalizing {}: {e}", tmp_zip.display()))?;
+        Ok(entries)
+    })();
+
+    match count {
+        Ok(n) => {
+            if output_zip.exists() {
+                let _ = fs::remove_file(output_zip);
+            }
+            fs::rename(&tmp_zip, output_zip)
+                .map_err(|e| format!("{}: {e}", output_zip.display()))?;
+            Ok(n)
+        }
+        Err(e) => {
+            let _ = fs::remove_file(&tmp_zip);
+            Err(e)
+        }
+    }
 }
 
 /// Locates the repository/release root containing `research-lock.json`.

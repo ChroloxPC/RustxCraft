@@ -8,7 +8,7 @@ use kurizon_core::prepared_files;
 use kurizon_protocol::crypto::offline_uuid;
 use kurizon_protocol::packets::login::Clientbound as LoginClientbound;
 use rustxcraft_accounts::{AccountsCatalog, AuthEndpoints, LaunchSession, MemorySecretStore};
-use rustxcraft_cli::{LaunchOptions, build_launch_command};
+use rustxcraft_cli::{LaunchOptions, build_launch_command, export_diagnostics_zip};
 use rustxcraft_resources::{
     ArchiveKind, MojangSources, ResourcePlan, RustxCraftPaths, TargetPlatform, VersionPins,
     WantedResources, activate_resources, has_prepared_manifest, install_archive,
@@ -292,4 +292,18 @@ fn missing_resources_invalid_archives_and_failed_staging_preserve_installation()
         w.finish().unwrap();
     }
     assert!(install_archive(&empty_zip, &paths, "26.3").is_err());
+
+    // 5. Diagnostic ZIP export bundles diagnostics.json + recent game logs without secrets.
+    fs::create_dir_all(paths.game_dir.join("logs")).unwrap();
+    fs::write(
+        paths.game_dir.join("logs/latest.log"),
+        b"RustxCraft boot ok",
+    )
+    .unwrap();
+    let diag_zip = dir.path().join("diag-report.zip");
+    let count = export_diagnostics_zip(&repo, &paths, &diag_zip).unwrap();
+    assert_eq!(count, 2);
+    let mut z = zip::ZipArchive::new(File::open(&diag_zip).unwrap()).unwrap();
+    assert!(z.by_name("diagnostics.json").is_ok());
+    assert!(z.by_name("logs/latest.log").is_ok());
 }

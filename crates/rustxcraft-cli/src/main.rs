@@ -4,7 +4,10 @@ use rustxcraft_accounts::{
     AccountsCatalog, AuthEndpoints, DevicePollResult, Profile, complete_minecraft_login,
     configured_client_id, default_secret_store, poll_device_code, request_device_code,
 };
-use rustxcraft_cli::{LaunchOptions, build_launch_command, collect_diagnostics, find_repo_root};
+use rustxcraft_cli::{
+    LaunchOptions, build_launch_command, collect_diagnostics, export_diagnostics_zip,
+    find_repo_root,
+};
 use rustxcraft_resources::{
     BootstrapOptions, RustxCraftPaths, VersionPins, bootstrap_and_prepare, install_archive,
     verify_prepared_resources,
@@ -27,7 +30,7 @@ Usage:
   rustxcraft account remove <KEY_OR_NAME>
   rustxcraft account sign-in
   rustxcraft launch [--repo-root PATH] [--client-bin PATH] [--resources PATH] [--server HOST[:PORT]] [--offline-name NAME] [--render-distance N] [--dry-run]
-  rustxcraft diagnostics [--repo-root PATH]
+  rustxcraft diagnostics [--repo-root PATH] [--export-zip PATH]
 ";
 
 fn main() -> ExitCode {
@@ -292,6 +295,14 @@ fn cmd_launch(args: &[String], paths: &RustxCraftPaths) -> Result<(), String> {
 
 fn cmd_diagnostics(args: &[String], paths: &RustxCraftPaths) -> Result<(), String> {
     let repo_root = find_repo_root(take_flag_value(args, "--repo-root")?.map(PathBuf::from))?;
+    if let Some(zip_out) = take_flag_value(args, "--export-zip")?.map(PathBuf::from) {
+        let count = export_diagnostics_zip(&repo_root, paths, &zip_out)?;
+        println!(
+            "Exported diagnostic ZIP ({count} entries) -> {}",
+            zip_out.display()
+        );
+        return Ok(());
+    }
     let report = collect_diagnostics(&repo_root, paths);
     let text = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?;
     println!("{text}");

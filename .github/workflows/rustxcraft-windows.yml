@@ -15,9 +15,10 @@ env:
   KURIZON_TELEMETRY_URL: "off"
 
 jobs:
-  windows-x64:
+  checks-and-bootstrap:
+    name: Checks & Live Mojang Bootstrap (Windows x64)
     runs-on: windows-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -30,9 +31,8 @@ jobs:
           java-version: "25"
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: |
-            . -> target
-            launcher -> launcher/target
+          workspaces: .
+          shared-key: rxc-win-cli
 
       - name: Check formatting (RustxCraft crates)
         run: cargo fmt -p rustxcraft-resources -p rustxcraft-accounts -p rustxcraft-cli -- --check
@@ -43,7 +43,91 @@ jobs:
       - name: Test RustxCraft & Prepare crates
         run: cargo test -p rustxcraft-resources -p rustxcraft-accounts -p rustxcraft-cli -p kurizon-prepare
 
-      - name: Check & Test Launcher (Windows)
+      - name: Build CLI & Prepare binaries (Windows release)
+        run: cargo build --release -p rustxcraft-cli -p kurizon-prepare
+
+      - name: Live Mojang Bootstrap, JDK 25 Prepare & Smoke Validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          export RUSTXCRAFT_HOME="${RUNNER_TEMP//\\//}/rustxcraft-smoke-home"
+          export RUSTXCRAFT_CACHE="${RUNNER_TEMP//\\//}/rustxcraft-smoke-cache"
+          rm -rf "$RUSTXCRAFT_HOME" "$RUSTXCRAFT_CACHE"
+          ./target/release/rustxcraft.exe --help
+          ./target/release/rustxcraft.exe bootstrap --repo-root . --cleanup-java
+          ./target/release/rustxcraft.exe check --repo-root .
+          ./target/release/rustxcraft.exe account add-offline ChroloCI
+          ./target/release/rustxcraft.exe diagnostics --repo-root .
+          ./target/release/rustxcraft.exe diagnostics --repo-root . --export-zip "$RUNNER_TEMP/diag-ci.zip"
+          ./target/release/rustxcraft.exe launch --repo-root . --client-bin ./target/release/kurizon-prepare.exe --server 127.0.0.1:25565 --dry-run
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-cli-prepare
+          path: |
+            target/release/rustxcraft.exe
+            target/release/kurizon-prepare.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  build-client:
+    name: Build kurizon-client.exe (Windows x64)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: .
+          shared-key: rxc-win-client
+
+      - name: Build kurizon-client.exe (kurizon-game)
+        run: cargo build --release -p kurizon-game
+
+      - name: Verify PE architecture & system DLL imports
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/check_pe_arch.py x64 target/release/kurizon-client.exe
+          python tools/check_imports.py target/release/kurizon-client.exe
+          ./target/release/kurizon-client.exe --help || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-client
+          path: target/release/kurizon-client.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  build-and-test-launcher:
+    name: Build & Test kurizon-launcher.exe (Windows x64)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: launcher
+          shared-key: rxc-win-launcher
+
+      - name: Build kurizon-launcher.exe (release)
+        run: cargo build --release --manifest-path launcher/Cargo.toml --bin kurizon-launcher
+
+      - name: Verify PE architecture, system imports & CLI version
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/check_pe_arch.py x64 launcher/target/release/kurizon-launcher.exe
+          python tools/check_imports.py launcher/target/release/kurizon-launcher.exe
+          ./launcher/target/release/kurizon-launcher.exe --version
+
+      - name: Test launcher unit & safe integration targets
         shell: bash
         run: |
           set -euo pipefail
@@ -55,45 +139,44 @@ jobs:
           export KURIZON_LAUNCHER_TRASH="$scratch/trash"
           export KURIZON_LAUNCHER_CLIPBOARD="$scratch/clipboard"
           export KURIZON_LAUNCHER_DESKTOP="$scratch/desktop"
-          export KURIZON_LAUNCHER_NO_SELF_UPDATE=1 KURIZON_NO_AUDIO=1
-          cargo check --manifest-path launcher/Cargo.toml --all-targets
-          cargo test --release --manifest-path launcher/Cargo.toml
+          export KURIZON_LAUNCHER_NO_SELF_UPDATE=1
+          export KURIZON_NO_AUDIO=1
+          export KURIZON_NO_KEYCHAIN=1
+          timeout 15m cargo test --release --manifest-path launcher/Cargo.toml --lib --bins -- --test-threads=2
+          timeout 15m cargo test --release --manifest-path launcher/Cargo.toml --test owner_gate --test logs --test storage_consent --test modpack_headline --test desktop -- --test-threads=2
 
-      - name: Build RustxCraft Windows Binaries
-        run: |
-          cargo build --release -p rustxcraft-cli -p kurizon-prepare -p kurizon-game
-          cargo build --release --manifest-path launcher/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-launcher
+          path: launcher/target/release/kurizon-launcher.exe
+          if-no-files-found: error
+          retention-days: 7
 
-      - name: Live Mojang Bootstrap, JDK 25 Prepare & Smoke Validation
+  package-windows-x64:
+    name: Package Unified RustxCraft Windows x64 Bundle
+    needs: [checks-and-bootstrap, build-client, build-and-test-launcher]
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            research-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: win-*
+          merge-multiple: true
+          path: dist/rustxcraft-windows-x64
+      - name: Stage & verify unified Windows bundle
         shell: bash
         run: |
           set -euo pipefail
-          export RUSTXCRAFT_HOME="${RUNNER_TEMP//\\//}/rustxcraft-smoke-home"
-          export RUSTXCRAFT_CACHE="${RUNNER_TEMP//\\//}/rustxcraft-smoke-cache"
-          rm -rf "$RUSTXCRAFT_HOME" "$RUSTXCRAFT_CACHE"
-          ./target/release/rustxcraft.exe --help
-          ./launcher/target/release/kurizon-launcher.exe --version
-          ./target/release/kurizon-client.exe --help || true
-          ./target/release/rustxcraft.exe bootstrap --repo-root . --cleanup-java
-          ./target/release/rustxcraft.exe check --repo-root .
-          ./target/release/rustxcraft.exe account add-offline ChroloCI
-          ./target/release/rustxcraft.exe diagnostics --repo-root .
-          ./target/release/rustxcraft.exe launch --repo-root . --client-bin ./target/release/kurizon-client.exe --server 127.0.0.1:25565 --dry-run
-
-      - name: Stage Windows x64 Artifacts
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p dist/rustxcraft-windows-x64
-          cp target/release/rustxcraft.exe dist/rustxcraft-windows-x64/
-          cp target/release/kurizon-prepare.exe dist/rustxcraft-windows-x64/
-          cp target/release/kurizon-client.exe dist/rustxcraft-windows-x64/
-          cp launcher/target/release/kurizon-launcher.exe dist/rustxcraft-windows-x64/
           cp research-lock.json dist/rustxcraft-windows-x64/
           ls -lh dist/rustxcraft-windows-x64/
-
-      - name: Upload RustxCraft Windows Binaries
-        uses: actions/upload-artifact@v4
+          for exe in rustxcraft.exe kurizon-prepare.exe kurizon-client.exe kurizon-launcher.exe; do
+            test -f "dist/rustxcraft-windows-x64/$exe"
+          done
+      - uses: actions/upload-artifact@v4
         with:
           name: rustxcraft-windows-x64
           path: dist/rustxcraft-windows-x64

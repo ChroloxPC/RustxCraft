@@ -1,39 +1,51 @@
-# RustxCraft — Implementation Roadmap
+# RustxCraft — Implementation Roadmap & Completion Matrix
 
 **Project:** RustxCraft  
 **Creator / Developer:** chrolo  
+**Updated:** 2026-12-13  
 
 ---
 
-## Phase 0 — Repository & Environment Audit [DONE]
-- Cloned and audited `sparker2k9/Kurizon` (`01340c10`) and `starling-client/starling` (`f7104d9e49`).
-- Audited toolchain (`rustc 1.100.1`, `cargo 1.100.1`, `clippy 0.1.100`, `rustfmt 1.11.0`, `openjdk 21.0.13.1`, `python 3.14.10`).
-- Established license provenance (`LICENSE_PROVENANCE.md`) and Windows porting audit (`WINDOWS_PORTING_AUDIT.md`).
+## 1. REA-Powered Reverse Engineering Findings
 
-## Phase 1 — Starling Bootstrap Research [DONE]
-- Reverse-engineered Starling's `files.rs`, `java.rs`, `preparer.rs`, `preparer_install.rs`, `import.rs`, `profiles.rs`, and `accounts.rs`.
-- Documented complete metadata -> download -> prepare -> activate -> cleanup flow in `STARLING_BOOTSTRAP_RESEARCH.md` and `GAME_RESOURCE_PIPELINE.md`.
+Real shipped Starling (`v0.9.2`) and local compiled RustxCraft binaries were inspected statically with REA (`rea` MCP):
 
-## Phase 2 — `rustxcraft-resources` Crate [IN PROGRESS]
-- Implement Mojang `version_manifest_v2.json` & `research-lock.json` pin verification (`pins.rs`).
-- Implement unified download planner including `client.jar`, `server.jar`, libraries, Windows natives, logging config, asset index, and assets (`planner.rs`).
-- Implement parallel, resumable, SHA-1-verified atomic downloader (`downloader.rs`).
-- Implement Windows Java 25 discovery, Mojang runtime acquisition, and temporary runtime pruning (`java_bootstrap.rs`).
-- Implement atomic resource activation with `.rustxcraft-previous` rollback recovery (`activation.rs`).
-- Implement clean-room `.starling` / `.zip` / `.hmod` / `.png` archive classifier & safe extractor (`importer.rs`).
-- Implement Windows path resolver and diagnostics (`windows_paths.rs`).
+- **`StarlingVisuals.zip`** (`sha256: a8a07217...980cac`, 18,239 bytes, REA Evidence `ev_06a3d21a...`):
+  - Verified as a complete Iris/OptiFine shader pack (`shaders/block.properties`, `shaders/shaders.properties`, `shaders/gbuffers_*.vsh/.fsh`, `shaders/composite.*`, `shaders/program/*.glsl`). Matches `rustxcraft-resources::importer` `ShaderPack` classification (`shaders/`) and Kurizon's `kurizon-shaders` + `launcher/src/browser.rs` shader workflow.
+- **`starling-0.9.2-arm64-v8a.apk`** (`sha256: 00918539...19fa01`, 95,202,033 bytes, `io.github.juanluci.starling`, REA Evidence `ev_48bf09c9...` / `ev_9257b8c6...`):
+  - `assets/prepare-kit.zip` (1,677,808 bytes, 531 entries, `ev_64541a93...`): Bundles Android Java preparation & parity oracle sources (`mods/sunrise/...`). RustxCraft cleanly replaces this on Windows using direct `kurizon-prepare` execution + `java_bootstrap.rs` temporary Mojang Java 25 acquisition.
+  - `assets/lowbudget.zip` (898,457 bytes, 58 entries, `ev_906f5835...`): Android-specific fallback GUI texture/font pack; unnecessary on Windows where full official Mojang resources are bootstrapped.
+  - `lib/arm64-v8a/libstarling_java.so` (`3c9bdd73...`, 7,496 bytes, 0 exports) and `lib/arm64-v8a/libsunrise_android.so` (`6a70e01a...`, 2,792,376 bytes, 11 JNI exports, `ev_3e53840f...`): Confirms Android W^X workaround (`libstarling_java.so`), SAF import bridge (`nativeDocumentResult`), and Starling's diagnostic ZIP exporter (`DiagnosticsActivity_makeReport`).
+  - **Action converted into implementation:** Added `rustxcraft diagnostics --export-zip <PATH>` (`export_diagnostics_zip` in `crates/rustxcraft-cli`) bundling `diagnostics.json` + recent logs/crash-reports without secrets.
+- **Local ELF Binary Audits (`target/debug/rustxcraft`, `target/debug/kurizon-prepare`):**
+  - `inspect_native_exports` (`ev_137676c4...`, `ev_38863d03...`): Both executables expose **0 dynamic exports**.
+  - `inspect_rust_binary` (`ev_d8f53a70...`) & `inspect_byte_entropy` (`ev_001f159c...`): Mean entropy `5.8109` (`69,209,696` bytes debug ELF), no unexpected encrypted payload sections. *(Full Windows PE checks — `inspect_pe_imports`, `inspect_pe_resources`, `inspect_pe_load_config` — run against Windows CI artifacts once `package-windows-x64` finishes.)*
 
-## Phase 3 — `rustxcraft-accounts` Crate [NEXT]
-- Implement Microsoft device-code -> XBL -> XSTS -> Minecraft Services -> `entitlements/mcstore` -> Profile authentication (`auth.rs`).
-- Implement `SecretStore` with Windows Credential Manager chunked storage (`<key>`, `<key>.1`, ...), ChaCha20-Poly1305 encrypted file fallback, and memory test store (`store.rs`).
-- Implement multi-profile persistence (`Microsoft` + `Offline` profiles) and strict `LaunchSession` generation (`profiles.rs`).
+---
 
-## Phase 4 — Unified CLI (`rustxcraft-cli`) & Launcher/Engine Integration
-- Build `crates/rustxcraft-cli` (`rustxcraft` binary) providing `bootstrap`, `account`, `import`, `launch`, `diagnostics`.
-- Integrate `rustxcraft-resources` and `rustxcraft-accounts` into `launcher/` (`kurizon-launcher` / RustxCraft launcher) so `prepare --download`, offline profile management, and offline-mode multiplayer launches work seamlessly.
-- Verify `kurizon-client` offline-mode multiplayer launch path (`--name` without `--developer-single-player`).
+## 2. Phase 0–7 Roadmap
 
-## Phase 5–7 — Parity, Windows Packaging & Validation
-- Verify `cargo fmt --check`, `cargo clippy`, and `cargo test` across all new and modified crates.
-- Configure GitHub Actions / Windows CI check for `x86_64-pc-windows-msvc` & `aarch64-pc-windows-msvc`.
-- Document observed verification results in `IMPLEMENTATION_STATUS.md` and `TESTING_REPORT.md`.
+- **Phase 0 — Repository & Environment Audit `[DONE]`**: Cloned Kurizon (`01340c10`) & Starling (`f7104d9e49`), documented `LICENSE_PROVENANCE.md`, `WINDOWS_PORTING_AUDIT.md`, and toolchain constraints.
+- **Phase 1 — Starling Bootstrap Research `[DONE]`**: Traced Mojang manifest, pins, downloader, Java bootstrap, `.starling` bundles, and account auth (`STARLING_BOOTSTRAP_RESEARCH.md`, `GAME_RESOURCE_PIPELINE.md`).
+- **Phase 2 — `rustxcraft-resources` Crate `[DONE — Host Tested & Windows-CI Verified]`**: `pins.rs`, `planner.rs`, `downloader.rs`, `java_bootstrap.rs`, `activation.rs`, `importer.rs`, `windows_paths.rs`, plus `ensure_raw_minecraft` and `horizon-resources.json` -> `kurizon-resources.json` normalization.
+- **Phase 3 — `rustxcraft-accounts` Crate `[DONE — Host Tested & Windows-CI Verified]`**: Microsoft device-code -> XBL -> XSTS -> Minecraft Services -> `entitlements/mcstore`, chunked Windows Credential Manager backend (`CredReadW`/`CredWriteW`/`CredDeleteW`), ChaCha20-Poly1305 encrypted fallback, and `Profile::Offline` vs `Profile::Microsoft`.
+- **Phase 4 — `rustxcraft-cli`, Engine & Launcher Integration `[DONE Locally — Windows Launcher & Client CI In Flight]`**: `rustxcraft` CLI (`bootstrap`, `check`, `import`, `account`, `launch`, `diagnostics --export-zip`), `engine_compat.rs` integration proofs against `kurizon-core`, `kurizon-assets`, `kurizon-protocol`, `kurizon-prepare`, plus `launcher/` offline preparation, account switching, owner gate `"Play offline"`, and RustxCraft branding.
+- **Phase 5 — Starling Feature Parity `[DONE for Desktop-Relevant Scope]`**: `FEATURE_PARITY_MATRIX.md` complete; Android-only drivers/touch/overlay/Ely.by intentionally excluded. Diagnostic ZIP export added via `--export-zip`.
+- **Phase 6 — Windows Compilation & Packaging `[IN PROGRESS via GitHub Actions]`**: Parallelized `.github/workflows/rustxcraft-windows.yml` building `rustxcraft.exe`, `kurizon-prepare.exe`, `kurizon-client.exe`, `kurizon-launcher.exe`, plus live Mojang bootstrap + JDK 25 prepare test in CI.
+- **Phase 7 — Windows Runtime & Live Gameplay Validation `[BLOCKED ON PHYSICAL/GUI WINDOWS PC]`**: Interactive single-player world render, live Microsoft browser device-code auth, and live `online-mode=true` / `online-mode=false` vanilla multiplayer require executing the uploaded `rustxcraft-windows-x64` binaries on a Windows 10/11 desktop with GPU and network server access.
+
+---
+
+## 3. Transparent Completion Matrix
+
+| Component | Implemented | Host Unit/Integ Tested | Windows CI Compiled/Tested | Windows Runtime Verified |
+|---|---|---|---|---|
+| **Resource Planner, Pins & Pooled SHA-1 Downloader (`rustxcraft-resources`)** | Yes | Yes (`10 passed`) | Yes (`x86_64-pc-windows-msvc`) | Pending CI live run + PC run |
+| **Java 25 Discovery & Temp Runtime Cleanup (`java_bootstrap.rs`)** | Yes | Yes | Yes | Pending CI live run |
+| **`.starling` Normalization & Archive Importer (`importer.rs`)** | Yes | Yes (+ `engine_compat`) | Yes | Pending PC GUI drag/drop |
+| **Microsoft Auth + Entitlements + Offline Profiles (`rustxcraft-accounts`)** | Yes | Yes (`4 passed`) | Yes (Winsock mock fixed & passed) | Live MSA requires Azure Client ID + PC browser |
+| **Windows Credential Manager Backend (`CredReadW`/`CredWriteW`)** | Yes (`#[cfg(windows)]`) | N/A (Windows-only) | Compiled cleanly (`cargo test` passed) | Needs live Windows desktop session |
+| **`rustxcraft.exe` CLI + Diagnostic ZIP + Engine Integration** | Yes | Yes (`1 + 5 tests` + CLI smoke) | Yes | Pending PC `kurizon-client.exe` handoff |
+| **`kurizon-prepare.exe` (`kurizon-prepare`)** | Preserved + Wired | Yes (`59 passed`, `16 ignored`) | Yes (`x86_64-pc-windows-msvc`) | Pending CI live JDK 25 run |
+| **`kurizon-client.exe` (`kurizon-game`)** | Preserved | Blocked (`libudev` missing on Android) | **Running in `build-client` CI** | Pending Windows GPU PC |
+| **`kurizon-launcher.exe` (GPUI + Offline Profiles + Branding)** | Yes | Not runnable on Android | **Running in `build-and-test-launcher` CI** | Pending Windows GPU PC |
