@@ -220,7 +220,7 @@ jobs:
 
           echo "=== 2. Real Offscreen Offline-Mode Vanilla Multiplayer ==="
           echo "eula=true" > "$MP_SRV/eula.txt"
-          printf "online-mode=false\nserver-port=25575\nlevel-name=world\nview-distance=2\n" > "$MP_SRV/server.properties"
+          printf "online-mode=false\nwhite-list=false\nserver-port=25575\nlevel-name=world\nview-distance=2\n" > "$MP_SRV/server.properties"
           ./bin/kurizon-client.exe \
             --resources "$RES" \
             --game-dir "$MP_SRV" \

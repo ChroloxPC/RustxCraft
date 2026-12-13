@@ -260,10 +260,10 @@ fn wasm_update_waits_for_the_player() {
         1, 4, 1, 0x60, 0, 0, //
         3, 4, 3, 0, 0, 0, //
         7, 46, 3, //
-        14, b'h', b'o', b'r', b'i', b'z', b'o', b'n', b'_', b'l', b'a', b'y', b'o', b'u', b't', 0,
+        14, b'k', b'u', b'r', b'i', b'z', b'o', b'n', b'_', b'l', b'a', b'y', b'o', b'u', b't', 0,
         0, //
-        10, b'h', b'o', b'r', b'i', b'z', b'o', b'n', b'_', b'i', b'n', 0, 1, //
-        12, b'h', b'o', b'r', b'i', b'z', b'o', b'n', b'_', b'h', b'o', b'o', b'k', 0, 2, //
+        10, b'k', b'u', b'r', b'i', b'z', b'o', b'n', b'_', b'i', b'n', 0, 1, //
+        12, b'k', b'u', b'r', b'i', b'z', b'o', b'n', b'_', b'h', b'o', b'o', b'k', 0, 2, //
         10, 10, 3, 2, 0, 0x0b, 2, 0, 0x0b, 2, 0, 0x0b,
     ];
     let manifest = format!(
