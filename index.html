@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RustxCraft — Native Windows Rust Minecraft Client & Launcher</title>
+  <meta name="description" content="RustxCraft by chrolo: High-performance native Windows 11 Minecraft: Java Edition 26.3 Rust engine, GPUI launcher, official Mojang resource bootstrapper, and Microsoft/Offline multiplayer." />
+  <link rel="icon" type="image/png" href="assets/images/RustxCraft-Logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <img src="assets/images/RustxCraft-Logo.png" alt="RustxCraft Logo" />
+        <span>RustxCraft</span>
+        <span class="brand-tag">MC 26.3</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#showcase">Showcase</a>
+        <a href="#tweaks">Engine Tweaks</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="#credits">Credits &amp; License</a>
+      </nav>
+      <a class="nav-cta" href="https://github.com/ChroloxPC/RustxCraft" target="_blank" rel="noopener noreferrer">
+        GitHub Repo ↗
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="dot"></span>
+            Created by chrolo • Windows 11 x64 Native Rust
+          </div>
+          <h1>
+            Pure Rust speed.<br />
+            <span class="gradient-text">Built for Minecraft 26.3.</span>
+          </h1>
+          <p class="hero-lead">
+            <strong>RustxCraft</strong> combines a native Rust game engine and GPUI desktop launcher
+            (derived from <strong>Horizon</strong>) with clean-room Mojang bootstrapping, temporary Java 25 cleanup,
+            <code>.starling</code> archive import, Windows Credential Manager auth, and offline/LAN vanilla multiplayer.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#showcase">Explore Showcase &amp; Tweaks</a>
+            <a class="btn btn-secondary" href="https://github.com/ChroloxPC/RustxCraft" target="_blank" rel="noopener noreferrer">
+              View Source on GitHub
+            </a>
+          </div>
+          <div class="stats-strip">
+            <div class="stat-card">
+              <div class="stat-value">DX12 &amp; Vulkan</div>
+              <div class="stat-label">Native wgpu backends</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">Zero-GC</div>
+              <div class="stat-label">mimalloc + Segment Heap</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">16-Way Sync</div>
+              <div class="stat-label">SHA-1 Mojang bootstrap</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">MIT + LGPLv3+</div>
+              <div class="stat-label">Dual-compliant license</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-emblem-card">
+          <img src="assets/images/RustxCraft-Logo.png" alt="RustxCraft Official Voxel &amp; Forge Gear Logo" />
+          <div class="emblem-meta">
+            <span class="pill">rustxcraft-client.exe</span>
+            <span class="pill">rustxcraft-launcher.exe</span>
+            <span class="pill">rustxcraft.exe</span>
+            <span class="pill">rustxcraft-prepare.exe</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="showcase">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Architecture &amp; Feature Visuals</span>
+          <h2>Launcher, Engine Tweaks, Bootstrapper &amp; Multiplayer</h2>
+          <p>
+            Every subsystem from resource downloads to GPU rendering is purpose-built for Windows 11 x64.
+            Click any showcase visual to inspect it full-size.
+          </p>
+        </div>
+
+        <div class="showcase-grid">
+          <article class="showcase-card">
+            <div class="showcase-media" role="button" tabindex="0" aria-label="Expand GPU tweaks visual">
+              <img src="assets/images/gpu-tweaks-showcase.jpg" alt="RustxCraft Native Rust wgpu Engine, Chunk GPU Culling, and DX12/Vulkan Shaders" />
+              <span class="zoom-badge">Click to zoom</span>
+            </div>
+            <div class="showcase-body">
+              <div class="badge-row">
+                <span class="tag-orange">wgpu Engine</span>
+                <span class="tag-cyan">DX12 / Vulkan / GL</span>
+                <span class="tag-green">Shader Packs</span>
+              </div>
+              <h3>GPU Culling, Dynamic Res &amp; Zero-GC Pacing</h3>
+              <p>
+                Replaces vanilla video screens with Sodium-style live settings: hardware GPU culling,
+                cave &amp; leaf culling, LOD Far Detail, FXAA/TAA upscaling, HDR calibration, and Mailbox swapchain pacing.
+              </p>
+              <ul class="bullet-list">
+                <li><strong>Custom <code>mimalloc</code> Allocator:</strong> Eliminates JVM stop-the-world GC spikes</li>
+                <li><strong>Block-Entity Caches:</strong> Fast chests, signs, shulker boxes, bells, banners</li>
+                <li><strong>Extras Built-In:</strong> Fullbright, Dynamic Lights, Better Grass, Opaque Ice</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="showcase-card">
+            <div class="showcase-media" role="button" tabindex="0" aria-label="Expand GPUI launcher visual">
+              <img src="assets/images/launcher-showcase.jpg" alt="RustxCraft Native Windows 11 GPUI Desktop Launcher &amp; Self-Installer" />
+              <span class="zoom-badge">Click to zoom</span>
+            </div>
+            <div class="showcase-body">
+              <div class="badge-row">
+                <span class="tag-orange">GPUI Desktop</span>
+                <span class="tag-cyan">Setup &amp; Uninstall</span>
+                <span class="tag-green">Static CRT</span>
+              </div>
+              <h3>Native Windows 11 GPUI Launcher</h3>
+              <p>
+                Fast native UI powered by <code>gpui-fast</code> with integrated world/server management,
+                mod &amp; shader pack views, diagnostics ZIP export, and standalone user-space installation.
+              </p>
+              <ul class="bullet-list">
+                <li><strong>Self-Installer:</strong> <code>rustxcraft-launcher-setup.exe setup --quiet</code> into LocalAppData</li>
+                <li><strong>Zero VC++ Redist Needed:</strong> Compiled with <code>+crt-static</code></li>
+                <li><strong>Launcher Discovery:</strong> Detects Official, Prism, MultiMC, Modrinth &amp; ATLauncher</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="showcase-card">
+            <div class="showcase-media" role="button" tabindex="0" aria-label="Expand bootstrap pipeline visual">
+              <img src="assets/images/bootstrap-pipeline.jpg" alt="Official Mojang 16-Way Parallel Bootstrap, Temporary JDK 25 Auto-Cleanup, and Atomic Activation" />
+              <span class="zoom-badge">Click to zoom</span>
+            </div>
+            <div class="showcase-body">
+              <div class="badge-row">
+                <span class="tag-cyan">Mojang Official</span>
+                <span class="tag-orange">JDK 25 Auto-Clean</span>
+                <span class="tag-green">.starling Import</span>
+              </div>
+              <h3>Official Mojang Bootstrap &amp; Clean Prepare</h3>
+              <p>
+                Fetches <code>version_manifest_v2</code> client/server JARs and assets in 16 parallel streams,
+                prepares schema-v7 engine packs with Java 25, and cleans up temporary runtimes automatically.
+              </p>
+              <ul class="bullet-list">
+                <li><strong>Atomic Rollback:</strong> Writes <code>.part</code> files + SHA-1 verification before activation</li>
+                <li><strong>No Shipped Copyrights:</strong> Game assets always stay local on the player's PC</li>
+                <li><strong>Archive Classifier:</strong> Imports <code>.starling</code>, <code>.zip</code> &amp; <code>.hmod</code> packs seamlessly</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="showcase-card">
+            <div class="showcase-media" role="button" tabindex="0" aria-label="Expand multiplayer accounts visual">
+              <img src="assets/images/multiplayer-accounts.jpg" alt="Strict Separation of Microsoft Device-Code Online-Mode Auth and Offline / LAN Profiles" />
+              <span class="zoom-badge">Click to zoom</span>
+            </div>
+            <div class="showcase-body">
+              <div class="badge-row">
+                <span class="tag-green">Windows CredMan</span>
+                <span class="tag-orange">Offline &amp; LAN</span>
+                <span class="tag-cyan">Protocol 26.3</span>
+              </div>
+              <h3>Microsoft OAuth + Offline / LAN Multiplayer</h3>
+              <p>
+                Authenticated Microsoft profiles store encrypted tokens in Windows Credential Manager,
+                while explicit offline profiles connect cleanly to LAN worlds and <code>online-mode=false</code> servers.
+              </p>
+              <ul class="bullet-list">
+                <li><strong>One-Shot Handoff:</strong> <code>--session-file</code> read once &amp; deleted immediately</li>
+                <li><strong>Zero Auth Bypass:</strong> Online-mode servers require legitimate MSA verification</li>
+                <li><strong>Multi-Profile Catalog:</strong> Switch Microsoft &amp; offline identities instantly</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="tweaks">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Interactive Configuration Explorer</span>
+          <h2>5 Built-In Video Presets &amp; Low-Level Tweaks</h2>
+          <p>
+            Values below mirror RustxCraft's live <code>graphics_preset.rs</code> table and Windows performance tuning options.
+          </p>
+        </div>
+
+        <div class="panel">
+          <div class="tab-bar" role="tablist" aria-label="Graphics Presets">
+            <button class="tab-btn" data-preset="full-performance">Full Performance</button>
+            <button class="tab-btn" data-preset="performance">Performance</button>
+            <button class="tab-btn active" data-preset="balanced">Balanced</button>
+            <button class="tab-btn" data-preset="quality">Quality</button>
+            <button class="tab-btn" data-preset="ultra">Ultra</button>
+          </div>
+          <div id="preset-grid" class="preset-grid"></div>
+        </div>
+
+        <div class="tweak-cards">
+          <div class="tweak-card">
+            <span class="tag-orange">Rendering</span>
+            <h3>Per-Setting Frame Cost Meter</h3>
+            <p>
+              Every row in <em>Video Settings</em> shows live cost tags (no cost, low, medium, high, or saves time)
+              plus an instant <strong>Undo</strong> button that restores settings from before you opened the menu.
+            </p>
+          </div>
+          <div class="tweak-card">
+            <span class="tag-cyan">Memory</span>
+            <h3>Live Census &amp; Battery Scaling</h3>
+            <p>
+              Query <code>rustxcraft-ctl memory</code> for real-time resident set, <code>mimalloc</code> commits,
+              chunk columns, and GPU VRAM allocations. Battery mode halves worker pools and caps frame rate.
+            </p>
+          </div>
+          <div class="tweak-card">
+            <span class="tag-green">Windows x64</span>
+            <h3>Segment Heap &amp; Mailbox Pacing</h3>
+            <p>
+              Optional <code>windows-segment-heap</code> manifest tuning plus 7-image Mailbox swapchains
+              eliminate tearing without FIFO refresh-rate stuttering when VSync is off.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Windows 11 PowerShell Workflows</span>
+          <h2>Build, Bootstrap &amp; Launch in Minutes</h2>
+          <p>
+            Select a workflow below and copy ready-to-run Windows 11 MSVC PowerShell commands.
+          </p>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="Workflow Commands">
+          <button class="tab-btn active" data-script="build">1. Build Binaries</button>
+          <button class="tab-btn" data-script="bootstrap">2. Mojang Bootstrap</button>
+          <button class="tab-btn" data-script="offline">3. Offline / LAN</button>
+          <button class="tab-btn" data-script="msa">4. Microsoft Online</button>
+        </div>
+
+        <div class="code-shell">
+          <div class="code-head">
+            <strong id="code-title">Windows 11 x64 MSVC Release Build</strong>
+            <button id="copy-code-btn" class="copy-btn" type="button">Copy PowerShell</button>
+          </div>
+          <pre><code id="code-block"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="credits">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Provenance &amp; Contributors</span>
+          <h2>Dual-Compliant MIT Licensing &amp; Upstream Attribution</h2>
+          <p>
+            RustxCraft preserves every upstream copyright notice while releasing original bootstrap, accounts, CLI, and site components under the MIT License.
+          </p>
+        </div>
+
+        <div class="credits-grid">
+          <div class="credit-card">
+            <span class="tag-orange">Creator &amp; MIT Crates</span>
+            <h3>chrolo (ChroloxPC)</h3>
+            <p>
+              Creator of RustxCraft. Authored <code>rustxcraft-resources</code>, <code>rustxcraft-accounts</code>,
+              <code>rustxcraft-cli</code>, Windows CI/installer flows, documentation, and this site under the <strong>MIT License</strong>.
+            </p>
+          </div>
+          <div class="credit-card">
+            <span class="tag-cyan">Core Engine Contributor</span>
+            <h3>Horizon Contributors</h3>
+            <p>
+              Founded by Ludovic Marie. Provides the Rust game engine, <code>wgpu</code> renderer, protocol, mod host,
+              and GPUI launcher base under <strong>GNU LGPL-3.0-or-later</strong> and earlier <strong>MIT</strong> notices.
+            </p>
+          </div>
+          <div class="credit-card">
+            <span class="tag-green">Architecture Inspiration</span>
+            <h3>Starling Project</h3>
+            <p>
+              Architectural research inspiration for Mojang resource preparation, temporary Java cleanup,
+              <code>.starling</code> import classification, and offline profiles. Clean-room implemented; zero PolyForm files copied.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <div>
+        <strong>RustxCraft</strong> — Created by <strong>chrolo</strong> • Contributors: <strong>Horizon</strong> &amp; <strong>Starling</strong> (clean-room reference).
+      </div>
+      <div>
+        NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+      </div>
+    </div>
+  </footer>
+
+  <div id="lightbox-modal" class="modal" role="dialog" aria-modal="true" aria-label="Image Preview">
+    <div class="modal-content">
+      <img id="lightbox-img" src="" alt="" />
+      <div class="modal-bar">
+        <span id="lightbox-caption"></span>
+        <button id="lightbox-close" class="modal-close" type="button">Close (Esc)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
