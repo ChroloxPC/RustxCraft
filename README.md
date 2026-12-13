@@ -11,24 +11,24 @@
 [![Minecraft 26.3](https://img.shields.io/badge/Minecraft-Java%2026.3-38bdf8?style=for-the-badge)](docs/native-client.md)
 [![License](https://img.shields.io/badge/License-MIT%20%2B%20LGPL--3.0-orange?style=for-the-badge)](LICENSE)
 
-[Download v1.0.0-beta.1](https://github.com/ChroloxPC/RustxCraft/releases/tag/v1.0.0-beta.1) · [Live Showcase Page](https://chroloxpc.github.io/RustxCraft/) · [How It Works](#how-rustxcraft-works) · [Tweaks & Visuals](#visual-showcase--engine-tweaks) · [Install & Play](#quick-start)
+[Download v1.0.0-beta.1](https://github.com/ChroloxPC/RustxCraft/releases/tag/v1.0.0-beta.1) · [Live Showcase Page](https://chroloxpc.github.io/RustxCraft/) · [Features](#features) · [Tweaks & Visuals](#visual-showcase--engine-tweaks) · [How It Works](#how-rustxcraft-works) · [Install & Play](#quick-start)
 
 </div>
 
 ---
 
-## How RustxCraft Works
+## Features
 
-<p align="center">
-  <img src="site/assets/images/how-rustxcraft-works.jpg" alt="How RustxCraft Works: Mojang CDN -> JDK 25 Prep -> Online / Cracked Profiles -> Rust wgpu Engine -> Gameplay" width="920" />
-</p>
-
-1. **Mojang Public CDN (`rustxcraft-resources`):** Downloads official Minecraft `26.3` manifests, JARs, libraries, and assets across 16 parallel streams with SHA-1 verification and atomic rollback — or reuses your existing `.minecraft`, Prism, MultiMC, Modrinth, ATLauncher, GDLauncher, or Dawn install.
-2. **One-Shot Java 25 Prep (`rustxcraft-prepare`):** Uses local JDK 25 (or fetches a temporary runtime) to compile resources into `rustxcraft-data.bin`, then removes temporary Java with `--cleanup-java`. Zero JVM runs while you play.
-3. **Dual Profile Architecture (`rustxcraft-accounts`):**
-   - **Offline / Cracked Vanilla Profiles:** Uses `--name <Player>` (no `--session-file`) for single-player, LAN, and `online-mode=false` internet servers without needing a purchased Microsoft account.
-   - **Microsoft Account Profiles:** Full OAuth device-code + `entitlements/mcstore` verification stored chunked in Windows Credential Manager for official `online-mode=true` servers.
-4. **Native `wgpu` Rust Engine (`rustxcraft-client.exe`):** Renders Minecraft `26.3` natively over **DirectX 12**, **Vulkan 1.2+**, or **OpenGL** with custom **`mimalloc`** memory management and built-in hardware GPU/world culling.
+- **Native Rust engine** — pure compiled Rust, zero JVM while playing.
+- **DX12, Vulkan 1.2+, or OpenGL** rendering powered by `wgpu` (`dxcompiler.dll` bundled).
+- **GPUI desktop launcher** with instances, worlds, multiplayer servers, mods, resource/shader packs, and diagnostics.
+- **Cracked vanilla servers** — join `online-mode=false` internet and LAN servers without a Microsoft account.
+- **Microsoft account sign-in** (Windows Credential Manager) for official `online-mode=true` servers.
+- **Public Mojang CDN bootstrap** downloads and SHA-1 verifies official Minecraft `26.3` files automatically.
+- **One-shot Java 25 prep** compiles engine resources with `--cleanup-java` auto-removal afterward.
+- **Portable Windows bundle & quiet installer** (`+crt-static`, zero external `VCRUNTIME140.dll`).
+- **Mods, packs & shaders:** `.hmod`, `.hshader`, `.zip`, and `.starling` archive imports.
+- **Performance & graphics tweaks:** `+51%` FPS leaf culling, hardware GPU culling, `mimalloc` zero-GC heap, dynamic resolution, FXAA/TAA, LOD, HDR, and 5 presets.
 
 ---
 
@@ -82,6 +82,21 @@
 - **Memory & Windows Build Tweaks:** Zero-GC `mimalloc`, optional `windows-segment-heap`, live `rustxcraft-ctl memory` telemetry, Battery Mode pool scaling, and `+crt-static` builds requiring zero VC++ Redistributable.
 
 </details>
+
+---
+
+## How RustxCraft Works
+
+<p align="center">
+  <img src="site/assets/images/how-rustxcraft-works.jpg" alt="How RustxCraft Works: Mojang CDN -> JDK 25 Prep -> Online / Cracked Profiles -> Rust wgpu Engine -> Gameplay" width="920" />
+</p>
+
+1. **Mojang Public CDN (`rustxcraft-resources`):** Downloads official Minecraft `26.3` manifests, JARs, libraries, and assets across 16 parallel streams with SHA-1 verification and atomic rollback — or reuses your existing `.minecraft`, Prism, MultiMC, Modrinth, ATLauncher, GDLauncher, or Dawn install.
+2. **One-Shot Java 25 Prep (`rustxcraft-prepare`):** Uses local JDK 25 (or fetches a temporary runtime) to compile resources into `rustxcraft-data.bin`, then removes temporary Java with `--cleanup-java`. Zero JVM runs while you play.
+3. **Dual Profile Architecture (`rustxcraft-accounts`):**
+   - **Offline / Cracked Vanilla Profiles:** Uses `--name <Player>` (no `--session-file`) for single-player, LAN, and `online-mode=false` internet servers without needing a purchased Microsoft account.
+   - **Microsoft Account Profiles:** Full OAuth device-code + `entitlements/mcstore` verification stored chunked in Windows Credential Manager for official `online-mode=true` servers.
+4. **Native `wgpu` Rust Engine (`rustxcraft-client.exe`):** Renders Minecraft `26.3` natively over **DirectX 12**, **Vulkan 1.2+**, or **OpenGL** with custom **`mimalloc`** memory management and built-in hardware GPU/world culling.
 
 ---
 
