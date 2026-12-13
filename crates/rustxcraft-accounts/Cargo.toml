@@ -2,7 +2,7 @@
 name = "rustxcraft-accounts"
 version = "0.1.0"
 edition.workspace = true
-license.workspace = true
+license = "MIT"
 rust-version.workspace = true
 authors = ["chrolo"]
 description = "Clean-room Microsoft device-code authentication, Windows Credential Manager chunked secret storage, and offline profile management for RustxCraft"

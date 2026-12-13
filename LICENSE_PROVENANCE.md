@@ -46,9 +46,9 @@
 2. **No Direct Copying of PolyForm-Shield Code:**
    - **Zero** PolyForm-Shield-licensed source files from `starling-client/starling` are copied into RustxCraft.
    - Starling's source code was inspected solely to document behavioral requirements, Mojang metadata workflows, resource formats, `.starling` archive classification rules, and offline-profile semantics.
-3. **Original Clean-Room Implementations by chrolo (`LGPL-3.0-or-later`):**
-   - `crates/rustxcraft-resources`: Clean-room Rust implementation of Mojang bootstrap downloads (client + server + libraries + assets + temporary Java runtime), Windows paths, atomic resource activation with rollback, and universal `.starling` / `.zip` / `.hmod` archive classification & installation.
-   - `crates/rustxcraft-accounts`: Clean-room Rust implementation of Microsoft device-code authentication, Windows Credential Manager chunked secret storage, ChaCha20-Poly1305 fallback secret store, and explicit offline profiles for offline-mode / LAN servers.
-   - `crates/rustxcraft-cli`: Clean-room CLI & launcher integration bridge.
+3. **Original Clean-Room Implementations by chrolo (`MIT`):**
+   - `crates/rustxcraft-resources` (`license = "MIT"`): Clean-room Rust implementation of Mojang bootstrap downloads (client + server + libraries + assets + temporary Java runtime), Windows paths, atomic resource activation with rollback, and universal `.starling` / `.zip` / `.hmod` archive classification & installation.
+   - `crates/rustxcraft-accounts` (`license = "MIT"`): Clean-room Rust implementation of Microsoft device-code authentication, Windows Credential Manager chunked secret storage, ChaCha20-Poly1305 fallback secret store, and explicit offline profiles for offline-mode / LAN servers.
+   - `crates/rustxcraft-cli` (`license = "MIT"`), `site/`, and RustxCraft project documentation (`LICENSE`, `LICENSES/MIT.txt`, `CREDITS.md`, `THIRD_PARTY_NOTICES.md`).
 4. **Proprietary Minecraft Files:**
    - RustxCraft **never** ships, commits, or redistributes Mojang/Microsoft copyrighted JARs, assets, sounds, or account tokens. All Minecraft resources are fetched locally on the user's machine from Mojang's official distribution endpoints (`piston-meta.mojang.com`, `resources.download.minecraft.net`, `launchermeta.mojang.com`) or imported from the user's own local installation.
