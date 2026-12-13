@@ -23,6 +23,7 @@
         <a href="#tweaks">Engine Tweaks</a>
         <a href="#requirements">Requirements</a>
         <a href="#quickstart">Install</a>
+        <a href="#rust-internals">Rust Internals</a>
         <a href="#credits">Credits &amp; License</a>
       </nav>
       <a class="nav-cta" href="https://github.com/ChroloxPC/RustxCraft/releases/tag/v1.0.0-beta.1" target="_blank" rel="noopener noreferrer">
@@ -345,6 +346,112 @@
             <button id="copy-code-btn" class="copy-btn" type="button">Copy PowerShell</button>
           </div>
           <pre><code id="code-block"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="rust-internals">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Rust Engineering &amp; Subsystem Imagery</span>
+          <h2>Inside the Pure-Rust Architecture</h2>
+          <p>
+            How RustxCraft eliminates JVM garbage collection, isolates mods in WebAssembly, compiles shaders with <code>naga</code>, and powers native 26.3 multiplayer. Click any diagram to zoom.
+          </p>
+        </div>
+
+        <div class="showcase-grid">
+          <article class="showcase-card">
+            <div class="showcase-media" role="button" tabindex="0" aria-label="Expand Rust wgpu render pipeline diagram">
+              <img src="assets/images/rust-wgpu-pipeline.jpg" alt="Rust wgpu Render Pipeline: Voxel Chunks -> GPU & Leaf Culling (+51% FPS) -> Naga / wgpu Shaders (DX12, Vulkan, OpenGL) -> 7-Image Mailbox" />
+              <span class="zoom-badge">Click to zoom</span>
+            </div>
+            <div class="showcase-body">
+              <div class="badge-row">
+                <span class="tag-orange">rustxcraft-client-render</span>
+                <span class="tag-cyan">naga + wgpu-hal</span>
+                <span class="tag-green">+51% FPS Culling</span>
+              </div>
+              <h3>Rust <code>wgpu</code> Render &amp; Culling Pipeline</h3>
+              <p>
+                Streams voxel chunks through hardware GPU, cave, and leaf culling before translating shaders with <code>naga</code> into native DirectX 12, Vulkan 1.2+, or OpenGL frames.
+              </p>
+              <ul class="bullet-list">
+                <li><strong>7-Image Mailbox Swapchain:</strong> Tear-free low-latency presentation without FIFO stutter</li>
+                <li><strong>Multi-Stage Culling:</strong> Async entity, particle, and leaf culling cut hidden geometry early</li>
+                <li><strong>Bundled DXC:</strong> Ships <code>dxcompiler.dll</code> for out-of-the-box Windows 11 DX12</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="showcase-card">
+            <div class="showcase-media" role="button" tabindex="0" aria-label="Expand Zero-GC Rust memory diagram">
+              <img src="assets/images/rust-zero-gc-memory.jpg" alt="Zero-GC Rust Memory: mimalloc + Segment Heap + rustxcraft-ctl -> Client, Launcher, CLI & Prepare Win 11 x64 +crt-static EXEs" />
+              <span class="zoom-badge">Click to zoom</span>
+            </div>
+            <div class="showcase-body">
+              <div class="badge-row">
+                <span class="tag-orange">mimalloc v3</span>
+                <span class="tag-cyan">Segment Heap</span>
+                <span class="tag-green">+crt-static</span>
+              </div>
+              <h3>Zero-GC Rust Memory &amp; Static-CRT EXEs</h3>
+              <p>
+                Deterministic ownership plus custom <code>mimalloc</code> arenas eliminate stop-the-world GC spikes, while <code>+crt-static</code> links all four Windows binaries with zero external runtime DLLs.
+              </p>
+              <ul class="bullet-list">
+                <li><strong>Live Telemetry:</strong> <code>rustxcraft-ctl memory</code> inspects resident set &amp; GPU VRAM pools</li>
+                <li><strong>4 Native Binaries:</strong> <code>rustxcraft-client</code>, <code>rustxcraft-launcher</code>, <code>rustxcraft</code>, <code>rustxcraft-prepare</code></li>
+                <li><strong>Battery Scaling:</strong> Halves worker thread pools and caps frame pacing on laptops</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="showcase-card">
+            <div class="showcase-media" role="button" tabindex="0" aria-label="Expand sandboxed WASM mods and shaders diagram">
+              <img src="assets/images/rust-wasm-mods-shaders.jpg" alt="Sandboxed Mods & Shaders: .hmod, .hshader, .starling, .zip -> Wasmtime & Cranelift JIT + Naga GLSL -> Dynamic Lights & HDR" />
+              <span class="zoom-badge">Click to zoom</span>
+            </div>
+            <div class="showcase-body">
+              <div class="badge-row">
+                <span class="tag-green">wasmtime + Cranelift</span>
+                <span class="tag-cyan">naga GLSL</span>
+                <span class="tag-orange">.hmod / .hshader</span>
+              </div>
+              <h3>Sandboxed WASM Mods &amp; Shader Packs</h3>
+              <p>
+                <code>rustxcraft-mod-wasm</code> compiles and isolates <code>.hmod</code> gameplay mods via <code>wasmtime</code> + Cranelift JIT, while <code>rustxcraft-shaders</code> translates shader packs into native WGSL/SPIR-V/DXIL.
+              </p>
+              <ul class="bullet-list">
+                <li><strong>Archive Classifier:</strong> Imports <code>.hmod</code>, <code>.hshader</code>, <code>.starling</code> &amp; <code>.zip</code> resource packs</li>
+                <li><strong>Safe Mod Host:</strong> Memory-isolated capabilities via <code>rustxcraft-mod-host</code></li>
+                <li><strong>Built-In Visuals:</strong> HDR calibration, dynamic lights, Better Grass &amp; Fullbright</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="showcase-card">
+            <div class="showcase-media" role="button" tabindex="0" aria-label="Expand Rust multiplayer architecture diagram">
+              <img src="assets/images/rust-multiplayer-architecture.jpg" alt="Rust Multiplayer Architecture: Microsoft OAuth CredMan & Offline Profiles -> Rust Server Protocol 26.3 TCP 25565 -> Dedicated & Direct" />
+              <span class="zoom-badge">Click to zoom</span>
+            </div>
+            <div class="showcase-body">
+              <div class="badge-row">
+                <span class="tag-orange">rustxcraft-server</span>
+                <span class="tag-cyan">Protocol 26.3</span>
+                <span class="tag-green">CredMan + Cracked</span>
+              </div>
+              <h3>Dedicated Rust Server &amp; Dual Auth</h3>
+              <p>
+                Hosts native Minecraft <code>26.3</code> worlds in pure Rust via <code>--dedicated --nogui</code> on TCP <code>25565</code>, keeping Microsoft OAuth sessions strictly separate from offline/cracked profiles.
+              </p>
+              <ul class="bullet-list">
+                <li><strong>Online Servers:</strong> Verified Microsoft tokens chunked in Windows Credential Manager</li>
+                <li><strong>Cracked &amp; LAN:</strong> Instant <code>--offline-name</code> join on <code>online-mode=false</code> servers</li>
+                <li><strong>Direct &amp; Tunnel Ready:</strong> Works over router port-forwarding, Playit.gg, Tailscale, or ZeroTier</li>
+              </ul>
+            </div>
+          </article>
         </div>
       </div>
     </section>
