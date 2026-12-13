@@ -18,7 +18,7 @@
       "source": "https://github.com/kurizon-rust/kurizon",
       "icon": "https://kurizon-rust.github.io/kurizon-mods/icons/coords_hud.png?v=565b7c33f72f",
       "categories": ["utility"],
-      "key": "RWS/AoT50ekAULLFG7HiTPTE4eTQEONCCMbKsPE7JBxt3XJ37BY4w7bp",
+      "key": "RWS/AoT50ekAUCFS+NGbeR0kRTJC4V8uq2y3z/p7al7TAJeWDgaYgdsS",
       "versions": [
         {
           "version": "0.1.0",
@@ -32,9 +32,9 @@
           "file": {
             "name": "coords_hud-0.1.0.hmod",
             "url": "https://github.com/kurizon-rust/kurizon-mods/releases/download/coords_hud-0.1.0/coords_hud-0.1.0.hmod",
-            "size": 448,
-            "sha256": "f891bde88f4b841fd35c4f3305bc8904b671ebe9d5ad28d5aecc57e8b23fc3ce",
-            "signature": "untrusted comment: test fixture signature\nRUS/AoT50ekAUNGOFYYzLx14ztEwWHyuuRmX4RMAJRLQZtahDe1pdBarv034NUBDbKubCXPrNlaoGNgyBdLh+yImG01fkAuWdwQ=\ntrusted comment: coords_hud 0.1.0 content fixture\nNgKmC0TYjDjfZkDqfXKlEGOtkB0kq8WiiYU51042pbRhS7Xb9qNLLvqCgks5ehimk5f6AuXx1fcilPYbRf/lDw==\n"
+            "size": 379,
+            "sha256": "89bc7c9bdc553b3b8ea46929913228c89399479e7d591de99c181976bbd62383",
+            "signature": "untrusted comment: test fixture signature\nRUS/AoT50ekAUHFOkp/Blh8Z8loHgy7mBhQCJJIne7S2PrpIC8Hhg4rw2akn0nnve3qGjW30XcJQZCbbMNGga/X45rCQKNc9fQM=\ntrusted comment: coords_hud 0.1.0 content fixture\n4fUoAz2AsdHpRgKxW8Uu7/Qz2Ys2zY0+txMDBPlupXBUm4zDLethmRXlc8bIpd1SHGjXsslMJKPaqKk3h6UwDw==\n"
           }
         }
       ]
@@ -64,14 +64,14 @@
             {
               "id": "coords_hud",
               "version": "0.1.0",
-              "sha256": "f891bde88f4b841fd35c4f3305bc8904b671ebe9d5ad28d5aecc57e8b23fc3ce"
+              "sha256": "89bc7c9bdc553b3b8ea46929913228c89399479e7d591de99c181976bbd62383"
             }
           ],
           "file": {
             "name": "cozy-1.0.0.hpack",
             "url": "https://github.com/kurizon-rust/kurizon-mods/releases/download/cozy-1.0.0/cozy-1.0.0.hpack",
-            "size": 471,
-            "sha256": "4ad64fdf094fe3d4a52d7b0d22ee8ea5889d0b76cc3f12c588db501a0ad0c4bd"
+            "size": 418,
+            "sha256": "d9e07e671ad5b7921bf125a50ecee391f05da4c85eb4ab23b658fa42f6e683a1"
           }
         }
       ],
@@ -101,8 +101,8 @@
           "file": {
             "name": "glow-1.0.0.hshader",
             "url": "https://github.com/kurizon-rust/kurizon-mods/releases/download/glow-1.0.0/glow-1.0.0.hshader",
-            "size": 733,
-            "sha256": "9e7e2f54db26151ff30d4f39a0192b6f82144afa6507d4fffb3157977e15d178"
+            "size": 452,
+            "sha256": "356ce37bdcc03e40d6e639c0612f518573e5bfd6f65d31319a6e6091add1a68c"
           }
         }
       ],

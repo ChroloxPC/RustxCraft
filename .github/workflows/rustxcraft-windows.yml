@@ -196,9 +196,9 @@ jobs:
           MP_CLI="$RUNNER_TEMP/mp-cli"
           mkdir -p "$SP_DIR" "$MP_SRV" "$MP_CLI"
 
-          echo "=== 1. Real Headless Single-Player World Launch ==="
-          ./bin/kurizon-client.exe \
-            --headless \
+          echo "=== 1. Real Offscreen Single-Player World Launch ==="
+          KURIZON_NO_AUDIO=1 ./bin/kurizon-client.exe \
+            --offscreen \
             --resources "$RES" \
             --game-dir "$SP_DIR" \
             --name ChroloCI \
@@ -210,10 +210,17 @@ jobs:
             --smoke-report "$RUNNER_TEMP/rt-logs/sp-smoke.json"
           test -f "$SP_DIR/saves/SmokeWorld/level.dat"
           cat "$RUNNER_TEMP/rt-logs/sp-smoke.json"
+          python - "$RUNNER_TEMP/rt-logs/sp-smoke.json" <<'PY'
+          import json, sys
+          r = json.load(open(sys.argv[1]))
+          assert r.get("error") is None, f"SP error: {r}"
+          assert r.get("frames", 0) >= 15, f"SP frames too low: {r}"
+          assert r.get("chunks", 0) > 0 and r.get("player") is not None, f"SP world incomplete: {r}"
+          PY
 
-          echo "=== 2. Real Headless Offline-Mode Vanilla Multiplayer ==="
+          echo "=== 2. Real Offscreen Offline-Mode Vanilla Multiplayer ==="
           echo "eula=true" > "$MP_SRV/eula.txt"
-          printf "online-mode=false\nserver-port=25575\nlevel-name=world\n" > "$MP_SRV/server.properties"
+          printf "online-mode=false\nserver-port=25575\nlevel-name=world\nview-distance=2\n" > "$MP_SRV/server.properties"
           ./bin/kurizon-client.exe \
             --resources "$RES" \
             --game-dir "$MP_SRV" \
@@ -234,8 +241,8 @@ jobs:
           raise SystemExit("Timed out waiting for dedicated server port 25575")
           PY
 
-          ./bin/kurizon-client.exe \
-            --headless \
+          KURIZON_NO_AUDIO=1 ./bin/kurizon-client.exe \
+            --offscreen \
             --resources "$RES" \
             --game-dir "$MP_CLI" \
             --name ChroloMP \
@@ -246,6 +253,13 @@ jobs:
             --smoke-report "$RUNNER_TEMP/rt-logs/mp-smoke.json"
           cat "$RUNNER_TEMP/rt-logs/mp-smoke.json"
           cat "$RUNNER_TEMP/rt-logs/server.log" | tail -n 40
+          python - "$RUNNER_TEMP/rt-logs/mp-smoke.json" <<'PY'
+          import json, sys
+          r = json.load(open(sys.argv[1]))
+          assert r.get("error") is None, f"MP error: {r}"
+          assert r.get("frames", 0) >= 10, f"MP frames too low: {r}"
+          assert r.get("chunks", 0) > 0 and r.get("player") is not None, f"MP world incomplete: {r}"
+          PY
 
       - uses: actions/upload-artifact@v4
         if: always()

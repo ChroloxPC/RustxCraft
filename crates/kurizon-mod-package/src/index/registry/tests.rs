@@ -2,9 +2,9 @@
 //! builds the sample index (`tests/index/index-v1.json`) exactly.
 use super::*;
 
-const HMOD: &str = "f891bde88f4b841fd35c4f3305bc8904b671ebe9d5ad28d5aecc57e8b23fc3ce";
-const HPACK: &str = "4ad64fdf094fe3d4a52d7b0d22ee8ea5889d0b76cc3f12c588db501a0ad0c4bd";
-const HSHADER: &str = "9e7e2f54db26151ff30d4f39a0192b6f82144afa6507d4fffb3157977e15d178";
+const HMOD: &str = "89bc7c9bdc553b3b8ea46929913228c89399479e7d591de99c181976bbd62383";
+const HPACK: &str = "d9e07e671ad5b7921bf125a50ecee391f05da4c85eb4ab23b658fa42f6e683a1";
+const HSHADER: &str = "356ce37bdcc03e40d6e639c0612f518573e5bfd6f65d31319a6e6091add1a68c";
 
 fn fixtures() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/index")
@@ -33,7 +33,7 @@ license = "MIT"
 source = "https://github.com/kurizon-rust/kurizon"
 icon = "icons/coords_hud.png"
 categories = ["utility"]
-key = "RWS/AoT50ekAULLFG7HiTPTE4eTQEONCCMbKsPE7JBxt3XJ37BY4w7bp"
+key = "RWS/AoT50ekAUCFS+NGbeR0kRTJC4V8uq2y3z/p7al7TAJeWDgaYgdsS"
 
 [[versions]]
 version = "0.1.0"
@@ -63,7 +63,7 @@ version = "1.0.0"
 published = "2026-10-24"
 game = "26.3"
 file = "cozy-1.0.0.hpack"
-sha256 = "4ad64fdf094fe3d4a52d7b0d22ee8ea5889d0b76cc3f12c588db501a0ad0c4bd"
+sha256 = "d9e07e671ad5b7921bf125a50ecee391f05da4c85eb4ab23b658fa42f6e683a1"
 "#;
 
 const GLOW: &str = r#"id = "glow"
@@ -83,7 +83,7 @@ version = "1.0.0"
 published = "2026-10-26"
 game = "26.3"
 file = "glow-1.0.0.hshader"
-sha256 = "9e7e2f54db26151ff30d4f39a0192b6f82144afa6507d4fffb3157977e15d178"
+sha256 = "356ce37bdcc03e40d6e639c0612f518573e5bfd6f65d31319a6e6091add1a68c"
 "#;
 
 const REVOKED_TOML: &str = r#"[[revoked]]

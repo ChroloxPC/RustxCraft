@@ -474,7 +474,7 @@ fn installs_checked_turns_on_and_removes() {
     assert_eq!(done[0].verdict.as_deref(), Some("Verified"));
     assert_eq!(
         done[0].checksum,
-        "SHA-256:f891bde88f4b841fd35c4f3305bc8904b671ebe9d5ad28d5aecc57e8b23fc3ce"
+        "SHA-256:89bc7c9bdc553b3b8ea46929913228c89399479e7d591de99c181976bbd62383"
     );
     assert!(home.join("kurizon-mods/coords_hud.hmod").is_file());
     let list = fs::read_to_string(home.join("kurizon-mods.txt")).unwrap();

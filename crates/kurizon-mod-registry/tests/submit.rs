@@ -21,7 +21,7 @@ use std::{
 use tower::ServiceExt;
 
 const PUBLIC: &str = "https://playkurizon.test";
-const HMOD_SHA: &str = "f891bde88f4b841fd35c4f3305bc8904b671ebe9d5ad28d5aecc57e8b23fc3ce";
+const HMOD_SHA: &str = "89bc7c9bdc553b3b8ea46929913228c89399479e7d591de99c181976bbd62383";
 
 #[derive(Default)]
 struct Mock {
