@@ -1,0 +1,2 @@
+# Cached client entity fluid reads (arismoko/kurizon#4697).
+kurizon-client game::native_entity_state::tests::client_fluid_reads_use_cached_local_and_tracked_bodies lib daily resources

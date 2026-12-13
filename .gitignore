@@ -1,0 +1,54 @@
+/.local/
+/target/
+/launcher/target/
+**/__pycache__/
+*.py[cod]
+/.venv/
+# Downloaded/decompiled game content and private profiling artifacts.
+*.jar
+*.class
+*.jfr
+*.hprof
+/decompiled/
+/minecraft/
+/assets/
+/run/
+/logs/
+/dist/
+/mods/kurizon/build/
+/saves/
+/backups/
+/tools/logs/
+.DS_Store
+# What the client writes to its working directory when run from the repo root.
+/options.txt
+/command_history.txt
+/debug-profile.json
+/kurizon.txt
+/kurizon-graphics.txt
+/kurizon-controller.txt
+/kurizon-extras.txt
+/kurizon-player.txt
+/servers.dat
+/screenshots/
+/.kurizon-cache/
+# The same cache real-Game tests write, from the crate's own directory.
+/crates/kurizon-client/.kurizon-cache/
+/crates/kurizon-client/kurizon-player.txt
+/crash-reports/
+/debug/
+
+# Release-only compiled original exporter bundle.
+/exporters/
+# A local build's Microsoft client ID (launcher/build.rs): never committed.
+/launcher/.msa-client-id
+
+# Visual Studio editor state.
+.vs/
+
+# Crowdin's export, read by tools/crowdin_import.py: the lang files are the copy that ships.
+/l10n/
+
+# A local server folder: its resources are prepared from the player's own Minecraft (Mojang
+# files), never committed.
+/my-server/

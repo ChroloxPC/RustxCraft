@@ -1,0 +1,50 @@
+[package]
+name = "cargo-kurizon-mod"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "cargo kurizon-mod new/build/run/check: make Kurizon content mods (docs/modding/src/how-to/content-mods.md)"
+
+# `cargo binstall --git https://github.com/kurizon-rust/kurizon cargo-kurizon-mod` (#2120) reads this: the archive
+# `cargo-kurizon-mod`'s workflow attaches to the `cargo-kurizon-mod-v<version>` release for the runner's target,
+# holding the binary at its root. tools/kurizon_mod_binstall.py expands it for the workflow's targets.
+[package.metadata.binstall]
+pkg-url = "https://github.com/kurizon-rust/kurizon/releases/download/cargo-kurizon-mod-v{ version }/{ name }-{ target }.tar.gz"
+bin-dir = "{ bin }{ binary-ext }"
+pkg-fmt = "tgz"
+
+[dependencies]
+kurizon-addresses = { path = "../kurizon-addresses" }
+kurizon-mod-source = { path = "../kurizon-mod-source" }
+# `canonicalize` that keeps plain Windows paths (no verbatim prefix), as `cargo metadata` prints them.
+dunce = "1.0.5"
+kurizon-mod-package = { path = "../kurizon-mod-package", default-features = false, features = ["index", "prebuilt"] }
+# The transport's group-state size, which the std member is written with (already a dependency
+# of `kurizon-mod-package`).
+kurizon-mod-vocab = { path = "../kurizon-mod-vocab" }
+# The uses scan, the fit test, the surface search and its diff, over the fetched SDK's `surface.json`.
+kurizon-mod-surface = { path = "../kurizon-mod-surface" }
+kurizon-release-sign = { path = "../kurizon-release-sign" }
+kurizon-port-pack = { path = "../kurizon-port-pack" }
+rustc-demangle = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.151"
+sha2 = "0.10"
+toml = "1.1.6"
+toml_edit = "0.25"
+wasm-encoder = { version = "0.261", features = ["wasmparser"] }
+wasmparser = "0.261"
+zip = { version = "9.1.3", default-features = false, features = ["deflate"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+base64 = "0.22"
+ring = "0.17"
+tempfile = "3.27.0"
+wat = "1.261"
+
+[lints]
+workspace = true

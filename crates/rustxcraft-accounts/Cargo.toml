@@ -1,0 +1,26 @@
+[package]
+name = "rustxcraft-accounts"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors = ["chrolo"]
+description = "Clean-room Microsoft device-code authentication, Windows Credential Manager chunked secret storage, and offline profile management for RustxCraft"
+
+[lints]
+workspace = true
+
+[dependencies]
+chacha20poly1305 = "0.10"
+getrandom = "0.3"
+kurizon-protocol = { path = "../kurizon-protocol" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+ureq = { version = "2", default-features = false, features = ["json", "tls"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Credentials"] }
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,34 @@
+[package]
+name = "kurizon-official"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "The official game executable: the platform's game with Kurizon's own in-game parts plugged in (docs/layers.md)"
+
+# The binaries hold no tests (the library does): `cargo test` builds no empty test harness for them, each of which
+# linked the whole crate again. They still build for integration tests (CARGO_BIN_EXE_*) and clippy --all-targets.
+[[bin]]
+name = "kurizon-official"
+path = "src/main.rs"
+test = false
+
+[dependencies]
+kurizon-addresses = { path = "../kurizon-addresses" }
+kurizon-game = { path = "../kurizon-game" }
+kurizon-platform = { path = "../kurizon-platform" }
+kurizon-theme = { path = "../kurizon-theme" }
+kurizon-heartbeat = { path = "../kurizon-heartbeat" }
+kurizon-friends = { path = "../kurizon-friends", features = ["game"] }
+kurizon-official-servers = { path = "../kurizon-official-servers" }
+kurizon-discord = { path = "../kurizon-discord" }
+kurizon-name-tag = { path = "../kurizon-name-tag" }
+kurizon-perf-share = { path = "../kurizon-perf-share" }
+log = "0.4"
+
+[build-dependencies]
+# The build script runs on the host, but embeds resources based on the target OS.
+winresource = "0.1"
+
+[lints]
+workspace = true

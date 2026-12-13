@@ -1,0 +1,46 @@
+[package]
+name = "kurizon-mod-host"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+description = "The mod host above the engine: loading, Host implementations, registries and hook dispatch (arismoko/kurizon#2534)"
+
+[dependencies]
+mod-render = { package = "kurizon-mod-render", path = "../kurizon-mod-render" }
+kurizon-engine-slots = { path = "../kurizon-engine-slots" }
+# Empty since #19576. Both SDK routes build this crate, so the dependency is what still builds and
+# ships `mod_points`, which launchers released before then link into every native mod.
+mod-points = { package = "kurizon-mod-points", path = "../kurizon-mod-points" }
+kurizon-guest-stack = { path = "../kurizon-guest-stack" }
+kurizon-client = { path = "../kurizon-client", default-features = false }
+
+kurizon-mod-package = { path = "../kurizon-mod-package", default-features = false, features = ["index"] }
+kurizon-mod-wasm = { path = "../kurizon-mod-wasm" }
+mod-api = { package = "kurizon-mod-api", path = "../kurizon-mod-api" }
+
+log = "0.4"
+libloading = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[lints]
+workspace = true
+
+[features]
+default = ["audio", "controllers", "kurizon-extras"]
+audio = ["kurizon-client/audio"]
+controllers = ["kurizon-client/controllers"]
+kurizon-extras = ["kurizon-client/kurizon-extras"]
+testing = ["kurizon-client/testing"]
+friends = ["kurizon-client/friends"]
+rng-trace = ["kurizon-client/rng-trace"]
+system-allocator = ["kurizon-client/system-allocator"]
+alloc-census = ["kurizon-client/alloc-census"]
+windows-mimalloc = ["kurizon-client/windows-mimalloc"]
+windows-segment-heap = ["kurizon-client/windows-segment-heap"]
+
+[dev-dependencies]
+serde_json = "1"

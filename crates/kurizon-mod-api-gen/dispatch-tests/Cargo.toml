@@ -1,0 +1,22 @@
+[package]
+name = "kurizon-mod-api-gen-tests"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Generated mod API dispatch contract tests"
+
+[dependencies]
+kurizon-core = { path = "../../kurizon-core" }
+kurizon-mod-api-macros = { path = "../../kurizon-mod-api-macros" }
+kurizon-client-core = { path = "../../kurizon-client-core" }
+kurizon-mod-runtime = { path = "../../kurizon-mod-runtime" }
+log = "0.4"
+serde_json = "1"
+
+[build-dependencies]
+kurizon-mod-api-gen = { path = ".." }
+
+[lints]
+workspace = true

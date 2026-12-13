@@ -1,0 +1,23 @@
+[package]
+name = "kurizon-mod-dimension-game"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "The game with a native mod that adds levels, for tools/mod_dimensions_e2e.py"
+
+[dependencies]
+kurizon-client = { path = "../kurizon-client" }
+kurizon-mod-api = { path = "../kurizon-mod-api" }
+kurizon-mod-package = { path = "../kurizon-mod-package", default-features = false, features = ["index"] }
+log = "0.4"
+
+kurizon-mod-host = { path = "../kurizon-mod-host" }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+kurizon-mod-wasm = { path = "../kurizon-mod-wasm", features = ["runtime-fixture"] }
+tempfile = "3"
+wat = "1.261"

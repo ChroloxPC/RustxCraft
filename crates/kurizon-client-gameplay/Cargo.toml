@@ -1,0 +1,18 @@
+[package]
+name = "kurizon-client-gameplay"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Client-only gameplay: what vanilla's client jar adds to the logical side"
+
+[dependencies]
+kurizon-client-lib = { path = "../kurizon-client-lib", default-features = false }
+kurizon-world = { path = "../kurizon-world" }
+kurizon-core = { path = "../kurizon-core" }
+glam = "0.30"
+log = "0.4"
+serde_json = { version = "1.0.151", features = ["raw_value"] }
+
+[lints]
+workspace = true

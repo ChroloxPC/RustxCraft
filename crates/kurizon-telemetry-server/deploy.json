@@ -1,0 +1,17 @@
+{
+  "$comment": "How the host (ludothinkpad, ludovic111/LifeOS nixos/ludothinkpad/kurizon.nix) deploys this service: it rebuilds when main changes a path in watchPatterns, then checks healthcheckPath.",
+  "watchPatterns": [
+    "/crates/kurizon-telemetry/**",
+    "/crates/kurizon-addresses/**",
+    "/crates/kurizon-bench/**",
+    "/crates/kurizon-core/**",
+    "/crates/kurizon-guest-stack/**",
+    "/crates/kurizon-hooks/**",
+    "/crates/kurizon-perf-format/**",
+    "/crates/kurizon-platform/**",
+    "/crates/kurizon-system/**",
+    "/crates/kurizon-telemetry-server/**",
+    "/Cargo.toml"
+  ],
+  "healthcheckPath": "/healthz"
+}

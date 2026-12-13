@@ -1,0 +1,2 @@
+# kurizon-rust/kurizon#17845: these mod-API tests read the prepared 26.3 data.
+kurizon-client game::native_teams::tests::teams_are_kept_in_the_worlds_scoreboard lib daily resources

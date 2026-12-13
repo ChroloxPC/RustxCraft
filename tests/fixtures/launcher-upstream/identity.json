@@ -1,0 +1,14 @@
+{
+  "DISPLAY_NAME": "Kurizon Launcher",
+  "WINDOW_TITLE": "Kurizon Launcher",
+  "DESKTOP_ENTRY": "kurizon-launcher.desktop",
+  "EXECUTABLE": "kurizon-launcher",
+  "WINDOWS_EXECUTABLE": "kurizon-launcher.exe",
+  "APP_ID": "kurizon-launcher",
+  "KEYCHAIN_SERVICE": "dev.playkurizon.launcher",
+  "LOCATION_FOLDER": "kurizon-launcher-location",
+  "LAUNCHER_FOLDER": "kurizon-launcher",
+  "GAME_FOLDER": "kurizon",
+  "UNINSTALL_KEY": "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\KurizonLauncher",
+  "INSTALL_KEY": "Software\\Kurizon\\Launcher"
+}

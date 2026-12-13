@@ -1,0 +1,38 @@
+[package]
+name = "kurizon-mod-api"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "The mod API: hooks, hosts, handles and parts, for native and WebAssembly mods"
+
+[lib]
+name = "mod_api"
+
+[dependencies]
+kurizon-mod-vocab = { path = "../kurizon-mod-vocab" }
+kurizon-mod-runtime = { path = "../kurizon-mod-runtime" }
+kurizon-core = { path = "../kurizon-core" }
+kurizon-mod-api-macros = { path = "../kurizon-mod-api-macros" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1.0.151", features = ["raw_value"] }
+log = "0.4"
+bytemuck = { version = "1.24", features = ["derive"] }
+glam = "0.30"
+
+[build-dependencies]
+kurizon-mod-api-gen = { path = "../kurizon-mod-api-gen" }
+
+[dev-dependencies]
+kurizon-mod-vocab = { path = "../kurizon-mod-vocab", features = ["testing"] }
+
+[features]
+# Scoped mod installation for other crates' tests (`mod_api::testing`).
+testing = ["kurizon-mod-vocab/testing"]
+# The mod side of the wasm boundary on a native build, for the boundary's tests.
+wasm-guest = []
+# Test-only mixed hook, absent from normal API and wire layouts.
+mixed-output-fixture = ["kurizon-mod-api-gen/mixed-output-fixture", "kurizon-mod-vocab/mixed-output-fixture"]
+
+[lints]
+workspace = true

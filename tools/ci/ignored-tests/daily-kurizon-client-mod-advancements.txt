@@ -1,0 +1,2 @@
+# kurizon-rust/kurizon#17888: these tests read the prepared 26.3 data.
+kurizon-client game::native_player_data::tests::advancements_are_read_and_replaced_whole lib daily resources

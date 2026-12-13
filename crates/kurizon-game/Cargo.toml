@@ -1,0 +1,49 @@
+[package]
+name = "kurizon-game"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "The game as the platform runs it: the engine's entry with the platform's parts registered, for an executable to start (docs/layers.md)"
+
+[dependencies]
+kurizon-guest-stack = { path = "../kurizon-guest-stack" }
+kurizon-client = { path = "../kurizon-client", default-features = false }
+kurizon-theme = { path = "../kurizon-theme" }
+kurizon-mod-package = { path = "../kurizon-mod-package", default-features = false, features = ["index"] }
+
+kurizon-mod-host = { path = "../kurizon-mod-host", default-features = false }
+
+[lints]
+workspace = true
+
+# The binary holds no tests (the library does): `cargo test` builds no empty test harness for it, which linked the
+# whole crate again. It still builds for integration tests (CARGO_BIN_EXE_*) and clippy --all-targets.
+[[bin]]
+name = "kurizon-client"
+path = "src/main.rs"
+test = false
+
+[features]
+# kurizon-client/client-lib-default: one build of the game whether or not kurizon-client-lib is also named.
+default = ["audio", "controllers", "kurizon-extras", "kurizon-client/client-lib-default"]
+audio = ["kurizon-client/audio"]
+controllers = ["kurizon-client/controllers"]
+kurizon-extras = ["kurizon-client/kurizon-extras"]
+testing = ["kurizon-client/testing"]
+friends = ["kurizon-client/friends"]
+rng-trace = ["kurizon-client/rng-trace"]
+system-allocator = ["kurizon-client/system-allocator"]
+alloc-census = ["kurizon-client/alloc-census"]
+alloc-count = ["kurizon-client/alloc-count"]
+windows-mimalloc = ["kurizon-client/windows-mimalloc"]
+windows-segment-heap = ["kurizon-client/windows-segment-heap"]
+
+[build-dependencies]
+winresource = "0.1"
+
+[dev-dependencies]
+kurizon-protocol = { path = "../kurizon-protocol" }
+tempfile = "3"
+kurizon-core = { path = "../kurizon-core" }
+serde_json = "1"

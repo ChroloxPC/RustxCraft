@@ -1,0 +1,19 @@
+# Generated files that tests compare byte for byte with what they generate: LF on every OS, also
+# where Git for Windows' core.autocrlf would check them out with CRLF.
+docs/launcher-commands.md text eol=lf
+docs/kurizon-ctl-commands.md text eol=lf
+crates/kurizon-theme/tokens.css text eol=lf
+docs/api/*-reference.md text eol=lf
+crates/kurizon-mod-api-gen/crossing-foreign.json text eol=lf
+# The package layout's one number, read by Rust, Python and shell alike.
+crates/kurizon-mod-package/src/sdk/package-format text eol=lf
+
+launcher/lang/*.json merge=kurizon-lang
+crates/kurizon-client/assets/kurizon/lang/*.json merge=kurizon-lang
+
+# The carried kurizon-mixins patch is hashed into its tool's release tag: the same bytes on every OS.
+tools/mixins/*.patch text eol=lf
+
+# Append-only inventory/ledger tables: independent rows merge without false conflicts (CI still checks syntax and duplicates).
+tools/ci/ignored-tests/*.txt merge=union
+docs/paper-ledger.md merge=union

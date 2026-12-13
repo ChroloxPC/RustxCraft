@@ -1,0 +1,33 @@
+[package]
+name = "kurizon-gameplay"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Vanilla's logical side: the gameplay the server jar holds, common code included"
+
+[dependencies]
+kurizon-assets = { path = "../kurizon-assets" }
+kurizon-client-core = { path = "../kurizon-client-core" }
+kurizon-client-lib = { path = "../kurizon-client-lib", default-features = false }
+kurizon-command = { path = "../kurizon-command" }
+kurizon-core = { path = "../kurizon-core" }
+kurizon-engine-slots = { path = "../kurizon-engine-slots" }
+kurizon-items = { path = "../kurizon-items" }
+kurizon-mod-package = { path = "../kurizon-mod-package", default-features = false }
+kurizon-mod-runtime = { path = "../kurizon-mod-runtime" }
+kurizon-protocol = { path = "../kurizon-protocol" }
+kurizon-threads = { path = "../kurizon-threads" }
+kurizon-world = { path = "../kurizon-world" }
+log = "0.4"
+mod_api = { package = "kurizon-mod-vocab", path = "../kurizon-mod-vocab" }
+serde_json = { version = "1.0.151", features = ["raw_value"] }
+
+[features]
+# Source retention only, as in kurizon-client: the helper-thread profiling hooks.
+upstream-parallel-mobs = []
+# Counters kurizon-client's tests read (`api_values::damage`, `api_values::loot_values`, `boats::TYPE_BUILDS`); never in a game build.
+test-support = []
+
+[lints]
+workspace = true

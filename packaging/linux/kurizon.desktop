@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Kurizon
+Comment=Minecraft: Java Edition 26.3, rewritten in Rust
+Exec=kurizon-client
+Icon=kurizon
+Terminal=false
+Categories=Game;
+StartupWMClass=kurizon
+NoDisplay=true

@@ -1,0 +1,22 @@
+[package]
+name = "kurizon-mod-wasm-wire-loopback"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Loopback tests of the generated wire proxies and service, without wasm; one module per tests/wire_loopback/ file"
+
+[build-dependencies]
+kurizon-game-discovery = { path = "../../kurizon-game-discovery" }
+kurizon-mod-api-gen = { path = "../../kurizon-mod-api-gen" }
+
+[dev-dependencies]
+kurizon-core = { path = "../../kurizon-core" }
+kurizon-mod-runtime = { path = "../../kurizon-mod-runtime" }
+kurizon-world = { path = "../../kurizon-world" }
+mod_api = { package = "kurizon-mod-api", path = "../../kurizon-mod-api", features = ["wasm-guest", "testing"] }
+log = "0.4"
+serde_json = "1"
+
+[lints]
+workspace = true

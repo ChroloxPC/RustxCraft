@@ -1,0 +1,101 @@
+name: RustxCraft Windows CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RUSTFLAGS: -C target-feature=+crt-static
+  KURIZON_TELEMETRY_URL: "off"
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+          components: rustfmt, clippy
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            launcher -> launcher/target
+
+      - name: Check formatting (RustxCraft crates)
+        run: cargo fmt -p rustxcraft-resources -p rustxcraft-accounts -p rustxcraft-cli -- --check
+
+      - name: Clippy (RustxCraft crates)
+        run: cargo clippy --no-deps -p rustxcraft-resources -p rustxcraft-accounts -p rustxcraft-cli --all-targets -- -D warnings
+
+      - name: Test RustxCraft & Prepare crates
+        run: cargo test -p rustxcraft-resources -p rustxcraft-accounts -p rustxcraft-cli -p kurizon-prepare
+
+      - name: Check & Test Launcher (Windows)
+        shell: bash
+        run: |
+          set -euo pipefail
+          scratch=$(python -c 'import tempfile, os; base=os.environ.get("ProgramData","C:/ProgramData"); print(tempfile.mkdtemp(prefix="rxc-ltest-", dir=base).replace("\\","/"))')
+          trap 'rm -rf "$scratch"' EXIT
+          export KURIZON_LAUNCHER_HOME="$scratch/launcher"
+          export KURIZON_HOME="$scratch/game"
+          export KURIZON_LAUNCHER_LOCATION_FILE="$scratch/location.json"
+          export KURIZON_LAUNCHER_TRASH="$scratch/trash"
+          export KURIZON_LAUNCHER_CLIPBOARD="$scratch/clipboard"
+          export KURIZON_LAUNCHER_DESKTOP="$scratch/desktop"
+          export KURIZON_LAUNCHER_NO_SELF_UPDATE=1 KURIZON_NO_AUDIO=1
+          cargo check --manifest-path launcher/Cargo.toml --all-targets
+          cargo test --release --manifest-path launcher/Cargo.toml
+
+      - name: Build RustxCraft Windows Binaries
+        run: |
+          cargo build --release -p rustxcraft-cli -p kurizon-prepare -p kurizon-game
+          cargo build --release --manifest-path launcher/Cargo.toml
+
+      - name: Live Mojang Bootstrap, JDK 25 Prepare & Smoke Validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          export RUSTXCRAFT_HOME="${RUNNER_TEMP//\\//}/rustxcraft-smoke-home"
+          export RUSTXCRAFT_CACHE="${RUNNER_TEMP//\\//}/rustxcraft-smoke-cache"
+          rm -rf "$RUSTXCRAFT_HOME" "$RUSTXCRAFT_CACHE"
+          ./target/release/rustxcraft.exe --help
+          ./launcher/target/release/kurizon-launcher.exe --version
+          ./target/release/kurizon-client.exe --help || true
+          ./target/release/rustxcraft.exe bootstrap --repo-root . --cleanup-java
+          ./target/release/rustxcraft.exe check --repo-root .
+          ./target/release/rustxcraft.exe account add-offline ChroloCI
+          ./target/release/rustxcraft.exe diagnostics --repo-root .
+          ./target/release/rustxcraft.exe launch --repo-root . --client-bin ./target/release/kurizon-client.exe --server 127.0.0.1:25565 --dry-run
+
+      - name: Stage Windows x64 Artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/rustxcraft-windows-x64
+          cp target/release/rustxcraft.exe dist/rustxcraft-windows-x64/
+          cp target/release/kurizon-prepare.exe dist/rustxcraft-windows-x64/
+          cp target/release/kurizon-client.exe dist/rustxcraft-windows-x64/
+          cp launcher/target/release/kurizon-launcher.exe dist/rustxcraft-windows-x64/
+          cp research-lock.json dist/rustxcraft-windows-x64/
+          ls -lh dist/rustxcraft-windows-x64/
+
+      - name: Upload RustxCraft Windows Binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: rustxcraft-windows-x64
+          path: dist/rustxcraft-windows-x64
+          if-no-files-found: error
+          retention-days: 14

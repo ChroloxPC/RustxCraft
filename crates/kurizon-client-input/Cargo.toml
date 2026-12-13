@@ -1,0 +1,28 @@
+[package]
+name = "kurizon-client-input"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "The client's input layer: key bindings and their names, mouse, controllers, clipboard and window options"
+
+[dependencies]
+kurizon-mod-api-macros = { path = "../kurizon-mod-api-macros" }
+kurizon-engine-slots = { path = "../kurizon-engine-slots" }
+kurizon-client-core = { path = "../kurizon-client-core" }
+kurizon-hooks = { path = "../kurizon-hooks" }
+winit = "0.30.13"
+log = "0.4"
+png = "0.18"
+[target.'cfg(not(target_os = "android"))'.dependencies]
+arboard = { version = "3.6.1", default-features = false, features = ["wayland-data-control"] }
+
+[dev-dependencies]
+# The window icon test decodes Kurizon's icon.
+kurizon-theme = { path = "../kurizon-theme" }
+
+[features]
+controllers = []
+
+[lints]
+workspace = true

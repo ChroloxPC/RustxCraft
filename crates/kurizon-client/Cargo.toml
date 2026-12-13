@@ -1,0 +1,198 @@
+[package]
+name = "kurizon-client"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Kurizon native development client"
+autobins = false
+autoexamples = false
+autotests = false
+
+[build-dependencies]
+kurizon-game-discovery = { path = "../kurizon-game-discovery" }
+kurizon-mod-api-gen = { path = "../kurizon-mod-api-gen" }
+# The build script runs on the host, but embeds resources based on the target OS.
+winresource = "0.1"
+
+[dependencies]
+kurizon-guest-stack = { path = "../kurizon-guest-stack" }
+kurizon-cosmetics = { path = "../kurizon-cosmetics" }
+kurizon-hooks = { path = "../kurizon-hooks" }
+kurizon-mod-runtime = { path = "../kurizon-mod-runtime" }
+mod_api = { package = "kurizon-mod-vocab", path = "../kurizon-mod-vocab" }
+kurizon-engine-slots = { path = "../kurizon-engine-slots" }
+kurizon-mod-api-macros = { path = "../kurizon-mod-api-macros" }
+kurizon-client-lib = { path = "../kurizon-client-lib", default-features = false }
+kurizon-gameplay = { path = "../kurizon-gameplay" }
+kurizon-client-gameplay = { path = "../kurizon-client-gameplay" }
+kurizon-assets = { path = "../kurizon-assets" }
+kurizon-client-core = { path = "../kurizon-client-core" }
+kurizon-client-input = { path = "../kurizon-client-input" }
+kurizon-client-render = { path = "../kurizon-client-render" }
+kurizon-command = { path = "../kurizon-command" }
+kurizon-items = { path = "../kurizon-items" }
+kurizon-core = { path = "../kurizon-core" }
+# OptiFine-format pack files: custom entity models, random entity textures.
+kurizon-optifine = { path = "../kurizon-optifine" }
+# The server thread ahead of the workers (MinecraftServer.spin's Thread.setPriority).
+kurizon-threads = { path = "../kurizon-threads" }
+kurizon-perf-format = { path = "../kurizon-perf-format" }
+kurizon-world = { path = "../kurizon-world" }
+kurizon-protocol = { path = "../kurizon-protocol" }
+# server.properties, eula.txt and the user lists, shared with kurizon-server.
+kurizon-server-files = { path = "../kurizon-server-files" }
+# The JDK's clock, for the LAN host's random seed and the probes.
+kurizon-java-properties = { path = "../kurizon-java-properties" }
+# The dedicated server's anticheat, off unless server.toml's [anticheat] turns it on (docs/anticheat.md).
+kurizon-anticheat = { path = "../kurizon-anticheat" }
+# The dedicated server's chat filter: [chat_filter], the slur list, mutes (docs/chat-filter.md);
+# `entry` installs it into the engine's hook (`kurizon_server_files::chat_guard`).
+kurizon-chat-filter = { path = "../kurizon-chat-filter" }
+# Shader packs: reading them and turning their GLSL into naga modules.
+kurizon-shaders = { path = "../kurizon-shaders" }
+# Kurizon's own shader packs: the format, the stages and the check (docs/shaders.md).
+kurizon-shader-api = { path = "../kurizon-shader-api" }
+# Play with Friends: invite codes and their tunnel; the `friends` feature.
+kurizon-friends = { path = "../kurizon-friends", optional = true }
+# The narrator (GameNarrator): text-to-speech of chat, system messages and screens.
+kurizon-narrator = { path = "../kurizon-narrator" }
+# Kurizon mods: sandboxed WebAssembly components, off unless installed and turned on (docs/modding/src/how-to/content-mods.md).
+# Their runtime is the `mods` feature.
+# Keep `kurizon-mod-package` features aligned with `kurizon-client-lib` so alternating client and
+# client-lib builds/tests unify the same dependency set and reuse compiled artifacts.
+kurizon-mod-package = { path = "../kurizon-mod-package", default-features = false, features = ["index", "junction", "runtime-process"] }
+wgpu = { version = "30.0.1", default-features = false, features = ["std", "parking_lot", "vulkan", "metal", "wgsl", "naga-ir"] }
+winit = "0.30.13"
+pollster = "0.4"
+bytemuck = { version = "1.24", features = ["derive"] }
+glam = "0.30"
+png = "0.18"
+sha2 = "0.10.9"
+# Server resource packs are checked and cached by their SHA-1, as vanilla does.
+sha1 = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1.0.151", features = ["raw_value"] }
+# server.toml's [combat], which the dedicated server reads itself.
+toml = "1.1"
+# hlsl-out: the gfx.rs tests translate every shader as wgpu's DirectX 12 backend does. A normal feature,
+# not a dev-dependency's, so builds, tests and examples share one build of naga, wgpu and this crate.
+naga = { version = "30.0.1", features = ["wgsl-in", "hlsl-out"] }
+ab_glyph = "0.2.32"
+log = "0.4"
+chrono = { version = "0.4.42", default-features = false, features = ["clock", "std"] }
+flate2 = { version = "1.1.10", default-features = false, features = ["zlib-rs", "runtime_detection"] }
+# Machine and process probes for benchmark and dedicated-server performance reports.
+kurizon-system = { path = "../kurizon-system" }
+# Opt-in data collection: the game keeps, the launcher sends (docs/telemetry.md). The
+# anonymous "I'm playing" ping is the Kurizon layer's (`kurizon-heartbeat`, in the official executable).
+kurizon-telemetry = { path = "../kurizon-telemetry", default-features = false }
+kurizon-bench = { path = "../kurizon-bench" }
+crc32fast = "1"
+zip = { version = "9.1.3", default-features = false, features = ["deflate"] }
+# Controllers (evdev + libudev on Linux, IOKit on macOS, Windows.Gaming.Input); the `controllers` feature.
+gilrs = { version = "0.11", optional = true }
+# The DualSense's rumble, adaptive triggers and lights, and an Xbox One pad's impulse triggers,
+# over HID (gilrs only reads them).
+kurizon-dualsense = { path = "../kurizon-dualsense", optional = true }
+# HTTPS to the Minecraft services (online-mode session join).
+ureq = { version = "2", default-features = false, features = ["tls"] }
+# `LevelStorageAccess.estimateDiskSpace`: usable disk space, without unsafe code on Windows.
+fs4 = { version = "1.1.0", default-features = false, features = ["sync"] }
+# Mod file roots are descriptor-bound: no symlink race can leave a mod's area.
+cap-std = "3"
+cap-fs-ext = "3"
+
+[target.'cfg(unix)'.dependencies]
+# The server thread's CPU time per tick (`KURIZON_SPIKES`, spans.rs).
+rustix = { version = "1.1.6", default-features = false, features = ["std", "time", "process", "fs"] }
+
+[target.'cfg(windows)'.dependencies]
+# DirectX 12, where Vulkan has no adapter or device, or by choice (`graphicsApi`, graphics.rs).
+# Shaders compile with FXC (d3dcompiler_47.dll, part of Windows), or on integrated GPUs with DXC
+# (dxcompiler.dll beside the game, gfx/dx12_compiler.rs).
+wgpu = { version = "30.0.1", default-features = false, features = ["dx12"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Splitscreen: a window filling a monitor goes over its menu bar (game/runtime/split/windows.rs
+# `above_menu_bar`); all already in the tree through winit and wgpu.
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSResponder", "NSWindow", "NSScreen"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSString"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+winit = { version = "0.30.13", features = ["android-native-activity"] }
+
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+# OpenGL (WGL on Windows, EGL on Linux), the last fallback, for GPUs with no Vulkan or
+# DirectX 12 driver (`graphicsApi`, graphics.rs).
+wgpu = { version = "30.0.1", default-features = false, features = ["gles"] }
+
+[features]
+# Source retention only: not compiled/tested on the fork; incompatible with typed residency.
+# Do not enable (including via --all-features); integration is tracked in arismoko/kurizon#3491.
+upstream-parallel-mobs = ["kurizon-gameplay/upstream-parallel-mobs"]
+default = ["audio", "controllers", "kurizon-extras"]
+# Scoped trait-mod installation for a mod's own tests.
+testing = []
+# Per-level-tick state digest for determinism checks (game/state_digest.rs).
+state-digest = []
+# Sound output. Without it (and `controllers`) the program links neither libasound nor libudev on
+# Linux: the server build (`--no-default-features`, released as kurizon-engine; docs/server.md).
+audio = ["kurizon-client-render/audio", "kurizon-client-lib/audio"]
+# Controllers: gilrs, and the DualSense's and Xbox One's own output. Without it only `kurizon-ctl pad`'s
+# virtual pad.
+controllers = ["kurizon-client-lib/controllers", "dep:gilrs", "dep:kurizon-dualsense", "kurizon-client-input/controllers"]
+# Kurizon's own extras over the vanilla game, for a fork that wants them out (docs/forking.md):
+# cosmetics and emotes, the "Kurizon player" presence, the official server added to
+# the server list, the Kurizon Settings and Mods pages and Play with Friends. Players always get
+# them; there is no switch. `grep -rn kurizon-extras crates/` lists
+# every place it gates. Without it (`--no-default-features --features audio,controllers`) the
+# client is best effort: CI builds only the default.
+kurizon-extras = ["friends"]
+# Play with Friends: sharing a world behind an invite code (game/friends.rs). Joining one is
+# kurizon-friends' `game` side, which kurizon-official registers (`kurizon_hooks::tunnel`).
+friends = ["dep:kurizon-friends"]
+# Records the call sites of mob random draws (`mob_ai_probe` traces).
+rng-trace = ["kurizon-core/rng-trace", "kurizon-client-lib/rng-trace"]
+# kurizon-client-lib's own `default` (only `audio` and `controllers`, which `audio` and `controllers` above turn on
+# anyway): what `-p kurizon-client-lib` on the command line turns on. kurizon-game's default asks for it, so the game
+# built with and without `-p kurizon-client-lib` (parity's two selections) is one build, not two.
+client-lib-default = ["kurizon-client-lib/default"]
+# Rust's allocations go to the system heap instead of mimalloc, where heap profilers that replace
+# malloc (heaptrack, valgrind's massif) see them. Also the Windows and macOS prebuilt archives' allocator
+# (tools/prebuilt_game.py, arismoko/kurizon#2394, arismoko/kurizon#3877): there std's shared library keeps its own allocator. Otherwise mimalloc is faster.
+system-allocator = ["kurizon-threads/system-allocator"]
+# mimalloc that counts each thread's allocations and frees (`stats` replies with `alloc`).
+alloc-count = ["kurizon-threads/alloc-count"]
+# mimalloc with a tag on each block: `kurizon-ctl memory` lists the live heap by startup step and
+# thread (`heap_by_tag_mb`). For measuring only: each block costs 16 bytes more.
+alloc-census = ["kurizon-threads/alloc-census"]
+# Compatibility with earlier experiment commands: main already uses mimalloc.
+windows-mimalloc = []
+# Opt-in Windows heap experiment; see docs/windows-allocators.md.
+windows-segment-heap = []
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+kurizon-client-core = { path = "../kurizon-client-core", features = ["test-language-publication"] }
+kurizon-client-lib = { path = "../kurizon-client-lib", default-features = false, features = ["test-payload-probe", "test-publication-scope", "test-residency-observer"] }
+kurizon-mod-wasm = { path = "../kurizon-mod-wasm", features = ["runtime-fixture", "listener-fixture", "test-copy-probe"] }
+wat = "1.261"
+tempfile = "3"
+kurizon-mod-runtime = { path = "../kurizon-mod-runtime", features = ["test-work-count"] }
+kurizon-threads = { path = "../kurizon-threads", features = ["test-allocation-count", "test-game-dir"] }
+mod_platform = { package = "kurizon-mod-api", path = "../kurizon-mod-api", features = ["testing"] }
+mod_api = { package = "kurizon-mod-vocab", path = "../kurizon-mod-vocab", features = ["testing"] }
+kurizon-client-render = { path = "../kurizon-client-render", features = ["test-support"] }
+kurizon-items = { path = "../kurizon-items", features = ["test-support"] }
+kurizon-gameplay = { path = "../kurizon-gameplay", features = ["test-support"] }
+kurizon-perf = { path = "../kurizon-perf" }
+# Every WGSL shader translated as wgpu's DirectX 12 backend does (gfx.rs tests).
+naga = { version = "30.0.1", features = ["wgsl-in", "hlsl-out", "msl-out", "spv-out"] }
