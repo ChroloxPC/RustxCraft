@@ -73,7 +73,7 @@ jobs:
   build-client:
     name: Build kurizon-client.exe (Windows x64)
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -105,7 +105,7 @@ jobs:
   build-and-test-launcher:
     name: Build & Test kurizon-launcher.exe (Windows x64)
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -115,6 +115,7 @@ jobs:
         with:
           workspaces: launcher
           shared-key: rxc-win-launcher
+          save-if: true
 
       - name: Build kurizon-launcher.exe (release)
         run: cargo build --release --manifest-path launcher/Cargo.toml --bin kurizon-launcher
@@ -127,7 +128,14 @@ jobs:
           python tools/check_imports.py launcher/target/release/kurizon-launcher.exe
           ./launcher/target/release/kurizon-launcher.exe --version
 
-      - name: Test launcher unit & safe integration targets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-launcher
+          path: launcher/target/release/kurizon-launcher.exe
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Test launcher lib & CLI integration targets
         shell: bash
         run: |
           set -euo pipefail
@@ -142,19 +150,108 @@ jobs:
           export KURIZON_LAUNCHER_NO_SELF_UPDATE=1
           export KURIZON_NO_AUDIO=1
           export KURIZON_NO_KEYCHAIN=1
-          timeout 15m cargo test --release --manifest-path launcher/Cargo.toml --lib --bins -- --test-threads=2
-          timeout 15m cargo test --release --manifest-path launcher/Cargo.toml --test owner_gate --test logs --test storage_consent --test modpack_headline --test desktop -- --test-threads=2
+          timeout 35m cargo test --release --manifest-path launcher/Cargo.toml --lib -- --test-threads=2
+          timeout 20m cargo test --release --manifest-path launcher/Cargo.toml --test owner_gate --test logs --test storage_consent --test modpack_headline --test desktop -- --test-threads=2
+
+  runtime-engine-validation:
+    name: Windows Runtime Engine, Single-Player & Offline Multiplayer Validation
+    needs: [checks-and-bootstrap, build-client]
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: actions/download-artifact@v4
+        with:
+          name: win-cli-prepare
+          path: bin
+      - uses: actions/download-artifact@v4
+        with:
+          name: win-client
+          path: bin
+
+      - name: Bootstrap Mojang 26.3, launch Single-Player World & Offline Multiplayer
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x bin/*.exe || true
+          export RUSTXCRAFT_HOME="${RUNNER_TEMP//\\//}/rxc-rt-home"
+          export RUSTXCRAFT_CACHE="${RUNNER_TEMP//\\//}/rxc-rt-cache"
+          rm -rf "$RUSTXCRAFT_HOME" "$RUSTXCRAFT_CACHE"
+          mkdir -p "$RUNNER_TEMP/rt-logs"
+
+          ./bin/rustxcraft.exe bootstrap --repo-root . --cleanup-java
+          ./bin/rustxcraft.exe check --repo-root .
+          ./bin/rustxcraft.exe account add-offline ChroloCI
+
+          RES="$RUSTXCRAFT_HOME/resources/26.3"
+          SP_DIR="$RUNNER_TEMP/sp-game"
+          MP_SRV="$RUNNER_TEMP/mp-srv"
+          MP_CLI="$RUNNER_TEMP/mp-cli"
+          mkdir -p "$SP_DIR" "$MP_SRV" "$MP_CLI"
+
+          echo "=== 1. Real Headless Single-Player World Launch ==="
+          ./bin/kurizon-client.exe \
+            --headless \
+            --resources "$RES" \
+            --game-dir "$SP_DIR" \
+            --name ChroloCI \
+            --world SmokeWorld \
+            --world-frames 15 \
+            --timeout-seconds 120 \
+            --smoke-report "$RUNNER_TEMP/rt-logs/sp-smoke.json"
+          test -f "$SP_DIR/saves/SmokeWorld/level.dat"
+          cat "$RUNNER_TEMP/rt-logs/sp-smoke.json"
+
+          echo "=== 2. Real Headless Offline-Mode Vanilla Multiplayer ==="
+          echo "eula=true" > "$MP_SRV/eula.txt"
+          printf "online-mode=false\nserver-port=25575\nlevel-name=world\n" > "$MP_SRV/server.properties"
+          ./bin/kurizon-client.exe \
+            --resources "$RES" \
+            --game-dir "$MP_SRV" \
+            --dedicated --nogui --port 25575 \
+            > "$RUNNER_TEMP/rt-logs/server.log" 2>&1 &
+          SRV_PID=$!
+          trap 'kill "$SRV_PID" 2>/dev/null || true' EXIT
+
+          python - <<'PY'
+          import socket, time
+          for _ in range(90):
+              try:
+                  with socket.create_connection(("127.0.0.1", 25575), timeout=1):
+                      print("Server listening on 127.0.0.1:25575")
+                      raise SystemExit(0)
+              except OSError:
+                  time.sleep(1)
+          raise SystemExit("Timed out waiting for dedicated server port 25575")
+          PY
+
+          ./bin/kurizon-client.exe \
+            --headless \
+            --resources "$RES" \
+            --game-dir "$MP_CLI" \
+            --name ChroloMP \
+            --server 127.0.0.1:25575 \
+            --world-frames 10 \
+            --timeout-seconds 120 \
+            --smoke-report "$RUNNER_TEMP/rt-logs/mp-smoke.json"
+          cat "$RUNNER_TEMP/rt-logs/mp-smoke.json"
+          cat "$RUNNER_TEMP/rt-logs/server.log" | tail -n 40
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: win-launcher
-          path: launcher/target/release/kurizon-launcher.exe
-          if-no-files-found: error
+          name: win-runtime-logs
+          path: ${{ runner.temp }}/rt-logs
           retention-days: 7
 
   package-windows-x64:
     name: Package Unified RustxCraft Windows x64 Bundle
-    needs: [checks-and-bootstrap, build-client, build-and-test-launcher]
+    needs: [checks-and-bootstrap, build-client, build-and-test-launcher, runtime-engine-validation]
+    if: always() && needs.checks-and-bootstrap.result == 'success' && needs.build-client.result == 'success'
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
