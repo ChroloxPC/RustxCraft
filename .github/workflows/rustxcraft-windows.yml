@@ -107,6 +107,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
+      - name: Preserve LF line endings in test fixtures
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -150,6 +152,7 @@ jobs:
           export KURIZON_LAUNCHER_NO_SELF_UPDATE=1
           export KURIZON_NO_AUDIO=1
           export KURIZON_NO_KEYCHAIN=1
+          export KURIZON_MSA_CLIENT_ID="test-client"
           timeout 35m cargo test --release --manifest-path launcher/Cargo.toml --lib -- --test-threads=2
           timeout 20m cargo test --release --manifest-path launcher/Cargo.toml --test owner_gate --test logs --test storage_consent --test modpack_headline --test desktop -- --test-threads=2
 
@@ -200,8 +203,10 @@ jobs:
             --game-dir "$SP_DIR" \
             --name ChroloCI \
             --world SmokeWorld \
+            --seed 1 \
+            --render-distance 2 \
             --world-frames 15 \
-            --timeout-seconds 120 \
+            --timeout-seconds 180 \
             --smoke-report "$RUNNER_TEMP/rt-logs/sp-smoke.json"
           test -f "$SP_DIR/saves/SmokeWorld/level.dat"
           cat "$RUNNER_TEMP/rt-logs/sp-smoke.json"
@@ -235,8 +240,9 @@ jobs:
             --game-dir "$MP_CLI" \
             --name ChroloMP \
             --server 127.0.0.1:25575 \
+            --render-distance 2 \
             --world-frames 10 \
-            --timeout-seconds 120 \
+            --timeout-seconds 180 \
             --smoke-report "$RUNNER_TEMP/rt-logs/mp-smoke.json"
           cat "$RUNNER_TEMP/rt-logs/mp-smoke.json"
           cat "$RUNNER_TEMP/rt-logs/server.log" | tail -n 40

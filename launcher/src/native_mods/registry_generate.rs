@@ -415,10 +415,15 @@ mod tests {
         );
         let error = rewrite("src/crates/helper").0.unwrap_err();
         assert_eq!(
-            error,
+            error.replace('\\', "/"),
             "src/crates/helper/Cargo.toml: api can't be optional; the build always supplies the mod API"
         );
-        assert_eq!(stage(&bundle, output.path()).unwrap_err(), error);
+        assert_eq!(
+            stage(&bundle, output.path())
+                .unwrap_err()
+                .replace('\\', "/"),
+            error.replace('\\', "/")
+        );
         write_helper("itoa='1'");
 
         // The root crate may keep an optional SDK, as before: its `[features]` are refused

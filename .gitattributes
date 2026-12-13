@@ -17,3 +17,10 @@ tools/mixins/*.patch text eol=lf
 # Append-only inventory/ledger tables: independent rows merge without false conflicts (CI still checks syntax and duplicates).
 tools/ci/ignored-tests/*.txt merge=union
 docs/paper-ledger.md merge=union
+
+# Test fixtures compared by byte length must stay LF / binary on Windows runners.
+*.hmod binary
+*.hnmod binary
+*.wasm binary
+crates/kurizon-mod-package/tests/** text eol=lf
+launcher/tests/** text eol=lf
