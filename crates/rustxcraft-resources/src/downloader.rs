@@ -431,16 +431,25 @@ mod tests {
         let server = std::thread::spawn(move || {
             for stream in listener.incoming().take(3) {
                 let mut stream = stream.unwrap();
+                let mut reader = BufReader::new(&stream);
                 let mut line = String::new();
-                BufReader::new(&stream).read_line(&mut line).unwrap();
+                reader.read_line(&mut line).unwrap();
+                let mut hdr_line = String::new();
+                while reader.read_line(&mut hdr_line).unwrap_or(0) > 0 {
+                    if hdr_line == "\r\n" || hdr_line == "\n" {
+                        break;
+                    }
+                    hdr_line.clear();
+                }
                 if line.contains("/a.jar") {
                     let count = hits_a_srv.fetch_add(1, Ordering::SeqCst);
                     if count == 0 {
-                        let _ = stream
-                            .write_all(b"HTTP/1.1 503 Unavailable\r\nContent-Length: 0\r\n\r\n");
+                        let _ = stream.write_all(
+                            b"HTTP/1.1 503 Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                        );
                     } else {
                         let hdr = format!(
-                            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n",
+                            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
                             payload_a.len()
                         );
                         let _ = stream.write_all(hdr.as_bytes());
@@ -449,12 +458,14 @@ mod tests {
                 } else if line.contains("/b.jar") {
                     hits_b_srv.fetch_add(1, Ordering::SeqCst);
                     let hdr = format!(
-                        "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n",
+                        "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
                         payload_b.len()
                     );
                     let _ = stream.write_all(hdr.as_bytes());
                     let _ = stream.write_all(payload_b);
                 }
+                let _ = stream.flush();
+                let _ = stream.shutdown(std::net::Shutdown::Write);
             }
         });
 
