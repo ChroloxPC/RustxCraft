@@ -1,4 +1,4 @@
-//! `rustxcraft`: Unified Windows-first CLI for RustxCraft (by chrolo).
+//! `rustxcraft`: Unified Windows-first CLI for RustxCraft (by Chrolo).
 
 use rustxcraft_accounts::{
     AccountsCatalog, AuthEndpoints, DevicePollResult, Profile, complete_minecraft_login,
@@ -18,7 +18,7 @@ use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 const HELP: &str = "\
-RustxCraft — Native Windows Minecraft Java Edition Client (by chrolo)
+RustxCraft — Native Windows Minecraft Java Edition Client (by Chrolo)
 
 Usage:
   rustxcraft bootstrap [--repo-root PATH] [--output PATH] [--prune-raw] [--keep-temp-java]

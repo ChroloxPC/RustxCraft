@@ -27,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "roadmap" / "roadmap.toml"
-OUTPUT = ROOT / "ROADMAP.md"
+OUTPUT = ROOT / "docs" / "history" / "ROADMAP.md"
 # What the website's hub reads from main at build time (rustxcraft-rust/rustxcraft-site), and serves at /data/roadmap.json
 # for Kira and others.
 SITE_DATA = ROOT / "roadmap" / "roadmap.json"

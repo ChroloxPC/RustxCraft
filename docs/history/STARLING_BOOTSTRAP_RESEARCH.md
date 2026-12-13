@@ -1,7 +1,7 @@
 # Starling Game Bootstrap & Feature Research
 
 **Project:** RustxCraft  
-**Creator / Developer:** chrolo  
+**Creator / Developer:** Chrolo  
 **Inspected Upstream:** `starling-client/starling` (`f7104d9e49`, branch `starling`) vs `sparker2k9/RustxCraft` (`01340c10`, branch `main`)
 
 ---

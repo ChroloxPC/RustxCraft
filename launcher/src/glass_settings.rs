@@ -683,7 +683,7 @@ impl Launcher {
             .child(index_row(
                 0,
                 "RustxCraft",
-                note("Created by chrolo · Native Windows client built on RustxCraft's Rust engine with Mojang bootstrap & offline profiles."),
+                note("Created by Chrolo · Native Windows client built on RustxCraft's Rust engine with Mojang bootstrap & offline profiles."),
                 None,
                 &t,
             ))

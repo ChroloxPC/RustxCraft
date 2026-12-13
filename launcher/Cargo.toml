@@ -3,8 +3,8 @@ name = "rustxcraft-launcher"
 version = "0.2.0"
 edition = "2021"
 license = "LGPL-3.0-or-later"
-authors = ["chrolo", "RustxCraft contributors"]
-description = "RustxCraft launcher (by chrolo): downloads, prepares and starts RustxCraft/RustxCraft builds"
+authors = ["Chrolo", "RustxCraft contributors"]
+description = "RustxCraft launcher (by Chrolo): downloads, prepares and starts RustxCraft builds"
 
 [workspace]
 

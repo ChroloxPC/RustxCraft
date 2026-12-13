@@ -144,7 +144,7 @@ pub fn collect_diagnostics(repo_root: &Path, paths: &RustxCraftPaths) -> serde_j
 
     json!({
         "project": "RustxCraft",
-        "creator": "chrolo",
+        "creator": "Chrolo",
         "host_os": std::env::consts::OS,
         "host_arch": std::env::consts::ARCH,
         "minecraft_version": version,

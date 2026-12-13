@@ -1,7 +1,7 @@
 # The roadmap
 
 `roadmap.toml` is the one source of the roadmap. `tools/roadmap.py build` turns it into
-[ROADMAP.md](../ROADMAP.md); the website's hub (playrustxcraft.dev/hub) and Kira read the same items. The work
+[ROADMAP.md](../docs/history/ROADMAP.md); the website's hub (playrustxcraft.dev/hub) and Kira read the same items. The work
 board stays the task-level view (every issue and pull request); the roadmap is the overview, and each pull
 request carries the `roadmap:<id>` label of the item it moves.
 

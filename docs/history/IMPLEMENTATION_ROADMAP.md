@@ -1,7 +1,7 @@
 # RustxCraft — Implementation Roadmap & Completion Matrix
 
 **Project:** RustxCraft  
-**Creator / Developer:** chrolo  
+**Creator / Developer:** Chrolo  
 **Updated:** 2026-12-13  
 
 ---

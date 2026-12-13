@@ -1,6 +1,6 @@
 # RustxCraft documentation
 
-To play, use [the launcher](../launcher/README.md); the project site is [playrustxcraft.dev](https://playrustxcraft.dev). These pages are for developers. What is being done now and next, the work board and how to help: [the hub](https://playrustxcraft.dev/hub) ([ROADMAP.md](../ROADMAP.md), [roadmap/README.md](../roadmap/README.md) for keeping it current).
+To play, use [the launcher](../launcher/README.md); the project site is [playrustxcraft.dev](https://playrustxcraft.dev). These pages are for developers. What is being done now and next, the work board and how to help: [the hub](https://playrustxcraft.dev/hub) ([ROADMAP.md](history/ROADMAP.md), [roadmap/README.md](../roadmap/README.md) for keeping it current).
 
 ## Start here and workflow
 

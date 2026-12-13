@@ -1,7 +1,7 @@
 # Windows Porting Audit — RustxCraft × Starling → RustxCraft
 
 **Project:** RustxCraft  
-**Creator / Developer:** chrolo  
+**Creator / Developer:** Chrolo  
 
 ---
 

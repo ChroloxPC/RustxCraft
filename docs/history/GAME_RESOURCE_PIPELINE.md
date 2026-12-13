@@ -1,7 +1,7 @@
 # RustxCraft — Game Resource Pipeline
 
 **Project:** RustxCraft  
-**Creator / Developer:** chrolo  
+**Creator / Developer:** Chrolo  
 
 ---
 

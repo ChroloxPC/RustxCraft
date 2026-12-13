@@ -1,7 +1,7 @@
 # RustxCraft — Starling & RustxCraft Feature Parity Matrix
 
 **Project:** RustxCraft  
-**Creator / Developer:** chrolo  
+**Creator / Developer:** Chrolo  
 **Date:** 2026-12-13  
 
 ---

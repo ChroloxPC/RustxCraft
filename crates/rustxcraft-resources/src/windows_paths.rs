@@ -134,8 +134,8 @@ mod tests {
     #[test]
     fn constructs_consistent_roots() {
         let paths = RustxCraftPaths::from_roots(
-            PathBuf::from("C:/Users/chrolo/AppData/Roaming/RustxCraft"),
-            PathBuf::from("C:/Users/chrolo/AppData/Local/RustxCraft"),
+            PathBuf::from("C:/Users/Chrolo/AppData/Roaming/RustxCraft"),
+            PathBuf::from("C:/Users/Chrolo/AppData/Local/RustxCraft"),
         );
         assert!(paths.version_resources("26.3").ends_with("resources/26.3"));
         assert!(paths.temp_java_dir.ends_with("temp-java"));

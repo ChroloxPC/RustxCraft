@@ -1,7 +1,7 @@
 # RustxCraft — License Provenance & Clean-Room Boundary
 
 **Project:** RustxCraft  
-**Creator / Developer:** chrolo  
+**Creator / Developer:** Chrolo  
 **Date:** 2026-12-13  
 
 ---
@@ -46,7 +46,7 @@
 2. **No Direct Copying of PolyForm-Shield Code:**
    - **Zero** PolyForm-Shield-licensed source files from `starling-client/starling` are copied into RustxCraft.
    - Starling's source code was inspected solely to document behavioral requirements, Mojang metadata workflows, resource formats, `.starling` archive classification rules, and offline-profile semantics.
-3. **Original Clean-Room Implementations by chrolo (`MIT`):**
+3. **Original Clean-Room Implementations by Chrolo (`MIT`):**
    - `crates/rustxcraft-resources` (`license = "MIT"`): Clean-room Rust implementation of Mojang bootstrap downloads (client + server + libraries + assets + temporary Java runtime), Windows paths, atomic resource activation with rollback, and universal `.starling` / `.zip` / `.hmod` archive classification & installation.
    - `crates/rustxcraft-accounts` (`license = "MIT"`): Clean-room Rust implementation of Microsoft device-code authentication, Windows Credential Manager chunked secret storage, ChaCha20-Poly1305 fallback secret store, and explicit offline profiles for offline-mode / LAN servers.
    - `crates/rustxcraft-cli` (`license = "MIT"`), `site/`, and RustxCraft project documentation (`LICENSE`, `LICENSES/MIT.txt`, `CREDITS.md`, `THIRD_PARTY_NOTICES.md`).

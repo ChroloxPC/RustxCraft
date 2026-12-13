@@ -1,7 +1,7 @@
 # RustxCraft — System Architecture
 
 **Project:** RustxCraft  
-**Creator / Developer:** chrolo  
+**Creator / Developer:** Chrolo  
 **License:** GNU LGPL-3.0-or-later (new RustxCraft crates & RustxCraft engine/launcher base; MIT & Apache-2.0 notices preserved per `LICENSE_PROVENANCE.md`)
 
 ---

@@ -1,7 +1,7 @@
 # RustxCraft — Implementation Status
 
 **Project:** RustxCraft  
-**Creator / Developer:** chrolo  
+**Creator / Developer:** Chrolo  
 **Date:** 2026-12-13  
 
 ---
@@ -27,7 +27,7 @@
 
 4. **`crates/rustxcraft-cli`, Engine & GPUI Launcher Integration:**
    - `crates/rustxcraft-cli`: `rustxcraft` binary (`bootstrap`, `check`, `import`, `account`, `launch`, `diagnostics --export-zip <PATH>`) + `tests/engine_compat.rs`.
-   - `launcher/` (`rustxcraft-launcher`): Integrated `rustxcraft-resources`, `rustxcraft-accounts`, `offline_profiles.rs`, automatic Mojang raw bootstrap for offline profiles, Glass & Blocky UI profile controls, and RustxCraft / chrolo branding.
+   - `launcher/` (`rustxcraft-launcher`): Integrated `rustxcraft-resources`, `rustxcraft-accounts`, `offline_profiles.rs`, automatic Mojang raw bootstrap for offline profiles, Glass & Blocky UI profile controls, and RustxCraft / Chrolo branding.
    - Repaired upstream mod test archives (`coords_hud-0.1.0.hmod`, `cozy-1.0.0.hpack`, `glow-1.0.0.hshader`), minisign fixtures, WASM export byte arrays (`rustxcraft_layout`, `rustxcraft_in`, `rustxcraft_hook`), `[u8; N]` byte markers (`MARK`, `CAPABILITY`), prost enum casing (`GpuSource::Rustxcraft`, `WarningCode::ServerNotRustxcraft`), and Horizon hex/UUID test fixtures in `rustxcraft-protocol`.
 
    - Added `rustxcraft-launcher-setup.exe` packaging, Windows quiet install/uninstall smoke check (`setup --quiet` / `uninstall --quiet`), `SHA256SUMS.txt`, and license notice staging (`LICENSE_PROVENANCE.md`, `DXC-NOTICE.txt`, `HORIZON_MIXINS_LICENSE`) to `.github/workflows/rustxcraft-windows.yml`.

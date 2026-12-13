@@ -1,12 +1,14 @@
 # Credits & Contributors
 
-**RustxCraft** is created and maintained by **chrolo** (`ChroloxPC`).
+**RustxCraft** is created and maintained by **[Chrolo](https://github.com/ChroloxPC)**.
 
-## Core Upstream & Research Contributors
-
-- **Horizon Contributors** ([Ludovic Marie](https://lu4ovic.com) & the Horizon community) — Foundational Rust Minecraft: Java Edition engine, `wgpu` renderer, multiplayer protocol engine, mod/datapack host, and native GPUI desktop launcher (`LGPL-3.0-or-later` / `MIT`).
-- **Starling** (`https://github.com/starling-client/starling`) — Architectural inspiration and clean-room reference study for Mojang resource bootstrapping, temporary Java 25 cleanup, `.starling` archive classification, and offline-mode profile UX (all RustxCraft implementations written clean-room under `MIT` without copying PolyForm-Shield-licensed files).
-- **Third-Party Rust & Graphics Communities** — `wgpu`, `naga`, `gpui-fast`, `mimalloc`, Microsoft DirectX Shader Compiler (`DXC`), Hugeicons, and Pixelarticons.
+| Contributor | Contribution |
+| --- | --- |
+| **Chrolo** | Creator and maintainer: Mojang bootstrap, accounts, CLI, Windows packaging, launcher integration, and documentation. |
+| **[Ludovic Marie](https://lu4ovic.com), Horizon developers and contributors** | Foundational Rust Minecraft: Java Edition engine, `wgpu` renderer, multiplayer protocol, mod/datapack host, and GPUI desktop launcher (`LGPL-3.0-or-later` / `MIT`). |
+| **Starling developers and contributors** | Architectural research and clean-room inspiration for Mojang resource bootstrapping, temporary Java 25 cleanup, `.starling` archive classification, and offline-mode profile UX. RustxCraft implementations were written clean-room under `MIT`; no PolyForm Shield files are distributed. |
+| **Claude (Fable 5.2)** | AI development assistant for implementation, documentation, review, and project refinement. |
+| **Third-party Rust and graphics communities** | `wgpu`, `naga`, `gpui-fast`, `mimalloc`, Microsoft DirectX Shader Compiler (`DXC`), Hugeicons, and Pixelarticons. |
 
 ---
 

@@ -76,7 +76,7 @@ impl Launcher {
                     .child(tr("Sign in to play").to_string()),
             )
             .child(line(
-                "RustxCraft (by chrolo) uses Microsoft sign-in for online-mode servers, or an Offline Profile for single-player, LAN, and offline-mode servers.",
+                "RustxCraft (by Chrolo) uses Microsoft sign-in for online-mode servers, or an Offline Profile for single-player, LAN, and offline-mode servers.",
                 n.ink_soft,
             ))
             .child(line(
@@ -330,7 +330,7 @@ impl Launcher {
                     .flex_col()
                     .gap(px(8.))
                     .child(ui::text(14., FontWeight::NORMAL, ink::BODY).child(tr(
-                        "RustxCraft (by chrolo) uses a Microsoft account that owns Minecraft: Java Edition for online-mode servers, or an Offline Profile for single-player, LAN, and offline-mode servers.",
+                        "RustxCraft (by Chrolo) uses a Microsoft account that owns Minecraft: Java Edition for online-mode servers, or an Offline Profile for single-player, LAN, and offline-mode servers.",
                     )))
                     .child(ui::text(14., FontWeight::NORMAL, ink::BODY).child(tr(
                         "No existing Minecraft install needed: RustxCraft can bootstrap official game resources from Mojang.",

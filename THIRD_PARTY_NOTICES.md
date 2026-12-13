@@ -1,9 +1,9 @@
 # Third-Party Notices & Licensing
 
-**RustxCraft** (created by **chrolo**) uses a dual-compliant licensing model:
+**RustxCraft** (created by **Chrolo**) uses a dual-compliant licensing model:
 
 - **Original RustxCraft Crates, CLI, Docs & Showcase Site (`LICENSE` / `LICENSES/MIT.txt`):**
-  - `crates/rustxcraft-resources`, `crates/rustxcraft-accounts`, `crates/rustxcraft-cli`, `site/`, and RustxCraft project documentation authored by **chrolo** are licensed under the **MIT License**.
+  - `crates/rustxcraft-resources`, `crates/rustxcraft-accounts`, `crates/rustxcraft-cli`, `site/`, and RustxCraft project documentation authored by **Chrolo** are licensed under the **MIT License**.
 
 - **Upstream Engine & Desktop Launcher Base (`LICENSES/LGPL-3.0.txt` + `LICENSES/GPL-3.0.txt`):**
   - The core game engine (`crates/rustxcraft-client*`, `crates/rustxcraft-game`, `crates/rustxcraft-prepare`, etc.) and GPUI launcher (`launcher/`) derive from **Horizon** (founded by Ludovic Marie and built by the Horizon contributors) and remain licensed under the **GNU Lesser General Public License v3.0 or later (`LGPL-3.0-or-later`)**, with earlier pre-transition Horizon files remaining under the **MIT License** (`LICENSES/MIT.txt`).
@@ -11,7 +11,7 @@
 
 - **Starling Reference Credit (`https://github.com/starling-client/starling`):**
   - Starling is credited as clean-room research and architectural inspiration for Mojang resource bootstrapping, temporary Java 25 cleanup, `.starling` resource pack/mod import classification, and explicit offline-mode profile semantics.
-  - Because Starling's upstream additions carry the PolyForm Shield License 1.0.0 + Starling Additional Terms 1.0 (incompatible with both MIT and LGPL-3.0-or-later), **zero PolyForm-Shield-licensed Starling files are copied or distributed in RustxCraft**. All corresponding RustxCraft features were written clean-room by **chrolo**.
+  - Because Starling's upstream additions carry the PolyForm Shield License 1.0.0 + Starling Additional Terms 1.0 (incompatible with both MIT and LGPL-3.0-or-later), **zero PolyForm-Shield-licensed Starling files are copied or distributed in RustxCraft**. All corresponding RustxCraft features were written clean-room by **Chrolo**.
 
 ## Vendored & Crate-Local Notices
 
