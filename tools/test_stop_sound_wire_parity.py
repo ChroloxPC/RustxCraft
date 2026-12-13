@@ -15,13 +15,13 @@ def main():
     (build/'report.json').unlink(missing_ok=True)
     lock,jars,libraries=base.verify_artifacts()
     cp=os.pathsep.join(map(str,[jars['server'],*libraries])); classes=build/'classes';classes.mkdir(exist_ok=True)
-    source=lab.ROOT/'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaStopSoundWireOracle.java'
-    sources=[source,lab.ROOT/'crates/kurizon-protocol/src/packets/play.rs',lab.ROOT/'crates/kurizon-client/src/game/network/remote/apply_packet.rs']
+    source=lab.ROOT/'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaStopSoundWireOracle.java'
+    sources=[source,lab.ROOT/'crates/rustxcraft-protocol/src/packets/play.rs',lab.ROOT/'crates/rustxcraft-client/src/game/network/remote/apply_packet.rs']
     tested=base.source_hashes(sources)
     run=lambda cmd,name:harness.run_logged(cmd,build,name)
     run(['javac','--release',lock['minecraft']['java_major'],'-proc:none','-cp',cp,'-d',classes,source],'compile-java')
-    run(['java','-cp',str(classes)+os.pathsep+cp,'dev.kurizonlab.parity.VanillaStopSoundWireOracle',build/'java.jsonl'],'java')
-    run(['cargo','build','-p','kurizon-protocol','--example','stop_sound_probe'],'compile-rust')
+    run(['java','-cp',str(classes)+os.pathsep+cp,'dev.rustxcraftlab.parity.VanillaStopSoundWireOracle',build/'java.jsonl'],'java')
+    run(['cargo','build','-p','rustxcraft-protocol','--example','stop_sound_probe'],'compile-rust')
     run([lab.cargo_target()/'debug/examples/stop_sound_probe',build/'java.jsonl',build/'rust.jsonl'],'rust')
     java=[json.loads(x) for x in (build/'java.jsonl').read_text().splitlines()]
     rust=[json.loads(x) for x in (build/'rust.jsonl').read_text().splitlines()]

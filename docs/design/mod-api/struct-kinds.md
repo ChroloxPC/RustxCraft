@@ -1,6 +1,6 @@
 # Structs a mod builds and structs a mod receives
 
-Contract for [arismoko/kurizon#2862](https://github.com/arismoko/kurizon/issues/2862). Every public struct in `kurizon-mod-api`
+Contract for [arismoko/rustxcraft#2862](https://github.com/arismoko/rustxcraft/issues/2862). Every public struct in `rustxcraft-mod-api`
 and its vocabulary crate that forms the mod-authoring surface is exactly one of two kinds.
 
 1. **A type a mod builds** (definitions, options, screens, declarations): public fields and `Default`. Write a

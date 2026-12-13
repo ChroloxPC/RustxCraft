@@ -1,10 +1,10 @@
 //! Imported modpacks, on the Mods page's Modpacks tab: import a pack, read its coverage report,
-//! port what this computer can and play it as its own profile (`kurizon_launcher::modpacks`).
+//! port what this computer can and play it as its own profile (`rustxcraft_launcher::modpacks`).
 use super::*;
-use kurizon_launcher::browser::kurizon::pack as kurizon_pack;
-use kurizon_launcher::modpacks::{self, Imported};
-use kurizon_launcher::other_launchers::Found;
-use kurizon_port_pack::report::Status;
+use rustxcraft_launcher::browser::rustxcraft::pack as rustxcraft_pack;
+use rustxcraft_launcher::modpacks::{self, Imported};
+use rustxcraft_launcher::other_launchers::Found;
+use rustxcraft_port_pack::report::Status;
 use std::path::{Path, PathBuf};
 
 /// The report's filter: every row, or one status.
@@ -230,7 +230,7 @@ impl Launcher {
         self.found_scanning = true;
         let tx = self.tx.clone();
         std::thread::spawn(move || {
-            use kurizon_launcher::sources::{Folders, Os};
+            use rustxcraft_launcher::sources::{Folders, Os};
             let found = Folders::current()
                 .map(|f| modpacks::found_on_this_computer(Os::current(), &f))
                 .unwrap_or_default();
@@ -243,7 +243,7 @@ impl Launcher {
     pub(super) fn load_packs(&mut self) {
         if self.packs_loaded.is_none() {
             self.scan_found_packs();
-            self.registry_packs = kurizon_pack::list();
+            self.registry_packs = rustxcraft_pack::list();
             self.reload_instances();
             // On a thread: a pack's reports and carried mods can be tens of thousands of files,
             // and the sidebar asks for them on the first frame (#18074).
@@ -300,7 +300,7 @@ impl Launcher {
             .child(pick("import-folder", "Import an instance folder…", true))
             .child(text(theme::CAPTION).w_full().text_color(t.muted).child(tr(
                 ".mrpack (Modrinth), .zip (CurseForge), or a Prism, MultiMC or CurseForge instance. \
-                 Kurizon ports what it can on this computer, from your own downloads, and plays \
+                 RustxCraft ports what it can on this computer, from your own downloads, and plays \
                  the pack as its own profile. Nothing is uploaded or shared.",
             )));
         let mut page = div().flex().flex_col().gap(px(16.));
@@ -405,14 +405,14 @@ impl Launcher {
             .child(list)
     }
 
-    /// The modpacks installed from Kurizon's registry: each plays its own profile.
+    /// The modpacks installed from RustxCraft's registry: each plays its own profile.
     fn registry_pack_rows(&self, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
         let mut list = div().flex().flex_col();
         for (i, p) in self.registry_packs.iter().enumerate() {
             let (play, remove) = (p.work.clone(), p.work.clone());
             let id = p.id.clone();
-            let key = format!("kurizon:{id}");
+            let key = format!("rustxcraft:{id}");
             let confirming = self.confirm_remove.as_deref() == Some(key.as_str());
             let right = div()
                 .flex()
@@ -444,7 +444,7 @@ impl Launcher {
                     .on_click(cx.listener(
                         move |this, _: &ClickEvent, _, cx| {
                             if this.confirm_remove.as_ref() == Some(&key) {
-                                match kurizon_pack::remove(&remove) {
+                                match rustxcraft_pack::remove(&remove) {
                                     Ok(()) => this.packs_loaded = None,
                                     Err(e) => this.pack_error = Some(e),
                                 }
@@ -457,7 +457,7 @@ impl Launcher {
                     )),
                 );
             let detail = trf(
-                "{version} from Kurizon's registry, its own profile: {mods}",
+                "{version} from RustxCraft's registry, its own profile: {mods}",
                 &[("version", &p.version), ("mods", &p.mods.join(", "))],
             );
             list = list.child(index_row(
@@ -628,9 +628,9 @@ impl Launcher {
             notes.push(trf("Left off: {line}.", &[("line", line)]));
         }
         if !can_play {
-            notes.push(tr("Playing needs a prepared Kurizon version (Play page).").into());
+            notes.push(tr("Playing needs a prepared RustxCraft version (Play page).").into());
         }
-        let mut rows: Vec<&kurizon_port_pack::report::Row> = p
+        let mut rows: Vec<&rustxcraft_port_pack::report::Row> = p
             .rows
             .iter()
             .filter(|r| self.pack_filter.is_none_or(|s| r.status == s))

@@ -4,7 +4,7 @@
 use super::*;
 use crate::glass_ui::{self as ui, white};
 use gpui::deferred;
-use kurizon_theme::glass::{fill, ink, radius};
+use rustxcraft_theme::glass::{fill, ink, radius};
 
 /// Play, the version and the big icons are this tall (`h-14`).
 const TALL: f32 = 56.;
@@ -37,7 +37,7 @@ pub(super) enum HomeMenu {
 }
 
 impl Launcher {
-    /// The head: what Home shows above its tabs. `tag`: the Kurizon version it plays (empty for a
+    /// The head: what Home shows above its tabs. `tag`: the RustxCraft version it plays (empty for a
     /// Java instance); `prepared`: whether that version's files are ready.
     pub(super) fn glass_home_head(
         &mut self,
@@ -133,14 +133,14 @@ impl Launcher {
             )
     }
 
-    /// The edition switch over the rail, in the top bar where Kurizon's mark was: Kurizon's mark
+    /// The edition switch over the rail, in the top bar where RustxCraft's mark was: RustxCraft's mark
     /// and the grass block on a segmented control whose lit pill slides to the selected
     /// instance's edition. An instance's edition is chosen when it is made, so the other side
     /// goes to an instance of that edition ([`Self::switch_edition`]).
     pub(super) fn edition_switch(&mut self, cx: &mut Context<Self>) -> Stateful<Div> {
         const ID: &str = "edition-switch";
         let java = self.selected_instance().is_some_and(|i| i.java.is_some());
-        let kurizon = self.kurizon_mark(20.);
+        let rustxcraft = self.rustxcraft_mark(20.);
         let grass = match self.grass_mark(20.) {
             Some(image) => gpui::img(image)
                 .flex_none()
@@ -163,7 +163,7 @@ impl Launcher {
             .border_color(white(ui::edge::REST))
             .child(ui::pill_origin(&origin));
         for (i, (label, mark)) in [
-            ("Kurizon: your Kurizon instances", kurizon),
+            ("RustxCraft: your RustxCraft instances", rustxcraft),
             ("Java Edition: your Java instances", grass),
         ]
         .into_iter()
@@ -215,7 +215,7 @@ impl Launcher {
     }
 
     /// An edition tab's click: the instance of that edition (`java`) played last, or, with none,
-    /// the New instance dialog on Vanilla or Kurizon.
+    /// the New instance dialog on Vanilla or RustxCraft.
     pub(super) fn switch_edition(&mut self, java: bool, cx: &mut Context<Self>) {
         let pick = edition_pick(&self.instances.list, java).cloned();
         match pick {
@@ -225,7 +225,7 @@ impl Launcher {
                 let kind = if java {
                     new_instance::NewKind::Vanilla
                 } else {
-                    new_instance::NewKind::Kurizon
+                    new_instance::NewKind::RustxCraft
                 };
                 self.pick_kind(kind, cx);
             }
@@ -244,7 +244,7 @@ impl Launcher {
             &self.rooms,
             "home-title",
             &instance.name,
-            kurizon_theme::glass::DISPLAY_FONT,
+            rustxcraft_theme::glass::DISPLAY_FONT,
             44.,
             FontWeight::SEMIBOLD,
         );
@@ -273,7 +273,7 @@ impl Launcher {
                     .relative()
                     .min_w_0()
                     .truncate()
-                    .font_family(kurizon_theme::glass::DISPLAY_FONT)
+                    .font_family(rustxcraft_theme::glass::DISPLAY_FONT)
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_size(px(44.))
                     .line_height(px(48.))
@@ -317,8 +317,8 @@ impl Launcher {
                 ),
                 // Signed out, the button says "Sign in to play": the line says the same.
                 None if self.owner == Some(false)
-                    && !kurizon_launcher::developer_offline::selected()
-                    && kurizon_launcher::offline_profiles::active_offline_name().is_none() =>
+                    && !rustxcraft_launcher::developer_offline::selected()
+                    && rustxcraft_launcher::offline_profiles::active_offline_name().is_none() =>
                 {
                     tr("You haven't played this one yet. Sign in to start.").into()
                 }
@@ -366,7 +366,7 @@ impl Launcher {
             .selected_instance()
             .and_then(|i| self.version_of(i))
             .and_then(|tag| {
-                kurizon_launcher::developer_install::instance_status(tag, backend::is_prepared(tag))
+                rustxcraft_launcher::developer_install::instance_status(tag, backend::is_prepared(tag))
             });
         // A soft dark scrim keeps the line readable over the brightest sky (a low sun, snow).
         ui::text(15., FontWeight::NORMAL, ink::STRONG)
@@ -420,17 +420,17 @@ impl Launcher {
         let other_is_starting = matches!(state, SelectedGameState::OtherStarting { .. });
         let follows = self
             .selected_instance()
-            .is_some_and(|i| i.follows_kurizon());
+            .is_some_and(|i| i.follows_rustxcraft());
         let stable = self
             .selected_instance()
-            .is_some_and(|i| i.channel == kurizon_launcher::instances::Channel::Stable);
+            .is_some_and(|i| i.channel == rustxcraft_launcher::instances::Channel::Stable);
         // A Stable instance follows the newest stable build, not each Nightly.
         let stable_update = self.stable_update(tag);
         let update = if stable {
             stable_update.as_ref().map(|r| r.tag.clone())
         } else {
             self.updates
-                .kurizon
+                .rustxcraft
                 .as_ref()
                 .filter(|_| follows && !tag.is_empty())
                 .map(|r| r.tag.clone())
@@ -474,7 +474,7 @@ impl Launcher {
                 }
                 (_, true, _) => Some((
                     tr("Preparing").into(),
-                    kurizon_launcher::mojang::progress().map(|(d, n)| d as f32 / n.max(1) as f32),
+                    rustxcraft_launcher::mojang::progress().map(|(d, n)| d as f32 / n.max(1) as f32),
                 )),
                 (_, _, true) => Some((
                     self.play_step
@@ -622,7 +622,7 @@ impl Launcher {
                 .pl(px(20.))
                 .pr(px(52.))
                 .whitespace_nowrap()
-                .font_family(kurizon_theme::glass::FONT)
+                .font_family(rustxcraft_theme::glass::FONT)
                 .text_size(px(18.))
                 .font_weight(FontWeight::SEMIBOLD)
                 // The glyph leans into the press while the pointer is on Play.
@@ -657,7 +657,7 @@ impl Launcher {
                         .pr(px(48.))
                         .whitespace_nowrap()
                         .text_color(on_accent)
-                        .font_family(kurizon_theme::glass::FONT)
+                        .font_family(rustxcraft_theme::glass::FONT)
                         .text_size(px(16.))
                         .font_weight(FontWeight::SEMIBOLD)
                         .child(play_busy_caption(&label, progress)),
@@ -702,7 +702,7 @@ impl Launcher {
                         .gap(px(10.))
                         .pl(px(18.))
                         .pr(px(52.))
-                        .font_family(kurizon_theme::glass::FONT)
+                        .font_family(rustxcraft_theme::glass::FONT)
                         .text_size(px(15.))
                         .font_weight(FontWeight::SEMIBOLD)
                         .cursor_default()
@@ -712,17 +712,17 @@ impl Launcher {
                 )
             }
             None => {
-                let owner = if kurizon_launcher::developer_offline::selected()
-                    || kurizon_launcher::offline_profiles::active_offline_name().is_some()
+                let owner = if rustxcraft_launcher::developer_offline::selected()
+                    || rustxcraft_launcher::offline_profiles::active_offline_name().is_some()
                 {
                     Some(true)
                 } else {
                     self.owner
                 };
-                // `KURIZON_LAUNCHER_PREVIEW_OWNER=1`: Play as for an owner with the game's files
+                // `RUSTXCRAFT_LAUNCHER_PREVIEW_OWNER=1`: Play as for an owner with the game's files
                 // ready, to drive Build and play in debug builds without a sign-in.
                 let preview = cfg!(debug_assertions)
-                    && std::env::var_os("KURIZON_LAUNCHER_PREVIEW_OWNER").is_some_and(|v| v == "1");
+                    && std::env::var_os("RUSTXCRAFT_LAUNCHER_PREVIEW_OWNER").is_some_and(|v| v == "1");
                 let (ready, owner) = if preview {
                     (true, Some(true))
                 } else {
@@ -798,10 +798,10 @@ impl Launcher {
                 // ink, lighter under dark ink), so the label and the menu dots on that end
                 // keep their contrast across the whole button.
                 let (accent_hex, ink) = (self.look.accent, self.look.on_accent);
-                let far = if kurizon_theme::contrast(ink, 0x000000)
-                    > kurizon_theme::contrast(ink, 0xffffff)
+                let far = if rustxcraft_theme::contrast(ink, 0x000000)
+                    > rustxcraft_theme::contrast(ink, 0xffffff)
                 {
-                    kurizon_theme::glass::mix_oklab(accent_hex, 0x000000, 0.75)
+                    rustxcraft_theme::glass::mix_oklab(accent_hex, 0x000000, 0.75)
                 } else {
                     ui::accent2()
                 };
@@ -1003,8 +1003,8 @@ impl Launcher {
     }
 
     /// The folder button and its ⋯ (`FolderGroup`), which shows under the pointer or while its
-    /// menu is open: the instance's folder, its screenshots, and (Kurizon) the Minecraft folder.
-    fn folder_group(&self, kurizon: bool, cx: &mut Context<Self>) -> Option<Div> {
+    /// menu is open: the instance's folder, its screenshots, and (RustxCraft) the Minecraft folder.
+    fn folder_group(&self, rustxcraft: bool, cx: &mut Context<Self>) -> Option<Div> {
         let t = self.theme;
         let instance = self.selected_instance()?;
         let home = instance.home.clone();
@@ -1101,7 +1101,7 @@ impl Launcher {
                     Some(shots),
                 ),
             ];
-            if kurizon {
+            if rustxcraft {
                 items.push((
                     "folder-minecraft",
                     tr("Choose the Minecraft folder"),
@@ -1183,7 +1183,7 @@ impl Launcher {
             })
             .relative()
             .child(ui::back_edge(radius::LARGE, 0., true))
-            .font_family(kurizon_theme::glass::FONT)
+            .font_family(rustxcraft_theme::glass::FONT)
             .text_size(px(14.))
             .text_color(white(ink::FULL))
             .cursor_text()
@@ -1223,7 +1223,7 @@ impl Launcher {
                 cx.notify();
             }));
         let field = line_edit::mouse(field, cx, |this| &mut this.friend_code);
-        let valid = kurizon_friends::invite::parse(self.friend_code.text()).is_some();
+        let valid = rustxcraft_friends::invite::parse(self.friend_code.text()).is_some();
         let can = valid && (tag.is_empty() || self.can_start(tag));
         let join = ui::quiet("join-friend", join_label, 40., &t);
         let join = if can {
@@ -1307,7 +1307,7 @@ fn hero_button(id: &'static str, icon: &'static str, label: SharedString) -> Sta
             .border_1()
             .border_color(white(ui::edge::REST))
             .cursor_pointer()
-            .font_family(kurizon_theme::glass::FONT)
+            .font_family(rustxcraft_theme::glass::FONT)
             .text_size(px(14.))
             .line_height(px(20.))
             .font_weight(FontWeight::MEDIUM)
@@ -1326,10 +1326,10 @@ fn hero_button(id: &'static str, icon: &'static str, label: SharedString) -> Sta
 }
 
 fn edition_pick(
-    list: &[kurizon_launcher::instances::Instance],
+    list: &[rustxcraft_launcher::instances::Instance],
     java: bool,
-) -> Option<&kurizon_launcher::instances::Instance> {
-    use kurizon_launcher::instances::Kind;
+) -> Option<&rustxcraft_launcher::instances::Instance> {
+    use rustxcraft_launcher::instances::Kind;
     list.iter()
         .filter(|i| matches!(i.kind, Kind::Default | Kind::Own) && i.java.is_some() == java)
         .rev()
@@ -1382,7 +1382,7 @@ enum PlayItem {
 
 /// The command that plays instance `id` without the window, as its desktop shortcut runs it.
 fn launch_command(id: &str) -> String {
-    format!("kurizon-launcher play --instance {id}")
+    format!("rustxcraft-launcher play --instance {id}")
 }
 
 fn play_busy_caption(label: &str, progress: Option<f32>) -> String {
@@ -1441,7 +1441,7 @@ mod tests {
 
     #[test]
     fn an_edition_tab_goes_to_that_editions_instance_played_last() {
-        use kurizon_launcher::instances::{Instance, JavaGame, Kind};
+        use rustxcraft_launcher::instances::{Instance, JavaGame, Kind};
         use std::time::{SystemTime, UNIX_EPOCH};
         let at = |secs: u64| Some(UNIX_EPOCH + Duration::from_secs(secs));
         let one = |id: &str, kind: Kind, java: bool, last: Option<SystemTime>| Instance {
@@ -1461,7 +1461,7 @@ mod tests {
             native_profile: Default::default(),
         };
         let list = [
-            one("kurizon", Kind::Default, false, at(50)),
+            one("rustxcraft", Kind::Default, false, at(50)),
             one("vanilla-old", Kind::Own, true, at(10)),
             one("vanilla-new", Kind::Own, true, at(20)),
             one("port:pack", Kind::Port, true, at(99)),
@@ -1470,7 +1470,7 @@ mod tests {
         let id = |java| edition_pick(&list, java).map(|i| i.id.as_str());
         // A modpack isn't selected from Home, however recent.
         assert_eq!(id(true), Some("vanilla-new"));
-        assert_eq!(id(false), Some("kurizon"));
+        assert_eq!(id(false), Some("rustxcraft"));
         // Never played: the first listed; none of an edition: none (New instance opens).
         let fresh = [
             one("a", Kind::Own, true, None),

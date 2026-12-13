@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Kill wrong-owner dispatch faults through the real Game tick, restoring source.
 
-Needs KURIZON_TEST_RESOURCES and isolated game home environment variables.
+Needs RUSTXCRAFT_TEST_RESOURCES and isolated game home environment variables.
 """
 from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "crates/kurizon-client/src/game/world/ordered_tick.rs"
+SOURCE = ROOT / "crates/rustxcraft-client/src/game/world/ordered_tick.rs"
 original = SOURCE.read_text()
-cmd = ["cargo", "test", "-p", "kurizon-client", "--lib",
+cmd = ["cargo", "test", "-p", "rustxcraft-client", "--lib",
        "dispatch_ticks_both_owners_of_each_located_kind", "--", "--ignored"]
 try:
     baseline = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)

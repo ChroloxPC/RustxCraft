@@ -360,7 +360,7 @@ mod tests {
 
     fn scratch(name: &str) -> std::path::PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "kurizon-launcher-pictures-{}-{name}",
+            "rustxcraft-launcher-pictures-{}-{name}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);

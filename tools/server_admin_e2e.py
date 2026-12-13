@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""kurizon-server's admin API on a real server, end to end (docs/api/server.md).
+"""rustxcraft-server's admin API on a real server, end to end (docs/api/server.md).
 
     python3 tools/server_admin_e2e.py --bin-dir target/fast
 
-`kurizon-server run` supervises Kurizon's dedicated server (offline mode, a flat world); two kurizon-bots
-players join. Through the control API, with the token from .kurizon/api.json, the run lists the players, then
+`rustxcraft-server run` supervises RustxCraft's dedicated server (offline mode, a flat world); two rustxcraft-bots
+players join. Through the control API, with the token from .rustxcraft/api.json, the run lists the players, then
 ops and deops, whitelists, bans and pardons by name and by address, kicks, and turns the whitelist on and off,
 checking each reply (`changed`, the console's lines), vanilla's files, the server's log and `GET players`.
 It also checks the Prometheus text, and that a call without the token is refused and a name with a space is
 not run; then reads the settings and changes the difficulty live, and backs up, downloads and deletes a backup,
-and runs the same moderation from the `kurizon-server` CLI.
+and runs the same moderation from the `rustxcraft-server` CLI.
 The API listens on the address and with the token server.toml's [api] fixes, as a moderation bot's would.
 An event stream (server-sent events) opened before the bots join must see them join, Kim0's chat (sent as a raw
 chat packet) and the chat filter's refusal of the next one (`chat_filtered`, no `chat`), then the console mutes,
 lists and unmutes them by hand (`mute`, `tempmute`, `mutelist`, `unmute`), Lou0's death, the kick and the leaves, typed, with the same events polled as JSON. Last,
-`kurizon-server mcp` bans and pardons, reads events and refuses an unconfirmed stop, and `kurizon-server
+`rustxcraft-server mcp` bans and pardons, reads events and refuses an unconfirmed stop, and `rustxcraft-server
 console` attaches through a pipe, runs two commands and shows what they log.
 
-Everything runs in a fresh temporary folder with fresh KURIZON_HOME and XDG folders and no audio. Logs go
+Everything runs in a fresh temporary folder with fresh RUSTXCRAFT_HOME and XDG folders and no audio. Logs go
 to --out. Build first:
-    cargo build --profile fast -p kurizon-game -p kurizon-client-lib --bins -p kurizon-bots -p kurizon-server
+    cargo build --profile fast -p rustxcraft-game -p rustxcraft-client-lib --bins -p rustxcraft-bots -p rustxcraft-server
 """
 import argparse
 import http.client
@@ -54,7 +54,7 @@ def check(condition, what):
 
 class Api:
     def __init__(self, folder):
-        endpoint = json.loads((folder / '.kurizon' / 'api.json').read_text())
+        endpoint = json.loads((folder / '.rustxcraft' / 'api.json').read_text())
         self.host, port = endpoint['address'].rsplit(':', 1)
         self.port = int(port)
         self.token = endpoint['token']
@@ -89,7 +89,7 @@ def chat_packet(message):
 
 
 def bot(bins, port, name, *extra):
-    return subprocess.Popen([bins / f'kurizon-bots{EXE}', '--server', f'127.0.0.1:{port}', '--bots', '1',
+    return subprocess.Popen([bins / f'rustxcraft-bots{EXE}', '--server', f'127.0.0.1:{port}', '--bots', '1',
                              '--behaviour', 'stand', '--seconds', '600', '--name', name, *extra],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
@@ -187,9 +187,9 @@ def scenario(bins, folder, server, port):
                   and all(isinstance(c, (int, float)) for c in p['position']) for p in players['online']),
               f"online players have a dimension and an x, y, z position ({[(p['name'], p['dimension'], p['position']) for p in players['online']]})")
         wait_until('the sampler sees 2 players',
-                   lambda: 'kurizon_players_online 2\n' in api.call('GET', '/api/v1/metrics/prometheus')[1])
+                   lambda: 'rustxcraft_players_online 2\n' in api.call('GET', '/api/v1/metrics/prometheus')[1])
         text = api.call('GET', '/api/v1/metrics/prometheus')[1]
-        check('kurizon_up 1\n' in text and 'kurizon_tps ' in text and 'kurizon_mspt{stat="p95"}' in text,
+        check('rustxcraft_up 1\n' in text and 'rustxcraft_tps ' in text and 'rustxcraft_mspt{stat="p95"}' in text,
               'Prometheus text: up, TPS and MSPT')
 
         def act(path, body, changed, line):
@@ -257,22 +257,22 @@ def scenario(bins, folder, server, port):
         api('DELETE', f'/api/v1/backups?name={name}')
         check(not (folder / 'backups' / name).exists(), 'the backup is deleted')
 
-        cli = [bins / f'kurizon-server{EXE}', '--dir', folder]
+        cli = [bins / f'rustxcraft-server{EXE}', '--dir', folder]
 
         def run(*words):
             return subprocess.run([str(w) for w in cli + list(words)], capture_output=True, text=True,
                                   env=lab.game_env(), timeout=120)
         out = run('ban', 'Kim0', 'griefing', 'again')
         check(out.returncode == 0 and 'Banned Kim0: griefing again' in out.stdout,
-              f'kurizon-server ban ({out.stdout!r} {out.stderr!r})')
+              f'rustxcraft-server ban ({out.stdout!r} {out.stderr!r})')
         out = run('players')
-        check('Banned: Kim0 (griefing again)' in out.stdout, f'kurizon-server players ({out.stdout!r})')
+        check('Banned: Kim0 (griefing again)' in out.stdout, f'rustxcraft-server players ({out.stdout!r})')
         out = run('pardon', 'Kim0')
-        check(out.returncode == 0 and 'Unbanned Kim0' in out.stdout, f'kurizon-server pardon ({out.stdout!r})')
+        check(out.returncode == 0 and 'Unbanned Kim0' in out.stdout, f'rustxcraft-server pardon ({out.stdout!r})')
         out = run('players', '--json')
-        check(out.returncode == 0 and json.loads(out.stdout)['bans'] == [], 'kurizon-server players --json')
+        check(out.returncode == 0 and json.loads(out.stdout)['bans'] == [], 'rustxcraft-server players --json')
 
-        mcp = subprocess.Popen([str(bins / f'kurizon-server{EXE}'), '--dir', str(folder), 'mcp'],
+        mcp = subprocess.Popen([str(bins / f'rustxcraft-server{EXE}'), '--dir', str(folder), 'mcp'],
                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=lab.game_env())
 
         def rpc(i, method, params):
@@ -301,7 +301,7 @@ def scenario(bins, folder, server, port):
         mcp.stdin.close()
         mcp.wait(timeout=30)
 
-        console = subprocess.Popen([str(bins / f'kurizon-server{EXE}'), '--dir', str(folder), 'console'],
+        console = subprocess.Popen([str(bins / f'rustxcraft-server{EXE}'), '--dir', str(folder), 'console'],
                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                    text=True, env=lab.game_env())
         console.stdin.write('say hello from the console\nlist\n')
@@ -353,7 +353,7 @@ generate-structures = false
 spawn-protection = 0
 
 [engine]
-path = {json.dumps(str(bins / f'kurizon-client{EXE}'))}
+path = {json.dumps(str(bins / f'rustxcraft-client{EXE}'))}
 resources = {json.dumps(str(lab.RESOURCES.resolve()))}
 restart_on_crash = false
 
@@ -367,10 +367,10 @@ bind = ""
 bind = "127.0.0.1:{api_port}"
 token = "{TOKEN}"
 ''')
-    server = Server([bins / f'kurizon-server{EXE}', '--dir', folder, 'run'], folder, out / 'server.log')
+    server = Server([bins / f'rustxcraft-server{EXE}', '--dir', folder, 'run'], folder, out / 'server.log')
     try:
         server.wait_for(DONE, 300)
-        endpoint = json.loads((folder / '.kurizon' / 'api.json').read_text())
+        endpoint = json.loads((folder / '.rustxcraft' / 'api.json').read_text())
         if (endpoint['address'], endpoint['token']) != (f'127.0.0.1:{api_port}', TOKEN):
             raise Failed(f'the API is not where [api] says: {endpoint}')
         scenario(bins, folder, server, port)

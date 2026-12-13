@@ -1,1 +1,1 @@
-Consumable.sound	port	crates/kurizon-items/src/items.rs::parse_consumable	sound from the stack's consumable component
+Consumable.sound	port	crates/rustxcraft-items/src/items.rs::parse_consumable	sound from the stack's consumable component

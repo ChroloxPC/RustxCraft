@@ -1,1 +1,1 @@
-kurizon-launcher native_mods::api::tests::wrapper_owns_holder_marker arismoko/kurizon#4065 harness # Child-process linkage regression; daily prebuilt smoke covers the real SDK executable.
+rustxcraft-launcher native_mods::api::tests::wrapper_owns_holder_marker arismoko/rustxcraft#4065 harness # Child-process linkage regression; daily prebuilt smoke covers the real SDK executable.

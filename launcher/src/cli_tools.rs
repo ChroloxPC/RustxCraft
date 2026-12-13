@@ -1,5 +1,5 @@
 //! Every launcher CLI command as an MCP tool, generated from the CLI's own definition (clap) so the
-//! two can't drift: the tool `mods_search` is `kurizon-launcher mods search`, its arguments are the
+//! two can't drift: the tool `mods_search` is `rustxcraft-launcher mods search`, its arguments are the
 //! command's (snake_case), and a call runs that command with `--json` as a child process and
 //! returns what it printed. A few commands keep a process or a sign-in going for the session;
 //! mcp.rs runs those itself under the same names (`play`, `server`, `account_sign_in`...).
@@ -161,7 +161,7 @@ impl Tool {
             .unwrap_or_default();
         let mut tool = json!({
             "name": self.name,
-            "description": format!("{about}. CLI: kurizon-launcher {}", self.words()),
+            "description": format!("{about}. CLI: rustxcraft-launcher {}", self.words()),
             "inputSchema": { "type": "object", "properties": props, "required": required },
         });
         if self.destructive() {
@@ -229,16 +229,16 @@ impl Tool {
         Ok(words)
     }
 
-    /// Runs the command as `kurizon-launcher --json ...` and returns what it printed.
+    /// Runs the command as `rustxcraft-launcher --json ...` and returns what it printed.
     pub fn call(&self, args: &Value) -> Result<String, String> {
         let words = self.argv(args)?;
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-        let out = kurizon_launcher::process::command(exe)
+        let out = rustxcraft_launcher::process::command(exe)
             .arg("--json")
             .args(&words)
             .stdin(std::process::Stdio::null())
             .output()
-            .map_err(|e| format!("Could not run kurizon-launcher: {e}"))?;
+            .map_err(|e| format!("Could not run rustxcraft-launcher: {e}"))?;
         let stdout = String::from_utf8_lossy(&out.stdout).trim().to_owned();
         let stderr = String::from_utf8_lossy(&out.stderr).trim().to_owned();
         let text = match (stdout.is_empty(), stderr.is_empty()) {
@@ -276,13 +276,13 @@ fn session_tool(words: &str) -> &'static str {
 #[cfg(test)]
 fn markdown() -> String {
     let mut out = String::from(
-        "# Launcher commands\n\n<!-- Generated from launcher/src/cli.rs by cli_tools::markdown(); a test fails when this file is out of date. Update it with: KURIZON_WRITE_DOCS=1 cargo test --manifest-path launcher/Cargo.toml the_launcher_reference -->\n\n\
-Every command of `kurizon-launcher`, and the tool `kurizon-launcher mcp` offers for it. A tool's \
+        "# Launcher commands\n\n<!-- Generated from launcher/src/cli.rs by cli_tools::markdown(); a test fails when this file is out of date. Update it with: RUSTXCRAFT_WRITE_DOCS=1 cargo test --manifest-path launcher/Cargo.toml the_launcher_reference -->\n\n\
+Every command of `rustxcraft-launcher`, and the tool `rustxcraft-launcher mcp` offers for it. A tool's \
 arguments are the command's, in snake_case. A tool runs the command with `--json` and returns what it printed. \
 The tools that change the player's things for good need `confirm: true`. \
 The tools that send something or reach other people say \"only when the player asks\". \
-The game's own tools, `game_*`, are in [kurizon-ctl-commands.md](kurizon-ctl-commands.md). \
-For unsigned developer installations only, `KURIZON_LAUNCHER_DEVELOPER_OFFLINE=1` enables account-free Play. Only the exact value `1` enables it. The installed base must have persisted developer provenance, and the selected game must advertise `--developer-single-player` through `--launch-api`; older games must be rebuilt and reinstalled. Signed releases, Nightlies and their native descendants keep the account check. This mode supplies no session, blocks normal external connections and LAN hosting, and preserves managed launch leases, instance settings and unsigned labels. It is not a sandbox for native mods. If the game says a folder isn't registered by the launcher, start it with Play from the same launcher data directory, with the intended instance and installed version (`kurizon-launcher play --instance <instance> --version <tag>`).\n\n\
+The game's own tools, `game_*`, are in [rustxcraft-ctl-commands.md](rustxcraft-ctl-commands.md). \
+For unsigned developer installations only, `RUSTXCRAFT_LAUNCHER_DEVELOPER_OFFLINE=1` enables account-free Play. Only the exact value `1` enables it. The installed base must have persisted developer provenance, and the selected game must advertise `--developer-single-player` through `--launch-api`; older games must be rebuilt and reinstalled. Signed releases, Nightlies and their native descendants keep the account check. This mode supplies no session, blocks normal external connections and LAN hosting, and preserves managed launch leases, instance settings and unsigned labels. It is not a sandbox for native mods. If the game says a folder isn't registered by the launcher, start it with Play from the same launcher data directory, with the intended instance and installed version (`rustxcraft-launcher play --instance <instance> --version <tag>`).\n\n\
 With No AI on, `mcp` and `agent-config` are hidden and refuse; every other command stays. See [agent-control.md](agent-control.md#no-ai).\n\n",
     );
     let mut rows = Vec::new();
@@ -291,13 +291,13 @@ With No AI on, `mcp` and `agent-config` are hidden and refuse; every other comma
     for (words, cmd) in rows {
         let usage = cmd
             .clone()
-            .bin_name(format!("kurizon-launcher {words}"))
+            .bin_name(format!("rustxcraft-launcher {words}"))
             .render_usage()
             .to_string();
         let usage = usage
             .trim_start_matches("Usage: ")
             .replace(" [OPTIONS]", "");
-        out += &format!("## `kurizon-launcher {words}`\n\n");
+        out += &format!("## `rustxcraft-launcher {words}`\n\n");
         if let Some(about) = cmd.get_about() {
             out += &format!("{about}.\n\n");
         }
@@ -477,13 +477,13 @@ mod tests {
         let path =
             std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../docs/launcher-commands.md");
         let want = markdown();
-        if std::env::var_os("KURIZON_WRITE_DOCS").is_some() {
+        if std::env::var_os("RUSTXCRAFT_WRITE_DOCS").is_some() {
             std::fs::write(&path, &want).unwrap();
         }
         let have = std::fs::read_to_string(&path).unwrap_or_default();
         assert!(
             up_to_date(&have, &want),
-            "docs/launcher-commands.md is out of date: KURIZON_WRITE_DOCS=1 cargo test --manifest-path launcher/Cargo.toml the_launcher_reference"
+            "docs/launcher-commands.md is out of date: RUSTXCRAFT_WRITE_DOCS=1 cargo test --manifest-path launcher/Cargo.toml the_launcher_reference"
         );
         for tool in all() {
             assert!(

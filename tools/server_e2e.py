@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Kurizon's client on a vanilla 26.3 dedicated server, end to end.
+"""RustxCraft's client on a vanilla 26.3 dedicated server, end to end.
 
-A vanilla server (the pinned server jar, offline mode, a flat world) and one Kurizon game joined to it,
-driven by kurizon-ctl. The server's console does what a server or its plugins do; the checks read what
+A vanilla server (the pinned server jar, offline mode, a flat world) and one RustxCraft game joined to it,
+driven by rustxcraft-ctl. The server's console does what a server or its plugins do; the checks read what
 the game shows and what reaches the server (its console and, for custom click actions, its debug log).
 
     python3 tools/server_e2e.py --bin-dir target/fast             # every check
@@ -26,7 +26,7 @@ Checks:
 - dialog_text: custom click events inherited by message text and inline sprites send their id and
                optional payload, with the dialog's none/close/wait_for_response screen behaviour.
 
-The game runs offscreen with fresh KURIZON_HOME, launcher and XDG folders and without audio. Screenshots and both
+The game runs offscreen with fresh RUSTXCRAFT_HOME, launcher and XDG folders and without audio. Screenshots and both
 logs go to --out.
 """
 import argparse
@@ -175,7 +175,7 @@ def check_dialog_close(server, game, out, proxy):
         'can_close_with_escape': False, 'pause': False, 'columns': 1,
         'after_action': 'wait_for_response',
         'actions': [{'label': 'Close', 'width': 20,
-                     'action': {'type': 'minecraft:custom', 'id': 'kurizon:close_dialog'}}],
+                     'action': {'type': 'minecraft:custom', 'id': 'rustxcraft:close_dialog'}}],
     }
 
     def show(data=dialog):
@@ -195,7 +195,7 @@ def check_dialog_close(server, game, out, proxy):
     # WAIT_FOR_RESPONSE must survive clear_dialog, but not container_close.
     show()
     game.raw('click', 'close')
-    server.wait_for(r'Received custom click action kurizon:close_dialog', timeout=30)
+    server.wait_for(r'Received custom click action rustxcraft:close_dialog', timeout=30)
     assert game('state')['dialog']['screen'] == 'waiting_for_response'
     server.console(f'dialog clear {PLAYER}')
     game.wait(10)
@@ -293,9 +293,9 @@ def check_dialog(server, game, out):
         'actions': [
             {'label': 'Send', 'action': {'type': 'minecraft:dynamic/run_command',
                                          'template': 'trigger answer set $(number)$(agree)'}},
-            {'label': 'Submit', 'action': {'type': 'minecraft:dynamic/custom', 'id': 'kurizon:e2e',
+            {'label': 'Submit', 'action': {'type': 'minecraft:dynamic/custom', 'id': 'rustxcraft:e2e',
                                            'additions': {'tag': 'x'}}},
-            {'label': 'Wait', 'action': {'type': 'minecraft:dynamic/custom', 'id': 'kurizon:wait'}},
+            {'label': 'Wait', 'action': {'type': 'minecraft:dynamic/custom', 'id': 'rustxcraft:wait'}},
         ],
         'after_action': 'none',
         'pause': False,  # a pausing dialog must close after an action
@@ -319,8 +319,8 @@ def check_dialog(server, game, out):
     shown['trigger'] = 41
     # A custom action: its additions and every input's tag.
     game.raw('click', 'submit')
-    server.wait_for(r'Received custom click action kurizon:e2e with payload', timeout=30)
-    line = next(l for l in server.lines if 'kurizon:e2e' in l)
+    server.wait_for(r'Received custom click action rustxcraft:e2e with payload', timeout=30)
+    line = next(l for l in server.lines if 'rustxcraft:e2e' in l)
     shown['custom'] = line.split('payload ', 1)[1]
     for part in ('agree:1b', 'number:"4"', 'tag:"x"'):
         assert part in shown['custom'], shown
@@ -332,7 +332,7 @@ def check_dialog(server, game, out):
     server.console(f'dialog show {PLAYER} {snbt(dict(dialog, after_action="wait_for_response"))}')
     game.raw('wait-for', 'screen', 'dialog', '--timeout', 30)
     game.raw('click', 'wait')
-    server.wait_for(r'Received custom click action kurizon:wait', timeout=30)
+    server.wait_for(r'Received custom click action rustxcraft:wait', timeout=30)
     shown['waiting'] = game('state')['dialog']['screen']
     game.shot(out, 'waiting')
     assert shown['waiting'] == 'waiting_for_response', shown
@@ -402,7 +402,7 @@ def check_dialog_text(server, game, out):
     """Custom component clicks (including an inherited inline sprite) reach the real server."""
     results = {}
     for after in ('none', 'close', 'wait_for_response'):
-        event = {'action': 'custom', 'id': f'kurizon:text_{after}'}
+        event = {'action': 'custom', 'id': f'rustxcraft:text_{after}'}
         if after != 'none':
             event['payload'] = {'shop': 'potions', 'amount': 3}
         dialog = {
@@ -472,10 +472,10 @@ def run(bins, out, checks):
     server = Server(['java', '-Xmx2g', f'-Dlog4j.configurationFile={work / "log4j2.xml"}', '-cp', classpath,
                      'net.minecraft.server.Main', 'nogui'], directory, 'vanilla')
     proxy = PacketProxy(port) if 'book_menu' in checks or 'dialog_close' in checks else None
-    game = Game('client', lab.binary(bins, 'kurizon-ctl'), lab.RESOURCES.resolve())
-    for key in ('XDG_DATA_HOME', 'XDG_CONFIG_HOME', 'KURIZON_LAUNCHER_HOME'):
+    game = Game('client', lab.binary(bins, 'rustxcraft-ctl'), lab.RESOURCES.resolve())
+    for key in ('XDG_DATA_HOME', 'XDG_CONFIG_HOME', 'RUSTXCRAFT_LAUNCHER_HOME'):
         game.d.env[key] = str(game.work / key.lower())
-    game.d.env['KURIZON_LAUNCHER_NO_SELF_UPDATE'] = '1'
+    game.d.env['RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE'] = '1'
     results = {}
     try:
         server.wait_for(r'Done \(')
@@ -506,14 +506,14 @@ def run(bins, out, checks):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--bin-dir', help='prebuilt kurizon-client and kurizon-ctl (default: build with the fast profile)')
+    parser.add_argument('--bin-dir', help='prebuilt rustxcraft-client and rustxcraft-ctl (default: build with the fast profile)')
     parser.add_argument('--check', action='append', choices=list(CHECKS), help='run only these checks (repeatable)')
     parser.add_argument('--out', default=str(ROOT / '.local/server-e2e'), help='screenshots and logs go here')
     args = parser.parse_args()
     if args.bin_dir:
         bins = Path(args.bin_dir).resolve()
     else:
-        subprocess.run(fast_bins.command('kurizon-client', 'kurizon-ctl'),
+        subprocess.run(fast_bins.command('rustxcraft-client', 'rustxcraft-ctl'),
                        cwd=ROOT, check=True)
         bins = ROOT / 'target/fast'
     out = Path(args.out)

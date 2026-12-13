@@ -1,0 +1,22 @@
+[package]
+name = "rustxcraft-mod-wasm-wire-loopback"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Loopback tests of the generated wire proxies and service, without wasm; one module per tests/wire_loopback/ file"
+
+[build-dependencies]
+rustxcraft-game-discovery = { path = "../../rustxcraft-game-discovery" }
+rustxcraft-mod-api-gen = { path = "../../rustxcraft-mod-api-gen" }
+
+[dev-dependencies]
+rustxcraft-core = { path = "../../rustxcraft-core" }
+rustxcraft-mod-runtime = { path = "../../rustxcraft-mod-runtime" }
+rustxcraft-world = { path = "../../rustxcraft-world" }
+mod_api = { package = "rustxcraft-mod-api", path = "../../rustxcraft-mod-api", features = ["wasm-guest", "testing"] }
+log = "0.4"
+serde_json = "1"
+
+[lints]
+workspace = true

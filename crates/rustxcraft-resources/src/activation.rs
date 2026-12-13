@@ -4,7 +4,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 /// Manifest names accepted when validating prepared engine resource folders.
-pub const RESOURCE_MANIFEST_NAMES: [&str; 2] = ["kurizon-resources.json", "horizon-resources.json"];
+pub const RESOURCE_MANIFEST_NAMES: [&str; 2] =
+    ["rustxcraft-resources.json", "horizon-resources.json"];
 
 /// Returns true if `dir` contains a recognized prepared-resource manifest.
 pub fn has_prepared_manifest(dir: &Path) -> bool {
@@ -117,7 +118,7 @@ mod tests {
         let staged = root.path().join("staged");
 
         fs::create_dir_all(&target).unwrap();
-        fs::write(target.join("kurizon-resources.json"), r#"{"schema":7}"#).unwrap();
+        fs::write(target.join("rustxcraft-resources.json"), r#"{"schema":7}"#).unwrap();
 
         // Missing staged directory must restore/preserve old target.
         assert!(activate_resources(&staged, &target).is_err());
@@ -126,7 +127,7 @@ mod tests {
         // Valid staged directory replaces old target and cleans backup.
         fs::create_dir_all(&staged).unwrap();
         fs::write(
-            staged.join("kurizon-resources.json"),
+            staged.join("rustxcraft-resources.json"),
             r#"{"schema":7,"new":true}"#,
         )
         .unwrap();
@@ -138,7 +139,7 @@ mod tests {
                 .join("resources/.26.3.rustxcraft-previous")
                 .exists()
         );
-        let body = fs::read_to_string(target.join("kurizon-resources.json")).unwrap();
+        let body = fs::read_to_string(target.join("rustxcraft-resources.json")).unwrap();
         assert!(body.contains("\"new\":true"));
     }
 
@@ -150,12 +151,12 @@ mod tests {
         let target = res_dir.join("26.3");
         let backup = res_dir.join(".26.3.rustxcraft-previous");
         fs::create_dir_all(&backup).unwrap();
-        fs::write(backup.join("kurizon-resources.json"), "good").unwrap();
+        fs::write(backup.join("rustxcraft-resources.json"), "good").unwrap();
 
         // Missing staged directory triggers recovery of backup -> target before failing.
         assert!(activate_resources(&root.path().join("missing"), &target).is_err());
         assert_eq!(
-            fs::read_to_string(target.join("kurizon-resources.json")).unwrap(),
+            fs::read_to_string(target.join("rustxcraft-resources.json")).unwrap(),
             "good"
         );
     }

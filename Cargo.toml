@@ -1,81 +1,81 @@
 [workspace]
-exclude = ["crates/kurizon-telemetry-server", "launcher", "crates/kurizon-mod-registry", "third_party/wgpu-hal", "third_party/naga", "third_party/libmimalloc-sys", "tools/fixtures/paper-trace-mod"]
+exclude = ["crates/rustxcraft-telemetry-server", "launcher", "crates/rustxcraft-mod-registry", "third_party/wgpu-hal", "third_party/naga", "third_party/libmimalloc-sys", "tools/fixtures/paper-trace-mod"]
 members = [
-    "crates/kurizon-guest-stack",
-    "crates/kurizon-mod-vocab",
-    "crates/kurizon-game-discovery",
-    "crates/kurizon-cosmetics",
-    "crates/kurizon-telemetry",
-    "crates/kurizon-hooks",
-    "crates/kurizon-mod-host",
-    "crates/kurizon-game",
-    "crates/kurizon-official",
-    "crates/kurizon-heartbeat",
-    "crates/kurizon-name-tag",
+    "crates/rustxcraft-guest-stack",
+    "crates/rustxcraft-mod-vocab",
+    "crates/rustxcraft-game-discovery",
+    "crates/rustxcraft-cosmetics",
+    "crates/rustxcraft-telemetry",
+    "crates/rustxcraft-hooks",
+    "crates/rustxcraft-mod-host",
+    "crates/rustxcraft-game",
+    "crates/rustxcraft-official",
+    "crates/rustxcraft-heartbeat",
+    "crates/rustxcraft-name-tag",
 
-    "crates/kurizon-core",
-    "crates/kurizon-platform",
-    "crates/kurizon-addresses",
-    "crates/kurizon-mod-runtime",
-    "crates/kurizon-mod-render",
+    "crates/rustxcraft-core",
+    "crates/rustxcraft-platform",
+    "crates/rustxcraft-addresses",
+    "crates/rustxcraft-mod-runtime",
+    "crates/rustxcraft-mod-render",
     "docs/modding/examples",
-    "crates/kurizon-dualsense",
-    "crates/kurizon-narrator",
-    "crates/kurizon-threads",
-    "crates/kurizon-hdr",
-    "crates/kurizon-world",
-    "crates/kurizon-client",
-    "crates/kurizon-engine-slots",
-    "crates/kurizon-mod-points",
-    "crates/kurizon-internals",
-    "crates/kurizon-client-lib",
-    "crates/kurizon-gameplay",
-    "crates/kurizon-client-gameplay",
-    "crates/kurizon-client-core",
-    "crates/kurizon-client-input",
-    "crates/kurizon-client-render",
-    "crates/kurizon-command",
-    "crates/kurizon-items",
-    "crates/kurizon-server-files",
-    "crates/kurizon-java-properties",
-    "crates/kurizon-anticheat",
-    "crates/kurizon-chat-filter",
-    # The Model Context Protocol, shared by kurizon-ctl, kurizon-server and the launcher.
-    "crates/kurizon-mcp",
-    "crates/kurizon-server",
-    "crates/kurizon-server-launch",
-    "crates/kurizon-bots",
-    "crates/kurizon-assets",
-    "crates/kurizon-protocol",
-    "crates/kurizon-theme",
-    "crates/kurizon-prepare",
-    "crates/kurizon-system",
-    "crates/kurizon-bench",
-    "crates/kurizon-perf-format",
-    "crates/kurizon-perf",
-    "crates/kurizon-perf-share",
-    "crates/kurizon-friends",
-    "crates/kurizon-relay",
-    "crates/kurizon-mod-package",
-    "crates/kurizon-mod-wasm",
-    "crates/kurizon-mod-api-gen",
-    "crates/kurizon-mod-api",
-    "crates/kurizon-mod-dimension-game",
-    "crates/kurizon-hot-paths-game",
-    "crates/kurizon-mod-api-macros",
-    "crates/kurizon-mod-source",
-    "crates/kurizon-mod-surface",
-    "crates/kurizon-mod-api-gen/dispatch-tests",
-    "crates/kurizon-mod-wasm/wire-loopback",
-    "crates/cargo-kurizon-mod",
-    "crates/kurizon-port-pack",
-    "crates/kurizon-port-pack-cli",
-    "crates/kurizon-shaders",
-    "crates/kurizon-optifine",
-    "crates/kurizon-polytone",
-    "crates/kurizon-shader-api",
-    "crates/kurizon-release-sign",
-    "crates/kurizon-mod-deps",
+    "crates/rustxcraft-dualsense",
+    "crates/rustxcraft-narrator",
+    "crates/rustxcraft-threads",
+    "crates/rustxcraft-hdr",
+    "crates/rustxcraft-world",
+    "crates/rustxcraft-client",
+    "crates/rustxcraft-engine-slots",
+    "crates/rustxcraft-mod-points",
+    "crates/rustxcraft-internals",
+    "crates/rustxcraft-client-lib",
+    "crates/rustxcraft-gameplay",
+    "crates/rustxcraft-client-gameplay",
+    "crates/rustxcraft-client-core",
+    "crates/rustxcraft-client-input",
+    "crates/rustxcraft-client-render",
+    "crates/rustxcraft-command",
+    "crates/rustxcraft-items",
+    "crates/rustxcraft-server-files",
+    "crates/rustxcraft-java-properties",
+    "crates/rustxcraft-anticheat",
+    "crates/rustxcraft-chat-filter",
+    # The Model Context Protocol, shared by rustxcraft-ctl, rustxcraft-server and the launcher.
+    "crates/rustxcraft-mcp",
+    "crates/rustxcraft-server",
+    "crates/rustxcraft-server-launch",
+    "crates/rustxcraft-bots",
+    "crates/rustxcraft-assets",
+    "crates/rustxcraft-protocol",
+    "crates/rustxcraft-theme",
+    "crates/rustxcraft-prepare",
+    "crates/rustxcraft-system",
+    "crates/rustxcraft-bench",
+    "crates/rustxcraft-perf-format",
+    "crates/rustxcraft-perf",
+    "crates/rustxcraft-perf-share",
+    "crates/rustxcraft-friends",
+    "crates/rustxcraft-relay",
+    "crates/rustxcraft-mod-package",
+    "crates/rustxcraft-mod-wasm",
+    "crates/rustxcraft-mod-api-gen",
+    "crates/rustxcraft-mod-api",
+    "crates/rustxcraft-mod-dimension-game",
+    "crates/rustxcraft-hot-paths-game",
+    "crates/rustxcraft-mod-api-macros",
+    "crates/rustxcraft-mod-source",
+    "crates/rustxcraft-mod-surface",
+    "crates/rustxcraft-mod-api-gen/dispatch-tests",
+    "crates/rustxcraft-mod-wasm/wire-loopback",
+    "crates/cargo-rustxcraft-mod",
+    "crates/rustxcraft-port-pack",
+    "crates/rustxcraft-port-pack-cli",
+    "crates/rustxcraft-shaders",
+    "crates/rustxcraft-optifine",
+    "crates/rustxcraft-polytone",
+    "crates/rustxcraft-shader-api",
+    "crates/rustxcraft-release-sign",
+    "crates/rustxcraft-mod-deps",
     "crates/rustxcraft-resources",
     "crates/rustxcraft-accounts",
     "crates/rustxcraft-cli",
@@ -105,7 +105,7 @@ large_enum_variant = "allow"
 # And gfx-rs/wgpu#10714: on Windows, Vulkan waits for the acquire fence only in
 # FIFO (VSync), where it was meant to pace frames; with VSync off it made every
 # frame wait for the GPU to finish the one before (#4604).
-# Kurizon's own change: on NVIDIA with a Wayland surface it waits for swapchain
+# RustxCraft's own change: on NVIDIA with a Wayland surface it waits for swapchain
 # images on the CPU (swapchain/native.rs, `acquire_on_cpu`): a frame that waited for
 # one on the GPU while the compositor held it (screen capture running, KDE Wayland)
 # hung the GPU until the kernel's Xid 109 timeout lost the device. Not in Immediate,
@@ -141,13 +141,13 @@ opt-level = 3
 opt-level = 3
 
 # Packaging validates each real module repeatedly. Optimize the validator, not
-# the fixture or guest code (which use their separate kurizon-wasm profile).
-[profile.dev.package.kurizon-mod-package]
+# the fixture or guest code (which use their separate rustxcraft-wasm profile).
+[profile.dev.package.rustxcraft-mod-package]
 opt-level = 3
 [profile.dev.package.wasmparser]
 opt-level = 3
 
-[profile.dev.package.kurizon-mod-api-gen]
+[profile.dev.package.rustxcraft-mod-api-gen]
 opt-level = 3
 [profile.dev.package.syn]
 opt-level = 3
@@ -156,7 +156,7 @@ opt-level = 3
 opt-level = 3
 [profile.dev.package.proc-macro2]
 opt-level = 3
-[profile.release.package.kurizon-mod-api-gen]
+[profile.release.package.rustxcraft-mod-api-gen]
 opt-level = 3
 [profile.release.package.syn]
 opt-level = 3

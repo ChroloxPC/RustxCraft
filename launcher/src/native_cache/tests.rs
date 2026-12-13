@@ -8,7 +8,7 @@ impl Temp {
         // Tests run on parallel threads of one process, where two can read the same clock value.
         static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let path = std::env::temp_dir().join(format!(
-            "kurizon-native-cache-{}-{}-{}",
+            "rustxcraft-native-cache-{}-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             SystemTime::now()
@@ -56,8 +56,8 @@ fn clears_only_disposable_outputs_and_keeps_installed_games_and_player_data() {
         "saves/W/level.dat",
         "instances/A/options.txt",
         "mods/player-mod.hnmod",
-        "versions/native-game/kurizon-client",
-        "native/server-builds/engine/kurizon-engine",
+        "versions/native-game/rustxcraft-client",
+        "native/server-builds/engine/rustxcraft-engine",
         "native/stage/Cargo.toml",
         "native/cache/mod-output",
         "cargo/registry/crate",

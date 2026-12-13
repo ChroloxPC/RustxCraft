@@ -125,7 +125,7 @@ fn hard_linked_outputs_across_entries_count_once() {
 
 #[test]
 fn referenced_jar_and_uninstrumented_unused_jar_are_kept() {
-    use kurizon_platform::mod_package::{manifest::JarRef, Package};
+    use rustxcraft_platform::mod_package::{manifest::JarRef, Package};
     use sha2::{Digest, Sha512};
     use std::io::Write;
     let home = Home::new();
@@ -147,7 +147,7 @@ fn referenced_jar_and_uninstrumented_unused_jar_are_kept() {
     .unwrap();
     let referenced = jar.cache_path(&home.0.join("jars"));
     fs::write(&referenced, bytes).unwrap();
-    let manifest = home.seed("kurizon-mods/example/kurizon-mod.toml");
+    let manifest = home.seed("rustxcraft-mods/example/rustxcraft-mod.toml");
     fs::write(&manifest, format!("id='example'\nname='Example'\nversion='1.0.0'\napi='0.2'\ncapabilities=['registries']\n[[jar]]\nid='original'\nversion='1.0.0'\nsha512='{}'\n", jar.sha512())).unwrap();
     Package::read(manifest.parent().unwrap()).unwrap();
     let unused = home.seed("jars/unused.jar");
@@ -179,24 +179,24 @@ fn capable_units_delete_only_after_the_last_game_lease_and_mixed_builds_stay_res
         std::os::unix::fs::symlink(&real, &alias).unwrap();
         let mut actor = Command::new(std::env::current_exe().unwrap());
         actor.args(["--include-ignored", "--exact", "storage::inventory::regressions::capable_units_delete_only_after_the_last_game_lease_and_mixed_builds_stay_residual"])
-            .env("CLASSIFICATION_ROOT", &alias).env("KURIZON_LAUNCHER_HOME", alias.join("data"))
-            .env("KURIZON_HOME", alias.join("data/cache"))
+            .env("CLASSIFICATION_ROOT", &alias).env("RUSTXCRAFT_LAUNCHER_HOME", alias.join("data"))
+            .env("RUSTXCRAFT_HOME", alias.join("data/cache"))
             .env("XDG_DATA_HOME", alias.join("xdg-data")).env("XDG_CONFIG_HOME", alias.join("xdg-config"))
-            .env("KURIZON_LAUNCHER_TRASH", alias.join("trash")).env("KURIZON_LAUNCHER_CLIPBOARD", alias.join("clipboard"))
-            .env("KURIZON_LAUNCHER_DESKTOP", alias.join("desktop"))
-            .env("KURIZON_LAUNCHER_NO_SELF_UPDATE", "1").env("KURIZON_NO_AUDIO", "1");
+            .env("RUSTXCRAFT_LAUNCHER_TRASH", alias.join("trash")).env("RUSTXCRAFT_LAUNCHER_CLIPBOARD", alias.join("clipboard"))
+            .env("RUSTXCRAFT_LAUNCHER_DESKTOP", alias.join("desktop"))
+            .env("RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE", "1").env("RUSTXCRAFT_NO_AUDIO", "1");
         assert!(actor.status().unwrap().success());
         return;
     };
     let root = PathBuf::from(root);
     if std::env::var_os("CLASSIFICATION_GAME").is_some() {
-        kurizon_platform::mod_package::holder::enter();
+        rustxcraft_platform::mod_package::holder::enter();
         let mut command = Command::new(std::env::current_exe().unwrap());
         command.args(std::env::args_os().skip(1));
         let selection =
-            kurizon_platform::mod_package::selection::LaunchArguments::for_command(&command)
+            rustxcraft_platform::mod_package::selection::LaunchArguments::for_command(&command)
                 .unwrap();
-        let _capture = kurizon_platform::mod_package::holder::acquire(&selection);
+        let _capture = rustxcraft_platform::mod_package::holder::acquire(&selection);
         fs::write(root.join("ready"), b"").unwrap();
         let end = std::time::Instant::now() + std::time::Duration::from_secs(15);
         while !root.join("stop").exists() {
@@ -305,14 +305,14 @@ fn capable_units_delete_only_after_the_last_game_lease_and_mixed_builds_stay_res
 #[test]
 fn storage_protects_a_held_selection_and_a_native_build_pinned_after_inventory() {
     use std::process::Command;
-    if std::env::var_os("KURIZON_TEST_STORAGE_PIN").is_none() {
+    if std::env::var_os("RUSTXCRAFT_TEST_STORAGE_PIN").is_none() {
         let root = tempfile::tempdir().unwrap();
         assert!(Command::new(std::env::current_exe().unwrap())
             .args(["--include-ignored", "--exact", "storage::inventory::regressions::storage_protects_a_held_selection_and_a_native_build_pinned_after_inventory"])
-            .env("KURIZON_TEST_STORAGE_PIN", "1")
-            .env("KURIZON_LAUNCHER_HOME", root.path().join("launcher"))
-            .env("KURIZON_HOME", root.path().join("game"))
-            .env("KURIZON_LAUNCHER_LOCATION_FILE", root.path().join("location.json"))
+            .env("RUSTXCRAFT_TEST_STORAGE_PIN", "1")
+            .env("RUSTXCRAFT_LAUNCHER_HOME", root.path().join("launcher"))
+            .env("RUSTXCRAFT_HOME", root.path().join("game"))
+            .env("RUSTXCRAFT_LAUNCHER_LOCATION_FILE", root.path().join("location.json"))
             .status().unwrap().success());
         return;
     }
@@ -326,7 +326,7 @@ fn storage_protects_a_held_selection_and_a_native_build_pinned_after_inventory()
     let native_dir = backend::version_dir(native);
     fs::write(
         native_dir.join(backend::CLIENT),
-        kurizon_platform::mod_package::holder::CAPABILITY,
+        rustxcraft_platform::mod_package::holder::CAPABILITY,
     )
     .unwrap();
     crate::run_leases::publish(&native_dir).unwrap();
@@ -347,7 +347,7 @@ fn storage_protects_a_held_selection_and_a_native_build_pinned_after_inventory()
     assert!(matches!(listed().clear(), Err(Error::InstanceVersion(_))));
     assert!(backend::remove_version(native)
         .unwrap_err()
-        .contains("Kurizon"));
+        .contains("RustxCraft"));
     assert!(native_dir.join(backend::COMPLETE).is_file());
 
     settings.instance_versions_migrated = true;
@@ -364,7 +364,7 @@ fn storage_protects_a_held_selection_and_a_native_build_pinned_after_inventory()
         .into_iter()
         .find(|row| row.category == Category::SpareGameBuilds)
         .unwrap();
-    assert!(row.kept.iter().any(|kept| kept.reason.contains("Kurizon")));
+    assert!(row.kept.iter().any(|kept| kept.reason.contains("RustxCraft")));
     assert!(native_dir.join(backend::COMPLETE).is_file());
 
     instances::use_version_for(instances::DEFAULT, latest).unwrap();

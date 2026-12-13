@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate crates/kurizon-client/src/lan/command_order.rs: the order of the
+"""Generate crates/rustxcraft-client/src/lan/command_order.rs: the order of the
 children of every node of vanilla's command tree (Commands constructed with
 CommandSelection.ALL), which the tree sent to players keeps. Brigadier keeps
 children in registration order; the data generator's commands report, which
@@ -20,7 +20,7 @@ except ImportError:
     import lab
     import test_rust_parity as base
 
-OUT = lab.ROOT / 'crates/kurizon-client/src/lan/command_order.rs'
+OUT = lab.ROOT / 'crates/rustxcraft-client/src/lan/command_order.rs'
 
 
 def main():
@@ -31,12 +31,12 @@ def main():
     build = lab.LOCAL / 'lan-command-order'
     classes = build / 'classes'
     classes.mkdir(parents=True, exist_ok=True)
-    oracle = lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaCommandParseOracle.java'
+    oracle = lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaCommandParseOracle.java'
     path = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-cp', path,
                     '-d', str(classes), str(oracle)], check=True)
     subprocess.run(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + path,
-                    'dev.kurizonlab.parity.VanillaCommandParseOracle', 'tree', str(build), 'ALL'],
+                    'dev.rustxcraftlab.parity.VanillaCommandParseOracle', 'tree', str(build), 'ALL'],
                    check=True, cwd=build, stdout=subprocess.DEVNULL)
     tree = json.loads((build / 'tree.json').read_text())
     rows = []

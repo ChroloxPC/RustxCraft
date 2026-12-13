@@ -114,18 +114,15 @@ impl AccountSecrets {
     }
 }
 
-/// Reads the configured Azure Application (client) ID from `RUSTXCRAFT_MSA_CLIENT_ID`
-/// (falling back to `KURIZON_MSA_CLIENT_ID` if set).
+/// Reads the configured Azure Application (client) ID from `RUSTXCRAFT_MSA_CLIENT_ID`.
 pub fn configured_client_id() -> Option<String> {
-    for var in ["RUSTXCRAFT_MSA_CLIENT_ID", "KURIZON_MSA_CLIENT_ID"] {
-        if let Ok(val) = std::env::var(var) {
-            let trimmed = val.trim();
-            if !trimmed.is_empty() {
-                return Some(trimmed.to_owned());
-            }
-        }
+    let val = std::env::var("RUSTXCRAFT_MSA_CLIENT_ID").ok()?;
+    let trimmed = val.trim();
+    if trimmed.is_empty() {
+        None
+    } else {
+        Some(trimmed.to_owned())
     }
-    None
 }
 
 fn http_agent() -> ureq::Agent {

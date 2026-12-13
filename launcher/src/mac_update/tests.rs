@@ -9,7 +9,7 @@ impl Scratch {
         let mut nonce = [0; 16];
         getrandom::fill(&mut nonce).unwrap();
         let root = std::env::temp_dir().join(format!(
-            "kurizon-mac-update-{}-{:x?}",
+            "rustxcraft-mac-update-{}-{:x?}",
             std::process::id(),
             nonce
         ));
@@ -17,10 +17,10 @@ impl Scratch {
         Self(root)
     }
     fn app(&self) -> PathBuf {
-        self.0.join("Kurizon.app")
+        self.0.join("RustxCraft.app")
     }
     fn retired(&self, generation: u32) -> PathBuf {
-        self.0.join(format!(".Kurizon.app.old-1-{generation:032x}"))
+        self.0.join(format!(".RustxCraft.app.old-1-{generation:032x}"))
     }
 }
 impl Drop for Scratch {
@@ -43,7 +43,7 @@ fn retired(work: &Scratch) -> Vec<PathBuf> {
     let mut paths: Vec<_> = fs::read_dir(&work.0)
         .unwrap()
         .map(|e| e.unwrap().path())
-        .filter(|p| is_retired(p.file_name().unwrap().to_str().unwrap(), "Kurizon.app"))
+        .filter(|p| is_retired(p.file_name().unwrap().to_str().unwrap(), "RustxCraft.app"))
         .collect();
     paths.sort();
     paths
@@ -88,8 +88,8 @@ fn cleanup_names_are_exactly_our_app_positive_pid_and_lowercase_nonce() {
     let hex = "0123456789abcdef0123456789abcdef";
     for pid in ["1", "4294967295"] {
         assert!(is_retired(
-            &format!(".Kurizon.app.old-{pid}-{hex}"),
-            "Kurizon.app"
+            &format!(".RustxCraft.app.old-{pid}-{hex}"),
+            "RustxCraft.app"
         ));
     }
     for suffix in [
@@ -106,17 +106,17 @@ fn cleanup_names_are_exactly_our_app_positive_pid_and_lowercase_nonce() {
         "123".into(),
     ] {
         assert!(
-            !is_retired(&format!(".Kurizon.app.old-{suffix}"), "Kurizon.app"),
+            !is_retired(&format!(".RustxCraft.app.old-{suffix}"), "RustxCraft.app"),
             "{suffix}"
         );
     }
     assert!(!is_retired(
         &format!(".Other.app.old-1-{hex}"),
-        "Kurizon.app"
+        "RustxCraft.app"
     ));
     assert!(!is_retired(
-        &format!(".Kurizon.app.update-1-{hex}"),
-        "Kurizon.app"
+        &format!(".RustxCraft.app.update-1-{hex}"),
+        "RustxCraft.app"
     ));
 }
 
@@ -148,8 +148,8 @@ fn cleanup_preserves_unknown_names_incomplete_bundles_and_every_symlink_componen
     let directory = work.retired(7);
     fs::create_dir_all(directory.join("Contents/MacOS").join(BINARY)).unwrap();
     for name in [
-        ".Kurizon.app.old-123",
-        ".Kurizon.app.old-1-not-a-nonce",
+        ".RustxCraft.app.old-123",
+        ".RustxCraft.app.old-1-not-a-nonce",
         ".Other.app.old-1-00000000000000000000000000000000",
     ] {
         bundle(&work.0.join(name), "keep");
@@ -232,7 +232,7 @@ fn failed_signature_before_or_after_swap_keeps_the_original_and_cleans_only_its_
         let new = work.0.join("release.app");
         bundle(&app, "original");
         bundle(&new, "replacement");
-        let unrelated = work.0.join(".Kurizon.app.update-someone-elses-work");
+        let unrelated = work.0.join(".RustxCraft.app.update-someone-elses-work");
         bundle(&unrelated, "preserve");
         let previous = work.retired(1);
         bundle(&previous, "previous generation still in use");
@@ -278,8 +278,8 @@ fn a_concurrent_cleanup_during_final_signature_cannot_destroy_the_rollback() {
             .join(".Other.app.old-1-00000000000000000000000000000000");
         let quarantine = work
             .0
-            .join(".Kurizon.app.rollback-1-00000000000000000000000000000000");
-        let other_staging = work.0.join(".Kurizon.app.update-another-transaction");
+            .join(".RustxCraft.app.rollback-1-00000000000000000000000000000000");
+        let other_staging = work.0.join(".RustxCraft.app.update-another-transaction");
         for path in [&foreign, &quarantine, &other_staging] {
             bundle(path, "unrelated");
         }
@@ -342,7 +342,7 @@ fn a_concurrent_cleanup_during_final_signature_cannot_destroy_the_rollback() {
         );
         assert!(!is_retired(
             quarantine.file_name().unwrap().to_str().unwrap(),
-            "Kurizon.app"
+            "RustxCraft.app"
         ));
         assert_eq!(version(&new), "v3");
         for path in [&foreign, &quarantine, &other_staging] {

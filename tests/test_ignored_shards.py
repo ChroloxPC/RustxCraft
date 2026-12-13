@@ -10,8 +10,8 @@ from tools.ci import ignored_shards
 class ShardMatrix(unittest.TestCase):
     def test_a_split_package_becomes_one_entry_per_leg(self):
         self.assertEqual(
-            ignored_shards.expand(["kurizon-client", "kurizon-world"]),
-            ["kurizon-client#1of2", "kurizon-client#2of2", "kurizon-world"],
+            ignored_shards.expand(["rustxcraft-client", "rustxcraft-world"]),
+            ["rustxcraft-client#1of2", "rustxcraft-client#2of2", "rustxcraft-world"],
         )
 
     def test_every_shard_is_covered_by_the_full_matrix(self):
@@ -22,7 +22,7 @@ class ShardMatrix(unittest.TestCase):
             self.assertEqual(len(owned), legs)
 
     def test_a_package_without_legs_keeps_its_plain_name(self):
-        self.assertEqual(ignored_shards.expand(["kurizon-items"]), ["kurizon-items"])
+        self.assertEqual(ignored_shards.expand(["rustxcraft-items"]), ["rustxcraft-items"])
 
 
 class BuildDependencySelection(unittest.TestCase):

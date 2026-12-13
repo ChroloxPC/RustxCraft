@@ -6,10 +6,10 @@ use crate::glass_ui::{self as ui, white};
 use glass_instance::{
     choice, choice_text, letter_tile, list_box, list_choice, loaders, section, tick, tile_image,
 };
-use kurizon_launcher::instances::{self, Instance, Plays, Unkept};
-use kurizon_launcher::loaders::Loader;
-use kurizon_launcher::minecraft_versions::Kind as VersionKind;
-use kurizon_theme::glass::{fill, ink, radius};
+use rustxcraft_launcher::instances::{self, Instance, Plays, Unkept};
+use rustxcraft_launcher::loaders::Loader;
+use rustxcraft_launcher::minecraft_versions::Kind as VersionKind;
+use rustxcraft_theme::glass::{fill, ink, radius};
 use new_instance::{NewKind, VersionList};
 use servers_page::Field;
 
@@ -41,7 +41,7 @@ impl Launcher {
                     .px(px(12.))
                     .rounded(px(radius::CONTROL))
                     .cursor_pointer()
-                    .font_family(kurizon_theme::glass::FONT)
+                    .font_family(rustxcraft_theme::glass::FONT)
                     .text_size(px(13.))
                     .when(on, |d| {
                         d.bg(white(fill::BUTTON_HOVER))
@@ -209,13 +209,13 @@ impl Launcher {
         )
     }
 
-    /// What the dialog has `editing` play: Kurizon, or a Java game with its loader. The loader
+    /// What the dialog has `editing` play: RustxCraft, or a Java game with its loader. The loader
     /// keeps its version while its kind and Minecraft stay; a new one's (empty here) is the
     /// newest stable, asked of its service on Save.
     pub(super) fn draft_plays(&self, editing: &Instance) -> Option<Plays> {
         let d = self.instances.dialog.as_ref()?;
-        if d.java.kind == NewKind::Kurizon {
-            return Some(Plays::Kurizon);
+        if d.java.kind == NewKind::RustxCraft {
+            return Some(Plays::RustxCraft);
         }
         let minecraft = self.draft_minecraft()?;
         let loader = (d.java.kind == NewKind::Modded).then(|| {
@@ -240,8 +240,8 @@ impl Launcher {
         if to == Plays::of(editing) {
             return None;
         }
-        let kurizon = backend::game_version(&self.draft_kurizon().unwrap_or_default());
-        let lines: Vec<String> = instances::unkept(editing, &to, &kurizon)
+        let rustxcraft = backend::game_version(&self.draft_rustxcraft().unwrap_or_default());
+        let lines: Vec<String> = instances::unkept(editing, &to, &rustxcraft)
             .into_iter()
             .map(|u| match u {
                 Unkept::Mods { made_for, .. } => trf(
@@ -261,7 +261,7 @@ impl Launcher {
         if lines.is_empty() {
             return None;
         }
-        let warn = ui::color(kurizon_theme::glass::WARN);
+        let warn = ui::color(rustxcraft_theme::glass::WARN);
         Some(
             div()
                 .flex()

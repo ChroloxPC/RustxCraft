@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Vanilla's server management protocol (JSON-RPC over a WebSocket), Kurizon's against vanilla's.
+"""Vanilla's server management protocol (JSON-RPC over a WebSocket), RustxCraft's against vanilla's.
 
-The pinned vanilla server (`net.minecraft.server.Main nogui`) and Kurizon's (`kurizon-server run`, which
+The pinned vanilla server (`net.minecraft.server.Main nogui`) and RustxCraft's (`rustxcraft-server run`, which
 serves the protocol beside the game it supervises) start in folders with the same lists (ops.json,
 whitelist.json, banned-players.json, banned-ips.json) and the same `management-server-*` settings (a fixed
 secret, one allowed origin, and TLS, vanilla's default, with a PKCS12 keystore `keytool` makes). Each is then
@@ -33,9 +33,9 @@ sent the same things over TLS, and every answer is compared exactly:
   it took is recorded);
 - the TLS version each server agrees on.
 
-A parse error's `data` is Gson's message in vanilla and serde's in Kurizon: left out. The notifications the
+A parse error's `data` is Gson's message in vanilla and serde's in RustxCraft: left out. The notifications the
 servers send meanwhile (`server/stopping`...) are set aside, and their names are kept in each side's report
-(`notifications`); Kurizon sends `server/started` and `server/stopping` so far, not yet the rest.
+(`notifications`); RustxCraft sends `server/started` and `server/stopping` so far, not yet the rest.
 """
 import base64
 import json
@@ -329,7 +329,7 @@ MESSAGES = [
     '{"jsonrpc":"2.0","id":117,"method":"minecraft:serversettings/pause_when_empty_seconds/set","params":[30]}',
     '{"jsonrpc":"2.0","id":118,"method":"minecraft:serversettings/pause_when_empty_seconds"}',
 ]
-# The notifications Kurizon sends so far, which both servers must send for the same messages the same number of
+# The notifications RustxCraft sends so far, which both servers must send for the same messages the same number of
 # times (the others, `server/saving`... depend on timing, or aren't sent yet).
 COMPARED_NOTIFICATIONS = {
     f'minecraft:notification/{name}' for name in (
@@ -544,14 +544,14 @@ def main():
     build = lab.LOCAL / NAME
     shutil.rmtree(build, ignore_errors=True)
     build.mkdir(parents=True)
-    oh.run_logged(fast_bins.command('kurizon-client', 'kurizon-server'), build, 'compile-rust')
+    oh.run_logged(fast_bins.command('rustxcraft-client', 'rustxcraft-server'), build, 'compile-rust')
     target = lab.cargo_target() / 'fast'
     work = Path(tempfile.mkdtemp(prefix='hz-management-'))
-    os.environ['KURIZON_API_DISCOVERY'] = NO_SERVICES
+    os.environ['RUSTXCRAFT_API_DISCOVERY'] = NO_SERVICES
     try:
         keystore, context = make_keystore(work)
         sides = {}
-        for side in ('vanilla', 'kurizon'):
+        for side in ('vanilla', 'rustxcraft'):
             folder = work / side
             folder.mkdir()
             write_lists(folder)
@@ -572,10 +572,10 @@ def main():
                 (folder / 'server.toml').write_text(
                     f'[server]\nport = {port}\nonline_mode = false\nview_distance = 3\nsimulation_distance = 3\n\n'
                     f'[properties]\n{toml}\n'
-                    f'[engine]\npath = {json.dumps(str(target / f"kurizon-client{EXE}"))}\n'
+                    f'[engine]\npath = {json.dumps(str(target / f"rustxcraft-client{EXE}"))}\n'
                     f'resources = {json.dumps(str(lab.RESOURCES.resolve()))}\nrestart_on_crash = false\n\n'
                     '[backups]\nevery = "0"\n\n[panel]\nbind = ""\n')
-                command = [target / f'kurizon-server{EXE}', '--dir', folder, 'run']
+                command = [target / f'rustxcraft-server{EXE}', '--dir', folder, 'run']
             server = Server(command, folder, build / f'{side}.log')
             try:
                 server.wait_for(DONE, 600)
@@ -637,7 +637,7 @@ def main():
                 sides[side]['saved_status_replies'] = next(
                     (line.partition('=')[2] for line in properties.splitlines()
                      if line.startswith('enable-status=')), None)
-                if side == 'kurizon':
+                if side == 'rustxcraft':
                     world = (folder / 'server.toml').read_text().partition('[world]')[2].split('\n[', 1)[0]
                     sides[side]['saved_config_difficulty'] = 'difficulty = "peaceful"' in world
                     sides[side]['saved_config_game_mode'] = 'game_mode = "spectator"' in world
@@ -784,152 +784,152 @@ def main():
                     ws.sock.close()
             finally:
                 restarted.stop()
-        vanilla, kurizon = sides['vanilla'], sides['kurizon']
+        vanilla, rustxcraft = sides['vanilla'], sides['rustxcraft']
         failures = []
         for key in ('no secret', 'wrong secret', 'origin not allowed', 'subprotocol', 'tls', 'stop'):
-            if vanilla[key] != kurizon[key]:
-                failures.append(f'{key}: vanilla {vanilla[key]!r}, Kurizon {kurizon[key]!r}')
-        for message, v, h in zip(MESSAGES, vanilla['answers'], kurizon['answers']):
+            if vanilla[key] != rustxcraft[key]:
+                failures.append(f'{key}: vanilla {vanilla[key]!r}, RustxCraft {rustxcraft[key]!r}')
+        for message, v, h in zip(MESSAGES, vanilla['answers'], rustxcraft['answers']):
             if v != h:
-                failures.append(f'{message}\n  vanilla {json.dumps(v)[:400]}\n  Kurizon {json.dumps(h)[:400]}')
+                failures.append(f'{message}\n  vanilla {json.dumps(v)[:400]}\n  RustxCraft {json.dumps(h)[:400]}')
         told = {side: sorted(n for n in sides[side]['notifications'] if n in COMPARED_NOTIFICATIONS)
-                for side in ('vanilla', 'kurizon')}
-        if told['vanilla'] != told['kurizon']:
-            failures.append(f"notifications: vanilla {told['vanilla']}\n  Kurizon {told['kurizon']}")
-        if vanilla['saved_difficulty'] != kurizon['saved_difficulty'] or vanilla['saved_difficulty'] != 'peaceful':
-            failures.append(f"saved difficulty: vanilla {vanilla['saved_difficulty']!r}, Kurizon {kurizon['saved_difficulty']!r}")
-        if not kurizon['saved_config_difficulty']:
-            failures.append('Kurizon did not save peaceful difficulty in server.toml')
-        if vanilla['saved_game_mode'] != kurizon['saved_game_mode'] or vanilla['saved_game_mode'] != 'spectator':
-            failures.append(f"saved game mode: vanilla {vanilla['saved_game_mode']!r}, Kurizon {kurizon['saved_game_mode']!r}")
-        if not kurizon['saved_config_game_mode']:
-            failures.append('Kurizon did not save spectator game mode in server.toml')
-        if vanilla['saved_force_game_mode'] != kurizon['saved_force_game_mode'] or vanilla['saved_force_game_mode'] != 'true':
-            failures.append(f"saved forced game mode: vanilla {vanilla['saved_force_game_mode']!r}, Kurizon {kurizon['saved_force_game_mode']!r}")
-        if not kurizon['saved_config_force_game_mode']:
-            failures.append('Kurizon did not save forced game mode in server.toml')
-        if vanilla['saved_use_allowlist'] != kurizon['saved_use_allowlist'] or vanilla['saved_use_allowlist'] != 'true':
-            failures.append(f"saved allowlist use: vanilla {vanilla['saved_use_allowlist']!r}, Kurizon {kurizon['saved_use_allowlist']!r}")
-        if vanilla['saved_enforce_allowlist'] != kurizon['saved_enforce_allowlist'] or vanilla['saved_enforce_allowlist'] != 'true':
-            failures.append(f"saved allowlist enforcement: vanilla {vanilla['saved_enforce_allowlist']!r}, Kurizon {kurizon['saved_enforce_allowlist']!r}")
-        if not kurizon['saved_config_use_allowlist']:
-            failures.append('Kurizon did not save allowlist use in server.toml')
-        if not kurizon['saved_config_enforce_allowlist']:
-            failures.append('Kurizon did not save allowlist enforcement in server.toml')
-        if vanilla['saved_pause_when_empty_seconds'] != kurizon['saved_pause_when_empty_seconds'] or \
+                for side in ('vanilla', 'rustxcraft')}
+        if told['vanilla'] != told['rustxcraft']:
+            failures.append(f"notifications: vanilla {told['vanilla']}\n  RustxCraft {told['rustxcraft']}")
+        if vanilla['saved_difficulty'] != rustxcraft['saved_difficulty'] or vanilla['saved_difficulty'] != 'peaceful':
+            failures.append(f"saved difficulty: vanilla {vanilla['saved_difficulty']!r}, RustxCraft {rustxcraft['saved_difficulty']!r}")
+        if not rustxcraft['saved_config_difficulty']:
+            failures.append('RustxCraft did not save peaceful difficulty in server.toml')
+        if vanilla['saved_game_mode'] != rustxcraft['saved_game_mode'] or vanilla['saved_game_mode'] != 'spectator':
+            failures.append(f"saved game mode: vanilla {vanilla['saved_game_mode']!r}, RustxCraft {rustxcraft['saved_game_mode']!r}")
+        if not rustxcraft['saved_config_game_mode']:
+            failures.append('RustxCraft did not save spectator game mode in server.toml')
+        if vanilla['saved_force_game_mode'] != rustxcraft['saved_force_game_mode'] or vanilla['saved_force_game_mode'] != 'true':
+            failures.append(f"saved forced game mode: vanilla {vanilla['saved_force_game_mode']!r}, RustxCraft {rustxcraft['saved_force_game_mode']!r}")
+        if not rustxcraft['saved_config_force_game_mode']:
+            failures.append('RustxCraft did not save forced game mode in server.toml')
+        if vanilla['saved_use_allowlist'] != rustxcraft['saved_use_allowlist'] or vanilla['saved_use_allowlist'] != 'true':
+            failures.append(f"saved allowlist use: vanilla {vanilla['saved_use_allowlist']!r}, RustxCraft {rustxcraft['saved_use_allowlist']!r}")
+        if vanilla['saved_enforce_allowlist'] != rustxcraft['saved_enforce_allowlist'] or vanilla['saved_enforce_allowlist'] != 'true':
+            failures.append(f"saved allowlist enforcement: vanilla {vanilla['saved_enforce_allowlist']!r}, RustxCraft {rustxcraft['saved_enforce_allowlist']!r}")
+        if not rustxcraft['saved_config_use_allowlist']:
+            failures.append('RustxCraft did not save allowlist use in server.toml')
+        if not rustxcraft['saved_config_enforce_allowlist']:
+            failures.append('RustxCraft did not save allowlist enforcement in server.toml')
+        if vanilla['saved_pause_when_empty_seconds'] != rustxcraft['saved_pause_when_empty_seconds'] or \
                 vanilla['saved_pause_when_empty_seconds'] != '30':
-            failures.append(f"saved pause-when-empty seconds: vanilla {vanilla['saved_pause_when_empty_seconds']!r}, Kurizon {kurizon['saved_pause_when_empty_seconds']!r}")
-        if not kurizon['saved_config_pause_when_empty_seconds']:
-            failures.append('Kurizon did not save pause-when-empty seconds in server.toml')
-        if vanilla['restarted_force_game_mode'] != kurizon['restarted_force_game_mode'] or \
+            failures.append(f"saved pause-when-empty seconds: vanilla {vanilla['saved_pause_when_empty_seconds']!r}, RustxCraft {rustxcraft['saved_pause_when_empty_seconds']!r}")
+        if not rustxcraft['saved_config_pause_when_empty_seconds']:
+            failures.append('RustxCraft did not save pause-when-empty seconds in server.toml')
+        if vanilla['restarted_force_game_mode'] != rustxcraft['restarted_force_game_mode'] or \
                 vanilla['restarted_force_game_mode'] != {'jsonrpc': '2.0', 'id': 64, 'result': True}:
-            failures.append(f"restarted forced game mode: vanilla {vanilla['restarted_force_game_mode']!r}, Kurizon {kurizon['restarted_force_game_mode']!r}")
-        if vanilla['restarted_autosave'] != kurizon['restarted_autosave'] or \
+            failures.append(f"restarted forced game mode: vanilla {vanilla['restarted_force_game_mode']!r}, RustxCraft {rustxcraft['restarted_force_game_mode']!r}")
+        if vanilla['restarted_autosave'] != rustxcraft['restarted_autosave'] or \
                 vanilla['restarted_autosave'] != {'jsonrpc': '2.0', 'id': 74, 'result': True}:
-            failures.append(f"restarted autosave: vanilla {vanilla['restarted_autosave']!r}, Kurizon {kurizon['restarted_autosave']!r}")
-        if vanilla['restarted_pause_when_empty_seconds'] != kurizon['restarted_pause_when_empty_seconds'] or \
+            failures.append(f"restarted autosave: vanilla {vanilla['restarted_autosave']!r}, RustxCraft {rustxcraft['restarted_autosave']!r}")
+        if vanilla['restarted_pause_when_empty_seconds'] != rustxcraft['restarted_pause_when_empty_seconds'] or \
                 vanilla['restarted_pause_when_empty_seconds'] != {'jsonrpc': '2.0', 'id': 119, 'result': 30}:
-            failures.append(f"restarted pause-when-empty seconds: vanilla {vanilla['restarted_pause_when_empty_seconds']!r}, Kurizon {kurizon['restarted_pause_when_empty_seconds']!r}")
-        if vanilla['restarted_use_allowlist'] != kurizon['restarted_use_allowlist'] or \
+            failures.append(f"restarted pause-when-empty seconds: vanilla {vanilla['restarted_pause_when_empty_seconds']!r}, RustxCraft {rustxcraft['restarted_pause_when_empty_seconds']!r}")
+        if vanilla['restarted_use_allowlist'] != rustxcraft['restarted_use_allowlist'] or \
                 vanilla['restarted_use_allowlist'] != {'jsonrpc': '2.0', 'id': 93, 'result': True}:
-            failures.append(f"restarted allowlist use: vanilla {vanilla['restarted_use_allowlist']!r}, Kurizon {kurizon['restarted_use_allowlist']!r}")
-        if vanilla['restarted_enforce_allowlist'] != kurizon['restarted_enforce_allowlist'] or \
+            failures.append(f"restarted allowlist use: vanilla {vanilla['restarted_use_allowlist']!r}, RustxCraft {rustxcraft['restarted_use_allowlist']!r}")
+        if vanilla['restarted_enforce_allowlist'] != rustxcraft['restarted_enforce_allowlist'] or \
                 vanilla['restarted_enforce_allowlist'] != {'jsonrpc': '2.0', 'id': 94, 'result': True}:
-            failures.append(f"restarted allowlist enforcement: vanilla {vanilla['restarted_enforce_allowlist']!r}, Kurizon {kurizon['restarted_enforce_allowlist']!r}")
-        if vanilla['saved_max_players'] != kurizon['saved_max_players'] or vanilla['saved_max_players'] != '30':
-            failures.append(f"saved max players: vanilla {vanilla['saved_max_players']!r}, Kurizon {kurizon['saved_max_players']!r}")
-        if not kurizon['saved_config_max_players']:
-            failures.append('Kurizon did not save max players in server.toml')
-        if vanilla['restarted_max_players'] != kurizon['restarted_max_players'] or \
+            failures.append(f"restarted allowlist enforcement: vanilla {vanilla['restarted_enforce_allowlist']!r}, RustxCraft {rustxcraft['restarted_enforce_allowlist']!r}")
+        if vanilla['saved_max_players'] != rustxcraft['saved_max_players'] or vanilla['saved_max_players'] != '30':
+            failures.append(f"saved max players: vanilla {vanilla['saved_max_players']!r}, RustxCraft {rustxcraft['saved_max_players']!r}")
+        if not rustxcraft['saved_config_max_players']:
+            failures.append('RustxCraft did not save max players in server.toml')
+        if vanilla['restarted_max_players'] != rustxcraft['restarted_max_players'] or \
                 vanilla['restarted_max_players'] != {'jsonrpc': '2.0', 'id': 109, 'result': 30}:
-            failures.append(f"restarted max players: vanilla {vanilla['restarted_max_players']!r}, Kurizon {kurizon['restarted_max_players']!r}")
-        if vanilla['saved_status_heartbeat_interval'] != kurizon['saved_status_heartbeat_interval'] or \
+            failures.append(f"restarted max players: vanilla {vanilla['restarted_max_players']!r}, RustxCraft {rustxcraft['restarted_max_players']!r}")
+        if vanilla['saved_status_heartbeat_interval'] != rustxcraft['saved_status_heartbeat_interval'] or \
                 vanilla['saved_status_heartbeat_interval'] != '-5':
-            failures.append(f"saved status heartbeat interval: vanilla {vanilla['saved_status_heartbeat_interval']!r}, Kurizon {kurizon['saved_status_heartbeat_interval']!r}")
-        if vanilla['restarted_status_heartbeat_interval'] != kurizon['restarted_status_heartbeat_interval'] or \
+            failures.append(f"saved status heartbeat interval: vanilla {vanilla['saved_status_heartbeat_interval']!r}, RustxCraft {rustxcraft['saved_status_heartbeat_interval']!r}")
+        if vanilla['restarted_status_heartbeat_interval'] != rustxcraft['restarted_status_heartbeat_interval'] or \
                 vanilla['restarted_status_heartbeat_interval'] != {'jsonrpc': '2.0', 'id': 408, 'result': -5}:
-            failures.append(f"restarted status heartbeat interval: vanilla {vanilla['restarted_status_heartbeat_interval']!r}, Kurizon {kurizon['restarted_status_heartbeat_interval']!r}")
-        if vanilla['saved_player_idle_timeout'] != kurizon['saved_player_idle_timeout'] or \
+            failures.append(f"restarted status heartbeat interval: vanilla {vanilla['restarted_status_heartbeat_interval']!r}, RustxCraft {rustxcraft['restarted_status_heartbeat_interval']!r}")
+        if vanilla['saved_player_idle_timeout'] != rustxcraft['saved_player_idle_timeout'] or \
                 vanilla['saved_player_idle_timeout'] != '30':
-            failures.append(f"saved player idle timeout: vanilla {vanilla['saved_player_idle_timeout']!r}, Kurizon {kurizon['saved_player_idle_timeout']!r}")
-        if not kurizon['saved_config_player_idle_timeout']:
-            failures.append('Kurizon did not save player idle timeout in server.toml')
-        if vanilla['restarted_player_idle_timeout'] != kurizon['restarted_player_idle_timeout'] or \
+            failures.append(f"saved player idle timeout: vanilla {vanilla['saved_player_idle_timeout']!r}, RustxCraft {rustxcraft['saved_player_idle_timeout']!r}")
+        if not rustxcraft['saved_config_player_idle_timeout']:
+            failures.append('RustxCraft did not save player idle timeout in server.toml')
+        if vanilla['restarted_player_idle_timeout'] != rustxcraft['restarted_player_idle_timeout'] or \
                 vanilla['restarted_player_idle_timeout'] != {'jsonrpc': '2.0', 'id': 133, 'result': 30}:
-            failures.append(f"restarted player idle timeout: vanilla {vanilla['restarted_player_idle_timeout']!r}, Kurizon {kurizon['restarted_player_idle_timeout']!r}")
-        if vanilla['saved_entity_broadcast_range'] != kurizon['saved_entity_broadcast_range'] or \
+            failures.append(f"restarted player idle timeout: vanilla {vanilla['restarted_player_idle_timeout']!r}, RustxCraft {rustxcraft['restarted_player_idle_timeout']!r}")
+        if vanilla['saved_entity_broadcast_range'] != rustxcraft['saved_entity_broadcast_range'] or \
                 vanilla['saved_entity_broadcast_range'] != '80':
-            failures.append(f"saved entity broadcast range: vanilla {vanilla['saved_entity_broadcast_range']!r}, Kurizon {kurizon['saved_entity_broadcast_range']!r}")
-        if not kurizon['saved_config_entity_broadcast_range']:
-            failures.append('Kurizon did not save entity broadcast range in server.toml')
-        if vanilla['restarted_entity_broadcast_range'] != kurizon['restarted_entity_broadcast_range'] or \
+            failures.append(f"saved entity broadcast range: vanilla {vanilla['saved_entity_broadcast_range']!r}, RustxCraft {rustxcraft['saved_entity_broadcast_range']!r}")
+        if not rustxcraft['saved_config_entity_broadcast_range']:
+            failures.append('RustxCraft did not save entity broadcast range in server.toml')
+        if vanilla['restarted_entity_broadcast_range'] != rustxcraft['restarted_entity_broadcast_range'] or \
                 vanilla['restarted_entity_broadcast_range'] != {'jsonrpc': '2.0', 'id': 189, 'result': 80}:
-            failures.append(f"restarted entity broadcast range: vanilla {vanilla['restarted_entity_broadcast_range']!r}, Kurizon {kurizon['restarted_entity_broadcast_range']!r}")
-        if vanilla['saved_simulation_distance'] != kurizon['saved_simulation_distance'] or \
+            failures.append(f"restarted entity broadcast range: vanilla {vanilla['restarted_entity_broadcast_range']!r}, RustxCraft {rustxcraft['restarted_entity_broadcast_range']!r}")
+        if vanilla['saved_simulation_distance'] != rustxcraft['saved_simulation_distance'] or \
                 vanilla['saved_simulation_distance'] != '8':
-            failures.append(f"saved simulation distance: vanilla {vanilla['saved_simulation_distance']!r}, Kurizon {kurizon['saved_simulation_distance']!r}")
-        if not kurizon['saved_config_simulation_distance']:
-            failures.append('Kurizon did not save simulation distance in server.toml')
-        if vanilla['restarted_simulation_distance'] != kurizon['restarted_simulation_distance'] or \
+            failures.append(f"saved simulation distance: vanilla {vanilla['saved_simulation_distance']!r}, RustxCraft {rustxcraft['saved_simulation_distance']!r}")
+        if not rustxcraft['saved_config_simulation_distance']:
+            failures.append('RustxCraft did not save simulation distance in server.toml')
+        if vanilla['restarted_simulation_distance'] != rustxcraft['restarted_simulation_distance'] or \
                 vanilla['restarted_simulation_distance'] != {'jsonrpc': '2.0', 'id': 179, 'result': 8}:
-            failures.append(f"restarted simulation distance: vanilla {vanilla['restarted_simulation_distance']!r}, Kurizon {kurizon['restarted_simulation_distance']!r}")
-        if vanilla['saved_view_distance'] != kurizon['saved_view_distance'] or vanilla['saved_view_distance'] != '8':
-            failures.append(f"saved view distance: vanilla {vanilla['saved_view_distance']!r}, Kurizon {kurizon['saved_view_distance']!r}")
-        if not kurizon['saved_config_view_distance']:
-            failures.append('Kurizon did not save view distance in server.toml')
-        if vanilla['restarted_view_distance'] != kurizon['restarted_view_distance'] or \
+            failures.append(f"restarted simulation distance: vanilla {vanilla['restarted_simulation_distance']!r}, RustxCraft {rustxcraft['restarted_simulation_distance']!r}")
+        if vanilla['saved_view_distance'] != rustxcraft['saved_view_distance'] or vanilla['saved_view_distance'] != '8':
+            failures.append(f"saved view distance: vanilla {vanilla['saved_view_distance']!r}, RustxCraft {rustxcraft['saved_view_distance']!r}")
+        if not rustxcraft['saved_config_view_distance']:
+            failures.append('RustxCraft did not save view distance in server.toml')
+        if vanilla['restarted_view_distance'] != rustxcraft['restarted_view_distance'] or \
                 vanilla['restarted_view_distance'] != {'jsonrpc': '2.0', 'id': 169, 'result': 8}:
-            failures.append(f"restarted view distance: vanilla {vanilla['restarted_view_distance']!r}, Kurizon {kurizon['restarted_view_distance']!r}")
-        if vanilla['saved_spawn_protection'] != kurizon['saved_spawn_protection'] or vanilla['saved_spawn_protection'] != '8':
-            failures.append(f"saved spawn protection: vanilla {vanilla['saved_spawn_protection']!r}, Kurizon {kurizon['saved_spawn_protection']!r}")
-        if not kurizon['saved_config_spawn_protection']:
-            failures.append('Kurizon did not save spawn protection in server.toml')
-        if vanilla['restarted_spawn_protection'] != kurizon['restarted_spawn_protection'] or \
+            failures.append(f"restarted view distance: vanilla {vanilla['restarted_view_distance']!r}, RustxCraft {rustxcraft['restarted_view_distance']!r}")
+        if vanilla['saved_spawn_protection'] != rustxcraft['saved_spawn_protection'] or vanilla['saved_spawn_protection'] != '8':
+            failures.append(f"saved spawn protection: vanilla {vanilla['saved_spawn_protection']!r}, RustxCraft {rustxcraft['saved_spawn_protection']!r}")
+        if not rustxcraft['saved_config_spawn_protection']:
+            failures.append('RustxCraft did not save spawn protection in server.toml')
+        if vanilla['restarted_spawn_protection'] != rustxcraft['restarted_spawn_protection'] or \
                 vanilla['restarted_spawn_protection'] != {'jsonrpc': '2.0', 'id': 159, 'result': 8}:
-            failures.append(f"restarted spawn protection: vanilla {vanilla['restarted_spawn_protection']!r}, Kurizon {kurizon['restarted_spawn_protection']!r}")
-        if vanilla['saved_operator_user_permission_level'] != kurizon['saved_operator_user_permission_level'] or \
+            failures.append(f"restarted spawn protection: vanilla {vanilla['restarted_spawn_protection']!r}, RustxCraft {rustxcraft['restarted_spawn_protection']!r}")
+        if vanilla['saved_operator_user_permission_level'] != rustxcraft['saved_operator_user_permission_level'] or \
                 vanilla['saved_operator_user_permission_level'] != '2':
-            failures.append(f"saved operator permission level: vanilla {vanilla['saved_operator_user_permission_level']!r}, Kurizon {kurizon['saved_operator_user_permission_level']!r}")
-        if not kurizon['saved_config_operator_user_permission_level']:
-            failures.append('Kurizon did not save operator permission level in server.toml')
-        if vanilla['restarted_operator_user_permission_level'] != kurizon['restarted_operator_user_permission_level'] or \
+            failures.append(f"saved operator permission level: vanilla {vanilla['saved_operator_user_permission_level']!r}, RustxCraft {rustxcraft['saved_operator_user_permission_level']!r}")
+        if not rustxcraft['saved_config_operator_user_permission_level']:
+            failures.append('RustxCraft did not save operator permission level in server.toml')
+        if vanilla['restarted_operator_user_permission_level'] != rustxcraft['restarted_operator_user_permission_level'] or \
                 vanilla['restarted_operator_user_permission_level'] != {'jsonrpc': '2.0', 'id': 229, 'result': 2}:
-            failures.append(f"restarted operator permission level: vanilla {vanilla['restarted_operator_user_permission_level']!r}, Kurizon {kurizon['restarted_operator_user_permission_level']!r}")
-        if vanilla['saved_allow_flight'] != kurizon['saved_allow_flight'] or vanilla['saved_allow_flight'] != 'true':
-            failures.append(f"saved allow-flight: vanilla {vanilla['saved_allow_flight']!r}, Kurizon {kurizon['saved_allow_flight']!r}")
-        if not kurizon['saved_config_allow_flight']:
-            failures.append('Kurizon did not save allow-flight in server.toml')
-        if vanilla['restarted_allow_flight'] != kurizon['restarted_allow_flight'] or \
+            failures.append(f"restarted operator permission level: vanilla {vanilla['restarted_operator_user_permission_level']!r}, RustxCraft {rustxcraft['restarted_operator_user_permission_level']!r}")
+        if vanilla['saved_allow_flight'] != rustxcraft['saved_allow_flight'] or vanilla['saved_allow_flight'] != 'true':
+            failures.append(f"saved allow-flight: vanilla {vanilla['saved_allow_flight']!r}, RustxCraft {rustxcraft['saved_allow_flight']!r}")
+        if not rustxcraft['saved_config_allow_flight']:
+            failures.append('RustxCraft did not save allow-flight in server.toml')
+        if vanilla['restarted_allow_flight'] != rustxcraft['restarted_allow_flight'] or \
                 vanilla['restarted_allow_flight'] != {'jsonrpc': '2.0', 'id': 149, 'result': True}:
-            failures.append(f"restarted allow-flight: vanilla {vanilla['restarted_allow_flight']!r}, Kurizon {kurizon['restarted_allow_flight']!r}")
-        if vanilla['saved_accepts_transfers'] != kurizon['saved_accepts_transfers'] or \
+            failures.append(f"restarted allow-flight: vanilla {vanilla['restarted_allow_flight']!r}, RustxCraft {rustxcraft['restarted_allow_flight']!r}")
+        if vanilla['saved_accepts_transfers'] != rustxcraft['saved_accepts_transfers'] or \
                 vanilla['saved_accepts_transfers'] != 'true':
-            failures.append(f"saved accepts-transfers: vanilla {vanilla['saved_accepts_transfers']!r}, Kurizon {kurizon['saved_accepts_transfers']!r}")
-        if not kurizon['saved_config_accepts_transfers']:
-            failures.append('Kurizon did not save accepts-transfers in server.toml')
-        if vanilla['restarted_accepts_transfers'] != kurizon['restarted_accepts_transfers'] or \
+            failures.append(f"saved accepts-transfers: vanilla {vanilla['saved_accepts_transfers']!r}, RustxCraft {rustxcraft['saved_accepts_transfers']!r}")
+        if not rustxcraft['saved_config_accepts_transfers']:
+            failures.append('RustxCraft did not save accepts-transfers in server.toml')
+        if vanilla['restarted_accepts_transfers'] != rustxcraft['restarted_accepts_transfers'] or \
                 vanilla['restarted_accepts_transfers'] != {'jsonrpc': '2.0', 'id': 308, 'result': True}:
-            failures.append(f"restarted accepts-transfers: vanilla {vanilla['restarted_accepts_transfers']!r}, Kurizon {kurizon['restarted_accepts_transfers']!r}")
-        if vanilla['saved_hide_online_players'] != kurizon['saved_hide_online_players'] or \
+            failures.append(f"restarted accepts-transfers: vanilla {vanilla['restarted_accepts_transfers']!r}, RustxCraft {rustxcraft['restarted_accepts_transfers']!r}")
+        if vanilla['saved_hide_online_players'] != rustxcraft['saved_hide_online_players'] or \
                 vanilla['saved_hide_online_players'] != 'true':
-            failures.append(f"saved hide-online-players: vanilla {vanilla['saved_hide_online_players']!r}, Kurizon {kurizon['saved_hide_online_players']!r}")
-        if not kurizon['saved_config_hide_online_players']:
-            failures.append('Kurizon did not save hide-online-players in server.toml')
-        if vanilla['restarted_hide_online_players'] != kurizon['restarted_hide_online_players'] or \
+            failures.append(f"saved hide-online-players: vanilla {vanilla['saved_hide_online_players']!r}, RustxCraft {rustxcraft['saved_hide_online_players']!r}")
+        if not rustxcraft['saved_config_hide_online_players']:
+            failures.append('RustxCraft did not save hide-online-players in server.toml')
+        if vanilla['restarted_hide_online_players'] != rustxcraft['restarted_hide_online_players'] or \
                 vanilla['restarted_hide_online_players'] != {'jsonrpc': '2.0', 'id': 199, 'result': True}:
-            failures.append(f"restarted hide-online-players: vanilla {vanilla['restarted_hide_online_players']!r}, Kurizon {kurizon['restarted_hide_online_players']!r}")
-        if vanilla['saved_status_replies'] != kurizon['saved_status_replies'] or vanilla['saved_status_replies'] != 'false':
-            failures.append(f"saved status replies: vanilla {vanilla['saved_status_replies']!r}, Kurizon {kurizon['saved_status_replies']!r}")
-        if not kurizon['saved_config_status_replies']:
-            failures.append('Kurizon did not save status replies in server.toml')
-        if vanilla['restarted_status_replies'] != kurizon['restarted_status_replies'] or \
+            failures.append(f"restarted hide-online-players: vanilla {vanilla['restarted_hide_online_players']!r}, RustxCraft {rustxcraft['restarted_hide_online_players']!r}")
+        if vanilla['saved_status_replies'] != rustxcraft['saved_status_replies'] or vanilla['saved_status_replies'] != 'false':
+            failures.append(f"saved status replies: vanilla {vanilla['saved_status_replies']!r}, RustxCraft {rustxcraft['saved_status_replies']!r}")
+        if not rustxcraft['saved_config_status_replies']:
+            failures.append('RustxCraft did not save status replies in server.toml')
+        if vanilla['restarted_status_replies'] != rustxcraft['restarted_status_replies'] or \
                 vanilla['restarted_status_replies'] != {'jsonrpc': '2.0', 'id': 219, 'result': False}:
-            failures.append(f"restarted status replies: vanilla {vanilla['restarted_status_replies']!r}, Kurizon {kurizon['restarted_status_replies']!r}")
+            failures.append(f"restarted status replies: vanilla {vanilla['restarted_status_replies']!r}, RustxCraft {rustxcraft['restarted_status_replies']!r}")
         (build / 'report.json').write_text(json.dumps(sides, indent=1))
         if failures:
             sys.exit(f'{NAME}: {len(failures)} differences (logs in {build}):\n' + '\n'.join(failures))
         report = lab.LOCAL / 'datagen/out/reports/json-rpc-api-schema.json'
-        discovered = kurizon['answers'][MESSAGES.index('{"jsonrpc":"2.0","id":12,"method":"rpc.discover"}')]
+        discovered = rustxcraft['answers'][MESSAGES.index('{"jsonrpc":"2.0","id":12,"method":"rpc.discover"}')]
         if json.loads(report.read_text()) != discovered.get('result'):
             failures.append(f'rpc.discover differs from {report}')
         if failures:

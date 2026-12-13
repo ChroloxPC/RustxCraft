@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The game's start, step by step: launches it the way a player does (no
 control socket, so the title shows while the world tables load), with
-`KURIZON_STARTUP_TRACE` set, and prints the timeline the game wrote: every
+`RUSTXCRAFT_STARTUP_TRACE` set, and prints the timeline the game wrote: every
 named step (resource tables, the renderer's device and pipelines, the world's
 open on the server thread) on the thread that ran it, and the marks (title
 drawn, first frame in a world, the view filled).
@@ -12,7 +12,7 @@ drawn, first frame in a world, the view filled).
     python3 tools/startup_trace.py --runs 3 --warm         # 3 later starts (caches built by a first one)
     python3 tools/startup_trace.py --runs 5 --stats       # named-step and RSS breakdown
 
-Every run gets fresh scratch folders (KURIZON_HOME, launcher and XDG dirs, the
+Every run gets fresh scratch folders (RUSTXCRAFT_HOME, launcher and XDG dirs, the
 working directory where saves go); `--warm` keeps one scratch for all runs and
 starts once first, so the runs measured are later starts. `--keep FILE` writes
 the trace wrapped as a JSON array: Perfetto (ui.perfetto.dev) opens it.
@@ -117,18 +117,18 @@ def scratch_env(home):
     for d in ("home", "launcher", "data", "config", "trash"):
         (home / d).mkdir(parents=True, exist_ok=True)
     return lab.game_env(
-        KURIZON_HOME=home / "home",
-        KURIZON_LAUNCHER_HOME=home / "launcher",
+        RUSTXCRAFT_HOME=home / "home",
+        RUSTXCRAFT_LAUNCHER_HOME=home / "launcher",
         XDG_DATA_HOME=home / "data",
         XDG_CONFIG_HOME=home / "config",
-        KURIZON_LAUNCHER_TRASH=home / "trash",
+        RUSTXCRAFT_LAUNCHER_TRASH=home / "trash",
     )
 
 
 def run_once(args, home, label):
     trace = home / f"trace-{label}.jsonl"
     env = scratch_env(home)
-    env["KURIZON_STARTUP_TRACE"] = str(trace)
+    env["RUSTXCRAFT_STARTUP_TRACE"] = str(trace)
     cmd = [args.bin, "--resources", args.resources]
     if args.world:
         cmd += ["--world", args.world, "--seed", str(args.seed), "--creative",
@@ -178,7 +178,7 @@ def print_timeline(steps, marks, floor_ms):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--bin", default=str(lab.binary(ROOT / "target/release", "kurizon-client")))
+    ap.add_argument("--bin", default=str(lab.binary(ROOT / "target/release", "rustxcraft-client")))
     ap.add_argument("--resources", default=str(lab.RESOURCES))
     ap.add_argument("--world", help="open (or create) this world from the command line")
     ap.add_argument("--seed", type=int, default=1234)
@@ -199,13 +199,13 @@ def main():
     # The game runs in its scratch folder.
     args.bin, args.resources = (str(pathlib.Path(p).resolve()) for p in (args.bin, args.resources))
 
-    shared = pathlib.Path(tempfile.mkdtemp(prefix="kurizon-startup-")) if args.warm else None
+    shared = pathlib.Path(tempfile.mkdtemp(prefix="rustxcraft-startup-")) if args.warm else None
     if shared:
         run_once(args, shared, "warmup")
     results = []
     step_runs = []
     for i in range(args.runs):
-        home = shared or pathlib.Path(tempfile.mkdtemp(prefix="kurizon-startup-"))
+        home = shared or pathlib.Path(tempfile.mkdtemp(prefix="rustxcraft-startup-"))
         steps, marks, trace, rss = run_once(args, home, f"run{i + 1}")
         step_runs.append(steps)
         results.append(marks)

@@ -12,7 +12,7 @@ beside the block.
 The vanilla side is `VanillaArrowOracle`: the block phase it ticks is
 `AbstractArrow`'s, shared verbatim with `ThrownTrident` (the trident only adds
 the `inGroundTime > 4`/Loyalty pre-step before `super.tick()`), so we do not
-duplicate the oracle for the trident entity. Kurizon's side is
+duplicate the oracle for the trident entity. RustxCraft's side is
 `examples/probe/trident_probe.rs`, which calls `arrows::clip_block_stop`, the
 same function the game's trident tick calls.
 
@@ -101,15 +101,15 @@ def main():
     libraries = baking.client_libraries()
     build = lab.LOCAL / 'trident-parity'
     build.mkdir(parents=True, exist_ok=True)
-    resources = lab.LOCAL / 'kurizon-client' / lock['minecraft']['version']
-    oracle = ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaArrowOracle.java'
+    resources = lab.LOCAL / 'rustxcraft-client' / lock['minecraft']['version']
+    oracle = ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaArrowOracle.java'
     sources = [Path(__file__), ROOT / 'tools/oracle_harness.py', ROOT / 'tools/lab.py',
                ROOT / 'tools/test_rust_parity.py', ROOT / 'tools/test_model_baking_parity.py', oracle,
                ROOT / 'Cargo.toml', ROOT / 'Cargo.lock',
-               ROOT / 'crates/kurizon-client/examples/probe/trident_probe.rs',
-               ROOT / 'crates/kurizon-client/examples/probe/main.rs',
-               ROOT / 'crates/kurizon-client/src/arrows.rs',
-               ROOT / 'crates/kurizon-client/src/game/items/trident.rs']
+               ROOT / 'crates/rustxcraft-client/examples/probe/trident_probe.rs',
+               ROOT / 'crates/rustxcraft-client/examples/probe/main.rs',
+               ROOT / 'crates/rustxcraft-client/src/arrows.rs',
+               ROOT / 'crates/rustxcraft-client/src/game/items/trident.rs']
     tested = base.source_hashes(sources)
     cases = fixtures()
     (build / 'inputs.txt').write_text(''.join(json.dumps(row, separators=(',', ':')) + '\n'

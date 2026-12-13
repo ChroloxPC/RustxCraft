@@ -18,10 +18,10 @@ class RustTimeLimitTests(unittest.TestCase):
 
         def run(command, **kwargs):
             calls.append((command, kwargs.get("timeout")))
-            if "dev.kurizonlab.parity.VanillaCommandExecOracle" in command:
+            if "dev.rustxcraftlab.parity.VanillaCommandExecOracle" in command:
                 Path(command[-2]).write_text(json.dumps(cases))
             elif command[:2] == ["cargo", "test"] and "--no-run" not in command:
-                Path(kwargs["env"]["KURIZON_DRAGON_CONTACT_OUTPUT"]).write_text(json.dumps(cases))
+                Path(kwargs["env"]["RUSTXCRAFT_DRAGON_CONTACT_OUTPUT"]).write_text(json.dumps(cases))
             return subprocess.CompletedProcess(command, 0)
 
         with tempfile.TemporaryDirectory() as directory, \
@@ -33,8 +33,8 @@ class RustTimeLimitTests(unittest.TestCase):
             harness.main()
         cargo = [(command, timeout) for command, timeout in calls if command[:2] == ["cargo", "test"]]
         self.assertEqual(cargo, [
-            (["cargo", "test", "--locked", "-p", "kurizon-client-lib", "--lib", "--no-run"], None),
-            (["cargo", "test", "--locked", "-p", "kurizon-client-lib", "--lib", "mobs::dragon_contacts::", "--",
+            (["cargo", "test", "--locked", "-p", "rustxcraft-client-lib", "--lib", "--no-run"], None),
+            (["cargo", "test", "--locked", "-p", "rustxcraft-client-lib", "--lib", "mobs::dragon_contacts::", "--",
               "--include-ignored"], 240)])
         # Everything else keeps its 240 s.
         self.assertEqual({timeout for command, timeout in calls if command[:2] != ["cargo", "test"]}, {240})

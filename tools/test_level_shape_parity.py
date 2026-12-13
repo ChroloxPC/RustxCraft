@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare kurizon-world's level updateShape/canSurvive port with pinned vanilla.
+"""Compare rustxcraft-world's level updateShape/canSurvive port with pinned vanilla.
 
 Generates random 5x5x5 neighbourhoods around a random block state, evaluates
 BlockState.updateShape towards one neighbour and canSurvive with the native
@@ -65,7 +65,7 @@ def main():
     parser.add_argument('--seed', type=int, default=1)
     args = parser.parse_args()
     lock, jars, libraries = base.verify_artifacts()
-    resources = lab.LOCAL / 'kurizon-client' / lock['minecraft']['version']
+    resources = lab.LOCAL / 'rustxcraft-client' / lock['minecraft']['version']
     work = lab.LOCAL / 'level-shape-parity'
     work.mkdir(parents=True, exist_ok=True)
     cases = generate(resources, args.count, args.seed)
@@ -73,14 +73,14 @@ def main():
     classes = work / 'classes'
     classes.mkdir(exist_ok=True)
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
-    parity = lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity'
+    parity = lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity'
     sources = [parity / 'VanillaLevelShapeOracle.java', parity / 'VanillaHeightmapOracle.java']
-    subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none','-sourcepath',str(lab.ROOT/'mods/kurizon/src/test/java'), '-cp', dependencies,
+    subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none','-sourcepath',str(lab.ROOT/'mods/rustxcraft/src/test/java'), '-cp', dependencies,
                     '-d', str(classes), *map(str, sources)], check=True)
     subprocess.run(['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + dependencies,
-                    'dev.kurizonlab.parity.VanillaLevelShapeOracle', str(resources), str(work / 'cases.jsonl'),
+                    'dev.rustxcraftlab.parity.VanillaLevelShapeOracle', str(resources), str(work / 'cases.jsonl'),
                     str(work / 'native.txt')], check=True)
-    subprocess.run(['cargo', 'run', '-q', '-j2', '--profile', 'fast', '-p', 'kurizon-world', '--example', 'world_probe', '--',
+    subprocess.run(['cargo', 'run', '-q', '-j2', '--profile', 'fast', '-p', 'rustxcraft-world', '--example', 'world_probe', '--',
                     'level_shape_fixture', str(resources), str(work / 'cases.jsonl'), str(work / 'rust.txt')], check=True, cwd=lab.ROOT)
     native = (work / 'native.txt').read_text().splitlines()
     rust = (work / 'rust.txt').read_text().splitlines()

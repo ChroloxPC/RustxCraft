@@ -29,7 +29,7 @@ fn failed_launch_log_keeps_paths_but_not_argument_or_environment_secrets() {
     command
         .args(["--token", "private-argument", "--token=private-inline"])
         .current_dir(root.path())
-        .env("KURIZON_ACCOUNT_SESSIONS", "private-environment")
+        .env("RUSTXCRAFT_ACCOUNT_SESSIONS", "private-environment")
         .env("TMPDIR", root.path());
     let error = std::io::Error::new(
         std::io::ErrorKind::NotFound,
@@ -94,16 +94,16 @@ fn killed_holder_releases_production_home_source_and_parent_leases() {
                 "run_leases::tests::lease_holder_actor",
                 "--nocapture",
             ])
-            .env("KURIZON_LEASE_ACTOR_ROOT", root.path())
-            .env("KURIZON_LAUNCHER_HOME", &data)
-            .env("KURIZON_HOME", &home)
+            .env("RUSTXCRAFT_LEASE_ACTOR_ROOT", root.path())
+            .env("RUSTXCRAFT_LAUNCHER_HOME", &data)
+            .env("RUSTXCRAFT_HOME", &home)
             .env("XDG_DATA_HOME", root.path().join("xdg-data"))
             .env("XDG_CONFIG_HOME", root.path().join("xdg-config"))
-            .env("KURIZON_LAUNCHER_TRASH", root.path().join("trash"))
-            .env("KURIZON_LAUNCHER_CLIPBOARD", root.path().join("clipboard"))
-            .env("KURIZON_LAUNCHER_DESKTOP", root.path().join("desktop"))
-            .env("KURIZON_LAUNCHER_NO_SELF_UPDATE", "1")
-            .env("KURIZON_NO_AUDIO", "1")
+            .env("RUSTXCRAFT_LAUNCHER_TRASH", root.path().join("trash"))
+            .env("RUSTXCRAFT_LAUNCHER_CLIPBOARD", root.path().join("clipboard"))
+            .env("RUSTXCRAFT_LAUNCHER_DESKTOP", root.path().join("desktop"))
+            .env("RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE", "1")
+            .env("RUSTXCRAFT_NO_AUDIO", "1")
             .current_dir(root.path())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -140,14 +140,14 @@ fn killed_holder_releases_production_home_source_and_parent_leases() {
 
 #[test]
 fn lease_holder_actor() {
-    let Some(root) = std::env::var_os("KURIZON_LEASE_ACTOR_ROOT") else {
+    let Some(root) = std::env::var_os("RUSTXCRAFT_LEASE_ACTOR_ROOT") else {
         return;
     };
     let root = std::path::PathBuf::from(root);
     let mut command = Command::new(std::env::current_exe().unwrap());
     command
         .current_dir(root.join("game"))
-        .env("KURIZON_HOME", root.join("home"))
+        .env("RUSTXCRAFT_HOME", root.join("home"))
         .arg("--resources")
         .arg(root.join("base/resources"));
     mark(&mut command, &root.join("versions/native-fixture"));
@@ -200,15 +200,15 @@ fn routed_lifetime(stop: bool) {
             .env("ROUTING_STOP", if stop { "1" } else { "0" })
             // Keep actor failures visible in CI rather than only timing out on its marker.
             .env("RUST_BACKTRACE", "1")
-            .env("KURIZON_LAUNCHER_HOME", &data)
-            .env("KURIZON_HOME", &home)
+            .env("RUSTXCRAFT_LAUNCHER_HOME", &data)
+            .env("RUSTXCRAFT_HOME", &home)
             .env("XDG_DATA_HOME", data.join("xdg-data"))
             .env("XDG_CONFIG_HOME", data.join("xdg-config"))
-            .env("KURIZON_LAUNCHER_TRASH", data.join("trash"))
-            .env("KURIZON_LAUNCHER_CLIPBOARD", data.join("clipboard"))
-            .env("KURIZON_LAUNCHER_DESKTOP", data.join("desktop"))
-            .env("KURIZON_LAUNCHER_NO_SELF_UPDATE", "1")
-            .env("KURIZON_NO_AUDIO", "1")
+            .env("RUSTXCRAFT_LAUNCHER_TRASH", data.join("trash"))
+            .env("RUSTXCRAFT_LAUNCHER_CLIPBOARD", data.join("clipboard"))
+            .env("RUSTXCRAFT_LAUNCHER_DESKTOP", data.join("desktop"))
+            .env("RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE", "1")
+            .env("RUSTXCRAFT_NO_AUDIO", "1")
             .stdin(Stdio::piped())
             .stdout(Stdio::inherit())
             .spawn()
@@ -276,7 +276,7 @@ fn routed_lifetime(stop: bool) {
 #[cfg(unix)]
 #[test]
 fn routing_actor() {
-    kurizon_platform::mod_package::holder::enter();
+    rustxcraft_platform::mod_package::holder::enter();
     let Some(root) = std::env::var_os("ROUTING_ROOT") else {
         return;
     };
@@ -318,13 +318,13 @@ fn routing_actor() {
             let _ = child.wait();
         }
     } else {
-        kurizon_platform::mod_package::holder::enter();
+        rustxcraft_platform::mod_package::holder::enter();
         let mut command = std::process::Command::new(std::env::current_exe().unwrap());
         command.args(std::env::args_os().skip(1));
         let selection =
-            kurizon_platform::mod_package::selection::LaunchArguments::for_command(&command)
+            rustxcraft_platform::mod_package::selection::LaunchArguments::for_command(&command)
                 .unwrap();
-        let _capture = kurizon_platform::mod_package::holder::acquire(&selection);
+        let _capture = rustxcraft_platform::mod_package::holder::acquire(&selection);
         assert!(_capture.is_some(), "game did not enter through the holder");
         // The parent may stop the game as soon as the readiness file exists.
         let pending = root.join("routed-ready.tmp");
@@ -347,13 +347,13 @@ fn data_directory_leaf_never_leases_ancestors_outside_data() {
         // Registry entry consumes an authoritative path; shared() resolves the same root.
         let data = data.canonicalize().unwrap();
         let mut command = Command::new(std::env::current_exe().unwrap());
-        command.current_dir(&data).env("KURIZON_HOME", &data);
+        command.current_dir(&data).env("RUSTXCRAFT_HOME", &data);
         let _claims = shared(&command).unwrap();
         let registry =
-            kurizon_platform::mod_package::runtime_leases::Registry::existing(&data).unwrap();
+            rustxcraft_platform::mod_package::runtime_leases::Registry::existing(&data).unwrap();
         let parent = directory(data.parent().unwrap());
         assert!(
-            matches!(registry.lock(&parent, LockMode::Exclusive), Err(kurizon_platform::mod_package::runtime_leases::Error::Io(error)) if error.kind() == std::io::ErrorKind::NotFound)
+            matches!(registry.lock(&parent, LockMode::Exclusive), Err(rustxcraft_platform::mod_package::runtime_leases::Error::Io(error)) if error.kind() == std::io::ErrorKind::NotFound)
         );
         return;
     }
@@ -365,17 +365,17 @@ fn data_directory_leaf_never_leases_ancestors_outside_data() {
             "run_leases::tests::data_directory_leaf_never_leases_ancestors_outside_data"
         ])
         .env(ENV, root.path())
-        .env("KURIZON_LAUNCHER_HOME", root.path().join("data"))
-        .env("KURIZON_LAUNCHER_NO_SELF_UPDATE", "1")
-        .env("KURIZON_NO_AUDIO", "1")
+        .env("RUSTXCRAFT_LAUNCHER_HOME", root.path().join("data"))
+        .env("RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE", "1")
+        .env("RUSTXCRAFT_NO_AUDIO", "1")
         .status()
         .unwrap()
         .success());
 }
 
 #[test]
-fn a_java_editions_command_is_not_read_as_kurizons() {
-    // Minecraft: Java Edition's command, as `backend::java_game` gives it (#17950): Kurizon's
+fn a_java_editions_command_is_not_read_as_rustxcrafts() {
+    // Minecraft: Java Edition's command, as `backend::java_game` gives it (#17950): RustxCraft's
     // option grammar pairs it up and finds `release` with no value.
     let root = tempfile::tempdir().unwrap();
     let mut java = Command::new("java");
@@ -391,14 +391,14 @@ fn a_java_editions_command_is_not_read_as_kurizons() {
         "release",
     ])
     .current_dir(root.path())
-    .env("KURIZON_HOME", root.path().join("logs"));
+    .env("RUSTXCRAFT_HOME", root.path().join("logs"));
     let java = crate::launch::wrap(java, &crate::launch::Launch::default()).unwrap();
     shared(&java)
         .map_err(crate::native_mods::cache_error)
         .unwrap();
     assert!(override_value(&java, GAME).is_none());
-    // Kurizon's own game keeps the command its leases are read from.
-    let mut game = Command::new(root.path().join("kurizon-client"));
+    // RustxCraft's own game keeps the command its leases are read from.
+    let mut game = Command::new(root.path().join("rustxcraft-client"));
     game.current_dir(root.path());
     mark(&mut game, root.path());
     let game = crate::launch::wrap(game, &crate::launch::Launch::default()).unwrap();
@@ -411,7 +411,7 @@ fn java_edition(java: &Path, home: &Path, logs: &Path) -> Command {
     command
         .args(["-cp", "client.jar", "net.minecraft.client.main.Main"])
         .current_dir(home)
-        .env("KURIZON_HOME", logs);
+        .env("RUSTXCRAFT_HOME", logs);
     crate::launch::wrap(command, &crate::launch::Launch::default()).unwrap()
 }
 
@@ -454,20 +454,20 @@ fn a_java_edition_launch_starts_when_its_folders_cannot_be_marked() {
         .to_string();
     let warning = guard.warning.as_deref().unwrap();
     assert!(warning.contains(&shown), "{warning}");
-    // Kurizon's own game still stops on it, and the message names the folder.
+    // RustxCraft's own game still stops on it, and the message names the folder.
     let source = root.path().join("game");
     fs::create_dir_all(&source).unwrap();
-    let mut game = Command::new(source.join("kurizon-client"));
-    game.current_dir(&home).env("KURIZON_HOME", &logs);
+    let mut game = Command::new(source.join("rustxcraft-client"));
+    game.current_dir(&home).env("RUSTXCRAFT_HOME", &logs);
     mark(&mut game, &source);
     let Err(error) = shared(&game).map_err(crate::native_mods::cache_error) else {
-        panic!("Kurizon's game started with its folder unmarked");
+        panic!("RustxCraft's game started with its folder unmarked");
     };
     assert!(error.contains(&shown), "{error}");
 }
 
-/// Kurizon's game command as the launcher builds it: `--resources` and the session file last.
-fn kurizon_game(root: &Path) -> Command {
+/// RustxCraft's game command as the launcher builds it: `--resources` and the session file last.
+fn rustxcraft_game(root: &Path) -> Command {
     let mut game = Command::new(root.join("game"));
     game.arg("--resources")
         .arg(root.join("resources"))
@@ -496,7 +496,7 @@ fn wrapped(mut game: Command, wrapper: &[&str]) -> Command {
 fn wrapped_game_holds_its_resources_with_any_number_of_wrapper_words() {
     let root = tempfile::tempdir().unwrap();
     for wrapper in [&["gamemoderun"][..], &["env", "A=1"], &["nice", "-n", "5"]] {
-        let paths = argument_paths(&wrapped(kurizon_game(root.path()), wrapper))
+        let paths = argument_paths(&wrapped(rustxcraft_game(root.path()), wrapper))
             .unwrap_or_else(|error| panic!("{wrapper:?}: {error}"));
         assert!(
             paths.contains(&root.path().join("resources")),
@@ -508,7 +508,7 @@ fn wrapped_game_holds_its_resources_with_any_number_of_wrapper_words() {
 #[test]
 fn unwrapped_game_holds_its_resources() {
     let root = tempfile::tempdir().unwrap();
-    let mut game = kurizon_game(root.path());
+    let mut game = rustxcraft_game(root.path());
     snapshot(&mut game);
     let paths = argument_paths(&game).unwrap();
     assert!(paths.contains(&root.path().join("resources")));
@@ -549,12 +549,12 @@ fn java_game_with_odd_words(home: &Path, logs: &Path) -> Command {
         "release",
     ])
     .current_dir(home)
-    .env("KURIZON_HOME", logs);
+    .env("RUSTXCRAFT_HOME", logs);
     java
 }
 
 #[test]
-fn a_java_instances_recorded_command_is_not_read_as_kurizons() {
+fn a_java_instances_recorded_command_is_not_read_as_rustxcrafts() {
     let root = tempfile::tempdir().unwrap();
     let home = root.path().join("instance");
     let logs = root.path().join("logs");
@@ -568,8 +568,8 @@ fn a_java_instances_recorded_command_is_not_read_as_kurizons() {
     java.env(super::GAME, serde_json::to_string(&words).unwrap());
     assert!(argument_paths(&java).unwrap().is_empty());
     shared(&java).unwrap();
-    // Kurizon's own game's words still name its folders as before.
-    let mut game = kurizon_game(root.path());
+    // RustxCraft's own game's words still name its folders as before.
+    let mut game = rustxcraft_game(root.path());
     snapshot(&mut game);
     let paths = argument_paths(&game).unwrap();
     assert!(paths.contains(&root.path().join("resources")));
@@ -591,9 +591,9 @@ fn wrapped_game_starts_and_holds_the_wrappers_resources() {
         fs::create_dir_all(folder).unwrap();
     }
     let game = || {
-        let mut game = kurizon_game(root.path());
+        let mut game = rustxcraft_game(root.path());
         game.current_dir(&home)
-            .env("KURIZON_HOME", root.path().join("logs"));
+            .env("RUSTXCRAFT_HOME", root.path().join("logs"));
         mark(&mut game, &source);
         game
     };

@@ -1,13 +1,13 @@
 # For server owners: `server.properties` to `server.toml`
 
-You run a vanilla server today and edit `server.properties`. With `kurizon-server` you edit one file,
+You run a vanilla server today and edit `server.properties`. With `rustxcraft-server` you edit one file,
 `server.toml`, instead. Before every start the server writes `server.properties` from it, so the game reads
 exactly what a vanilla server reads. This page maps one to the other. The full guide is
 [hosting.md](hosting.md); the design is [server.md](server.md), section 4.
 
 ## Moving over
 
-Run `kurizon-server init` in your server folder, or `kurizon-server import server.properties`. It reads the
+Run `rustxcraft-server init` in your server folder, or `rustxcraft-server import server.properties`. It reads the
 file with vanilla's own parser:
 
 - keys that have a field below go into their section of `server.toml`;
@@ -31,9 +31,9 @@ formats, so going back to a vanilla server works too.
 | `enforce-whitelist` | `[server] enforce_whitelist` | `false` |
 | `view-distance` | `[server] view_distance` | `10` |
 | `simulation-distance` | `[server] simulation_distance` | `10` |
-| `kurizon-max-view-distance` | `[server] max_view_distance` | `0` (off) |
-| `kurizon-admin-feedback-to-ops` | `[server] admin_feedback_to_ops` | `true` |
-| `kurizon-accept-older-clients` | `[server] accept_older_clients` | `false` |
+| `rustxcraft-max-view-distance` | `[server] max_view_distance` | `0` (off) |
+| `rustxcraft-admin-feedback-to-ops` | `[server] admin_feedback_to_ops` | `true` |
+| `rustxcraft-accept-older-clients` | `[server] accept_older_clients` | `false` |
 | `level-name` | `[world] name` | `"world"` |
 | `level-seed` | `[world] seed` | `""` (random on first start) |
 | `gamemode` | `[world] game_mode` | `"survival"` |
@@ -41,7 +41,7 @@ formats, so going back to a vanilla server works too.
 | `hardcore` | `[world] hardcore` | `false` |
 
 Two details differ from vanilla's file: `white-list` becomes `whitelist`, and a seed may be a number or any
-text (vanilla hashes text), written as a string. The three `kurizon-` keys are Kurizon's own: vanilla has no
+text (vanilla hashes text), written as a string. The three `rustxcraft-` keys are RustxCraft's own: vanilla has no
 such keys, and the server writes them into `server.properties` for the game.
 
 ## Every other key
@@ -58,7 +58,7 @@ A key that has a field above is an error under `[properties]`; set it in its sec
 
 ## Settings that are not in `server.properties`
 
-These belong to `kurizon-server`, not to the game:
+These belong to `rustxcraft-server`, not to the game:
 
 | `server.toml` | Meaning |
 |---|---|
@@ -73,21 +73,21 @@ These belong to `kurizon-server`, not to the game:
 - **Mistakes stop the start.** Unknown keys and values vanilla would refuse are errors, not ignored.
 - **In-game changes survive.** When the game changes a setting itself (`/whitelist on`), the supervisor copies
   it back into `server.toml` after the game stops, and keeps your comments and order.
-- **Changes apply at the next restart.** `kurizon-server config set KEY=VALUE` edits the file without opening
+- **Changes apply at the next restart.** `rustxcraft-server config set KEY=VALUE` edits the file without opening
   it; on a running server it applies the difficulty, the default game mode, the whitelist switch, `motd`,
   `max_players` and the `[backups]` and `[updates]` settings at once, and says which settings wait for the next
   start. There is no full live reload yet.
 
-## Planned: limiting a server to Kurizon clients
+## Planned: limiting a server to RustxCraft clients
 
 The design ([server-next.md](server-next.md#6-who-can-join), section 6) adds one more setting. It is not in
 `server.toml` yet.
 
 ```toml
 [clients]
-allow = "any"        # "any" (vanilla Java and Kurizon) or "kurizon" (Kurizon clients only)
+allow = "any"        # "any" (vanilla Java and RustxCraft) or "rustxcraft" (RustxCraft clients only)
 ```
 
-With `"kurizon"` the server refuses a client that does not identify as Kurizon. This is a convenience filter,
-not security: Kurizon's client is open source, so a modified client can claim to be Kurizon. The real gate
+With `"rustxcraft"` the server refuses a client that does not identify as RustxCraft. This is a convenience filter,
+not security: RustxCraft's client is open source, so a modified client can claim to be RustxCraft. The real gate
 stays `online_mode`, plus the whitelist and bans on top of it.

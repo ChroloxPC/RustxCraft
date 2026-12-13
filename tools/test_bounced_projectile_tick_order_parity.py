@@ -7,7 +7,7 @@ ticks before every entity that joined after it. Whether a falling arrow meets a 
 on that order: ticking first, it moves into where the other one still is. The Orbital Skybender's reading arrow
 falls into each wind charge the cannon lifts this way.
 
-A vanilla dedicated server and Kurizon's each load a copy of one flat world vanilla generated first. Ticking is
+A vanilla dedicated server and RustxCraft's each load a copy of one flat world vanilla generated first. Ticking is
 frozen. Three projectiles are summoned in this order, in open air: an arrow falling at 0.2 a tick; wind charge C1
 (no acceleration) sliding east, whose box top the arrow reaches on the first tick, so the arrow bounces off it and C1
 slides away; and breeze wind charge C2 (no acceleration) rising at 0.5 a tick, whose box top lies in the arrow's path on
@@ -96,17 +96,17 @@ def proves(vanilla):
 
 
 def main():
-    lock, build, vanilla_server, kurizon_server, _client = locator.sides(NAME)
+    lock, build, vanilla_server, rustxcraft_server, _client = locator.sides(NAME)
     world = locator.generate_world(vanilla_server, build)
     vanilla = run('vanilla', vanilla_server, world, build)
     (build / 'vanilla.txt').write_text('\n'.join(vanilla) + '\n', encoding='utf-8')
     why = proves(vanilla)
     if why:
         raise AssertionError(f'vanilla is no proof: {why}:\n' + '\n'.join(vanilla))
-    kurizon = run('kurizon', kurizon_server, world, build)
-    (build / 'kurizon.txt').write_text('\n'.join(kurizon) + '\n', encoding='utf-8')
-    if vanilla != kurizon:
-        differ = [f'- {v}\n+ {h}' for v, h in zip(vanilla, kurizon) if v != h]
+    rustxcraft = run('rustxcraft', rustxcraft_server, world, build)
+    (build / 'rustxcraft.txt').write_text('\n'.join(rustxcraft) + '\n', encoding='utf-8')
+    if vanilla != rustxcraft:
+        differ = [f'- {v}\n+ {h}' for v, h in zip(vanilla, rustxcraft) if v != h]
         raise AssertionError(f'{len(differ)} lines differ from vanilla:\n' + '\n'.join(differ[:20]))
     print(f'bounced projectile tick order: {len(vanilla)} lines identical')
 

@@ -55,7 +55,7 @@ impl Profile {
     }
 }
 
-/// Session launch handoff passed to `kurizon-client`.
+/// Session launch handoff passed to `rustxcraft-client`.
 /// Offline profiles never carry tokens or claim `"user_type": "msa"`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum LaunchSession {
@@ -257,9 +257,9 @@ pub fn valid_offline_name(name: &str) -> bool {
     (1..=16).contains(&name.len()) && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
 }
 
-/// Computes the deterministic v3 Minecraft offline UUID (`OfflinePlayer:<name>`) using `kurizon-protocol`.
+/// Computes the deterministic v3 Minecraft offline UUID (`OfflinePlayer:<name>`) using `rustxcraft-protocol`.
 pub fn offline_uuid_hex(name: &str) -> String {
-    let uuid = kurizon_protocol::crypto::offline_uuid(name);
+    let uuid = rustxcraft_protocol::crypto::offline_uuid(name);
     format!("{uuid:032x}")
 }
 

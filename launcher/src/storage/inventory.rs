@@ -139,14 +139,14 @@ impl Entry {
         } else if parent == Path::new("native/prebuilt") {
             let (revision, rest) = name.split_once('-')?;
             // A build's SDK slices (`<build id>-<target>[-server]`, a developer install's with
-            // `.developer`), and the older single-archive caches (`<commit>-kurizon-prebuilt-v<n>-
+            // `.developer`), and the older single-archive caches (`<commit>-rustxcraft-prebuilt-v<n>-
             // <target>`), which native builds no longer read but eviction must still recognize.
             let rest = rest.strip_suffix(".developer").unwrap_or(rest);
-            let current = kurizon_platform::mod_package::index::native::prebuilt_prefix();
+            let current = rustxcraft_platform::mod_package::index::native::prebuilt_prefix();
             let target = [
-                "kurizon-prebuilt-v3-",
-                "kurizon-prebuilt-v4-",
-                "kurizon-prebuilt-v5-",
+                "rustxcraft-prebuilt-v3-",
+                "rustxcraft-prebuilt-v4-",
+                "rustxcraft-prebuilt-v5-",
                 current.as_str(),
             ]
             .into_iter()
@@ -508,7 +508,7 @@ impl Storage {
             // The game links what a resource pack leaves untouched into the pack's mirror
             // there (#17911).
             let mut cache =
-                Entry::fixed(&root, Path::new(".kurizon-cache"), Category::OtherCaches)?;
+                Entry::fixed(&root, Path::new(".rustxcraft-cache"), Category::OtherCaches)?;
             cache.links = Links::GameMade;
             entries.push(cache);
             for relative in ["wasm-cache", "cache"] {
@@ -578,13 +578,13 @@ impl Storage {
             for bundle in crate::native_status::bundles_on(&instance.home) {
                 if let Some(native) = bundle.manifest.native {
                     native_enabled = true;
-                    revisions.insert(native.kurizon);
+                    revisions.insert(native.rustxcraft);
                 }
             }
             match instance.resolve_version(None) {
                 Ok(version) => {
                     if let Some(about) = native_mods::about(&version) {
-                        revisions.insert(about.kurizon);
+                        revisions.insert(about.rustxcraft);
                     } else if let Some(nightly) = version.strip_prefix("nightly-") {
                         revisions.insert(nightly.rsplit('-').next().unwrap_or(nightly).to_owned());
                     } else {
@@ -759,7 +759,7 @@ impl Storage {
         // Also refuse an external Cargo holding a target lock before starting a cleanup.
         self.lease.check_target()?;
         if clear.is_some() || all {
-            use kurizon_platform::mod_package::runtime_leases::{
+            use rustxcraft_platform::mod_package::runtime_leases::{
                 cleanup::Cleanup, Error as LeaseError,
             };
             match Cleanup::existing(&backend::data_dir()) {
@@ -1003,7 +1003,7 @@ fn old_logs(entries: &mut Vec<Entry>, home: &Root) -> Result<(), Error> {
 }
 
 fn unused_jars(entries: &mut Vec<Entry>, home: &Root) -> Result<(), Error> {
-    use kurizon_platform::mod_package::{
+    use rustxcraft_platform::mod_package::{
         mod_list::{DIR, NATIVE_DIR},
         Package,
     };
@@ -1014,7 +1014,7 @@ fn unused_jars(entries: &mut Vec<Entry>, home: &Root) -> Result<(), Error> {
     let mut referenced = HashSet::new();
     for directory in [DIR, NATIVE_DIR] {
         let path = Entry::fixed(home, Path::new(directory), Category::OtherCaches)?.path;
-        for package in kurizon_platform::mod_package::find(&path) {
+        for package in rustxcraft_platform::mod_package::find(&path) {
             // A malformed package cannot prove a jar is unused. Retain all jars in that case.
             let Ok(package) = Package::read(&package) else {
                 return Ok(());
@@ -1082,27 +1082,27 @@ mod eviction_tests {
             (format!("native/source/not-{sha}"), None),
             (format!("native/tools/{}", &sha[..12]), Some(&sha[..12])),
             (
-                format!("native/prebuilt/{sha}-kurizon-prebuilt-v3-x86_64-unknown-linux-gnu"),
+                format!("native/prebuilt/{sha}-rustxcraft-prebuilt-v3-x86_64-unknown-linux-gnu"),
                 Some(sha),
             ),
             (
-                format!("native/prebuilt/{sha}-kurizon-prebuilt-v3-x86_64-unknown-linux-gnu-server"),
+                format!("native/prebuilt/{sha}-rustxcraft-prebuilt-v3-x86_64-unknown-linux-gnu-server"),
                 Some(sha),
             ),
             (
-                format!("native/prebuilt/{sha}-kurizon-prebuilt-v4-x86_64-unknown-linux-gnu"),
+                format!("native/prebuilt/{sha}-rustxcraft-prebuilt-v4-x86_64-unknown-linux-gnu"),
                 Some(sha),
             ),
             (
-                format!("native/prebuilt/{sha}-kurizon-prebuilt-v4-x86_64-unknown-linux-gnu-server"),
+                format!("native/prebuilt/{sha}-rustxcraft-prebuilt-v4-x86_64-unknown-linux-gnu-server"),
                 Some(sha),
             ),
-            (format!("native/prebuilt/{sha}-kurizon-prebuilt-v3-unknown-target"), None),
-            (format!("native/prebuilt/{sha}-kurizon-prebuilt-v4-unknown-target"), None),
-            (format!("native/prebuilt/{sha}-kurizon-prebuilt-v30-x86_64-unknown-linux-gnu"), None),
-            (format!("native/prebuilt/{sha}-kurizon-prebuilt-v4-x86_64-unknown-linux-gnu-server-server"), None),
-            (format!("native/prebuilt/{sha}-kurizon-prebuilt-v4-x86_64-unknown-linux-gnu.tar.gz"), None),
-            (format!("native/prebuilt/not-{sha}-kurizon-prebuilt-v4-x86_64-unknown-linux-gnu"), None),
+            (format!("native/prebuilt/{sha}-rustxcraft-prebuilt-v3-unknown-target"), None),
+            (format!("native/prebuilt/{sha}-rustxcraft-prebuilt-v4-unknown-target"), None),
+            (format!("native/prebuilt/{sha}-rustxcraft-prebuilt-v30-x86_64-unknown-linux-gnu"), None),
+            (format!("native/prebuilt/{sha}-rustxcraft-prebuilt-v4-x86_64-unknown-linux-gnu-server-server"), None),
+            (format!("native/prebuilt/{sha}-rustxcraft-prebuilt-v4-x86_64-unknown-linux-gnu.tar.gz"), None),
+            (format!("native/prebuilt/not-{sha}-rustxcraft-prebuilt-v4-x86_64-unknown-linux-gnu"), None),
             // A build's SDK slices, and a developer install's laid-out game.
             (format!("native/prebuilt/{sha}-x86_64-unknown-linux-gnu"), Some(sha)),
             (format!("native/prebuilt/{sha}-x86_64-unknown-linux-gnu-server"), Some(sha)),
@@ -1124,7 +1124,7 @@ mod eviction_tests {
         }
         // What an interrupted unpack or download left is known as such, and nothing else is.
         for (path, leftover) in [
-            (format!("native/prebuilt/.{sha}-kurizon-prebuilt-v6-x86_64-unknown-linux-gnu.tar.gz.partial"), true),
+            (format!("native/prebuilt/.{sha}-rustxcraft-prebuilt-v6-x86_64-unknown-linux-gnu.tar.gz.partial"), true),
             (format!("native/prebuilt/{sha}-x86_64-unknown-linux-gnu.lock"), true),
             ("native/prebuilt/runtime-x86_64-unknown-linux-gnu.tar.xz.download".to_owned(), true),
             (format!("native/prebuilt/{sha}-x86_64-unknown-linux-gnu"), false),
@@ -1140,17 +1140,17 @@ mod eviction_tests {
         let home = crate::storage::tests::Home::new();
         let outside = crate::storage::tests::Home::new();
         let atlas = outside.seed("version/textures/atlas.png");
-        home.seed("instance/.kurizon-cache/resourcepacks/0123456789abcdef/pack.json");
+        home.seed("instance/.rustxcraft-cache/resourcepacks/0123456789abcdef/pack.json");
         crate::storage::tests::link_dir(
             atlas.parent().unwrap(),
             &home
                 .0
-                .join("instance/.kurizon-cache/resourcepacks/0123456789abcdef/textures"),
+                .join("instance/.rustxcraft-cache/resourcepacks/0123456789abcdef/textures"),
         );
         let storage = Storage::at(&home.0).unwrap();
         let root = Root::open(&home.0).unwrap();
         let cache = |links: Links| {
-            let relative = Path::new("instance/.kurizon-cache");
+            let relative = Path::new("instance/.rustxcraft-cache");
             let mut entry = Entry::fixed(&root, relative, Category::OtherCaches).unwrap();
             entry.links = links;
             vec![entry]
@@ -1178,7 +1178,7 @@ mod eviction_tests {
         let home = crate::storage::tests::Home::new();
         let outside = crate::storage::tests::Home::new();
         let atlas = outside.seed("version/textures/atlas.png");
-        home.seed("instance/.kurizon-cache/pack.json");
+        home.seed("instance/.rustxcraft-cache/pack.json");
         let pack = home.seed("instance/.trash-1/resourcepacks/0123456789abcdef/pack.json");
         crate::storage::tests::link_dir(atlas.parent().unwrap(), &pack.with_file_name("textures"));
         home.seed("launcher/cache/payload");
@@ -1193,7 +1193,7 @@ mod eviction_tests {
         };
         let leftover = |name: &str| {
             let entries = [
-                cache("instance/.kurizon-cache", Links::GameMade),
+                cache("instance/.rustxcraft-cache", Links::GameMade),
                 cache("launcher/cache", Links::Refused),
             ];
             let found = leftovers(&entries, &[]).unwrap();
@@ -1442,10 +1442,10 @@ mod eviction_tests {
 
     #[cfg(target_os = "linux")]
     #[test]
-    #[ignore = "manual allocated 40 GiB proof; requires KURIZON_EVICTION_PROOF_ROOT in checkout scratch"]
+    #[ignore = "manual allocated 40 GiB proof; requires RUSTXCRAFT_EVICTION_PROOF_ROOT in checkout scratch"]
     fn allocated_forty_gib_cleanup_proof() {
         let path = PathBuf::from(
-            std::env::var_os("KURIZON_EVICTION_PROOF_ROOT").expect("isolated proof root"),
+            std::env::var_os("RUSTXCRAFT_EVICTION_PROOF_ROOT").expect("isolated proof root"),
         );
         fs::create_dir_all(&path).unwrap();
         let home = crate::storage::tests::Home(path.canonicalize().unwrap());
@@ -1473,17 +1473,17 @@ mod eviction_tests {
         }
         fs::write(
             leased.join(backend::CLIENT),
-            kurizon_platform::mod_package::holder::CAPABILITY,
+            rustxcraft_platform::mod_package::holder::CAPABILITY,
         )
         .unwrap();
         fs::write(legacy.join(backend::CLIENT), b"pre-holder game").unwrap();
         crate::run_leases::publish(&leased).unwrap();
         let registry =
-            kurizon_platform::mod_package::runtime_leases::Registry::existing(&home.0).unwrap();
+            rustxcraft_platform::mod_package::runtime_leases::Registry::existing(&home.0).unwrap();
         let _game = registry
             .lock(
-                &kurizon_platform::mod_package::runtime_leases::open_directory(&leased).unwrap(),
-                kurizon_platform::mod_package::locks::LockMode::Shared,
+                &rustxcraft_platform::mod_package::runtime_leases::open_directory(&leased).unwrap(),
+                rustxcraft_platform::mod_package::locks::LockMode::Shared,
             )
             .unwrap();
         let storage = Storage::at(&home.0).unwrap();

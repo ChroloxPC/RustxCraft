@@ -5,7 +5,7 @@ name: checks
 # native-clippy: Windows and macOS lint the server build and OS-specific crates after Linux lint passes; documentation-only
 # pull requests skip it. Disposable hosted runners keep forks away from the Mac mini's release and parity data.
 # parity: the vanilla harnesses a pull request's changes can affect, on the Mac mini's runner, which holds the
-# maintainer's own Minecraft files (Kurizon never downloads the game); .github/workflows/parity.yml. Only for a pull
+# maintainer's own Minecraft files (RustxCraft never downloads the game); .github/workflows/parity.yml. Only for a pull
 # request that changes a harness, oracle, probe or the runner: the rest are checked on main by parity-main. A fork's pull
 # request runs it only when a maintainer adds the run-parity label (.github/workflows/run-parity.yml), so labels
 # never start this workflow. See docs/release-flow.md.
@@ -47,7 +47,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   # Test runs never reach the telemetry server: no live-count ping, no uploads (docs/telemetry.md).
-  KURIZON_TELEMETRY_URL: "off"
+  RUSTXCRAFT_TELEMETRY_URL: "off"
   # Whether a job saves its build folder's sticky disk (see verify below). Only main's pushes and the merge queue do;
   # every pull request, a fork's too, and every hand-started run (any branch's) starts from what they built and its
   # changes are discarded, so nothing a branch builds reaches main's disk. Forks once had a disk of their own, but
@@ -71,7 +71,7 @@ jobs:
   # for every pull request (a fork's once a maintainer approves it), the merge queue and main's pushes. They are
   # GitHub's own image on faster machines, but report themselves as self-hosted, so the steps tell them apart by
   # runner.name. The repository variable SELF_HOSTED_CI=all sends the Linux parts to our checks runners (label
-  # kurizon-checks), whose build folder persists (CARGO_TARGET_DIR, outside the checkout).
+  # rustxcraft-checks), whose build folder persists (CARGO_TARGET_DIR, outside the checkout).
   # On Blacksmith each Linux Rust part keeps its build folder on a sticky disk instead (tools/ci/build_folder.sh), one disk per
   # part: parts that ran side by side on one disk would each replace the other's build. A cold disk builds everything
   # once; after that a pull request rebuilds what it changed.
@@ -82,7 +82,7 @@ jobs:
   # tree whatever the sparse checkout leaves out, and fetches the blobs it needs.
   verify-scope:
     name: verify (which parts run)
-    runs-on: ${{ vars.SELF_HOSTED_CI == 'all' && fromJSON('["self-hosted", "linux", "kurizon-checks"]') || 'blacksmith-2vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.SELF_HOSTED_CI == 'all' && fromJSON('["self-hosted", "linux", "rustxcraft-checks"]') || 'blacksmith-2vcpu-ubuntu-2404' }}
     timeout-minutes: 10
     outputs:
       rust: ${{ steps.answers.outputs.rust }}
@@ -139,7 +139,7 @@ jobs:
           done
   verify-tree:
     name: verify (tree and Python tests)
-    runs-on: ${{ vars.SELF_HOSTED_CI == 'all' && fromJSON('["self-hosted", "linux", "kurizon-checks"]') || 'blacksmith-8vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.SELF_HOSTED_CI == 'all' && fromJSON('["self-hosted", "linux", "rustxcraft-checks"]') || 'blacksmith-8vcpu-ubuntu-2404' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -205,7 +205,7 @@ jobs:
         env:
           BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
         run: python3 tools/check_layers.py ${BASE:+--base "$BASE"}
-      # docs/layers.md#built-in-addresses: every built-in outside address in the Kurizon layer's home; the rest only shrinks.
+      # docs/layers.md#built-in-addresses: every built-in outside address in the RustxCraft layer's home; the rest only shrinks.
       - name: Built-in addresses stay in their home
         if: steps.queued.outputs.tested != 'true'
         env:
@@ -239,7 +239,7 @@ jobs:
     # Pass verify-scope's decision through so native-clippy can wait on this job's answer without re-running it.
     outputs:
       rust: ${{ needs.verify-scope.outputs.rust }}
-    runs-on: ${{ vars.SELF_HOSTED_CI == 'all' && fromJSON('["self-hosted", "linux", "kurizon-checks"]') || 'blacksmith-16vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.SELF_HOSTED_CI == 'all' && fromJSON('["self-hosted", "linux", "rustxcraft-checks"]') || 'blacksmith-16vcpu-ubuntu-2404' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -268,11 +268,11 @@ jobs:
         uses: useblacksmith/stickydisk@3f6be1451e3cad893b778bc93495c80452a5da26 # v1.7.2
         with:
           key: ${{ github.repository }}-verify-lint-own
-          path: ~/kurizon-target
+          path: ~/rustxcraft-target
           commit: ${{ env.SAVE_BUILD_DISK }}
       - name: Build in it, rebuilding only what changed
         if: startsWith(runner.name, 'blacksmith-')
-        run: tools/ci/build_folder.sh ~/kurizon-target
+        run: tools/ci/build_folder.sh ~/rustxcraft-target
       - name: Check formatting and lint
         env:
           TESTED: ${{ steps.queued.outputs.tested }}
@@ -316,9 +316,9 @@ jobs:
       - name: Lint the server build and platform-specific crates
         run: >-
           cargo +stable clippy --all-targets --locked --no-default-features
-          -p kurizon-client -p kurizon-threads -p kurizon-perf-format
-          -p kurizon-perf-share -p kurizon-server -- -D warnings
-  # The server build (released as kurizon-engine): the game without sound or controllers. Its libraries and binaries,
+          -p rustxcraft-client -p rustxcraft-threads -p rustxcraft-perf-format
+          -p rustxcraft-perf-share -p rustxcraft-server -- -D warnings
+  # The server build (released as rustxcraft-engine): the game without sound or controllers. Its libraries and binaries,
   # not the tests and examples verify-lint checks. Every pull request that changes Rust runs it, whatever crate the
   # change is in (tools/ci/rust_changes.py's server_build answer goes unread on purpose): the merge queue doesn't, so a
   # change that breaks only the server build must stop on its own pull request (a crate below the client can break it
@@ -330,7 +330,7 @@ jobs:
     name: verify (server build lint)
     needs: verify-scope
     if: github.event_name != 'merge_group' && needs.verify-scope.outputs.rust != 'false'
-    runs-on: ${{ vars.SELF_HOSTED_CI == 'all' && fromJSON('["self-hosted", "linux", "kurizon-checks"]') || 'blacksmith-4vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.SELF_HOSTED_CI == 'all' && fromJSON('["self-hosted", "linux", "rustxcraft-checks"]') || 'blacksmith-4vcpu-ubuntu-2404' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -346,13 +346,13 @@ jobs:
         uses: useblacksmith/stickydisk@3f6be1451e3cad893b778bc93495c80452a5da26 # v1.7.2
         with:
           key: ${{ github.repository }}-verify-server-own
-          path: ~/kurizon-target
+          path: ~/rustxcraft-target
           commit: ${{ env.SAVE_BUILD_DISK }}
       - name: Build in it, rebuilding only what changed
         if: startsWith(runner.name, 'blacksmith-')
-        run: tools/ci/build_folder.sh ~/kurizon-target
+        run: tools/ci/build_folder.sh ~/rustxcraft-target
       - name: Lint the server build
-        run: cargo +stable clippy -p kurizon-client --lib --bins --locked --no-default-features -- -D warnings
+        run: cargo +stable clippy -p rustxcraft-client --lib --bins --locked --no-default-features -- -D warnings
       - name: Load probe
         if: always()
         continue-on-error: true
@@ -367,7 +367,7 @@ jobs:
     name: verify (launcher)
     needs: verify-scope
     if: github.event_name != 'merge_group' && needs.verify-scope.outputs.launcher != 'false'
-    runs-on: ${{ vars.SELF_HOSTED_CI == 'all' && fromJSON('["self-hosted", "linux", "kurizon-checks"]') || 'blacksmith-8vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.SELF_HOSTED_CI == 'all' && fromJSON('["self-hosted", "linux", "rustxcraft-checks"]') || 'blacksmith-8vcpu-ubuntu-2404' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -398,11 +398,11 @@ jobs:
         uses: useblacksmith/stickydisk@3f6be1451e3cad893b778bc93495c80452a5da26 # v1.7.2
         with:
           key: ${{ github.repository }}-verify-launcher-own
-          path: ~/kurizon-target
+          path: ~/rustxcraft-target
           commit: ${{ env.SAVE_BUILD_DISK }}
       - name: Build in it, rebuilding only what changed
         if: startsWith(runner.name, 'blacksmith-')
-        run: tools/ci/build_folder.sh ~/kurizon-target
+        run: tools/ci/build_folder.sh ~/rustxcraft-target
       - name: Check the launcher's formatting, lint and tests
         working-directory: launcher
         env:
@@ -424,7 +424,7 @@ jobs:
     name: verify (Rust tests)
     needs: verify-scope
     if: needs.verify-scope.outputs.rust != 'false'
-    runs-on: ${{ vars.SELF_HOSTED_CI == 'all' && fromJSON('["self-hosted", "linux", "kurizon-checks"]') || 'blacksmith-16vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.SELF_HOSTED_CI == 'all' && fromJSON('["self-hosted", "linux", "rustxcraft-checks"]') || 'blacksmith-16vcpu-ubuntu-2404' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -460,11 +460,11 @@ jobs:
         uses: useblacksmith/stickydisk@3f6be1451e3cad893b778bc93495c80452a5da26 # v1.7.2
         with:
           key: ${{ github.repository }}-verify-test-own
-          path: ~/kurizon-target
+          path: ~/rustxcraft-target
           commit: ${{ env.SAVE_BUILD_DISK }}
       - name: Build in it, rebuilding only what changed
         if: startsWith(runner.name, 'blacksmith-')
-        run: tools/ci/build_folder.sh ~/kurizon-target
+        run: tools/ci/build_folder.sh ~/rustxcraft-target
       # The mold linker, Blacksmith's runners only (installed above): linking the test binaries was a large part of this
       # job. Rust uses its own lld on x86_64 Linux by default; -linker-features=-lld turns that off so mold's
       # -fuse-ld applies. The same on every event, so the build folder's artifacts match between main and pull requests.
@@ -478,7 +478,7 @@ jobs:
       # these 4-core runners it was no faster (#4978).
       # Every event tests the whole workspace, pull requests included. A pull request used to test only its crates and
       # their dependents (`-p`, tools/ci/test_scope.py), but Cargo resolves features for the packages selected: `-p
-      # kurizon-core` builds libc, serde, syn and proc-macro2 with other features than `--workspace`, so a scoped run
+      # rustxcraft-core` builds libc, serde, syn and proc-macro2 with other features than `--workspace`, so a scoped run
       # rebuilt its whole selection from the bottom and never reused main's build in the build folder. With the folder
       # warm, the workspace build costs only what changed; running every test costs ~35 s (#18025's cold run: unit
       # tests 17 s, content-root 4 s, doc tests 13 s).
@@ -495,7 +495,7 @@ jobs:
           fi
           cargo +stable test --locked --workspace --lib --bins --tests --no-run $TIMINGS
           # The build is done and Cargo holds no lock while tests run, so the three test phases share the 16 cores
-          # (the build leaves them ~70% idle, and one binary at a time left them idle again: kurizon-world's unit
+          # (the build leaves them ~70% idle, and one binary at a time left them idle again: rustxcraft-world's unit
           # tests alone ran 48 s with the other binaries waiting). The unit and integration binaries run 4 at a time
           # (tools/ci/run_test_binaries.py, which lists them with the same arguments, nothing compiles); the content-root
           # tests (#[ignore]d: minutes each on a laptop; they need the prepared vanilla data, so without it they pass at
@@ -541,13 +541,13 @@ jobs:
   # docs/layers.md#the-mod-api-stays-put: a change to the game or to the generator must leave the generated mod API as
   # it was: the published loops, the game internals a native mod may declare (an internal goes only when
   # tools/mod_api_removed_internals.txt lists it), the hook catalog and the guest's dispatch. A new hook or internal
-  # passes (--allow-added). It builds kurizon-mod-api-gen's hook_snapshot example
+  # passes (--allow-added). It builds rustxcraft-mod-api-gen's hook_snapshot example
   # for the pull request's tree (the merge commit) and for HEAD^1 (main, as in verify-tree): the generator's few
   # crates and their dependencies, not the game. A pull request runs it when tools/ci/rust_changes.py says its change
   # can reach the mod API (`mod_api`: the game module, the generator's crates, the check, manifests, or a Rust file
   # that mentions `replaceable` before or after; verify-scope asks); the rest never start it.
   # 4 vCPU: the generator and the comparison run on one core (2-10 min of a run), and only the compiles use more (a
-  # missing base snapshot's ~55 s, the surface report's kurizon-stage and layouts). 8 vCPU ran at ~13%, and the wire
+  # missing base snapshot's ~55 s, the surface report's rustxcraft-stage and layouts). 8 vCPU ran at ~13%, and the wire
   # loopback, its longest many-core compile, left with the injection points (#19576).
   # It is its own job beside verify-test, with a build folder of its own, so it adds no time to the slowest job (as a
   # step of verify-test it came after the tests and added ~2.5 min to every pull request that touches game/). Like
@@ -558,7 +558,7 @@ jobs:
     name: verify (mod API)
     needs: verify-scope
     if: needs.verify-scope.outputs.mod_api != 'false'
-    runs-on: ${{ vars.SELF_HOSTED_CI == 'all' && fromJSON('["self-hosted", "linux", "kurizon-checks"]') || 'blacksmith-4vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.SELF_HOSTED_CI == 'all' && fromJSON('["self-hosted", "linux", "rustxcraft-checks"]') || 'blacksmith-4vcpu-ubuntu-2404' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -581,11 +581,11 @@ jobs:
         uses: useblacksmith/stickydisk@3f6be1451e3cad893b778bc93495c80452a5da26 # v1.7.2
         with:
           key: ${{ github.repository }}-verify-mod-points-own
-          path: ~/kurizon-target
+          path: ~/rustxcraft-target
           commit: ${{ env.SAVE_BUILD_DISK }}
       - name: Build in it, rebuilding only what changed
         if: startsWith(runner.name, 'blacksmith-')
-        run: tools/ci/build_folder.sh ~/kurizon-target
+        run: tools/ci/build_folder.sh ~/rustxcraft-target
       # The same mold flags as verify-test's.
       - name: Link with mold
         if: startsWith(runner.name, 'blacksmith-')
@@ -610,11 +610,11 @@ jobs:
             if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ]; then
               python3 tools/ci/surface_report.py --store-layouts "$CARGO_TARGET_DIR/wire-layouts"
             else
-              cargo build --locked -p kurizon-mod-api --example wire_layouts
+              cargo build --locked -p rustxcraft-mod-api --example wire_layouts
             fi
           else
-            cargo build --locked -p kurizon-mod-api-gen --example hook_snapshot
-            cargo build --locked -p kurizon-mod-api --example wire_layouts
+            cargo build --locked -p rustxcraft-mod-api-gen --example hook_snapshot
+            cargo build --locked -p rustxcraft-mod-api --example wire_layouts
           fi
       - name: The generated mod API stays as it was
         if: github.event_name == 'pull_request'
@@ -627,10 +627,10 @@ jobs:
             python3 tools/check_mod_api_unchanged.py --base HEAD^1 --allow-added
           fi
       # The mod API surface of the merge base and of this tree, diffed (tools/ci/surface_report.py). With
-      # tools/ci/surface.toml's gate on, a breaking change that no new note in crates/kurizon-mod-vocab/changes/ names
+      # tools/ci/surface.toml's gate on, a breaking change that no new note in crates/rustxcraft-mod-vocab/changes/ names
       # fails, and so does a change that makes the game refuse wasm mods built before it: a changed wire layout of a
       # type that crosses, or an argument added to a hook (the check above compares the generated text, which
-      # shows neither). kurizon-stage is built from the package and profile the check built hook_snapshot from. The
+      # shows neither). rustxcraft-stage is built from the package and profile the check built hook_snapshot from. The
       # compiled layouts of HEAD^1 come from the store main's pushes fill, or are built by checking it out here, with its
       # own wire_layouts example, and then this commit again. A base without the example is compared by source alone,
       # with a warning.
@@ -639,8 +639,8 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
         run: |
-          cargo build --locked --quiet -p kurizon-mod-api-gen --bin kurizon-stage
-          KURIZON_STAGE_TOOL="${CARGO_TARGET_DIR:-$PWD/target}/debug/kurizon-stage" \
+          cargo build --locked --quiet -p rustxcraft-mod-api-gen --bin rustxcraft-stage
+          RUSTXCRAFT_STAGE_TOOL="${CARGO_TARGET_DIR:-$PWD/target}/debug/rustxcraft-stage" \
             WIRE_LAYOUTS_STORE="${CARGO_TARGET_DIR:-$PWD/target}/wire-layouts" python3 tools/ci/surface_report.py
       - name: Load probe
         if: always()
@@ -668,7 +668,7 @@ jobs:
         with:
           toolchain: ${{ steps.rust.outputs.version }}-x86_64-pc-windows-msvc
       - name: Test the Windows Wasm module cache
-        run: cargo test --locked --target x86_64-pc-windows-msvc -p kurizon-mod-wasm --lib module_cache
+        run: cargo test --locked --target x86_64-pc-windows-msvc -p rustxcraft-mod-wasm --lib module_cache
   verify:
     needs: [verify-scope, verify-tree, verify-lint, verify-server, verify-launcher, verify-test, verify-mod-api, verify-windows-wasm-cache, native-clippy]
     if: always()
@@ -784,24 +784,24 @@ jobs:
           Write-Output "Using $($clang.Source)"
           & $clang.Source --version
       - name: Build the game for native Windows ARM64 (the official game, as game-build.yml ships it)
-        run: cargo build --release --locked --target aarch64-pc-windows-msvc -p kurizon-official --bin kurizon-official -p kurizon-client-lib --bin kurizon-ctl -p kurizon-prepare --bin kurizon-prepare -p kurizon-server --bin kurizon-server
+        run: cargo build --release --locked --target aarch64-pc-windows-msvc -p rustxcraft-official --bin rustxcraft-official -p rustxcraft-client-lib --bin rustxcraft-ctl -p rustxcraft-prepare --bin rustxcraft-prepare -p rustxcraft-server --bin rustxcraft-server
       - name: Check the game's PE machine
-        run: python tools/check_pe_arch.py arm64 target/aarch64-pc-windows-msvc/release/kurizon-official.exe target/aarch64-pc-windows-msvc/release/kurizon-ctl.exe target/aarch64-pc-windows-msvc/release/kurizon-prepare.exe target/aarch64-pc-windows-msvc/release/kurizon-server.exe
+        run: python tools/check_pe_arch.py arm64 target/aarch64-pc-windows-msvc/release/rustxcraft-official.exe target/aarch64-pc-windows-msvc/release/rustxcraft-ctl.exe target/aarch64-pc-windows-msvc/release/rustxcraft-prepare.exe target/aarch64-pc-windows-msvc/release/rustxcraft-server.exe
       - name: Check game DLL imports
-        run: python tools/check_imports.py target/aarch64-pc-windows-msvc/release/kurizon-official.exe target/aarch64-pc-windows-msvc/release/kurizon-ctl.exe target/aarch64-pc-windows-msvc/release/kurizon-prepare.exe target/aarch64-pc-windows-msvc/release/kurizon-server.exe
+        run: python tools/check_imports.py target/aarch64-pc-windows-msvc/release/rustxcraft-official.exe target/aarch64-pc-windows-msvc/release/rustxcraft-ctl.exe target/aarch64-pc-windows-msvc/release/rustxcraft-prepare.exe target/aarch64-pc-windows-msvc/release/rustxcraft-server.exe
       - name: Start every game executable
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $client = 'target/aarch64-pc-windows-msvc/release/kurizon-official.exe'
+          $client = 'target/aarch64-pc-windows-msvc/release/rustxcraft-official.exe'
           $output = & $client --help 2>&1
-          if ($LASTEXITCODE -ne 0 -or ($output -join "`n") -notmatch '--resources') { throw 'kurizon-client --help failed' }
-          foreach ($binary in @('kurizon-ctl.exe', 'kurizon-prepare.exe', 'kurizon-server.exe')) {
+          if ($LASTEXITCODE -ne 0 -or ($output -join "`n") -notmatch '--resources') { throw 'rustxcraft-client --help failed' }
+          foreach ($binary in @('rustxcraft-ctl.exe', 'rustxcraft-prepare.exe', 'rustxcraft-server.exe')) {
             $path = "target/aarch64-pc-windows-msvc/release/$binary"
             $output = & $path --help 2>&1
             if ($LASTEXITCODE -ne 0 -or -not $output) { throw "$binary --help failed" }
           }
-          foreach ($binary in @('kurizon-prepare.exe', 'kurizon-server.exe')) {
+          foreach ($binary in @('rustxcraft-prepare.exe', 'rustxcraft-server.exe')) {
             $path = "target/aarch64-pc-windows-msvc/release/$binary"
             $output = & $path --version 2>&1
             if ($LASTEXITCODE -ne 0 -or -not $output) { throw "$binary --version failed" }
@@ -814,28 +814,28 @@ jobs:
           cargo build --release --locked --target aarch64-pc-windows-msvc
       - name: Check the launcher's PE machine
         working-directory: launcher
-        run: python ../tools/check_pe_arch.py arm64 target/aarch64-pc-windows-msvc/release/kurizon-launcher.exe
+        run: python ../tools/check_pe_arch.py arm64 target/aarch64-pc-windows-msvc/release/rustxcraft-launcher.exe
       - name: Check launcher DLL imports and command-line startup
         working-directory: launcher
         # bash, as launcher.yml's check on the same runner: the launcher is a GUI-subsystem program, and a pwsh
         # `$output = & launcher --version` read no output from it (run 42217014588).
         shell: bash
         run: |
-          launcher=target/aarch64-pc-windows-msvc/release/kurizon-launcher.exe
+          launcher=target/aarch64-pc-windows-msvc/release/rustxcraft-launcher.exe
           python ../tools/check_imports.py "$launcher"
           out=$("$launcher" --version)
           echo "$out"
-          [[ "$out" == "kurizon-launcher "* ]] || { echo "::error::kurizon-launcher --version printed '$out'"; exit 1; }
+          [[ "$out" == "rustxcraft-launcher "* ]] || { echo "::error::rustxcraft-launcher --version printed '$out'"; exit 1; }
       - name: Build a native-mod game with the launcher's managed toolchain
         working-directory: launcher
         shell: pwsh
         env:
-          KURIZON_LAUNCHER_HOME: ${{ runner.temp }}\kurizon-native-arm64-toolchain
-          KURIZON_NATIVE_TARGET_DIR: ${{ runner.temp }}\kurizon-native-arm64-toolchain\target
+          RUSTXCRAFT_LAUNCHER_HOME: ${{ runner.temp }}\rustxcraft-native-arm64-toolchain
+          RUSTXCRAFT_NATIVE_TARGET_DIR: ${{ runner.temp }}\rustxcraft-native-arm64-toolchain\target
         run: |
           $ErrorActionPreference = 'Stop'
           cargo test --release --locked --target aarch64-pc-windows-msvc --lib rust_toolchain::tests::managed_arm64_toolchain_builds_the_game -- --ignored --exact --nocapture
-          $client = Join-Path $env:KURIZON_NATIVE_TARGET_DIR 'fast/kurizon-client.exe'
+          $client = Join-Path $env:RUSTXCRAFT_NATIVE_TARGET_DIR 'fast/rustxcraft-client.exe'
           python ../tools/check_pe_arch.py arm64 $client
           python ../tools/check_imports.py $client
   # A try run's Windows part (`gh workflow run checks --ref <branch> -f windows=true`): the game for Windows x64 as
@@ -864,57 +864,57 @@ jobs:
           toolchain: ${{ steps.rust.outputs.version }}
           components: rust-src
           targets: wasm32-unknown-unknown
-      - name: Build the official game, kurizon-ctl, kurizon-prepare and kurizon-server
+      - name: Build the official game, rustxcraft-ctl, rustxcraft-prepare and rustxcraft-server
         env:
           # The C runtime linked in, as the release's.
           RUSTFLAGS: -C target-feature=+crt-static
-        run: cargo build --release --locked -p kurizon-official --bin kurizon-official -p kurizon-client-lib --bin kurizon-ctl -p kurizon-prepare --bin kurizon-prepare -p kurizon-server --bin kurizon-server
+        run: cargo build --release --locked -p rustxcraft-official --bin rustxcraft-official -p rustxcraft-client-lib --bin rustxcraft-ctl -p rustxcraft-prepare --bin rustxcraft-prepare -p rustxcraft-server --bin rustxcraft-server
       - name: The release's program folder, without the exporters
         run: |
           set -euo pipefail
-          out=dist/kurizon-windows-x64
+          out=dist/rustxcraft-windows-x64
           mkdir -p "$out"
-          cp target/release/kurizon-official.exe "$out/kurizon-client.exe"
-          cp target/release/kurizon-ctl.exe target/release/kurizon-prepare.exe target/release/kurizon-server.exe "$out/"
-          cargo run --locked -p cargo-kurizon-mod -- wasm-std "$out/kurizon-wasm-std.wasm"
+          cp target/release/rustxcraft-official.exe "$out/rustxcraft-client.exe"
+          cp target/release/rustxcraft-ctl.exe target/release/rustxcraft-prepare.exe target/release/rustxcraft-server.exe "$out/"
+          cargo run --locked -p cargo-rustxcraft-mod -- wasm-std "$out/rustxcraft-wasm-std.wasm"
           python tools/ci/fetch_dxc.py "$out"
-          python tools/check_pe_arch.py x64 "$out"/kurizon-{client,ctl,prepare,server}.exe
-          for binary in kurizon-client kurizon-ctl kurizon-prepare kurizon-server; do
+          python tools/check_pe_arch.py x64 "$out"/rustxcraft-{client,ctl,prepare,server}.exe
+          for binary in rustxcraft-client rustxcraft-ctl rustxcraft-prepare rustxcraft-server; do
             python tools/check_imports.py "$out/$binary.exe"
           done
-          "$out/kurizon-client.exe" --help | grep -q -- '--resources'
-          "$out/kurizon-prepare.exe" --help | grep -q -- '--minecraft-dir'
+          "$out/rustxcraft-client.exe" --help | grep -q -- '--resources'
+          "$out/rustxcraft-prepare.exe" --help | grep -q -- '--minecraft-dir'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: kurizon-windows-x64
-          path: dist/kurizon-windows-x64
+          name: rustxcraft-windows-x64
+          path: dist/rustxcraft-windows-x64
           if-no-files-found: error
           retention-days: 3
       - name: Test the Windows Wasm module cache
-        run: cargo test --locked -p kurizon-mod-wasm --lib module_cache
+        run: cargo test --locked -p rustxcraft-mod-wasm --lib module_cache
       - name: Test the launcher in a scratch home
         working-directory: launcher
         env:
           RUSTFLAGS: -C target-feature=+crt-static
-          KURIZON_LAUNCHER_NO_SELF_UPDATE: '1'
-          KURIZON_NO_AUDIO: '1'
+          RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE: '1'
+          RUSTXCRAFT_NO_AUDIO: '1'
         run: |
           set -euo pipefail
           rustup toolchain install stable --profile minimal
-          scratch=$(mktemp -d "${RUNNER_TEMP//\\//}/kurizon-launcher-tests-XXXXXX")
-          export KURIZON_LAUNCHER_HOME="$scratch/launcher" KURIZON_HOME="$scratch/game"
-          export KURIZON_LAUNCHER_LOCATION_FILE="$scratch/location.json"
+          scratch=$(mktemp -d "${RUNNER_TEMP//\\//}/rustxcraft-launcher-tests-XXXXXX")
+          export RUSTXCRAFT_LAUNCHER_HOME="$scratch/launcher" RUSTXCRAFT_HOME="$scratch/game"
+          export RUSTXCRAFT_LAUNCHER_LOCATION_FILE="$scratch/location.json"
           export XDG_DATA_HOME="$scratch/data" XDG_CONFIG_HOME="$scratch/config"
-          export KURIZON_LAUNCHER_TRASH="$scratch/trash" KURIZON_LAUNCHER_CLIPBOARD="$scratch/clipboard"
-          export KURIZON_LAUNCHER_DESKTOP="$scratch/desktop"
+          export RUSTXCRAFT_LAUNCHER_TRASH="$scratch/trash" RUSTXCRAFT_LAUNCHER_CLIPBOARD="$scratch/clipboard"
+          export RUSTXCRAFT_LAUNCHER_DESKTOP="$scratch/desktop"
           cargo +stable test --release --locked
   # Most pull requests leave the harnesses to parity-main, which runs them on main a batch of merges at a time
   # (.github/workflows/parity-main.yml; releases wait for it). A pull request still runs them itself when it changes
   # a harness, an oracle, a probe or the runner, or carries the run-parity label (run-parity.yml, when it is added).
   parity-scope:
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-    # A git diff of this repository's own branch: one of our small runners (kurizon-light, docs/ci-runners.md).
-    runs-on: ${{ vars.SELF_HOSTED_CI != 'off' && fromJSON('["self-hosted", "linux", "kurizon-light"]') || 'blacksmith-2vcpu-ubuntu-2404' }}
+    # A git diff of this repository's own branch: one of our small runners (rustxcraft-light, docs/ci-runners.md).
+    runs-on: ${{ vars.SELF_HOSTED_CI != 'off' && fromJSON('["self-hosted", "linux", "rustxcraft-light"]') || 'blacksmith-2vcpu-ubuntu-2404' }}
     outputs:
       run: ${{ steps.scope.outputs.run }}
     steps:
@@ -929,7 +929,7 @@ jobs:
           LABELS: ${{ join(github.event.pull_request.labels.*.name, ' ') }}
         run: |
           changed=$(git diff --name-only "$(git merge-base "$BASE_SHA" HEAD)" HEAD)
-          harness=$(grep -E '^(tools/test_[a-z0-9_]+_parity\.py|tools/(parity[a-z_]*|lab)\.py|tools/parity_hosts\.json|mods/kurizon/src/test/|crates/[^/]+/examples/|crates/kurizon-client/src/game/[a-z_]*(fixture|harness)\.rs|\.github/workflows/parity[a-z-]*\.yml)' <<< "$changed" || true)
+          harness=$(grep -E '^(tools/test_[a-z0-9_]+_parity\.py|tools/(parity[a-z_]*|lab)\.py|tools/parity_hosts\.json|mods/rustxcraft/src/test/|crates/[^/]+/examples/|crates/rustxcraft-client/src/game/[a-z_]*(fixture|harness)\.rs|\.github/workflows/parity[a-z-]*\.yml)' <<< "$changed" || true)
           if [ -n "$harness" ] || [[ " $LABELS " == *" run-parity "* ]] || [[ " $LABELS " == *" frame-identity "* ]]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
             echo "The pull request runs its harnesses: ${harness:-label run-parity}"
@@ -950,7 +950,7 @@ jobs:
   # Start a manual checks dispatch with: gh workflow run checks --ref <branch> -f jfr=true.
   jfr-analysis:
     if: github.event_name == 'workflow_dispatch' && inputs.jfr
-    runs-on: [self-hosted, linux, kurizon-game]
+    runs-on: [self-hosted, linux, rustxcraft-game]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

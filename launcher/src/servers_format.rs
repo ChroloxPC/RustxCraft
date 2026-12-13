@@ -1,5 +1,5 @@
 //! Servers page text helpers: byte sizes, uptime and a backup's date and kind for people.
-use kurizon_launcher::servers::Backup;
+use rustxcraft_launcher::servers::Backup;
 
 pub(super) fn bytes(n: u64) -> String {
     match n {
@@ -24,7 +24,7 @@ pub(super) fn backup_label(b: &Backup) -> (String, String) {
         "auto" => "Automatic".to_string(),
         "manual" => "Made by hand".to_string(),
         "before-update" => "Before an update".to_string(),
-        // kurizon-server writes the tag with dashes (before-v2026-10-19-10).
+        // rustxcraft-server writes the tag with dashes (before-v2026-10-19-10).
         k if k.starts_with("before-v")
             && k[8..].chars().all(|c| c.is_ascii_digit() || c == '-') =>
         {
@@ -36,7 +36,7 @@ pub(super) fn backup_label(b: &Backup) -> (String, String) {
     (label, kind)
 }
 
-/// Whether `when` is the time kurizon-server names a backup by: `2026-10-19_11-28-57`.
+/// Whether `when` is the time rustxcraft-server names a backup by: `2026-10-19_11-28-57`.
 fn stamped(when: &str) -> bool {
     when.bytes().enumerate().all(|(i, b)| match i {
         4 | 7 | 13 | 16 => b == b'-',

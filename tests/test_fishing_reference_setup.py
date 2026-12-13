@@ -18,8 +18,8 @@ class FishingReferenceSetupTests(unittest.TestCase):
                 self.assertIn("--reference-only", command)
                 self.assertEqual(command[command.index("--only") + 1], "scoreboard")
                 self.assertNotIn("cargo", command)
-                self.assertIn("-Dkurizon.fishingReference=true", kwargs["env"]["JAVA_TOOL_OPTIONS"])
-                for key in ("KURIZON_HOME", "KURIZON_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
+                self.assertIn("-Drustxcraft.fishingReference=true", kwargs["env"]["JAVA_TOOL_OPTIONS"])
+                for key in ("RUSTXCRAFT_HOME", "RUSTXCRAFT_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
                     self.assertTrue(Path(kwargs["env"][key]).is_relative_to(work))
                 for name in ("fishing-reference.json", "fishing-casts-reference.json"):
                     (work / name).write_text('[{"synthetic_setup_case": 1}]')
@@ -28,9 +28,9 @@ class FishingReferenceSetupTests(unittest.TestCase):
             with patch.object(fishing.subprocess, "run", side_effect=produce):
                 environment = fishing.prepare_reference(work)
             self.assertEqual(environment, {
-                "KURIZON_FISHING_RESOURCES": str(fishing.lab.RESOURCES),
-                "KURIZON_FISHING_REFERENCE": str(work / "fishing-reference.json"),
-                "KURIZON_FISHING_CAST_REFERENCE": str(work / "fishing-casts-reference.json"),
+                "RUSTXCRAFT_FISHING_RESOURCES": str(fishing.lab.RESOURCES),
+                "RUSTXCRAFT_FISHING_REFERENCE": str(work / "fishing-reference.json"),
+                "RUSTXCRAFT_FISHING_CAST_REFERENCE": str(work / "fishing-casts-reference.json"),
             })
 
     def test_a_failed_producer_keeps_payloads_only_in_its_private_log(self):

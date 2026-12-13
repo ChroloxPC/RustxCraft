@@ -40,8 +40,8 @@ def main():
         major = str(lock['minecraft']['java_major'])
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
-    source = lab.ROOT / 'mods/kurizon/src/test/java'
-    oracle = source / 'dev/kurizonlab/parity'
+    source = lab.ROOT / 'mods/rustxcraft/src/test/java'
+    oracle = source / 'dev/rustxcraftlab/parity'
     def run(command, name, timeout=240, **kwargs):
         with (build / (name + '.log')).open('w') as log:
             subprocess.run(list(map(str, command)), stdout=log,
@@ -58,14 +58,14 @@ def main():
     with tempfile.TemporaryDirectory(prefix='hz-dragon-contacts-') as scratch:
         env = game_environment(os.environ, scratch)
         run(['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + cp,
-             'dev.kurizonlab.parity.VanillaCommandExecOracle',
+             'dev.rustxcraftlab.parity.VanillaCommandExecOracle',
              Path(scratch) / 'universe', script, expected_path, '1'], 'java', env=env)
-    rust_env = dict(os.environ, KURIZON_DRAGON_CONTACT_OUTPUT=str(actual_path))
+    rust_env = dict(os.environ, RUSTXCRAFT_DRAGON_CONTACT_OUTPUT=str(actual_path))
     # The test binary is built first with no limit of its own (parity.py's per-harness limit still applies): on a
     # runner without a warm build its compile alone took over 240 s, so the 240 s now cover only the cases' run.
-    run(['cargo', 'test', '--locked', '-p', 'kurizon-client-lib', '--lib', '--no-run'], 'rust-build',
+    run(['cargo', 'test', '--locked', '-p', 'rustxcraft-client-lib', '--lib', '--no-run'], 'rust-build',
         timeout=None, env=rust_env)
-    run(['cargo', 'test', '--locked', '-p', 'kurizon-client-lib', '--lib',
+    run(['cargo', 'test', '--locked', '-p', 'rustxcraft-client-lib', '--lib',
          'mobs::dragon_contacts::', '--', '--include-ignored'], 'rust', env=rust_env)
     expected = json.loads(expected_path.read_text())
     actual = json.loads(actual_path.read_text())
@@ -98,8 +98,8 @@ def main():
         game_output = build / 'game.jsonl'
         with tempfile.TemporaryDirectory(prefix='hz-dragon-integration-') as scratch:
             env = game_environment(os.environ, scratch)
-            env.update(KURIZON_COMMAND_SCRIPT=str(game_script),
-                       KURIZON_COMMAND_OUTPUT=str(game_output), KURIZON_HARNESS_TIMEOUT='120')
+            env.update(RUSTXCRAFT_COMMAND_SCRIPT=str(game_script),
+                       RUSTXCRAFT_COMMAND_OUTPUT=str(game_output), RUSTXCRAFT_HARNESS_TIMEOUT='120')
             run([args.binary.resolve(), '--resources', args.resources.resolve(),
                  '--world', 'contacts', '--seed', '1', '--radius', '4'], 'game', env=env, cwd=scratch)
         observations = [json.loads(line) for line in game_output.read_text().splitlines()]

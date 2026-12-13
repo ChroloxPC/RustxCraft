@@ -89,7 +89,7 @@ def corpus(prototypes):
         for colors in ([], [0xFF0000], [0xFF0000, 0x0000FF], [0x112233, 0x445566, 0x778899]):
             add(item, 'gui', components={'minecraft:firework_explosion': {'shape': 'small_ball', 'colors': colors}})
         add(item, 'gui', components={'minecraft:item_model': 'minecraft:diamond'})
-        add(item, 'gui', components={'minecraft:item_model': 'minecraft:kurizon_unknown'})
+        add(item, 'gui', components={'minecraft:item_model': 'minecraft:rustxcraft_unknown'})
         add(item, 'gui', components={'!minecraft:item_model': {}})
         add(item, 'gui', components={'minecraft:item_model': 'minecraft:bundle'}, bundle_selected=0)
         for state in ({'honey_level': '0'}, {'honey_level': '5'}, {'light_level': '7'}, {'level': '1'},
@@ -114,7 +114,7 @@ def corpus(prototypes):
         add(item, 'gui', components={'minecraft:bundle_contents': [{'id': 'minecraft:stone', 'count': 3}]}, bundle_selected=-1)
         for time in ('12-24', '12-25', '12-26', '10-09', ''):
             add(item, 'gui', local_time=time)
-        for dimension in ('minecraft:overworld', 'minecraft:the_nether', 'minecraft:the_end', 'kurizon:other'):
+        for dimension in ('minecraft:overworld', 'minecraft:the_nether', 'minecraft:the_end', 'rustxcraft:other'):
             add(item, 'gui', dimension=dimension)
         for arm in ('left', 'right'):
             for entity in ('minecraft:player', 'minecraft:zombie'):
@@ -133,11 +133,11 @@ def definitions():
     other = {'type': 'minecraft:model', 'model': 'minecraft:item/diamond'}
     rows = {}
     def put(name, definition):
-        rows['kurizon:' + name] = definition if isinstance(definition, str) else json.dumps(definition)
+        rows['rustxcraft:' + name] = definition if isinstance(definition, str) else json.dumps(definition)
     put('plain', {'model': model})
     put('props', {'model': model, 'hand_animation_on_swap': False, 'oversized_in_gui': True, 'swap_animation_scale': 2.5})
     put('no_model', {})
-    put('unknown_type', {'model': {'type': 'minecraft:kurizon'}})
+    put('unknown_type', {'model': {'type': 'minecraft:rustxcraft'}})
     put('empty', {'model': {'type': 'minecraft:empty'}})
     put('composite', {'model': {'type': 'minecraft:composite', 'models': [model, other, {'type': 'minecraft:empty'}]}})
     put('composite_empty', {'model': {'type': 'minecraft:composite', 'models': []}})
@@ -160,7 +160,7 @@ def definitions():
         {'type': 'minecraft:firework', 'default': 7}, {'type': 'minecraft:potion', 'default': 9},
         {'type': 'minecraft:team', 'default': 11},
         {'type': 'minecraft:custom_model_data', 'index': 1, 'default': 0x0000FF}])})
-    put('bad_tint', {'model': dict(model, tints=[{'type': 'minecraft:kurizon'}])})
+    put('bad_tint', {'model': dict(model, tints=[{'type': 'minecraft:rustxcraft'}])})
     put('bad_grass', {'model': dict(model, tints=[{'type': 'minecraft:grass', 'temperature': 2.0, 'downfall': 0.0}])})
     put('condition_missing_branch', {'model': {'type': 'minecraft:condition', 'property': 'minecraft:damaged', 'on_true': model}})
     for prop in ('broken', 'damaged', 'using_item', 'selected', 'carried', 'view_entity', 'extended_view',
@@ -169,7 +169,7 @@ def definitions():
     for index in (0, 1, 3, -1):
         put(f'cond_cmd_{index}', {'model': {'type': 'minecraft:condition', 'property': 'minecraft:custom_model_data', 'index': index, 'on_true': model, 'on_false': other}})
     for ignore in (True, False):
-        for component in ('minecraft:damage', 'minecraft:enchantments', 'minecraft:max_damage', 'minecraft:custom_name', 'minecraft:kurizon'):
+        for component in ('minecraft:damage', 'minecraft:enchantments', 'minecraft:max_damage', 'minecraft:custom_name', 'minecraft:rustxcraft'):
             put(f'cond_has_{ignore}_{component}'.lower().replace(':', '_'), {'model': {'type': 'minecraft:condition', 'property': 'minecraft:has_component',
                 'component': component, 'ignore_default': ignore, 'on_true': model, 'on_false': other}})
     select = lambda prop, cases, **extra: {'model': dict({'type': 'minecraft:select', 'property': 'minecraft:' + prop,
@@ -192,7 +192,7 @@ def definitions():
     put('select_time', select('local_time', [('12-25', model)], pattern='MM-dd', fallback=other))
     put('select_time_bad', select('local_time', [('12-25', model)], pattern='Q{', fallback=other))
     put('select_component', select('component', [('minecraft:diamond_sword', model)], component='minecraft:item_model', fallback=other))
-    put('select_unknown_prop', select('kurizon', [('a', model)]))
+    put('select_unknown_prop', select('rustxcraft', [('a', model)]))
     ranges = lambda prop, entries, **extra: {'model': dict({'type': 'minecraft:range_dispatch', 'property': 'minecraft:' + prop,
         'entries': [{'threshold': t, 'model': m} for t, m in entries]}, **extra)}
     put('range_damage', ranges('damage', [(0.0, model), (0.5, other), (0.99, {'type': 'minecraft:empty'})], fallback={'type': 'minecraft:empty'}))
@@ -224,10 +224,10 @@ def definitions():
                          ('conduit', {}), ('copper_golem_statue', {'texture': 'minecraft:copper', 'pose': 'star'}),
                          ('copper_golem_statue', {'texture': 'minecraft:copper', 'pose': 'dancing'}),
                          ('decorated_pot', {}), ('end_cube', {'effect': 'portal'}), ('end_cube', {'effect': 'void'}),
-                         ('head', {'kind': 'dragon'}), ('head', {'kind': 'player', 'texture': 'kurizon:custom', 'animation': 1.5}),
+                         ('head', {'kind': 'dragon'}), ('head', {'kind': 'player', 'texture': 'rustxcraft:custom', 'animation': 1.5}),
                          ('head', {'kind': 'ghast'}), ('player_head', {}),
                          ('shulker_box', {}), ('shulker_box', {'texture': 'minecraft:shulker_red', 'openness': 0.25}),
-                         ('shield', {}), ('trident', {}), ('kurizon', {})]:
+                         ('shield', {}), ('trident', {}), ('rustxcraft', {})]:
         put(f'special_{kind}_{len(rows)}', {'model': {'type': 'minecraft:special', 'base': 'minecraft:item/shield' if kind == 'shield' else 'minecraft:item/template_banner',
                                                       'model': dict(config, type='minecraft:' + kind)}})
     put('special_transformed', {'model': {'type': 'minecraft:special', 'base': 'minecraft:item/trident_in_hand', 'model': {'type': 'minecraft:trident'},
@@ -263,43 +263,43 @@ def component_definitions():
               [{'levels': {'min': 2, 'max': 4}}], [{'levels': {'max': 0}}],
               [{'levels': {}}],
               [{'enchantments': 'minecraft:breach'}, {'enchantments': 'minecraft:wind_burst'}]]
-    rows = {f'kurizon:component_enchant_{i}': {'model': condition(value)} for i, value in enumerate(values)}
-    rows['kurizon:component_stored'] = {'model': condition([{'enchantments': 'minecraft:density'}],
+    rows = {f'rustxcraft:component_enchant_{i}': {'model': condition(value)} for i, value in enumerate(values)}
+    rows['rustxcraft:component_stored'] = {'model': condition([{'enchantments': 'minecraft:density'}],
                                                         'minecraft:stored_enchantments')}
-    rows['kurizon:component_composite'] = {'model': {'type': 'minecraft:composite', 'models': [
+    rows['rustxcraft:component_composite'] = {'model': {'type': 'minecraft:composite', 'models': [
         condition([{'enchantments': 'minecraft:density'}]),
         dict(condition([{'enchantments': 'minecraft:wind_burst'}]), on_false={'type': 'minecraft:empty'})]}}
-    rows['kurizon:component_nested'] = {'model': dict(condition([{'enchantments': 'minecraft:density'}]),
+    rows['rustxcraft:component_nested'] = {'model': dict(condition([{'enchantments': 'minecraft:density'}]),
         on_false=condition([{'enchantments': 'minecraft:breach'}]))}
-    rows['kurizon:component_missing_value'] = {'model': condition([])}
-    del rows['kurizon:component_missing_value']['model']['value']
-    rows['kurizon:component_old_object'] = {'model': dict(condition([]), predicate={'minecraft:enchantments': []})}
-    rows['kurizon:component_bad_list'] = {'model': condition({})}
-    rows['kurizon:component_bad_levels'] = {'model': condition([{'levels': 'bad'}])}
-    rows['kurizon:component_reversed_levels'] = {'model': condition([{'levels': {'min': 5, 'max': 2}}])}
+    rows['rustxcraft:component_missing_value'] = {'model': condition([])}
+    del rows['rustxcraft:component_missing_value']['model']['value']
+    rows['rustxcraft:component_old_object'] = {'model': dict(condition([]), predicate={'minecraft:enchantments': []})}
+    rows['rustxcraft:component_bad_list'] = {'model': condition({})}
+    rows['rustxcraft:component_bad_levels'] = {'model': condition([{'levels': 'bad'}])}
+    rows['rustxcraft:component_reversed_levels'] = {'model': condition([{'levels': {'min': 5, 'max': 2}}])}
     def select_component(component, cases, fallback='stick'):
         return {'type': 'minecraft:select', 'property': 'minecraft:component',
                 'component': component,
                 'cases': [{'when': when, 'model': leaf(model)} for when, model in cases],
                 'fallback': leaf(fallback)}
-    rows['kurizon:select_custom_name_plain'] = {'model': select_component(
+    rows['rustxcraft:select_custom_name_plain'] = {'model': select_component(
         'minecraft:custom_name', [({'text': 'Plain Title'}, 'diamond')])}
-    rows['kurizon:select_custom_name_styled'] = {'model': select_component(
+    rows['rustxcraft:select_custom_name_styled'] = {'model': select_component(
         'minecraft:custom_name', [
             ({'text': '', 'extra': [{'text': 'Styled Item', 'strikethrough': False, 'obfuscated': False,
                                      'bold': False, 'italic': True, 'underlined': False, 'color': 'gold'}]}, 'diamond'),
             ({'text': '', 'extra': [{'text': 'Hex Item', 'bold': True, 'italic': False, 'color': '#123abc'}]}, 'emerald'),
         ])}
-    rows['kurizon:select_written_book'] = {'model': select_component(
+    rows['rustxcraft:select_written_book'] = {'model': select_component(
         'minecraft:written_book_content', [
             ({'generation': 1, 'pages': [{'raw': 'Page 1'}], 'resolved': True,
               'title': {'raw': 'Ledger'}, 'author': 'Alice'}, 'diamond'),
             ({'title': {'raw': 'Draft'}, 'author': 'Bob', 'generation': 0,
               'resolved': False, 'pages': []}, 'emerald'),
         ])}
-    rows['kurizon:select_entity_data'] = {'model': select_component(
+    rows['rustxcraft:select_entity_data'] = {'model': select_component(
         'minecraft:entity_data', [({'id': 'frog', 'variant': 'cold'}, 'diamond')])}
-    rows['kurizon:select_painting_variant'] = {'model': select_component(
+    rows['rustxcraft:select_painting_variant'] = {'model': select_component(
         'minecraft:painting/variant', [('alban', 'diamond')])}
     return {name: json.dumps(row) for name, row in rows.items()}
 
@@ -384,15 +384,15 @@ def main():
     lock, jars, libraries = base.verify_artifacts()
     build = lab.LOCAL / 'item-model-parity'; build.mkdir(parents=True, exist_ok=True)
     report_path = build / 'report.json'; report_path.unlink(missing_ok=True)
-    oracle = lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaItemModelOracle.java'
-    crate = lab.ROOT / 'crates/kurizon-assets'
+    oracle = lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaItemModelOracle.java'
+    crate = lab.ROOT / 'crates/rustxcraft-assets'
     sources = [oracle, Path(__file__), lab.ROOT / 'tools/lab.py', lab.ROOT / 'tools/test_rust_parity.py', lab.ROOT / 'Cargo.toml',
                lab.ROOT / 'Cargo.lock', crate / 'Cargo.toml', *sorted(crate.rglob('*.rs'))]
     tested = base.source_hashes(sources)
     resources = build / 'resources'
     extract(jars['client'], resources)
     _, directory = lab.config()
-    prototypes_path = lab.LOCAL / 'kurizon-client' / lock['minecraft']['version'] / 'items.json'
+    prototypes_path = lab.LOCAL / 'rustxcraft-client' / lock['minecraft']['version'] / 'items.json'
     prototypes = json.loads(prototypes_path.read_text())
     focused = '--component-conditions' in sys.argv
     cases = [] if focused else corpus(prototypes)
@@ -407,10 +407,10 @@ def main():
             subprocess.run(list(map(str, command)), cwd=lab.ROOT, check=True, timeout=3600, stdout=log, stderr=subprocess.STDOUT)
     dependencies = os.pathsep.join(map(str, [jars['client'], *baking.client_libraries()]))
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-cp', dependencies, '-d', classes, oracle], 'compile-java')
-    run(['cargo', 'build', '--locked', '-p', 'kurizon-assets', '--example', 'item_model_fixture'], 'compile-rust')
+    run(['cargo', 'build', '--locked', '-p', 'rustxcraft-assets', '--example', 'item_model_fixture'], 'compile-rust')
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--locked', '--no-deps', '--format-version', '1'], cwd=lab.ROOT))
     binary = Path(metadata['target_directory']) / 'debug/examples' / ('item_model_fixture.exe' if os.name == 'nt' else 'item_model_fixture')
-    run(['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + dependencies, 'dev.kurizonlab.parity.VanillaItemModelOracle',
+    run(['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + dependencies, 'dev.rustxcraftlab.parity.VanillaItemModelOracle',
          resources, inputs, build / 'client.jsonl', prototypes_path], 'client')
     # The host inputs vanilla derives from the stack (use duration, charge time).
     # Both outputs are gigabytes of quads, so rows are streamed one at a time.
@@ -449,7 +449,7 @@ def main():
             continue
         key = (left['row'], left.get('id') or left.get('name'))
         vanilla_keys.add(key)
-        assert key in rust_offsets, f'Kurizon produced no row for {key}'
+        assert key in rust_offsets, f'RustxCraft produced no row for {key}'
         right = rust_row(key)
         if key[0] == 'components':
             assert left['names'] == right['names'], 'Data component registry differs'
@@ -465,7 +465,7 @@ def main():
             skipped += 1
             continue
         compared += 1
-        left.pop('derived', None)  # an input Kurizon received, not an output
+        left.pop('derived', None)  # an input RustxCraft received, not an output
         for side in (left, right):
             for layer in side['layers']:
                 layer['matrix'] = matrix(layer['matrix'])

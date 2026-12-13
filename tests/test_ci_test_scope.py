@@ -78,11 +78,11 @@ class RealWorkspaceTests(unittest.TestCase):
     def setUpClass(cls):
         cls.workspace = Workspace(cargo_metadata())
 
-    def test_kurizon_client_lib_is_built_from_kurizon_clients_files(self):
-        chosen = self.workspace.scope(["crates/kurizon-client/src/game/x.rs"])
-        self.assertLessEqual({"kurizon-client", "kurizon-client-lib", "kurizon-client-core"}, chosen)
-        self.assertNotIn("kurizon-release-sign", chosen)
-        self.assertIn("kurizon-client-lib", self.workspace.scope(["crates/kurizon-client/tests/lan_bot.rs"]))
+    def test_rustxcraft_client_lib_is_built_from_rustxcraft_clients_files(self):
+        chosen = self.workspace.scope(["crates/rustxcraft-client/src/game/x.rs"])
+        self.assertLessEqual({"rustxcraft-client", "rustxcraft-client-lib", "rustxcraft-client-core"}, chosen)
+        self.assertNotIn("rustxcraft-release-sign", chosen)
+        self.assertIn("rustxcraft-client-lib", self.workspace.scope(["crates/rustxcraft-client/tests/lan_bot.rs"]))
 
     def test_every_reader_names_a_package_and_a_path_in_the_tree(self):
         tracked = subprocess.check_output(["git", "ls-files"]).decode().split("\n")
@@ -105,10 +105,10 @@ class RealWorkspaceTests(unittest.TestCase):
 
     def test_the_scan_finds_the_reads_the_table_was_built_from(self):
         found = reads(self.workspace)
-        self.assertIn("crates/kurizon-client/assets/kurizon/lang", found["kurizon-client-core"])
-        self.assertIn("docs/api/server-reference.md", found["kurizon-server"])
-        self.assertIn("crates/kurizon-core", found["kurizon-world"])
-        self.assertIn("crates", found["kurizon-client-core"])
+        self.assertIn("crates/rustxcraft-client/assets/rustxcraft/lang", found["rustxcraft-client-core"])
+        self.assertIn("docs/api/server-reference.md", found["rustxcraft-server"])
+        self.assertIn("crates/rustxcraft-core", found["rustxcraft-world"])
+        self.assertIn("crates", found["rustxcraft-client-core"])
 
 
 if __name__ == "__main__":

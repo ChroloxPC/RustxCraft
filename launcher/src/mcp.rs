@@ -1,31 +1,31 @@
-//! `kurizon-launcher mcp`: the Model Context Protocol over stdin and stdout (JSON-RPC 2.0, one
-//! message per line), so AI agents can install, prepare and run Kurizon. Every tool goes through
+//! `rustxcraft-launcher mcp`: the Model Context Protocol over stdin and stdout (JSON-RPC 2.0, one
+//! message per line), so AI agents can install, prepare and run RustxCraft. Every tool goes through
 //! `backend`. A server started here lives as long as the session. The running game's own tools
-//! come from its `kurizon-ctl` as `game_*` (game_tools.rs).
+//! come from its `rustxcraft-ctl` as `game_*` (game_tools.rs).
 use crate::cli_tools;
 use crate::game_tools::{self, GameTools};
-use kurizon_launcher::account::{self, Accounts, SignIn, SignInState};
-use kurizon_launcher::backend::{self, Job, Logged};
-use kurizon_launcher::instances;
-use kurizon_launcher::jars::{self, Permission};
+use rustxcraft_launcher::account::{self, Accounts, SignIn, SignInState};
+use rustxcraft_launcher::backend::{self, Job, Logged};
+use rustxcraft_launcher::instances;
+use rustxcraft_launcher::jars::{self, Permission};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 use std::time::Duration;
 
 /// What an agent reads before its first call.
-const INSTRUCTIONS: &str = concat!("Manage Kurizon, a Rust reimplementation of Minecraft Java Edition: install versions, prepare them from the player's own Minecraft, start the client or a dedicated server. Every tool is a kurizon-launcher CLI command of the same name (mods_search is kurizon-launcher mods search). Once play started the game, or the player turned on Agent Control in a game they started, the game_* tools play it: game_state, game_ui (every widget of the open screen), game_click, game_goto, game_screenshot... ", kurizon_mcp::untrusted_rule!());
+const INSTRUCTIONS: &str = concat!("Manage RustxCraft, a Rust reimplementation of Minecraft Java Edition: install versions, prepare them from the player's own Minecraft, start the client or a dedicated server. Every tool is a rustxcraft-launcher CLI command of the same name (mods_search is rustxcraft-launcher mods search). Once play started the game, or the player turned on Agent Control in a game they started, the game_* tools play it: game_state, game_ui (every widget of the open screen), game_click, game_goto, game_screenshot... ", rustxcraft_mcp::untrusted_rule!());
 
-/// The revisions this server advertises: `kurizon_mcp` serves them (`2026-07-28` stateless,
+/// The revisions this server advertises: `rustxcraft_mcp` serves them (`2026-07-28` stateless,
 /// `2025-06-18` for the clients that still open with `initialize`).
-fn server() -> kurizon_mcp::Server<'static> {
-    kurizon_mcp::Server::new("kurizon-launcher", backend::VERSION, INSTRUCTIONS)
+fn server() -> rustxcraft_mcp::Server<'static> {
+    rustxcraft_mcp::Server::new("rustxcraft-launcher", backend::VERSION, INSTRUCTIONS)
 }
 
 struct Session {
     server: Option<Logged>,
     client: Option<Logged>,
     sign_in: Option<SignIn>,
-    /// The selected version's `kurizon-ctl mcp`, once a version is installed.
+    /// The selected version's `rustxcraft-ctl mcp`, once a version is installed.
     game: Option<GameTools>,
 }
 
@@ -36,7 +36,7 @@ fn session_tools() -> Value {
     let none = json!({ "type": "object", "properties": {} });
     let jar_downloads = json!({ "type": "boolean", "description": "Explicit consent to download missing original Java asset/data jars from Modrinth for this launch. Default: false; verified cached jars work offline." });
     json!([
-        { "name": "play", "description": "Start the Kurizon client (a game window on the player's screen) under agent control: the game_* tools then play it. Returns once it has started; game_wait_ready waits for the world. CLI: kurizon-launcher play",
+        { "name": "play", "description": "Start the RustxCraft client (a game window on the player's screen) under agent control: the game_* tools then play it. Returns once it has started; game_wait_ready waits for the world. CLI: rustxcraft-launcher play",
           "inputSchema": { "type": "object", "properties": { "version": version,
             "allow_jar_downloads": jar_downloads,
             "instance": { "type": "string", "description": "The instance to play, by name or id (instance_list). Default: the selected one." },
@@ -47,15 +47,15 @@ fn session_tools() -> Value {
             "offscreen": { "type": "boolean", "description": "Render without showing a window (game_screenshot still works)." },
             "arg": { "type": "array", "items": { "type": "string" }, "description": "Extra game arguments, passed through as-is (for example \"--server-thread\"). They decide what the game joins, reads, writes and deletes (--server, --session-file, --smoke-report): needs confirm, only when the player asks." },
             "confirm": { "type": "boolean", "description": "true once the player agreed to the extra game arguments in arg." } } } },
-        { "name": "server", "description": "Start a Kurizon dedicated server. It runs until server_stop or the end of this MCP session. Requires agreeing to the Minecraft EULA. CLI: kurizon-launcher server",
+        { "name": "server", "description": "Start a RustxCraft dedicated server. It runs until server_stop or the end of this MCP session. Requires agreeing to the Minecraft EULA. CLI: rustxcraft-launcher server",
           "inputSchema": { "type": "object", "properties": { "version": version, "allow_jar_downloads": jar_downloads, "dir": { "type": "string", "description": "The server's folder. Default: the launcher's server folder." }, "accept_eula": { "type": "boolean", "description": "Agree to the Minecraft EULA (https://aka.ms/MinecraftEULA) on the player's behalf. Only with their consent." } } } },
         { "name": "server_command", "description": "Send a console command to the server started with server (for example \"list\" or \"say hello\"), and return the lines it printed in reply.",
           "inputSchema": { "type": "object", "properties": { "command": { "type": "string" } }, "required": ["command"] } },
         { "name": "server_log", "description": "The most recent lines of the server's console.",
           "inputSchema": { "type": "object", "properties": { "lines": { "type": "integer", "minimum": 1, "maximum": 2000, "description": "How many lines (default 50)." } } } },
         { "name": "server_stop", "description": "Stop the server started with server cleanly (it saves the world), killing it if it does not stop within 30 seconds.", "inputSchema": none },
-        { "name": "account_list", "description": "The Microsoft accounts signed in to the launcher (names and UUIDs, never tokens), which one the game plays as (none = the first), and how a sign-in started with account_sign_in is going. CLI: kurizon-launcher account list", "inputSchema": none },
-        { "name": "account_sign_in", "description": "Start signing in a Microsoft account: returns a link and a code the player enters in their browser. The sign-in finishes in the background; check it with account_list. Only when the player asks to sign in. CLI: kurizon-launcher account sign-in", "inputSchema": none },
+        { "name": "account_list", "description": "The Microsoft accounts signed in to the launcher (names and UUIDs, never tokens), which one the game plays as (none = the first), and how a sign-in started with account_sign_in is going. CLI: rustxcraft-launcher account list", "inputSchema": none },
+        { "name": "account_sign_in", "description": "Start signing in a Microsoft account: returns a link and a code the player enters in their browser. The sign-in finishes in the background; check it with account_list. Only when the player asks to sign in. CLI: rustxcraft-launcher account sign-in", "inputSchema": none },
     ])
 }
 
@@ -118,8 +118,8 @@ impl Session {
                     backend::join_friend(&mut cmd, code)?;
                 }
                 if let Some(server) = arg_str(args, "server") {
-                    let list = kurizon_launcher::server_list::List::load(&instance.home);
-                    let ip = kurizon_launcher::server_list::find(&list, server)
+                    let list = rustxcraft_launcher::server_list::List::load(&instance.home);
+                    let ip = rustxcraft_launcher::server_list::find(&list, server)
                         .map_or_else(|_| server.to_string(), |(_, s)| s.ip);
                     cmd.arg("--server").arg(ip);
                 }
@@ -133,7 +133,7 @@ impl Session {
                 )
                 .map_err(|error| error.to_string())?;
                 let client = Logged::start(Job::Client, cmd)?;
-                // Started once its control socket answers, as kurizon-ctl launch waits.
+                // Started once its control socket answers, as rustxcraft-ctl launch waits.
                 let deadline = std::time::Instant::now() + Duration::from_secs(120);
                 while !game_tools::listening() {
                     if let Some(result) = client.finished() {
@@ -284,7 +284,7 @@ impl Session {
         }
     }
 
-    /// The game's tools, starting the selected version's kurizon-ctl the first time.
+    /// The game's tools, starting the selected version's rustxcraft-ctl the first time.
     fn game(&mut self) -> Option<&mut GameTools> {
         if self.game.is_none() {
             // The selected instance's version, as Play starts it.
@@ -305,7 +305,7 @@ impl Session {
         }
     }
 
-    /// The two tool methods; `kurizon_mcp` answers the protocol's own (`initialize`,
+    /// The two tool methods; `rustxcraft_mcp` answers the protocol's own (`initialize`,
     /// `server/discover`) and frames these results for the revision the request speaks.
     fn handle(&mut self, method: &str, params: &Value) -> Result<Value, (i64, String)> {
         match method {
@@ -318,7 +318,7 @@ impl Session {
             }
             // No AI turned on during the session: nothing more runs.
             "tools/call" if backend::no_ai() => {
-                Err((-32000, kurizon_platform::no_ai::REFUSAL.to_string()))
+                Err((-32000, rustxcraft_platform::no_ai::REFUSAL.to_string()))
             }
             "tools/call" => {
                 let name = params
@@ -332,7 +332,7 @@ impl Session {
                     let args = params.get("arguments").cloned().unwrap_or(json!({}));
                     let game = self.game().ok_or((
                         -32602,
-                        "No installed version with kurizon-ctl: install one first".to_string(),
+                        "No installed version with rustxcraft-ctl: install one first".to_string(),
                     ))?;
                     if !game.tools().iter().any(|t| t["name"] == name) {
                         return Err((-32602, format!("Unknown tool {name}")));
@@ -363,7 +363,7 @@ impl Session {
                             | "logs"
                     )
                 {
-                    kurizon_mcp::mark_untrusted(&mut result);
+                    rustxcraft_mcp::mark_untrusted(&mut result);
                 }
                 Ok(result)
             }
@@ -445,11 +445,11 @@ mod tests {
             .unwrap();
         assert_eq!(
             reply["result"]["supportedVersions"],
-            json!(kurizon_mcp::VERSIONS)
+            json!(rustxcraft_mcp::VERSIONS)
         );
         assert_eq!(
-            reply["result"]["_meta"][kurizon_mcp::SERVER_INFO_KEY]["name"],
-            "kurizon-launcher"
+            reply["result"]["_meta"][rustxcraft_mcp::SERVER_INFO_KEY]["name"],
+            "rustxcraft-launcher"
         );
     }
 }

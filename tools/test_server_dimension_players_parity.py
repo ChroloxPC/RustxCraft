@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Players in different dimensions on a dedicated server, against vanilla's, seen by vanilla clients.
 
-A vanilla dedicated server and Kurizon's (`kurizon-client --dedicated --nogui`) each serve a copy of one flat
+A vanilla dedicated server and RustxCraft's (`rustxcraft-client --dedicated --nogui`) each serve a copy of one flat
 world vanilla generated first, with Alice and Bob as operators in creative. LocatorBarClient joins them both
 (players made of vanilla's protocol code) and records, step by step, the other players each is sent and loses
 (ClientboundAddEntityPacket, ClientboundRemoveEntitiesPacket) and the dimensions it respawns into
@@ -124,40 +124,40 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    oracle = lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/LocatorBarClient.java'
+    oracle = lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/LocatorBarClient.java'
     classes = build / 'classes'
     shutil.rmtree(classes, ignore_errors=True)
     classes.mkdir()
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn', '-sourcepath',
-                    lab.ROOT / 'mods/kurizon/src/test/java', '-cp', dependencies, '-d', classes, oracle],
+                    lab.ROOT / 'mods/rustxcraft/src/test/java', '-cp', dependencies, '-d', classes, oracle],
                    cwd=lab.ROOT, check=True, capture_output=True)
-    subprocess.run(fast_bins.command('kurizon-client'), cwd=lab.ROOT,
+    subprocess.run(fast_bins.command('rustxcraft-client'), cwd=lab.ROOT,
                    check=True, capture_output=True)
     import json
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'],
                                                   cwd=lab.ROOT, text=True))
-    binary = Path(metadata['target_directory']) / 'fast' / ('kurizon-client.exe' if os.name == 'nt' else 'kurizon-client')
+    binary = Path(metadata['target_directory']) / 'fast' / ('rustxcraft-client.exe' if os.name == 'nt' else 'rustxcraft-client')
     vanilla_server = ['java', '-Xmx2g', '-Duser.timezone=UTC', '-cp', dependencies, 'net.minecraft.server.Main', 'nogui']
-    kurizon_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
-    client = ['java', '-Xmx1g', '-cp', str(classes) + os.pathsep + dependencies, 'dev.kurizonlab.parity.LocatorBarClient']
+    rustxcraft_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
+    client = ['java', '-Xmx1g', '-cp', str(classes) + os.pathsep + dependencies, 'dev.rustxcraftlab.parity.LocatorBarClient']
 
     world = generate_world(vanilla_server, build)
     vanilla_all = run_side('vanilla', vanilla_server, client, build, world)
-    kurizon_all = run_side('kurizon', kurizon_server, client, build, world)
-    errors = [l for l in vanilla_all + kurizon_all if ' error ' in f' {l} ' or 'disconnected' in l]
-    vanilla, kurizon = shown(vanilla_all), shown(kurizon_all)
-    if errors or vanilla != kurizon:
+    rustxcraft_all = run_side('rustxcraft', rustxcraft_server, client, build, world)
+    errors = [l for l in vanilla_all + rustxcraft_all if ' error ' in f' {l} ' or 'disconnected' in l]
+    vanilla, rustxcraft = shown(vanilla_all), shown(rustxcraft_all)
+    if errors or vanilla != rustxcraft:
         import difflib
-        diff = '\n'.join(difflib.unified_diff(vanilla, kurizon, 'vanilla', 'kurizon', n=1, lineterm=''))
-        raise AssertionError(f'{len(errors)} errors, transcripts differ (see {build}/vanilla.txt and kurizon.txt):\n'
+        diff = '\n'.join(difflib.unified_diff(vanilla, rustxcraft, 'vanilla', 'rustxcraft', n=1, lineterm=''))
+        raise AssertionError(f'{len(errors)} errors, transcripts differ (see {build}/vanilla.txt and rustxcraft.txt):\n'
                              + '\n'.join(errors[:10]) + '\n' + diff[:6000])
     if sum(' respawn ' in l for l in vanilla) < 6:
         raise AssertionError(f'vanilla sent too few respawns: the script did not run (see {build})')
     lab.write_json(report, dict(
         schema=1, minecraft=lock['minecraft']['version'], platform=platform.platform(),
         java=subprocess.check_output(['java', '--version'], text=True).splitlines()[0],
-        lines=len(vanilla), output_sha256=lab.digest(build / 'kurizon.txt', 'sha256'),
+        lines=len(vanilla), output_sha256=lab.digest(build / 'rustxcraft.txt', 'sha256'),
         scope='Two players on a dedicated server changing dimensions (Nether, End, back): the other players each '
               'is sent and loses, the dimensions it respawns into and its locator bar waypoints.'))
     print(f'server dimension players: {len(vanilla)} lines identical')

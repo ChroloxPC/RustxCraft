@@ -7,6 +7,6 @@ cd "$(dirname "$0")/.."
 unset RUSTFLAGS CARGO_ENCODED_RUSTFLAGS
 echo "$(rustc --version)"
 echo "dev: profile fast, incremental, lto off, codegen-units 16"
-cargo build --locked --profile fast -p kurizon-game -p kurizon-prepare
-echo "built binary: kurizon-client"
-echo "built preparer: kurizon-prepare"
+cargo build --locked --profile fast -p rustxcraft-game -p rustxcraft-prepare
+echo "built binary: rustxcraft-client"
+echo "built preparer: rustxcraft-prepare"

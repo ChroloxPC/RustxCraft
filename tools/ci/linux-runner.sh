@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# A Kurizon CI runner (labels self-hosted, Linux, X64, kurizon-game and the host's name) on a Linux machine
-# (playkurizon, a partner's Ubuntu server; NixOS works too), as a systemd user service
+# A RustxCraft CI runner (labels self-hosted, Linux, X64, rustxcraft-game and the host's name) on a Linux machine
+# (playrustxcraft, a partner's Ubuntu server; NixOS works too), as a systemd user service
 # of the account that holds his Minecraft files, like the Mac mini's runners (docs/release-flow.md). Run it on that
 # machine, as that user:
 #
@@ -8,24 +8,24 @@
 #   bash tools/ci/linux-runner.sh status     # the services, the runner's state, the pause watcher's last lines
 #   bash tools/ci/linux-runner.sh uninstall  # stop and unregister
 #
-# Everything lives in ~/.actions-runners/kurizon (never in ~/code): the runner, its own rustup and cargo homes,
+# Everything lives in ~/.actions-runners/rustxcraft (never in ~/code): the runner, its own rustup and cargo homes,
 # the work folder, and copies of this script and runner_pause.py taken at install time (a pull request's checkout
-# never runs as the service). kurizon-runner-pause.service (runner_pause.py) starts the runner only while nobody
+# never runs as the service). rustxcraft-runner-pause.service (runner_pause.py) starts the runner only while nobody
 # uses the machine (screen locked or untouched for 15 min, no game), and stops it otherwise. The runner runs nice,
-# in kurizon-ci.slice (low CPU and I/O weight, memory capped), on its own virtual screen: vscreen (a headless sway)
+# in rustxcraft-ci.slice (low CPU and I/O weight, memory capped), on its own virtual screen: vscreen (a headless sway)
 # where it is installed, else Xvfb with Mesa's Vulkan drivers (from nixpkgs on NixOS, from the system elsewhere).
-# KURIZON_SHARED_SOURCE: the imported vanilla data (default ~/kurizon-local/shared-local, else
-# ~/code/kurizon/.local); RUNNER_JOBS: cargo jobs and harnesses at once (default a third of the threads, at most 8:
+# RUSTXCRAFT_SHARED_SOURCE: the imported vanilla data (default ~/rustxcraft-local/shared-local, else
+# ~/code/rustxcraft/.local); RUNNER_JOBS: cargo jobs and harnesses at once (default a third of the threads, at most 8:
 # the maintainer's desktop froze under ~7 cold cargo builds on 2026-10-14).
 # RUNNER_CPUS and RUNNER_MEMORY (GB): the slice's CPU quota and memory cap (default half the threads, two thirds of
 # the memory), for a machine that does nothing else. RUNNER_TOKEN: the registration (or, for uninstall, removal)
 # token, made with gh on another machine, where gh must not be logged in (a machine someone else also runs):
-#   RUNNER_TOKEN=$(gh api -X POST repos/kurizon-rust/kurizon/actions/runners/registration-token --jq .token)
+#   RUNNER_TOKEN=$(gh api -X POST repos/rustxcraft-rust/rustxcraft/actions/runners/registration-token --jq .token)
 # Without Nix (Debian, Ubuntu), the packages come from apt (the list in system_packages) and python3.13 from the
 # PATH (uv python install 3.13, linked into ~/.local/bin).
 set -euo pipefail
-repo=kurizon-rust/kurizon
-dir=$HOME/.actions-runners/kurizon
+repo=rustxcraft-rust/rustxcraft
+dir=$HOME/.actions-runners/rustxcraft
 units=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user
 version=2.338.0
 sha=af4b794c1bc41d73d40535e3fe092a39f9679cd8d965954c2aca25a05ca41d32
@@ -47,11 +47,11 @@ token() {
 # NixOS has no /bin/bash: the runner's scripts (again after each of its self-updates) get a portable one.
 fix_shebangs() { sed -i '1s|^#!/bin/bash|#!/usr/bin/env bash|' "$dir"/*.sh "$dir"/bin/*.sh; }
 
-# Other machines' parity runs can send harnesses here (tools/parity_hosts.json "playkurizon": parity.py --worker over
-# ssh, in kurizon-ci.slice). Their vanilla data is the runner checkout's: parity-host/shared-local links to its
+# Other machines' parity runs can send harnesses here (tools/parity_hosts.json "playrustxcraft": parity.py --worker over
+# ssh, in rustxcraft-ci.slice). Their vanilla data is the runner checkout's: parity-host/shared-local links to its
 # .local links, so it follows the preparation of the runner's last job.
 parity_host_links() {
-  local checkout=$dir/_work/kurizon/kurizon/.local shared=$dir/parity-host/shared-local entry
+  local checkout=$dir/_work/rustxcraft/rustxcraft/.local shared=$dir/parity-host/shared-local entry
   [ -d "$checkout" ] || return 0
   mkdir -p "$shared"
   for entry in "$checkout"/*; do
@@ -62,23 +62,23 @@ parity_host_links() {
 display_env() {
   # The jobs' screen. Never the maintainer's: the user manager hands every service his DISPLAY and WAYLAND_DISPLAY.
   if command -v vscreen > /dev/null; then
-    VSCREEN=ci-kurizon vscreen env
+    VSCREEN=ci-rustxcraft vscreen env
   else
     echo "unset WAYLAND_DISPLAY; export DISPLAY=:$(cat "$dir/display")"
   fi
 }
 
 install() {
-  local name=${RUNNER_NAME:-$(hostname)-kurizon} threads jobs
+  local name=${RUNNER_NAME:-$(hostname)-rustxcraft} threads jobs
   threads=$(nproc)
   jobs=${RUNNER_JOBS:-$(( threads / 3 > 8 ? 8 : threads / 3 > 1 ? threads / 3 : 1 ))}
-  local source=${KURIZON_SHARED_SOURCE:-}
+  local source=${RUSTXCRAFT_SHARED_SOURCE:-}
   if [ -z "$source" ]; then
-    for candidate in "$HOME/kurizon-local/shared-local" "$HOME/code/kurizon/.local"; do
+    for candidate in "$HOME/rustxcraft-local/shared-local" "$HOME/code/rustxcraft/.local"; do
       [ -d "$candidate/minecraft" ] && { source=$candidate; break; }
     done
   fi
-  [ -n "$source" ] && [ -d "$source/minecraft" ] || { echo "no imported Minecraft (KURIZON_SHARED_SOURCE)"; exit 1; }
+  [ -n "$source" ] && [ -d "$source/minecraft" ] || { echo "no imported Minecraft (RUSTXCRAFT_SHARED_SOURCE)"; exit 1; }
   mkdir -p "$dir/nix" "$units"
   cp "$here/linux-runner.sh" "$here/runner_pause.py" "$dir/"
 
@@ -93,7 +93,7 @@ install() {
     fix_shebangs
     token registration-token |
       (cd "$dir" && bash ./config.sh --unattended --replace --url "https://github.com/$repo" --token "$(cat)" \
-        --name "$name" --labels "${RUNNER_LABELS:-kurizon-game,$(hostname)}" --work _work > /dev/null)
+        --name "$name" --labels "${RUNNER_LABELS:-rustxcraft-game,$(hostname)}" --work _work > /dev/null)
   fi
 
   # Libraries for building (pkg-config) and running (dlopen) the game, the JDK pinned by research-lock.json, sccache.
@@ -151,12 +151,12 @@ CARGO_BUILD_JOBS=$jobs
 PARITY_MACHINE_JOBS=$jobs
 PARITY_LOCAL_JOBS=$jobs
 JAVA_HOME=$java
-KURIZON_SHARED_SOURCE=$source
-KURIZON_NO_AUDIO=1
-KURIZON_LAUNCHER_NO_SELF_UPDATE=1
+RUSTXCRAFT_SHARED_SOURCE=$source
+RUSTXCRAFT_NO_AUDIO=1
+RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE=1
 EOF
     [ -n "$platform_env" ] && echo "$platform_env"
-    command -v vscreen > /dev/null && echo "VSCREEN=ci-kurizon"
+    command -v vscreen > /dev/null && echo "VSCREEN=ci-rustxcraft"
     true
   } > "$dir/.env"
   echo "$path" > "$dir/.path"
@@ -165,9 +165,9 @@ EOF
   local memory cpus
   memory=${RUNNER_MEMORY:-$(( $(awk '/MemTotal/ {print int($2 / 1048576)}' /proc/meminfo) * 2 / 3 ))}
   cpus=${RUNNER_CPUS:-$(( threads / 2 > 1 ? threads / 2 : 1 ))}
-  cat > "$units/kurizon-ci.slice" <<EOF
+  cat > "$units/rustxcraft-ci.slice" <<EOF
 [Unit]
-Description=Kurizon CI: the runner's jobs and parity workers sent from other machines
+Description=RustxCraft CI: the runner's jobs and parity workers sent from other machines
 [Slice]
 CPUWeight=20
 IOWeight=20
@@ -175,12 +175,12 @@ CPUQuota=$(( cpus * 100 ))%
 MemoryHigh=$(( memory * 3 / 4 ))G
 MemoryMax=${memory}G
 EOF
-  cat > "$units/kurizon-runner.service" <<EOF
+  cat > "$units/rustxcraft-runner.service" <<EOF
 [Unit]
-Description=GitHub Actions runner for $repo (parity), started and stopped by kurizon-runner-pause
+Description=GitHub Actions runner for $repo (parity), started and stopped by rustxcraft-runner-pause
 After=network-online.target
 [Service]
-Slice=kurizon-ci.slice
+Slice=rustxcraft-ci.slice
 WorkingDirectory=$dir
 ExecStart=/usr/bin/env bash $dir/linux-runner.sh run
 Nice=19
@@ -191,9 +191,9 @@ TimeoutStopSec=5min
 Restart=on-failure
 RestartSec=30
 EOF
-  cat > "$units/kurizon-runner-pause.service" <<EOF
+  cat > "$units/rustxcraft-runner-pause.service" <<EOF
 [Unit]
-Description=Runs the Kurizon CI runner only while nobody uses the machine or plays on it
+Description=Runs the RustxCraft CI runner only while nobody uses the machine or plays on it
 [Service]
 ExecStart=$(command -v python3) $dir/runner_pause.py
 Environment=NORMAL_CPUS=$cpus
@@ -208,12 +208,12 @@ EOF
   fi
   systemctl --user daemon-reload
   # Only the watcher starts the runner (never the boot itself): it decides whether anyone is at the screen.
-  systemctl --user enable kurizon-runner-pause.service > /dev/null
+  systemctl --user enable rustxcraft-runner-pause.service > /dev/null
   # The runner reads .env when it starts: stop it, unless it is in a job (that would cancel the job); the watcher
   # starts it again when it may run.
-  if pgrep -f "$dir/bin[^/]*/Runner.Worker" > /dev/null; then echo "In a job: stop kurizon-runner.service after it"
-  else systemctl --user stop kurizon-runner.service; rm -f "$dir/paused"; fi
-  systemctl --user restart kurizon-runner-pause.service
+  if pgrep -f "$dir/bin[^/]*/Runner.Worker" > /dev/null; then echo "In a job: stop rustxcraft-runner.service after it"
+  else systemctl --user stop rustxcraft-runner.service; rm -f "$dir/paused"; fi
+  systemctl --user restart rustxcraft-runner-pause.service
   status
 }
 
@@ -235,16 +235,16 @@ run() {
 }
 
 status() {
-  systemctl --user --no-pager list-units 'kurizon-runner*' 'vscreen-ci-kurizon*'
+  systemctl --user --no-pager list-units 'rustxcraft-runner*' 'vscreen-ci-rustxcraft*'
   [ -e "$dir/paused" ] && echo "paused: $(cat "$dir/paused")"
   tail -5 "$dir/pause.log" 2>/dev/null || true
 }
 
 uninstall() {
-  systemctl --user disable --now kurizon-runner-pause.service kurizon-runner.service 2>/dev/null || true
+  systemctl --user disable --now rustxcraft-runner-pause.service rustxcraft-runner.service 2>/dev/null || true
   token remove-token |
     (cd "$dir" && bash ./config.sh remove --token "$(cat)")
-  rm -f "$units/kurizon-runner.service" "$units/kurizon-runner-pause.service" "$units/kurizon-ci.slice"
+  rm -f "$units/rustxcraft-runner.service" "$units/rustxcraft-runner-pause.service" "$units/rustxcraft-ci.slice"
   systemctl --user daemon-reload
 }
 

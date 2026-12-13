@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Port a new Minecraft release to Kurizon: detect it, prepare it, diff it against the pinned one
+"""Port a new Minecraft release to RustxCraft: detect it, prepare it, diff it against the pinned one
 (docs/version-ports.md).
 
-    version_port.py detect [--snapshots]          what Mojang released that Kurizon doesn't pin
+    version_port.py detect [--snapshots]          what Mojang released that RustxCraft doesn't pin
     version_port.py prepare VERSION               download, verify, run the data generator, read its facts,
                                                   index its classes (tools/class_index.py)
     version_port.py diff OLD NEW                  facts, packets, registries, blocks, items, commands,
-                                                  data packs, assets, lang and classes, with the Kurizon
+                                                  data packs, assets, lang and classes, with the RustxCraft
                                                   code each changed class concerns: diff-OLD-NEW/diff.json
     version_port.py regen NEW [--base REF]        a port/NEW worktree pinned to NEW with every generated table
                                                   regenerated (tools/port_regen.py): diff-OLD-NEW/regen.json
-    version_port.py harnesses NEW [--baseline S]  kurizon-prepare and every harness in the candidate, each pass,
+    version_port.py harnesses NEW [--baseline S]  rustxcraft-prepare and every harness in the candidate, each pass,
                                                   oracle (no longer compiles) or fail, and newly failing against
                                                   a run on the pinned version (tools/port_harness.py)
     version_port.py report OLD NEW [--results S]  the ranked port report: diff-OLD-NEW/report.md and .json
@@ -19,9 +19,9 @@
     version_port.py port NEW [--old OLD]          prepare both, diff, regen, report
     version_port.py gc [--keep VERSION...]        keep the pinned, the newest two others and --keep
 
-The downloads are for development only: they go to the version store (~/code/kurizon-parity/versions,
-KURIZON_VERSIONS overrides it), never into the repository, and nothing from them is shipped. Candidate
-worktrees go to ~/code/kurizon-parity/ports/NEW (KURIZON_PORTS overrides it). The pinned
+The downloads are for development only: they go to the version store (~/code/rustxcraft-parity/versions,
+RUSTXCRAFT_VERSIONS overrides it), never into the repository, and nothing from them is shipped. Candidate
+worktrees go to ~/code/rustxcraft-parity/ports/NEW (RUSTXCRAFT_PORTS overrides it). The pinned
 version is not downloaded: its files are read where tools/lab.py prepared them (.local/).
 
 detect exits 0 when nothing is new, 10 for a new release and 11 for a new snapshot (with --snapshots).
@@ -52,8 +52,8 @@ except ImportError:
     import vanilla_map
 
 MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
-STORE = Path(os.environ.get("KURIZON_VERSIONS", Path.home() / "code" / "kurizon-parity" / "versions"))
-PORTS = Path(os.environ.get("KURIZON_PORTS", STORE.parent / "ports"))
+STORE = Path(os.environ.get("RUSTXCRAFT_VERSIONS", Path.home() / "code" / "rustxcraft-parity" / "versions"))
+PORTS = Path(os.environ.get("RUSTXCRAFT_PORTS", STORE.parent / "ports"))
 STATES = ["handshake", "status", "login", "configuration", "play"]
 # How many changed JSON paths one changed file keeps in diff.json.
 PATH_LIMIT = 50
@@ -66,7 +66,7 @@ def safe_version(version):
 
 
 def fetch_json(url, sha1=None):
-    request = urllib.request.Request(url, headers={"User-Agent": "kurizon/0.1"})
+    request = urllib.request.Request(url, headers={"User-Agent": "rustxcraft/0.1"})
     with urllib.request.urlopen(request, timeout=60) as response:
         data = response.read()
     if sha1 is not None and hashlib.sha1(data).hexdigest() != sha1:
@@ -99,10 +99,10 @@ def detect(args):
     seen = json.loads(state_path.read_text()) if state_path.exists() else {}
     found = news(manifest, pinned(), seen, args.snapshots)
     if not found:
-        print(f"Nothing new: latest release {manifest['latest']['release']}, Kurizon pins {pinned()}")
+        print(f"Nothing new: latest release {manifest['latest']['release']}, RustxCraft pins {pinned()}")
         return 0
     for kind, version in found:
-        print(f"New {kind}: {version} (Kurizon pins {pinned()})")
+        print(f"New {kind}: {version} (RustxCraft pins {pinned()})")
         seen[kind] = version
     if not args.dry_run:
         lab.write_json(state_path, seen)
@@ -196,7 +196,7 @@ def prepare_pinned(version, directory):
     }
     missing = [str(p) for p in found.values() if not p.exists()]
     if missing:
-        raise SystemExit("The pinned version is not prepared in .local (tools/lab.py prepare, kurizon-prepare): "
+        raise SystemExit("The pinned version is not prepared in .local (tools/lab.py prepare, rustxcraft-prepare): "
                          + ", ".join(missing))
     return {key: path.resolve() for key, path in found.items()}
 
@@ -472,17 +472,17 @@ def class_names(old, new, moved):
 
 
 def diff_classes(result, mapping):
-    """The class diff, each changed or removed class with the Kurizon files and harnesses that concern it."""
-    kurizon = {}
+    """The class diff, each changed or removed class with the RustxCraft files and harnesses that concern it."""
+    rustxcraft = {}
     for name in result["changed"]:
         entry = vanilla_map.lookup(mapping, name)
         if entry["rust"] or entry["harnesses"]:
-            kurizon[name] = entry
+            rustxcraft[name] = entry
     for name in result["removed"]:
         entry = vanilla_map.lookup(mapping, name)
         if entry["rust"] or entry["harnesses"]:
-            kurizon[name] = entry
-    result["kurizon"] = kurizon
+            rustxcraft[name] = entry
+    result["rustxcraft"] = rustxcraft
     return result
 
 
@@ -541,8 +541,8 @@ def summary(old, new, result):
     if classes:
         methods = sum(class_index.changed_methods(c) for c in classes["changed"].values())
         lines.append(f"  classes: +{len(classes['added'])} -{len(classes['removed'])}, {len(classes['moved'])} moved, "
-                     f"{len(classes['changed'])} changed ({methods} methods); {len(classes['kurizon'])} of the "
-                     f"changed or removed ones are ported or proved by Kurizon")
+                     f"{len(classes['changed'])} changed ({methods} methods); {len(classes['rustxcraft'])} of the "
+                     f"changed or removed ones are ported or proved by RustxCraft")
     return "\n".join(lines)
 
 
@@ -595,7 +595,7 @@ def harnesses(args):
     lab.write_json(directory / "harnesses.json", result)
     port_harness.keep_logs(result, directory / "harness-logs")
     counts = result["summary"]
-    print(f"kurizon-prepare: {result['prepare']['status']}")
+    print(f"rustxcraft-prepare: {result['prepare']['status']}")
     print(f"harnesses: {counts['pass']} pass, {counts['oracle']} oracle no longer compiles, {counts['fail']} fail; "
           f"{counts['new']} newly failing, {counts['known']} failing on the baseline too")
     print(f"{directory / 'harnesses.json'}")
@@ -705,7 +705,7 @@ def gc(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    command = commands.add_parser("detect", help="what Mojang released that Kurizon doesn't pin")
+    command = commands.add_parser("detect", help="what Mojang released that RustxCraft doesn't pin")
     command.add_argument("--snapshots", action="store_true")
     command.add_argument("--dry-run", action="store_true", help="don't remember what was found")
     command = commands.add_parser("prepare", help="download, verify and run the data generator")
@@ -719,13 +719,13 @@ def main():
     command = commands.add_parser("regen", help="a candidate worktree pinned to NEW, every table regenerated")
     command.add_argument("new")
     command.add_argument("--base", default="origin/main", help="what port/NEW starts from (default origin/main)")
-    command.add_argument("--worktree", help="where (default: $KURIZON_PORTS/NEW)")
+    command.add_argument("--worktree", help="where (default: $RUSTXCRAFT_PORTS/NEW)")
     command.add_argument("--only", nargs="*", help="these generators only (names in tools/port_regen.py)")
-    command = commands.add_parser("harnesses", help="kurizon-prepare and every harness in the candidate")
+    command = commands.add_parser("harnesses", help="rustxcraft-prepare and every harness in the candidate")
     command.add_argument("new")
     command.add_argument("names", nargs="*", help="these harnesses only (default: all)")
     command.add_argument("--old", help="the version the port starts from (default: the pinned one)")
-    command.add_argument("--worktree", help="the candidate (default: $KURIZON_PORTS/NEW)")
+    command.add_argument("--worktree", help="the candidate (default: $RUSTXCRAFT_PORTS/NEW)")
     command.add_argument("--baseline", help="tools/parity.py's state.json from a run on the pinned version: what "
                                             "fails there too is not newly failing")
     command.add_argument("--timeout", type=int, help="per harness, seconds (tools/parity.py --timeout)")

@@ -96,7 +96,7 @@ fn digest_tree(root: &Path, hash: &mut Sha256) -> Result<(), String> {
 
 /// The wasm standard library the packager copies from beside the game program, on every platform
 /// (it is not an executable, so it has no `EXE_SUFFIX`).
-const WASM_STD: &str = "kurizon-wasm-std.wasm";
+const WASM_STD: &str = "rustxcraft-wasm-std.wasm";
 
 pub fn install(checkout: &Path, program: &Path, trusted: bool) -> Result<String, String> {
     if !trusted {
@@ -107,10 +107,10 @@ pub fn install(checkout: &Path, program: &Path, trusted: bool) -> Result<String,
     if program.file_name().and_then(|n| n.to_str()) != Some(backend::CLIENT)
         || !crate::build_import::holds_game(&program)
     {
-        return Err(tr("Choose a real kurizon-client executable built for this computer.").into());
+        return Err(tr("Choose a real rustxcraft-client executable built for this computer.").into());
     }
     let mut missing = Vec::new();
-    for name in ["kurizon-ctl", "kurizon-prepare", "kurizon-server"] {
+    for name in ["rustxcraft-ctl", "rustxcraft-prepare", "rustxcraft-server"] {
         let name = format!("{name}{}", std::env::consts::EXE_SUFFIX);
         if !program.with_file_name(&name).is_file() {
             missing.push(name);
@@ -127,12 +127,12 @@ pub fn install(checkout: &Path, program: &Path, trusted: bool) -> Result<String,
     }
     if !missing.is_empty() {
         let mut message = trf(
-            "Missing developer packaging inputs: {files}. Build companions with cargo build -p kurizon-client-lib --bin kurizon-ctl -p kurizon-prepare -p kurizon-server. Run kurizon-prepare compile-exporters --root CHECKOUT, then copy its server, client and manifest.json into CHECKOUT/exporters/.",
+            "Missing developer packaging inputs: {files}. Build companions with cargo build -p rustxcraft-client-lib --bin rustxcraft-ctl -p rustxcraft-prepare -p rustxcraft-server. Run rustxcraft-prepare compile-exporters --root CHECKOUT, then copy its server, client and manifest.json into CHECKOUT/exporters/.",
             &[("files", &missing.join(", "))],
         );
         if wasm_std_missing {
             message.push(' ');
-            message.push_str(&trf("Generate the wasm standard library from the same checkout with cargo run --locked -p cargo-kurizon-mod -- wasm-std {path}", &[("path", &wasm_std.display().to_string())]));
+            message.push_str(&trf("Generate the wasm standard library from the same checkout with cargo run --locked -p cargo-rustxcraft-mod -- wasm-std {path}", &[("path", &wasm_std.display().to_string())]));
         }
         return Err(message);
     }
@@ -159,7 +159,7 @@ pub fn install(checkout: &Path, program: &Path, trusted: bool) -> Result<String,
         )
         .into());
     }
-    if !kurizon_platform::prepare::exporters::available(&package) {
+    if !rustxcraft_platform::prepare::exporters::available(&package) {
         return Err(tr("The packaged exporters are missing, changed or do not match the checkout sources. Recompile the exporters before installing.").into());
     }
     fs::write(
@@ -288,7 +288,7 @@ mod tests {
             &program,
             [
                 magic,
-                &kurizon_platform::mod_package::game_identity::MARK[..],
+                &rustxcraft_platform::mod_package::game_identity::MARK[..],
             ]
             .concat(),
         )
@@ -302,8 +302,8 @@ mod tests {
         }
         (folder, checkout, program)
     }
-    const COMPANIONS: [&str; 3] = ["kurizon-ctl", "kurizon-prepare", "kurizon-server"];
-    const REMEDY: &str = "Build companions with cargo build -p kurizon-client-lib --bin kurizon-ctl -p kurizon-prepare -p kurizon-server. Run kurizon-prepare compile-exporters --root CHECKOUT, then copy its server, client and manifest.json into CHECKOUT/exporters/.";
+    const COMPANIONS: [&str; 3] = ["rustxcraft-ctl", "rustxcraft-prepare", "rustxcraft-server"];
+    const REMEDY: &str = "Build companions with cargo build -p rustxcraft-client-lib --bin rustxcraft-ctl -p rustxcraft-prepare -p rustxcraft-server. Run rustxcraft-prepare compile-exporters --root CHECKOUT, then copy its server, client and manifest.json into CHECKOUT/exporters/.";
     #[test]
     fn a_missing_wasm_standard_library_is_named_with_its_generation_command_before_packaging() {
         let (_folder, checkout, program) = packaging_inputs(&COMPANIONS);
@@ -311,23 +311,23 @@ mod tests {
         let expected_path = program
             .canonicalize()
             .unwrap()
-            .with_file_name("kurizon-wasm-std.wasm");
+            .with_file_name("rustxcraft-wasm-std.wasm");
         assert_eq!(
             error,
             format!(
-                "Missing developer packaging inputs: kurizon-wasm-std.wasm. {REMEDY} Generate the wasm standard library from the same checkout with cargo run --locked -p cargo-kurizon-mod -- wasm-std {}",
+                "Missing developer packaging inputs: rustxcraft-wasm-std.wasm. {REMEDY} Generate the wasm standard library from the same checkout with cargo run --locked -p cargo-rustxcraft-mod -- wasm-std {}",
                 expected_path.display()
             )
         );
     }
     #[test]
     fn the_wasm_standard_library_is_reported_beside_the_other_missing_inputs() {
-        let (_folder, checkout, program) = packaging_inputs(&["kurizon-ctl"]);
+        let (_folder, checkout, program) = packaging_inputs(&["rustxcraft-ctl"]);
         let error = install(&checkout, &program, true).unwrap_err();
         let missing = [
-            format!("kurizon-prepare{}", std::env::consts::EXE_SUFFIX),
-            format!("kurizon-server{}", std::env::consts::EXE_SUFFIX),
-            "kurizon-wasm-std.wasm".to_owned(),
+            format!("rustxcraft-prepare{}", std::env::consts::EXE_SUFFIX),
+            format!("rustxcraft-server{}", std::env::consts::EXE_SUFFIX),
+            "rustxcraft-wasm-std.wasm".to_owned(),
         ]
         .join(", ");
         assert!(
@@ -338,17 +338,17 @@ mod tests {
     #[test]
     fn a_present_wasm_standard_library_passes_the_preflight_without_a_hint() {
         let (_folder, checkout, program) = packaging_inputs(&COMPANIONS);
-        fs::write(program.with_file_name("kurizon-wasm-std.wasm"), "").unwrap();
+        fs::write(program.with_file_name("rustxcraft-wasm-std.wasm"), "").unwrap();
         // The checkout is no git repository, so the install stops at its snapshot, before the packager.
         assert_eq!(
             install(&checkout, &program, true).unwrap_err(),
             "The developer checkout has no HEAD commit."
         );
-        let (_other, checkout, program) = packaging_inputs(&["kurizon-ctl", "kurizon-prepare"]);
-        fs::write(program.with_file_name("kurizon-wasm-std.wasm"), "").unwrap();
+        let (_other, checkout, program) = packaging_inputs(&["rustxcraft-ctl", "rustxcraft-prepare"]);
+        fs::write(program.with_file_name("rustxcraft-wasm-std.wasm"), "").unwrap();
         let error = install(&checkout, &program, true).unwrap_err();
         assert!(
-            error.starts_with("Missing developer packaging inputs: kurizon-server"),
+            error.starts_with("Missing developer packaging inputs: rustxcraft-server"),
             "{error}"
         );
         assert!(
@@ -366,13 +366,13 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         let root = folder.path();
         fs::create_dir(root.join("exporters")).unwrap();
-        fs::write(root.join("kurizon-client"), b"game A").unwrap();
+        fs::write(root.join("rustxcraft-client"), b"game A").unwrap();
         fs::write(root.join("exporters/manifest.json"), b"manifest A").unwrap();
         let original = digest(root);
         assert_eq!(original, digest(root));
-        fs::write(root.join("kurizon-client"), b"game B").unwrap();
+        fs::write(root.join("rustxcraft-client"), b"game B").unwrap();
         assert_ne!(original, digest(root));
-        fs::write(root.join("kurizon-client"), b"game A").unwrap();
+        fs::write(root.join("rustxcraft-client"), b"game A").unwrap();
         fs::write(root.join("exporters/manifest.json"), b"manifest B").unwrap();
         assert_ne!(original, digest(root));
         fs::write(root.join("exporters/manifest.json"), b"manifest A").unwrap();

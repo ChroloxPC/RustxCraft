@@ -39,11 +39,11 @@ Pack downloads were verified against publisher SHA-512 metadata. Exact versions,
 
 ```sh
 export CARGO_INCREMENTAL=0
-export KURIZON_OVERLAY_BENCH_VANILLA=/path/to/prepared/26.3
-export KURIZON_OVERLAY_BENCH_PACKS='["/path/to/Faithful.zip","/path/to/DefaultHD.zip","/path/to/FPBR.zip"]'
-cargo test -p kurizon-client --lib --profile fast packs::cache::tests::benchmark_real_resource_root -- --ignored --nocapture --test-threads=1
-cargo test -p kurizon-client --lib --profile fast packs:: -- --nocapture
-cargo clippy -p kurizon-client --lib --tests --profile fast -- -D warnings
+export RUSTXCRAFT_OVERLAY_BENCH_VANILLA=/path/to/prepared/26.3
+export RUSTXCRAFT_OVERLAY_BENCH_PACKS='["/path/to/Faithful.zip","/path/to/DefaultHD.zip","/path/to/FPBR.zip"]'
+cargo test -p rustxcraft-client --lib --profile fast packs::cache::tests::benchmark_real_resource_root -- --ignored --nocapture --test-threads=1
+cargo test -p rustxcraft-client --lib --profile fast packs:: -- --nocapture
+cargo clippy -p rustxcraft-client --lib --tests --profile fast -- -D warnings
 cargo fmt --all -- --check
 ```
 

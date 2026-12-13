@@ -1,0 +1,27 @@
+[package]
+name = "rustxcraft-server-launch"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version = "1.90"
+description = "Shared server configuration, installation layout and dedicated-engine commands"
+
+[dependencies]
+rustxcraft-platform = { path = "../rustxcraft-platform", features = ["server-files"] }
+rustxcraft-server-files = { path = "../rustxcraft-server-files" }
+rustxcraft-anticheat = { path = "../rustxcraft-anticheat" }
+rustxcraft-chat-filter = { path = "../rustxcraft-chat-filter" }
+rustxcraft-core = { path = "../rustxcraft-core" }
+dunce = "1.0.5"
+serde = { version = "1", features = ["derive"] }
+toml = "1.1"
+toml_edit = "0.25"
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+rustix = { version = "1.1", features = ["fs"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem", "Win32_System_Threading"] }
+
+[lints]
+workspace = true

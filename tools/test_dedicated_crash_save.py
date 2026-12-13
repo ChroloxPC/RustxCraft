@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """A dedicated server saves connected players on save-all/stop/SIGTERM and keeps safe data after a panic.
 
-`MinecraftServer.runServer` catches what the tick throws and still stops the server. Kurizon's
+`MinecraftServer.runServer` catches what the tick throws and still stops the server. RustxCraft's
 `stop_after_crash` does the same, but a panic can interrupt a guest's turn (the turn's state is
 half done, and is written back into the player's record as the panic leaves the turn) or a
-network tick that has the hub out. `KURIZON_CRASH_FIXTURE` makes the tick panic at one of those
-points. Each run below joins a real Kurizon client, panics the server, and
+network tick that has the hub out. `RUSTXCRAFT_CRASH_FIXTURE` makes the tick panic at one of those
+points. Each run below joins a real RustxCraft client, panics the server, and
 checks, from the files the server leaves:
 
 - Connected player: save-all writes five diamonds while the player stays joined;
@@ -44,16 +44,16 @@ PLAYER = 'Tester'
 def binary():
     metadata = subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'], cwd=lab.ROOT, text=True)
     import json
-    return lab.binary(Path(json.loads(metadata)['target_directory']) / 'fast', 'kurizon-client')
+    return lab.binary(Path(json.loads(metadata)['target_directory']) / 'fast', 'rustxcraft-client')
 
 
 def start(directory, fixture=None):
     if fixture:
-        os.environ['KURIZON_CRASH_FIXTURE'] = fixture
+        os.environ['RUSTXCRAFT_CRASH_FIXTURE'] = fixture
     try:
         server = Server([binary(), '--resources', lab.RESOURCES, '--dedicated', '--nogui'], directory, f'server-{fixture or "clean"}')
     finally:
-        os.environ.pop('KURIZON_CRASH_FIXTURE', None)
+        os.environ.pop('RUSTXCRAFT_CRASH_FIXTURE', None)
     server.wait_for(r'Done \(', timeout=600)
     return server
 
@@ -66,7 +66,7 @@ def join(port, out):
         try:
             run_game([str(c) for c in [binary(), '--resources', lab.RESOURCES, '--render-distance', 2, '--server',
                                        f'127.0.0.1:{port}', '--name', PLAYER]],
-                     cwd=out, env=lab.game_env(KURIZON_NET_REPORT=report), stdout=subprocess.DEVNULL,
+                     cwd=out, env=lab.game_env(RUSTXCRAFT_NET_REPORT=report), stdout=subprocess.DEVNULL,
                      stderr=subprocess.STDOUT, timeout=120)
         except subprocess.TimeoutExpired:
             pass
@@ -127,7 +127,7 @@ def connected_saves(build):
     port = free_port()
     write_server_dir(directory, port)
     server = start(directory)
-    client = lan_e2e.Game('autosave', lab.binary(binary().parent, 'kurizon-ctl'), lab.RESOURCES)
+    client = lan_e2e.Game('autosave', lab.binary(binary().parent, 'rustxcraft-ctl'), lab.RESOURCES)
     file = directory / 'world' / 'players' / 'data' / f'{offline_uuid(PLAYER)}.dat'
 
     def diamonds():
@@ -171,7 +171,7 @@ def signal_saves(build):
     port = free_port()
     write_server_dir(directory, port)
     server = start(directory)
-    client = lan_e2e.Game('sigterm', lab.binary(binary().parent, 'kurizon-ctl'), lab.RESOURCES)
+    client = lan_e2e.Game('sigterm', lab.binary(binary().parent, 'rustxcraft-ctl'), lab.RESOURCES)
     file = directory / 'world' / 'players' / 'data' / f'{offline_uuid(PLAYER)}.dat'
     try:
         client.raw('launch', '--headless', '--game', binary())
@@ -203,7 +203,7 @@ def signal_saves(build):
 
 
 def main():
-    subprocess.run(fast_bins.command('kurizon-client', 'kurizon-ctl'), cwd=lab.ROOT, check=True)
+    subprocess.run(fast_bins.command('rustxcraft-client', 'rustxcraft-ctl'), cwd=lab.ROOT, check=True)
     build = lab.LOCAL / 'dedicated-crash-save'
     shutil.rmtree(build, ignore_errors=True)
     build.mkdir(parents=True)

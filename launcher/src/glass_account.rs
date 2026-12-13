@@ -6,12 +6,12 @@
 
 use super::*;
 use crate::glass_ui::{self as ui, white, Tone};
-use kurizon_theme::glass::{ink, radius};
+use rustxcraft_theme::glass::{ink, radius};
 
 impl Launcher {
     pub(super) fn glass_account(&mut self, cx: &mut Context<Self>) -> Div {
         let wide = self.window_width >= crate::glass_home::WIDE;
-        let has_offline = kurizon_launcher::offline_profiles::active_offline_name().is_some();
+        let has_offline = rustxcraft_launcher::offline_profiles::active_offline_name().is_some();
         // Signed out with no active offline profile: show Microsoft card + quick Offline option.
         if self.accounts.selected().is_none() && !has_offline {
             return div()
@@ -49,7 +49,7 @@ impl Launcher {
     fn glass_who_plays(&self) -> Div {
         let t = self.theme;
         let (uuid, name, status) = if let Some(offline) =
-            kurizon_launcher::offline_profiles::active_offline_name()
+            rustxcraft_launcher::offline_profiles::active_offline_name()
         {
             (
                 None,
@@ -90,7 +90,7 @@ impl Launcher {
                 .gap(px(10.))
                 .child(
                     div()
-                        .font_family(kurizon_theme::glass::DISPLAY_FONT)
+                        .font_family(rustxcraft_theme::glass::DISPLAY_FONT)
                         .font_weight(FontWeight::SEMIBOLD)
                         // A compact summary: the top bar and the account rows name the
                         // player too, so this is no page headline.
@@ -168,7 +168,7 @@ impl Launcher {
                         .when(ui::light(), |d| d.border_1().border_color(ui::white(0.15)))
                         .cursor_pointer()
                         .hover(|s| s.opacity(0.9))
-                        .font_family(kurizon_theme::glass::FONT)
+                        .font_family(rustxcraft_theme::glass::FONT)
                         .text_size(px(15.))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(gpui::rgb(0x100a1f))
@@ -200,7 +200,7 @@ impl Launcher {
             .child(
                 div()
                     .mt(px(20.))
-                    .font_family(kurizon_theme::glass::DISPLAY_FONT)
+                    .font_family(rustxcraft_theme::glass::DISPLAY_FONT)
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_size(px(22.))
                     .line_height(px(27.5))
@@ -230,7 +230,7 @@ impl Launcher {
     /// Offline profile switcher & quick-create card for single-player, LAN, and offline-mode servers.
     fn glass_offline_card(&self, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
-        let (profiles, active) = kurizon_launcher::offline_profiles::list_offline()
+        let (profiles, active) = rustxcraft_launcher::offline_profiles::list_offline()
             .unwrap_or_else(|_| (Vec::new(), None));
         let mut list = div().flex().flex_col().gap(px(6.)).mt(px(12.));
         for (idx, profile) in profiles.into_iter().enumerate() {
@@ -262,7 +262,7 @@ impl Launcher {
                         }),
                     )
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        if let Err(e) = kurizon_launcher::offline_profiles::select_offline(&select_name)
+                        if let Err(e) = rustxcraft_launcher::offline_profiles::select_offline(&select_name)
                         {
                             this.sign_in_state = Some(SignInState::Done(Err(e)));
                         }
@@ -285,7 +285,7 @@ impl Launcher {
                 .border_color(white(ui::edge::REST))
                 .cursor_pointer()
                 .hover(|s| s.bg(white(0.14)))
-                .font_family(kurizon_theme::glass::FONT)
+                .font_family(rustxcraft_theme::glass::FONT)
                 .text_size(px(14.))
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(white(ink::FULL))
@@ -293,7 +293,7 @@ impl Launcher {
             &t,
         )
         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-            if let Err(e) = kurizon_launcher::offline_profiles::add_offline("Player") {
+            if let Err(e) = rustxcraft_launcher::offline_profiles::add_offline("Player") {
                 this.sign_in_state = Some(SignInState::Done(Err(e)));
             }
             cx.notify();
@@ -308,7 +308,7 @@ impl Launcher {
             .p(px(24.))
             .child(
                 div()
-                    .font_family(kurizon_theme::glass::DISPLAY_FONT)
+                    .font_family(rustxcraft_theme::glass::DISPLAY_FONT)
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_size(px(18.))
                     .text_color(white(ink::FULL))

@@ -22,12 +22,12 @@ ORIGINAL_JDK_TOOLS = {
     # Keep its old path allowed so --history/--pre-push accept its legitimate historical addition.
     "tools/refactors/api-pr3/JsonNbtOracle.java",
 }
-# The prepared folder's files in one file (crates/kurizon-core/src/prepared_files.rs): Mojang's data.
-PRIVATE_NAMES = {"kurizon-data.bin"}
-# Vanilla's 1.13 data fixer tables, copied from its code until 2026-11; kurizon-prepare now exports them from the
+# The prepared folder's files in one file (crates/rustxcraft-core/src/prepared_files.rs): Mojang's data.
+PRIVATE_NAMES = {"rustxcraft-data.bin"}
+# Vanilla's 1.13 data fixer tables, copied from its code until 2026-11; rustxcraft-prepare now exports them from the
 # player's jar (datafix-tables.json). Their old paths stay in history, so only the current tree is checked.
-RETIRED_TABLES = {"crates/kurizon-world/src/datafix/flat_tables.rs",
-                  "crates/kurizon-world/src/datafix/block_state_data.txt"}
+RETIRED_TABLES = {"crates/rustxcraft-world/src/datafix/flat_tables.rs",
+                  "crates/rustxcraft-world/src/datafix/block_state_data.txt"}
 # A file with this many entries like those tables' holds a copy of them, whatever its name or format:
 # ItemStackTheFlatteningFix's `id.damage` keys, and BlockStateData's `id<TAB>name<TAB>` rows (raw or JSON-escaped).
 TABLE_FINGERPRINTS = [r"minecraft:[a-z_]+\.[0-9]+", "[0-9]+(\t|\\\\t)minecraft:[a-z_]+(\t|\\\\t)"]
@@ -40,9 +40,9 @@ def prohibited(path):
     # Original JDK-only tools are an exact allowlist; recovered game Java stays private.
     if path in ORIGINAL_JDK_TOOLS:
         return False
-    # Original Kurizon mod sources may also be tracked.
-    if parsed.suffix == ".java" and path.startswith(("mods/kurizon/src/", "mods/kurizon-lab/src/")):
-        return not ("/dev/kurizonlab/" in path)
+    # Original RustxCraft mod sources may also be tracked.
+    if parsed.suffix == ".java" and path.startswith(("mods/rustxcraft/src/", "mods/rustxcraft-lab/src/")):
+        return not ("/dev/rustxcraftlab/" in path)
     return (
         bool(parsed.parts and parsed.parts[0] in PRIVATE_ROOTS)
         or parsed.suffix.lower() in PRIVATE_EXTENSIONS
@@ -264,7 +264,7 @@ def main():
     else:
         tables.update(copied_tables())
     if tables:
-        print("Vanilla's data fixer tables come from the player's jar (kurizon-prepare), not from Git:",
+        print("Vanilla's data fixer tables come from the player's jar (rustxcraft-prepare), not from Git:",
               file=sys.stderr)
         for path in tables:
             print(f"  {path}", file=sys.stderr)

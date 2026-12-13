@@ -39,11 +39,11 @@ def main():
     report.unlink(missing_ok=True)
     sources = [Path(__file__), lab.ROOT / 'tools/lab.py', lab.ROOT / 'tools/oracle_harness.py',
                lab.ROOT / 'tools/test_rust_parity.py', lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock',
-               lab.ROOT / 'crates/kurizon-client/src/save.rs',
-               lab.ROOT / 'crates/kurizon-client-core/src/identifier.rs',
-               lab.ROOT / 'crates/kurizon-client/examples/probe/chest_load_fixture.rs',
-               lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaChestLoadOracle.java',
-               lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/ParityData.java']
+               lab.ROOT / 'crates/rustxcraft-client/src/save.rs',
+               lab.ROOT / 'crates/rustxcraft-client-core/src/identifier.rs',
+               lab.ROOT / 'crates/rustxcraft-client/examples/probe/chest_load_fixture.rs',
+               lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaChestLoadOracle.java',
+               lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/ParityData.java']
     hashes = base.source_hashes(sources)
     rows = list(cases())
     inputs = build / 'inputs.txt'

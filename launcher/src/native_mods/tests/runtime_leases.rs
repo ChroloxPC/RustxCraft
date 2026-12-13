@@ -15,28 +15,28 @@ fn fresh_native_install_starts_directly_without_a_launcher_launch() {
                 "native_mods::runtime_leases_tests::fresh_native_install_starts_directly_without_a_launcher_launch",
             ])
             .env("DIRECT_INSTALL_ROOT", root.path())
-            .env("KURIZON_LAUNCHER_HOME", root.path())
-            .env("KURIZON_HOME", root.path().join("home"))
+            .env("RUSTXCRAFT_LAUNCHER_HOME", root.path())
+            .env("RUSTXCRAFT_HOME", root.path().join("home"))
             .env("XDG_DATA_HOME", root.path().join("xdg-data"))
             .env("XDG_CONFIG_HOME", root.path().join("xdg-config"))
-            .env("KURIZON_LAUNCHER_TRASH", root.path().join("trash"))
-            .env("KURIZON_LAUNCHER_CLIPBOARD", root.path().join("clipboard"))
-            .env("KURIZON_LAUNCHER_DESKTOP", root.path().join("desktop"))
-            .env("KURIZON_LAUNCHER_NO_SELF_UPDATE", "1")
-            .env("KURIZON_NO_AUDIO", "1");
+            .env("RUSTXCRAFT_LAUNCHER_TRASH", root.path().join("trash"))
+            .env("RUSTXCRAFT_LAUNCHER_CLIPBOARD", root.path().join("clipboard"))
+            .env("RUSTXCRAFT_LAUNCHER_DESKTOP", root.path().join("desktop"))
+            .env("RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE", "1")
+            .env("RUSTXCRAFT_NO_AUDIO", "1");
         assert!(actor.status().unwrap().success());
         return;
     };
     let root = PathBuf::from(root);
     fs::create_dir_all(root.join("home")).unwrap();
     if std::env::var_os("DIRECT_INSTALLED_GAME").is_some() {
-        kurizon_platform::mod_package::holder::enter();
+        rustxcraft_platform::mod_package::holder::enter();
         let mut command = std::process::Command::new(std::env::current_exe().unwrap());
         command.args(std::env::args_os().skip(1));
         let selection =
-            kurizon_platform::mod_package::selection::LaunchArguments::for_command(&command)
+            rustxcraft_platform::mod_package::selection::LaunchArguments::for_command(&command)
                 .unwrap();
-        let _capture = kurizon_platform::mod_package::holder::acquire(&selection);
+        let _capture = rustxcraft_platform::mod_package::holder::acquire(&selection);
         let registry = crate::run_leases::Registry::open().unwrap();
         let directory = cap_std::fs::Dir::open_ambient_dir(
             backend::version_dir("fresh"),

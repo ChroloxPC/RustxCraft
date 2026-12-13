@@ -44,12 +44,12 @@ def main():
     lock, jars, libraries = base.verify_artifacts()
     build = lab.LOCAL / 'protocol-identifiers-parity'
     build.mkdir(parents=True, exist_ok=True)
-    paths = ['crates/kurizon-protocol/src/buf.rs',
-             'crates/kurizon-protocol/src/packets/configuration.rs',
-             'crates/kurizon-protocol/src/packets/play.rs',
-             'crates/kurizon-protocol/examples/protocol_identifiers_probe.rs',
-             'crates/kurizon-protocol/tests/identifier_codec.rs',
-             'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaProtocolIdentifierOracle.java',
+    paths = ['crates/rustxcraft-protocol/src/buf.rs',
+             'crates/rustxcraft-protocol/src/packets/configuration.rs',
+             'crates/rustxcraft-protocol/src/packets/play.rs',
+             'crates/rustxcraft-protocol/examples/protocol_identifiers_probe.rs',
+             'crates/rustxcraft-protocol/tests/identifier_codec.rs',
+             'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaProtocolIdentifierOracle.java',
              'tools/test_protocol_identifiers_parity.py']
     sources = [lab.ROOT / path for path in paths]
     hashes = base.source_hashes(sources)
@@ -61,7 +61,7 @@ def main():
         {'client': jars['server']}, libraries, lock['minecraft']['java_major'])
     h.java_run(build, classes, dependencies, 'VanillaProtocolIdentifierOracle',
                [inputs, build / 'java.txt'], 'java')
-    h.run_logged(['cargo', 'build', '--locked', '-p', 'kurizon-protocol',
+    h.run_logged(['cargo', 'build', '--locked', '-p', 'rustxcraft-protocol',
                   '--example', 'protocol_identifiers_probe'], build, 'compile-rust',
                  env=dict(os.environ, CARGO_BUILD_JOBS='2'))
     binary = lab.cargo_target() / 'debug/examples' / (

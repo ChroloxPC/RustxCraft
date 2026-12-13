@@ -8,7 +8,7 @@ fn env_value(key: &str) -> Option<String> {
 }
 
 pub(super) fn startup_error() -> Option<String> {
-    kurizon_launcher::data_location::startup_error()
+    rustxcraft_launcher::data_location::startup_error()
         .map(|error| {
             trf(
                 "Could not open the data folder: {error}",
@@ -16,7 +16,7 @@ pub(super) fn startup_error() -> Option<String> {
             )
         })
         .or_else(|| {
-            env_value("KURIZON_RELOCATION_ERROR")
+            env_value("RUSTXCRAFT_RELOCATION_ERROR")
                 .map(|error| trf("Data move failed: {error}", &[("error", &error)]))
         })
 }
@@ -29,12 +29,12 @@ fn open_error(error: &str) -> String {
 }
 
 pub(super) fn startup_note() -> Option<String> {
-    env_value("KURIZON_RELOCATION_BACKUP").map(|paths| {
+    env_value("RUSTXCRAFT_RELOCATION_BACKUP").map(|paths| {
         let note = trf(
             "Data moved. Old folders still use disk space: {paths}. Verify your worlds and instances before removing them yourself.",
             &[("paths", &paths)],
         );
-        match env_value("KURIZON_RELOCATION_KEPT") {
+        match env_value("RUSTXCRAFT_RELOCATION_KEPT") {
             Some(kept) => format!("{note} {kept}."),
             None => note,
         }
@@ -42,7 +42,7 @@ pub(super) fn startup_note() -> Option<String> {
 }
 
 fn environment_blocked() -> bool {
-    ["KURIZON_LAUNCHER_HOME", "KURIZON_HOME"]
+    ["RUSTXCRAFT_LAUNCHER_HOME", "RUSTXCRAFT_HOME"]
         .iter()
         .any(|key| std::env::var_os(key).is_some_and(|value| !value.is_empty()))
 }
@@ -92,7 +92,7 @@ impl Launcher {
 
     fn location_blocked(&self) -> Option<String> {
         if environment_blocked() {
-            Some(tr("Data folders are set by KURIZON_LAUNCHER_HOME or KURIZON_HOME. Remove these environment overrides and restart the launcher before moving data here.").into())
+            Some(tr("Data folders are set by RUSTXCRAFT_LAUNCHER_HOME or RUSTXCRAFT_HOME. Remove these environment overrides and restart the launcher before moving data here.").into())
         } else if self.location_busy() {
             Some(tr("Close the game and servers, and wait for downloads, builds, imports and sign-in to finish before moving data.").into())
         } else {
@@ -124,11 +124,11 @@ impl Launcher {
                 if this.location_error.is_none() {
                     match result {
                         Ok(Some(path)) => {
-                            match kurizon_launcher::data_location::reusable_destination(&path) {
+                            match rustxcraft_launcher::data_location::reusable_destination(&path) {
                                 Ok(true) => this.location_target = Some(path),
                                 Ok(false) => {
                                     this.location_error = Some(
-                                        tr("Choose an empty folder for Kurizon's data.").into(),
+                                        tr("Choose an empty folder for RustxCraft's data.").into(),
                                     );
                                 }
                                 Err(error) => this.location_picker_error(error.to_string()),
@@ -148,7 +148,7 @@ impl Launcher {
     /// Try the configured folder again. A success restarts the launcher, because paths already
     /// resolved to the fallback folders cannot be swapped under a running window.
     fn retry_location(&mut self, cx: &mut Context<Self>) {
-        match kurizon_launcher::data_location::retry() {
+        match rustxcraft_launcher::data_location::retry() {
             Ok(()) => {
                 self.location_error = Some(backend::restart());
             }
@@ -160,7 +160,7 @@ impl Launcher {
     /// Keep the default folders: the pointer is kept beside the old one as `location.json.old`,
     /// and nothing in the moved folders is deleted.
     fn use_default_location(&mut self, cx: &mut Context<Self>) {
-        match kurizon_launcher::data_location::use_default_folder() {
+        match rustxcraft_launcher::data_location::use_default_folder() {
             Ok(()) => {
                 self.location_error = Some(backend::restart());
             }
@@ -172,7 +172,7 @@ impl Launcher {
     fn use_real_location(&mut self, cx: &mut Context<Self>) {
         self.location_error = self.location_blocked();
         if self.location_error.is_none() {
-            match kurizon_launcher::data_location::use_real_data_folder() {
+            match rustxcraft_launcher::data_location::use_real_data_folder() {
                 Ok(()) => self.location_error = Some(backend::restart()),
                 Err(error) => self.location_error = Some(open_error(&error)),
             }
@@ -201,7 +201,7 @@ impl Launcher {
             return;
         };
         let result = std::env::current_exe().and_then(|exe| {
-            kurizon_launcher::process::command(exe)
+            rustxcraft_launcher::process::command(exe)
                 .arg("--relocate-data")
                 .arg(target)
                 .arg("--restart")
@@ -210,7 +210,7 @@ impl Launcher {
         match result {
             Ok(_) => {
                 // No installer while the worker copies the data folder its stage is in.
-                kurizon_launcher::update_handoff::forget();
+                rustxcraft_launcher::update_handoff::forget();
                 cx.quit()
             }
             Err(error) => {
@@ -308,7 +308,7 @@ impl Launcher {
                     &[("path", &backend::build_dir().display().to_string())],
                 )),
         );
-        if kurizon_launcher::data_location::startup_error().is_some() {
+        if rustxcraft_launcher::data_location::startup_error().is_some() {
             body = body.child(
                 div()
                     .flex()

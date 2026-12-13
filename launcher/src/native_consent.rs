@@ -1,5 +1,5 @@
 //! One deferred native-code action. Declining never invokes its installer or builder.
-use kurizon_launcher::{
+use rustxcraft_launcher::{
     backend::Settings,
     browser::{installed::Entry, java},
     github_mods::Resolved,
@@ -53,7 +53,7 @@ pub(super) fn resolve(
                 java::set_all_enabled(home, &ids, false)?;
             }
             PendingConsent::Toggle(entry) => {
-                if let Some(id) = kurizon_launcher::browser::kurizon::mod_id(&entry) {
+                if let Some(id) = rustxcraft_launcher::browser::rustxcraft::mod_id(&entry) {
                     java::set_enabled(home, id, false)?;
                 }
             }
@@ -71,13 +71,13 @@ mod tests {
     #[test]
     fn cancel_escape_and_allow_consume_only_the_pending_toggle() {
         // Settings is process-global: exercise this transition in its own isolated process.
-        if std::env::var_os("KURIZON_CONSENT_TEST_CHILD").is_none() {
+        if std::env::var_os("RUSTXCRAFT_CONSENT_TEST_CHILD").is_none() {
             let home = tempfile::tempdir().unwrap();
             let status = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--include-ignored", "--exact", "native_consent::tests::cancel_escape_and_allow_consume_only_the_pending_toggle"])
-                .env("KURIZON_CONSENT_TEST_CHILD", "1")
-                .env("KURIZON_LAUNCHER_HOME", home.path())
-                .env("KURIZON_HOME", home.path())
+                .env("RUSTXCRAFT_CONSENT_TEST_CHILD", "1")
+                .env("RUSTXCRAFT_LAUNCHER_HOME", home.path())
+                .env("RUSTXCRAFT_HOME", home.path())
                 .status().unwrap();
             assert!(status.success());
             return;
@@ -114,7 +114,7 @@ mod tests {
         assert!(resolve(&mut unsupported, true, false, &mut settings, home.path()).is_err());
         assert!(unsupported.is_some());
         assert!(Settings::load().native_mods_allowed_at.is_none());
-        if kurizon_launcher::rust_toolchain::host().is_some() {
+        if rustxcraft_launcher::rust_toolchain::host().is_some() {
             let mut pending = Some(PendingConsent::Local("sample".into()));
             let action = resolve(&mut pending, true, true, &mut settings, home.path())
                 .unwrap()

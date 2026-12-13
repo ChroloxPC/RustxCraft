@@ -1,8 +1,8 @@
 name: pack load bench
-# How long resource packs take to load: crates/kurizon-client-render/examples/pack_load_bench.rs on generated packs
+# How long resource packs take to load: crates/rustxcraft-client-render/examples/pack_load_bench.rs on generated packs
 # (no game files), on the branch and then on `base` with the branch's copy of the bench, on the same runner, so a pull
 # request can show its numbers next to main's. Started by hand, or by a push to a `pack-bench/*` branch (a fork can't
-# start a workflow its main lacks), against kurizon-rust/kurizon's main.
+# start a workflow its main lacks), against rustxcraft-rust/rustxcraft's main.
 on:
   push:
     branches: ['pack-bench/**']
@@ -17,14 +17,14 @@ on:
 permissions:
   contents: read
 env:
-  KURIZON_TELEMETRY_URL: "off"
+  RUSTXCRAFT_TELEMETRY_URL: "off"
   CARGO_TERM_COLOR: never
 
 jobs:
   bench:
-    # Our checks runners (label kurizon-checks, docs/ci-runners.md): the branch and the base on the same machine, as
+    # Our checks runners (label rustxcraft-checks, docs/ci-runners.md): the branch and the base on the same machine, as
     # the comparison needs. SELF_HOSTED_CI=light or off: GitHub's.
-    runs-on: ${{ vars.SELF_HOSTED_CI != 'off' && vars.SELF_HOSTED_CI != 'light' && fromJSON('["self-hosted", "linux", "kurizon-checks"]') || 'ubuntu-latest' }}
+    runs-on: ${{ vars.SELF_HOSTED_CI != 'off' && vars.SELF_HOSTED_CI != 'light' && fromJSON('["self-hosted", "linux", "rustxcraft-checks"]') || 'ubuntu-latest' }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -53,7 +53,7 @@ jobs:
             echo "::error::base must be one ref or commit SHA"
             exit 1
           fi
-          git fetch --no-tags -- https://github.com/kurizon-rust/kurizon.git "$BASE"
+          git fetch --no-tags -- https://github.com/rustxcraft-rust/rustxcraft.git "$BASE"
           [ "$(wc -l < "$(git rev-parse --git-path FETCH_HEAD)")" -eq 1 ]
           base=$(git rev-parse --verify 'FETCH_HEAD^{commit}')
           saves=false
@@ -70,7 +70,7 @@ jobs:
         env:
           SCALE: ${{ inputs.scale || '1' }}
         run: |
-          cargo run --profile fast -p kurizon-client-render --example pack_load_bench -- --scale "$SCALE" > head.md
+          cargo run --profile fast -p rustxcraft-client-render --example pack_load_bench -- --scale "$SCALE" > head.md
       - name: Bench the base, with the branch's bench
         env:
           BASE_SHA: ${{ steps.gate.outputs.base }}
@@ -80,11 +80,11 @@ jobs:
           git worktree remove --force ../base 2> /dev/null || rm -rf ../base
           git worktree prune
           git worktree add --detach ../base "$BASE_SHA"
-          cp crates/kurizon-client-render/examples/pack_load_bench.rs ../base/crates/kurizon-client-render/examples/
+          cp crates/rustxcraft-client-render/examples/pack_load_bench.rs ../base/crates/rustxcraft-client-render/examples/
           # A bench row that times a function the base lacks keeps it from building there: then
           # the branch's own rows compare the two ways.
           target=${CARGO_TARGET_DIR:-$GITHUB_WORKSPACE/target}
-          (cd ../base && CARGO_TARGET_DIR="$target" cargo run --profile fast -p kurizon-client-render \
+          (cd ../base && CARGO_TARGET_DIR="$target" cargo run --profile fast -p rustxcraft-client-render \
             --example pack_load_bench -- --scale "$SCALE") > base.md \
             || echo "The bench does not build on the base." > base.md
       - name: Summary

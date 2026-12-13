@@ -1,4 +1,4 @@
-//! The owner gate in the window (`kurizon_launcher::account::launch`): the screen that asks for a
+//! The owner gate in the window (`rustxcraft_launcher::account::launch`): the screen that asks for a
 //! Microsoft account that owns Minecraft: Java Edition. It covers the launcher once for players
 //! without one (those who played offline before the gate), and again whenever Play is refused.
 //! The sign-in runs on it, code and all.
@@ -8,8 +8,8 @@ impl Launcher {
     /// Whether the screen covers the window: no owner, and either Play was refused or the player
     /// hasn't read it yet. The data question comes first.
     pub(crate) fn asking_owner(&self) -> bool {
-        (!kurizon_launcher::developer_offline::selected()
-            && kurizon_launcher::offline_profiles::active_offline_name().is_none()
+        (!rustxcraft_launcher::developer_offline::selected()
+            && rustxcraft_launcher::offline_profiles::active_offline_name().is_none()
             || sign_in_preview())
             && (self.owner == Some(false) || sign_in_preview())
             && (self.owner_screen_open || !self.settings.owner_notice_seen || sign_in_preview())
@@ -232,7 +232,7 @@ impl Launcher {
                 shell::action("owner-offline", shell::Action::Quiet, &t)
                     .child(shell::label(tr("Play offline").to_string()))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                        if let Err(e) = kurizon_launcher::offline_profiles::add_offline("Player") {
+                        if let Err(e) = rustxcraft_launcher::offline_profiles::add_offline("Player") {
                             this.sign_in_state = Some(SignInState::Done(Err(e)));
                         } else {
                             this.close_owner_screen();
@@ -294,7 +294,7 @@ impl Launcher {
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
         use crate::glass_ui::{self as ui, white};
-        use kurizon_theme::glass::{ink, radius};
+        use rustxcraft_theme::glass::{ink, radius};
         let t = self.theme;
         let panel = || {
             div()
@@ -316,7 +316,7 @@ impl Launcher {
             .child(
                 div()
                     .mt(px(8.))
-                    .font_family(kurizon_theme::glass::DISPLAY_FONT)
+                    .font_family(rustxcraft_theme::glass::DISPLAY_FONT)
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_size(px(28.))
                     .line_height(px(35.))
@@ -436,7 +436,7 @@ impl Launcher {
             Shown::Error(e) => card.child(
                 panel().child(
                     ui::text(14., FontWeight::NORMAL, ink::FULL)
-                        .text_color(ui::color(kurizon_theme::glass::DANGER))
+                        .text_color(ui::color(rustxcraft_theme::glass::DANGER))
                         .child(e.to_string()),
                 ),
             ),
@@ -474,10 +474,10 @@ impl Launcher {
                         .bg(gpui::white())
                         .cursor_pointer()
                         .hover(|s| s.opacity(0.9))
-                        .font_family(kurizon_theme::glass::FONT)
+                        .font_family(rustxcraft_theme::glass::FONT)
                         .text_size(px(15.))
                         .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(gpui::rgb(kurizon_theme::glass::ON_LIGHT))
+                        .text_color(gpui::rgb(rustxcraft_theme::glass::ON_LIGHT))
                         .child(microsoft::logo(18.))
                         .child(tr("Sign in with Microsoft")),
                     &t,
@@ -504,7 +504,7 @@ impl Launcher {
                 .rounded(px(radius::CONTROL))
                 .cursor_pointer()
                 .hover(|s| s.bg(white(0.08)))
-                .font_family(kurizon_theme::glass::FONT)
+                .font_family(rustxcraft_theme::glass::FONT)
                 .text_size(px(14.))
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(white(ink::BODY))
@@ -514,7 +514,7 @@ impl Launcher {
         .h(px(44.))
         .px(px(20.))
         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-            if let Err(e) = kurizon_launcher::offline_profiles::add_offline("Player") {
+            if let Err(e) = rustxcraft_launcher::offline_profiles::add_offline("Player") {
                 this.sign_in_state = Some(SignInState::Done(Err(e)));
             } else {
                 this.close_owner_screen();
@@ -575,11 +575,11 @@ enum Shown<'a> {
     Error(&'a str),
 }
 
-/// `KURIZON_LAUNCHER_PAGE=sign-in` opens the sheet with a made-up code, for screenshots: nothing
+/// `RUSTXCRAFT_LAUNCHER_PAGE=sign-in` opens the sheet with a made-up code, for screenshots: nothing
 /// asks Microsoft, and the gate itself is as it was (no account, no Play).
 pub(super) fn sign_in_preview() -> bool {
     static PREVIEW: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *PREVIEW.get_or_init(|| std::env::var("KURIZON_LAUNCHER_PAGE").as_deref() == Ok("sign-in"))
+    *PREVIEW.get_or_init(|| std::env::var("RUSTXCRAFT_LAUNCHER_PAGE").as_deref() == Ok("sign-in"))
 }
 
 /// `https://www.microsoft.com/link` as `microsoft.com/link`.

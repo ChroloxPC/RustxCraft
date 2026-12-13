@@ -2,8 +2,8 @@ use super::*;
 use crate::native_mods::{tests::dir, tests::write_bundle};
 use std::cell::Cell;
 
-const STRUCT: &str = "kurizon_client::game::ported_level::PortedGame";
-const METHOD: &str = "kurizon_client::game::ported_level::PortedGame::tick";
+const STRUCT: &str = "rustxcraft_client::game::ported_level::PortedGame";
+const METHOD: &str = "rustxcraft_client::game::ported_level::PortedGame::tick";
 const PAYLOAD: &str =
     "pub struct PortedGame; impl PortedGame { pub fn tick(&mut self) -> u32 { 7 } }";
 
@@ -17,9 +17,9 @@ impl Fixture {
         let root = dir(name);
         let folder = root.join("mod");
         write_bundle(&folder, "example", "");
-        fs::write(folder.join("Cargo.toml"), "[package]\nname='example'\nversion='0.1.0'\n[dependencies]\nmod_api={package='kurizon-mod-api',path='.kurizon/sdk/api/crates/kurizon-mod-api'}\n").unwrap();
+        fs::write(folder.join("Cargo.toml"), "[package]\nname='example'\nversion='0.1.0'\n[dependencies]\nmod_api={package='rustxcraft-mod-api',path='.rustxcraft/sdk/api/crates/rustxcraft-mod-api'}\n").unwrap();
         if modules {
-            let manifest = folder.join(kurizon_platform::mod_package::manifest::MANIFEST);
+            let manifest = folder.join(rustxcraft_platform::mod_package::manifest::MANIFEST);
             let text = fs::read_to_string(&manifest).unwrap();
             fs::write(manifest, format!("{text}\n[[native.module]]\nid='ported'\nfile='game.rs'\nname='ported_level'\nsource='src/ported.rs'\n")).unwrap();
             fs::write(folder.join("src/ported.rs"), PAYLOAD).unwrap();
@@ -28,21 +28,21 @@ impl Fixture {
         for (file, text) in [
             ("Cargo.toml", "[workspace]\nmembers=[]\n"),
             (
-                "crates/kurizon-client/Cargo.toml",
-                "[package]\nname='kurizon-client'\n",
+                "crates/rustxcraft-client/Cargo.toml",
+                "[package]\nname='rustxcraft-client'\n",
             ),
-            ("crates/kurizon-client/src/lib.rs", "mod game; mod entry;"),
-            ("crates/kurizon-client/src/entry.rs", ""),
-            ("crates/kurizon-client/src/game.rs", ""),
-            ("crates/kurizon-mod-api-gen/internals.txt", ""),
+            ("crates/rustxcraft-client/src/lib.rs", "mod game; mod entry;"),
+            ("crates/rustxcraft-client/src/entry.rs", ""),
+            ("crates/rustxcraft-client/src/game.rs", ""),
+            ("crates/rustxcraft-mod-api-gen/internals.txt", ""),
             (
-                "crates/kurizon-engine-slots/Cargo.toml",
-                "[package]\nname='kurizon-engine-slots'\n",
+                "crates/rustxcraft-engine-slots/Cargo.toml",
+                "[package]\nname='rustxcraft-engine-slots'\n",
             ),
-            ("crates/kurizon-engine-slots/src/lib.rs", ""),
+            ("crates/rustxcraft-engine-slots/src/lib.rs", ""),
             (
-                "crates/kurizon-mod-points/Cargo.toml",
-                "[package]\nname='kurizon-mod-points'\n",
+                "crates/rustxcraft-mod-points/Cargo.toml",
+                "[package]\nname='rustxcraft-mod-points'\n",
             ),
         ] {
             let path = source.join(file);
@@ -67,14 +67,14 @@ impl Fixture {
                 // This is the external tool seam only. Production code prepares the real tool
                 // input and pristine source, and runs the actual discovery staging afterwards.
                 assert_eq!(
-                    fs::read_to_string(prepared.join("crates/kurizon-client/src/game.rs")).unwrap(),
+                    fs::read_to_string(prepared.join("crates/rustxcraft-client/src/game.rs")).unwrap(),
                     ""
                 );
                 let payload = fs::read_to_string(input.join("example/src/ported.rs")).unwrap();
-                assert!(input.join("example/kurizon-mixin.toml").is_file());
+                assert!(input.join("example/rustxcraft-mixin.toml").is_file());
                 super::super::sync(prepared, output)?;
                 fs::write(
-                    output.join("crates/kurizon-client/src/game.rs"),
+                    output.join("crates/rustxcraft-client/src/game.rs"),
                     format!("pub mod ported_level {{ {payload} }}"),
                 )
                 .map_err(|e| e.to_string())
@@ -108,7 +108,7 @@ fn pinned_module_catalog_uses_canonical_paths_and_fresh_source_twice() {
     }
     assert_eq!(calls.get(), 2);
     assert_eq!(
-        fs::read_to_string(fixture.source.join("crates/kurizon-client/src/game.rs")).unwrap(),
+        fs::read_to_string(fixture.source.join("crates/rustxcraft-client/src/game.rs")).unwrap(),
         ""
     );
 }

@@ -4,22 +4,22 @@
 # says where from; the Cargo.toml files pick the crates that do it), and this file. Everything else merges as soon as
 # `verify` passes. Also listed: the code that fetches and verifies SDKs, the launcher's self-update installer, the
 # download-URL resolution and the build configuration (`.cargo/`, `xtask/`, which packs the release archives).
-/.github/                                @kurizon-rust/council
-/tools/ci/                               @kurizon-rust/council
-# Test-inventory rows (plain text lists of #[ignore]d Rust tests, not CI scripts) only need Kurizon Team review.
-/tools/ci/ignored-tests/                 @kurizon-rust/kurizon-team
-/tools/release_train.py                  @kurizon-rust/council
-/crates/kurizon-release-sign/            @kurizon-rust/council
-/crates/kurizon-server/src/update.rs     @kurizon-rust/council
-/crates/kurizon-server/Cargo.toml        @kurizon-rust/council
-/launcher/src/signed.rs                  @kurizon-rust/council
-/launcher/src/backend.rs                 @kurizon-rust/council
-/launcher/links.json                     @kurizon-rust/council
-/launcher/src/backend/release_selection.rs @kurizon-rust/council
-/launcher/src/update_handoff.rs          @kurizon-rust/council
-/launcher/src/native_mods/sdk_cache.rs   @kurizon-rust/council
-/crates/cargo-kurizon-mod/src/sdk_fetch.rs @kurizon-rust/council
-/xtask/                                  @kurizon-rust/council
-/.cargo/                                 @kurizon-rust/council
-/launcher/Cargo.toml                     @kurizon-rust/council
-/packaging/                              @kurizon-rust/council
+/.github/                                @rustxcraft-rust/council
+/tools/ci/                               @rustxcraft-rust/council
+# Test-inventory rows (plain text lists of #[ignore]d Rust tests, not CI scripts) only need RustxCraft Team review.
+/tools/ci/ignored-tests/                 @rustxcraft-rust/rustxcraft-team
+/tools/release_train.py                  @rustxcraft-rust/council
+/crates/rustxcraft-release-sign/            @rustxcraft-rust/council
+/crates/rustxcraft-server/src/update.rs     @rustxcraft-rust/council
+/crates/rustxcraft-server/Cargo.toml        @rustxcraft-rust/council
+/launcher/src/signed.rs                  @rustxcraft-rust/council
+/launcher/src/backend.rs                 @rustxcraft-rust/council
+/launcher/links.json                     @rustxcraft-rust/council
+/launcher/src/backend/release_selection.rs @rustxcraft-rust/council
+/launcher/src/update_handoff.rs          @rustxcraft-rust/council
+/launcher/src/native_mods/sdk_cache.rs   @rustxcraft-rust/council
+/crates/cargo-rustxcraft-mod/src/sdk_fetch.rs @rustxcraft-rust/council
+/xtask/                                  @rustxcraft-rust/council
+/.cargo/                                 @rustxcraft-rust/council
+/launcher/Cargo.toml                     @rustxcraft-rust/council
+/packaging/                              @rustxcraft-rust/council

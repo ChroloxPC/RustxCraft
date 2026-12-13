@@ -1,15 +1,15 @@
 //! Switching what an instance plays (Edit's kinds, the mockup's `InstanceModal` for an existing
-//! instance): Kurizon, or Minecraft: Java Edition of one version with or without a loader. Only
+//! instance): RustxCraft, or Minecraft: Java Edition of one version with or without a loader. Only
 //! its entry in `instances.json` changes. Its folder, with its worlds, mods and options, is never
 //! touched, and a Java instance's own settings (memory, Java, arguments, window) are put aside
-//! while it plays Kurizon, to come back with Java.
+//! while it plays RustxCraft, to come back with Java.
 use super::*;
 use crate::loaders::Loader;
 
 /// What an instance plays.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Plays {
-    Kurizon,
+    RustxCraft,
     Java {
         minecraft: String,
         loader: Option<Loader>,
@@ -20,7 +20,7 @@ impl Plays {
     /// What `instance` plays now.
     pub fn of(instance: &Instance) -> Plays {
         match &instance.java {
-            None => Plays::Kurizon,
+            None => Plays::RustxCraft,
             Some(j) => Plays::Java {
                 minecraft: j.minecraft.clone(),
                 loader: j.loader.clone(),
@@ -31,7 +31,7 @@ impl Plays {
     /// Change only the game's metadata so the dialog can save it together with the version pin.
     pub fn apply_to(self, meta: &mut Meta) {
         match self {
-            Plays::Kurizon => {
+            Plays::RustxCraft => {
                 if let Some(java) = meta.java.take() {
                     meta.java_kept = Some(java);
                 }
@@ -49,18 +49,18 @@ impl Plays {
         }
     }
 
-    /// The Minecraft version its worlds are saved by; `kurizon` is the one Kurizon plays.
-    fn minecraft<'a>(&'a self, kurizon: &'a str) -> &'a str {
+    /// The Minecraft version its worlds are saved by; `rustxcraft` is the one RustxCraft plays.
+    fn minecraft<'a>(&'a self, rustxcraft: &'a str) -> &'a str {
         match self {
-            Plays::Kurizon => kurizon,
+            Plays::RustxCraft => rustxcraft,
             Plays::Java { minecraft, .. } => minecraft,
         }
     }
 
-    /// Whose mods it loads: Kurizon's, a loader's, or none (Vanilla).
+    /// Whose mods it loads: RustxCraft's, a loader's, or none (Vanilla).
     fn mods_for(&self) -> Option<(&'static str, &'static str)> {
         match self {
-            Plays::Kurizon => Some(("kurizon", "Kurizon")),
+            Plays::RustxCraft => Some(("rustxcraft", "RustxCraft")),
             Plays::Java { loader, .. } => loader.as_ref().map(|l| (l.kind.id(), l.kind.name())),
         }
     }
@@ -68,7 +68,7 @@ impl Plays {
     /// Whether it loads mods made for `id` (a Quilt instance takes Fabric's too).
     fn loads(&self, id: &str) -> bool {
         match (self, self.mods_for()) {
-            (Plays::Kurizon, _) => id == "kurizon",
+            (Plays::RustxCraft, _) => id == "rustxcraft",
             (_, Some((own, _))) => own == id || (own == "quilt" && id == "fabric"),
             (_, None) => false,
         }
@@ -79,7 +79,7 @@ impl Plays {
 /// player to read before it applies.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Unkept {
-    /// `count` mods made for `made_for` (Kurizon, Fabric…), which the new game doesn't load.
+    /// `count` mods made for `made_for` (RustxCraft, Fabric…), which the new game doesn't load.
     Mods { count: usize, made_for: String },
     /// `count` mods made for Minecraft `from`: some may not load in `to`.
     ModsVersion {
@@ -96,13 +96,13 @@ pub enum Unkept {
     },
 }
 
-/// What switching `instance` to `to` can't keep. `kurizon`: the Minecraft version Kurizon plays.
-pub fn unkept(instance: &Instance, to: &Plays, kurizon: &str) -> Vec<Unkept> {
+/// What switching `instance` to `to` can't keep. `rustxcraft`: the Minecraft version RustxCraft plays.
+pub fn unkept(instance: &Instance, to: &Plays, rustxcraft: &str) -> Vec<Unkept> {
     let from = Plays::of(instance);
     let mut out = Vec::new();
-    let (was, now) = (from.minecraft(kurizon), to.minecraft(kurizon));
+    let (was, now) = (from.minecraft(rustxcraft), to.minecraft(rustxcraft));
     if let Some((id, name)) = from.mods_for() {
-        let count = mod_files(&instance.home, id == "kurizon");
+        let count = mod_files(&instance.home, id == "rustxcraft");
         if count > 0 && !to.loads(id) {
             out.push(Unkept::Mods {
                 count,
@@ -127,9 +127,9 @@ pub fn unkept(instance: &Instance, to: &Plays, kurizon: &str) -> Vec<Unkept> {
     out
 }
 
-/// The mods in `home`: a Kurizon instance's content and native `.hmod` packages, a Java
+/// The mods in `home`: a RustxCraft instance's content and native `.hmod` packages, a Java
 /// one's jars, on or off.
-fn mod_files(home: &Path, kurizon: bool) -> usize {
+fn mod_files(home: &Path, rustxcraft: bool) -> usize {
     let count = |dir: &str, ext: &dyn Fn(&str) -> bool| {
         fs::read_dir(home.join(dir)).map_or(0, |d| {
             d.flatten()
@@ -138,7 +138,7 @@ fn mod_files(home: &Path, kurizon: bool) -> usize {
                 .count()
         })
     };
-    if kurizon {
+    if rustxcraft {
         count(crate::browser::java::MODS_DIR, &|n| n.ends_with(".hmod"))
             + count(crate::native_mods::INSTALLED, &|n| n.ends_with(".hmod"))
     } else {

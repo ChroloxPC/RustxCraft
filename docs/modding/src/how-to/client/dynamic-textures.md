@@ -4,7 +4,7 @@ A client mod that makes its images while the game runs (an emoji set it download
 its own font) creates each one under a name and draws it as a GUI sprite, with no resource reload. This is
 vanilla's `DynamicTexture`: Java registers one with `TextureManager.register(id, texture)`, sends its pixels with
 `DynamicTexture.upload()`, draws it with `GuiGraphics.blit(id, ...)` and frees it with `TextureManager.release(id)`.
-In Kurizon the image lives in a page of the GUI atlas, so it draws wherever a GUI sprite does.
+In RustxCraft the image lives in a page of the GUI atlas, so it draws wherever a GUI sprite does.
 
 Sunrise added this capability first, so the calls, `DynamicTextureBudget` and the refusals have Sunrise's names
 and signatures: code that calls only these four and matches `DynamicTextureError` non-exhaustively reads the

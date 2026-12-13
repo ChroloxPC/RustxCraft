@@ -1,13 +1,13 @@
-"""The fixture mods name the SDK the way a mod author's project does: by the path `cargo kurizon-mod`
+"""The fixture mods name the SDK the way a mod author's project does: by the path `cargo rustxcraft-mod`
 fetches the pinned SDK into, never by git (design §5). They are found, not listed: every folder of
-`tools/ci/fn-replace-check/` with a `kurizon-mod.toml` and a `Cargo.toml`. (The book's examples and
+`tools/ci/fn-replace-check/` with a `rustxcraft-mod.toml` and a `Cargo.toml`. (The book's examples and
 the in-tree tool fixtures build inside this workspace, against its crates.)"""
 import tomllib
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SDK_PACKAGES = ("kurizon-mod-api", "kurizon-mod-points")
+SDK_PACKAGES = ("rustxcraft-mod-api", "rustxcraft-mod-points")
 
 
 FIXTURES = ROOT / "tools/ci/fn-replace-check"
@@ -15,7 +15,7 @@ FIXTURES = ROOT / "tools/ci/fn-replace-check"
 
 def mod_projects() -> list[Path]:
     return sorted(folder for folder in FIXTURES.iterdir()
-                  if (folder / "kurizon-mod.toml").is_file() and (folder / "Cargo.toml").is_file())
+                  if (folder / "rustxcraft-mod.toml").is_file() and (folder / "Cargo.toml").is_file())
 
 
 class SdkPathFormTests(unittest.TestCase):
@@ -28,7 +28,7 @@ class SdkPathFormTests(unittest.TestCase):
                 if package not in dependencies:
                     continue
                 with self.subTest(project=str(project.relative_to(ROOT)), package=package):
-                    self.assertEqual(dependencies[package], {"path": f".kurizon/sdk/api/crates/{package}"})
+                    self.assertEqual(dependencies[package], {"path": f".rustxcraft/sdk/api/crates/{package}"})
 
 
 if __name__ == "__main__":

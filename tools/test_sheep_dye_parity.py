@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare native DyeItem.interactLivingEntity with Kurizon's sheep-dye interaction."""
+"""Compare native DyeItem.interactLivingEntity with RustxCraft's sheep-dye interaction."""
 import os
 from pathlib import Path
 import tempfile
@@ -32,11 +32,11 @@ def main():
     paths = [
         'tools/test_sheep_dye_parity.py', 'tools/oracle_harness.py',
         'tools/test_rust_parity.py', 'tools/lab.py', 'tools/integration_env.py',
-        'Cargo.toml', 'Cargo.lock', 'crates/kurizon-client/src/mobs/sheep_dye.rs',
-        'crates/kurizon-client/src/mobs.rs',
-        'crates/kurizon-client/examples/probe/main.rs',
-        'crates/kurizon-client/examples/probe/sheep_dye_fixture.rs',
-        'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaSheepDyeOracle.java',
+        'Cargo.toml', 'Cargo.lock', 'crates/rustxcraft-client/src/mobs/sheep_dye.rs',
+        'crates/rustxcraft-client/src/mobs.rs',
+        'crates/rustxcraft-client/examples/probe/main.rs',
+        'crates/rustxcraft-client/examples/probe/sheep_dye_fixture.rs',
+        'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaSheepDyeOracle.java',
     ]
     sources = [lab.ROOT / p for p in paths]
     hashes = h.base.source_hashes(sources)
@@ -49,7 +49,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='sheep-dye-', dir=build) as scratch:
         env = integration_env.game_environment(os.environ, scratch)
         h.run_logged(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + dependencies,
-                      'dev.kurizonlab.parity.VanillaSheepDyeOracle', build / 'client.txt'],
+                      'dev.rustxcraftlab.parity.VanillaSheepDyeOracle', build / 'client.txt'],
                      build, 'client', env=env)
         h.run_logged([*probe, build / 'rust.txt'], build, 'rust', env=env)
     matched = h.compare(build / 'client.txt', build / 'rust.txt', 1152)

@@ -17,20 +17,20 @@ def main():
     target = prebuilt_game.ROOT / "target" / "standard-pack-gpu-entities"
     target.mkdir(parents=True, exist_ok=True)
     if args.check_only:
-        subprocess.run(["cargo", "check", "-p", "kurizon-client-render", "--example", "standard_pack_gpu_entities"],
+        subprocess.run(["cargo", "check", "-p", "rustxcraft-client-render", "--example", "standard_pack_gpu_entities"],
                        cwd=prebuilt_game.ROOT, env=lab.game_env(CARGO_TARGET_DIR=target / "build"), check=True)
         return
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="homes-", dir=target) as home:
         homes = {}
-        for name in ("KURIZON_HOME", "KURIZON_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_RUNTIME_DIR",
-                     "KURIZON_LAUNCHER_TRASH", "KURIZON_LAUNCHER_CLIPBOARD", "KURIZON_LAUNCHER_DESKTOP"):
+        for name in ("RUSTXCRAFT_HOME", "RUSTXCRAFT_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_RUNTIME_DIR",
+                     "RUSTXCRAFT_LAUNCHER_TRASH", "RUSTXCRAFT_LAUNCHER_CLIPBOARD", "RUSTXCRAFT_LAUNCHER_DESKTOP"):
             path = Path(home) / name
             path.mkdir(mode=0o700)
             homes[name] = str(path)
         env = lab.game_env(CARGO_TARGET_DIR=target / "build", **homes)
-        subprocess.run(["cargo", "run", "--profile", "dev", "-p", "kurizon-client-render",
+        subprocess.run(["cargo", "run", "--profile", "dev", "-p", "rustxcraft-client-render",
                         "--example", "standard_pack_gpu_entities", "--", str(output)],
                        cwd=prebuilt_game.ROOT, env=env, check=True)
 

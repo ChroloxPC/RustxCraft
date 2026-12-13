@@ -7,21 +7,21 @@ work sessions.
 
 - Commands: inspected `git status`, checked the four protected core source files
   with `git diff`, checked the parity guide, counted the existing example, and
-  ran `cargo run -p kurizon-client-lib --example wgpu_perlin_probe`.
+  ran `cargo run -p rustxcraft-client-lib --example wgpu_perlin_probe`.
 - Results (VERIFIED): probe exists in the workspace; the four protected source
   files have no diff; `docs/gpu-noise-parity.md` exists. Adapter was llvmpipe
   (LLVM 22.1.8, Cpu, Gl; fp64=false). Perlin and Smeared Perlin each had
   0/60,000 mismatches; smoothstep had 0/60,000. Sqrt had 232/60,006 mismatches.
   No compiler warnings. The probe source is 763 lines, above the per-example
   limit, so diagnostics will be factored as needed.
-- Decision: use `kurizon-client-lib` as the example owner, as Cargo reports.
+- Decision: use `rustxcraft-client-lib` as the example owner, as Cargo reports.
 - Next-phase precondition: G1 can be isolated in a new small example and may
   change probe files/docs only; core source remains untouched absent a concrete
   failure.
 
 ## Phase 1 — GPU coordinate-to-lattice parity (G1) — DONE
 
-- Command: `cargo run -p kurizon-client-lib --example wgpu_lattice_probe`.
+- Command: `cargo run -p rustxcraft-client-lib --example wgpu_lattice_probe`.
 - Contract: f32 coordinates and offsets narrowed from the Perlin table; exact
   f32 wrap, shift, floor/cell, fraction, x-neighbor permutation and eight
   corner-gradient hash indices. Inputs include negative/non-integral values,
@@ -34,17 +34,17 @@ work sessions.
   the fraction array an explicit length. All were resolved before the passing
   run; no core files changed.
 - Decision: this establishes parity for f32 coordinate processing only; it
-  does not establish parity with Kurizon's f64 worldgen coordinate path.
+  does not establish parity with RustxCraft's f64 worldgen coordinate path.
 - Next-phase precondition: G2a can independently exercise trilinear corner
   ordering and interpolation with a narrowed-f32 reference. G2b is permitted
   only if G2a is DONE.
 
 ## Phase 2 — Density interpolation parity (G2a) — DONE
 
-- Command: `cargo run -p kurizon-client-lib --example wgpu_density_interp_probe`.
+- Command: `cargo run -p rustxcraft-client-lib --example wgpu_density_interp_probe`.
 - Contract: compare WGSL against the narrowed-f32 CPU operation order for the
-  scalar trilinear path in `kurizon-core/src/density/interpolation.rs` and the
-  blend-factor path in `kurizon-core/src/density/selection.rs`. Cases cover
+  scalar trilinear path in `rustxcraft-core/src/density/interpolation.rs` and the
+  blend-factor path in `rustxcraft-core/src/density/selection.rs`. Cases cover
   8 distinct signed corners, three interpolation factors, blend endpoints
   including signed zero and one, a subnormal factor, near-endpoint factors,
   and 60,000 deterministic samples total.
@@ -62,8 +62,8 @@ work sessions.
 
 ## Phase 3 — Full density graph (G2b) — PARTIAL
 
-- Command: `cargo run -p kurizon-client-lib --example wgpu_density_graph_probe`.
-- Scope: the Rust side builds and evaluates Kurizon's actual compiled density
+- Command: `cargo run -p rustxcraft-client-lib --example wgpu_density_graph_probe`.
+- Scope: the Rust side builds and evaluates RustxCraft's actual compiled density
   subgraph: three CPU Perlin leaf fields, a cubic spline over one field, and a
   LerpSampler blending the other two. WGSL receives the leaf values and
   evaluates the spline and blend. This is deliberately not a GPU NoiseRouter
@@ -76,7 +76,7 @@ work sessions.
   `0x3edd5a8e` and GPU was `0x3edd5a8d`.
 - Divergence history (VERIFIED): the initial scalar-output WGSL form reported
   422/60,000 spline and 304/60,000 blend mismatches. The independently written
-  Rust spline expression matched Kurizon's compiled sampler at its first
+  Rust spline expression matched RustxCraft's compiled sampler at its first
   failure. After expanding the WGSL diagnostic output to include an explicit
   FMA variant, the ordinary path reported zero; this codegen sensitivity means
   the result is not proof of a full graph contract. No tolerance was loosened.
@@ -89,13 +89,13 @@ work sessions.
 
 ## Phase 4 — Worldgen integration seam (G4) — DONE
 
-- Evidence (VERIFIED): `rg -n "wgpu|wgsl|Gpu" crates/kurizon-world/src/worldgen
-  crates/kurizon-core/src/density crates/kurizon-core/src/noise` returned no
-  GPU path. In `crates/kurizon-world/src/worldgen/generator.rs`,
+- Evidence (VERIFIED): `rg -n "wgpu|wgsl|Gpu" crates/rustxcraft-world/src/worldgen
+  crates/rustxcraft-core/src/density crates/rustxcraft-core/src/noise` returned no
+  GPU path. In `crates/rustxcraft-world/src/worldgen/generator.rs`,
   `GeneratorWorker::generate_proto` calls the seeded pipeline; its
   `Pipeline::generate_with_context` calls `fill_noise` at line 1695 with the
   router's `FinalDensity` sampler.
-- Minimum seam (VERIFIED): `crates/kurizon-world/src/worldgen/terrain.rs`,
+- Minimum seam (VERIFIED): `crates/rustxcraft-world/src/worldgen/terrain.rs`,
   `fill_noise_inner`, calls
   `final_density.sample_volume(context, density, volume)` at line 675, before
   aquifer and block writes. That is the narrowest point where a complete GPU
@@ -130,7 +130,7 @@ work sessions.
 
 ## Phase 6 — Hardware adapter availability — SKIPPED-HW
 
-- Command: `cargo run -p kurizon-client-lib --example wgpu_adapter_inventory`.
+- Command: `cargo run -p rustxcraft-client-lib --example wgpu_adapter_inventory`.
 - Result (VERIFIED): one adapter is visible: llvmpipe (LLVM 22.1.8, Cpu, Gl),
   with shader_f64=false. No hardware GPU adapter was available in this runtime,
   so cross-vendor hardware parity is skipped.
@@ -148,7 +148,7 @@ work sessions.
   is not a Perlin failure.
 - Probe organization (VERIFIED): all example entry files are under 500 lines;
   Perlin CPU arithmetic diagnostics live in a sibling helper module. Example
-  commands are owned by `kurizon-client-lib`; WGPU, pollster and bytemuck were
+  commands are owned by `rustxcraft-client-lib`; WGPU, pollster and bytemuck were
   already regular dependencies, so the manifest only registers examples.
 - Final reruns (VERIFIED): Perlin 0/60,000 and Smeared Perlin 0/60,000;
   lattice stages total 0/60,000; interpolation stages total 0/60,000; ordinary
@@ -159,8 +159,8 @@ work sessions.
 - Scope limit: G2b remains PARTIAL, and Phase 6 is SKIPPED-HW. These probes do
   not implement GPU-accelerated world generation or prove complete terrain
   output parity.
-- Final gate (VERIFIED): `cargo test -p kurizon-core -p kurizon-world` passed.
-  Kurizon Core reported 123 passed and 3 ignored; Kurizon World reported 338
+- Final gate (VERIFIED): `cargo test -p rustxcraft-core -p rustxcraft-world` passed.
+  RustxCraft Core reported 123 passed and 3 ignored; RustxCraft World reported 338
   passed and 2 ignored, with its integration tests and doctests completing
   successfully. `cargo fmt --check` and `git diff --check` passed.
 
@@ -185,9 +185,9 @@ work sessions.
   contraction-disable control, while §17.5.32 permits `fma()` expansion.
   Therefore neither result is a backend-independent guarantee. Source: W3C
   WGSL, https://www.w3.org/TR/WGSL/.
-- Gate (VERIFIED): `cargo test -p kurizon-core -p kurizon-world` passed
+- Gate (VERIFIED): `cargo test -p rustxcraft-core -p rustxcraft-world` passed
   (Core 123 passed/3 ignored; World 338 passed/2 ignored, integration tests
-  passed). `cargo build -p kurizon-client` completed with no warnings.
+  passed). `cargo build -p rustxcraft-client` completed with no warnings.
 
 ## Phase 9 — Full production NoiseRouter coverage — PARTIAL
 
@@ -211,7 +211,7 @@ work sessions.
   are: Perlin-backed leaves as inputs (leaf values are CPU generated; GPU
   comparison is not leaf generation), spline 0/60,000 and lerp composition
   0/60,000 under each tested arithmetic variant.
-- Gate (VERIFIED): `cargo run -p kurizon-client-lib --example
+- Gate (VERIFIED): `cargo run -p rustxcraft-client-lib --example
   wgpu_density_graph_probe` passed; the CPU/reference result uses bulk
   `sample_volume`, not only scalar sampling. Phase remains PARTIAL because it
   is not the production router graph.
@@ -226,9 +226,9 @@ work sessions.
   0/60,000 total; interpolation 0/60,000 total; spline, spline+blend,
   explicit-FMA spline, and explicit-FMA blend each 0/60,000; sqrt 232/60,006.
   All were run on the single llvmpipe adapter. Hardware retry is skipped.
-- Gate (VERIFIED): `cargo test -p kurizon-core -p kurizon-world` passed
+- Gate (VERIFIED): `cargo test -p rustxcraft-core -p rustxcraft-world` passed
   (Core 123 passed/3 ignored; World 338 passed/2 ignored, integration tests
-  passed). `cargo build -p kurizon-client` completed without warnings.
+  passed). `cargo build -p rustxcraft-client` completed without warnings.
 
 ## Phase 11 — Minimum GPU worldgen path — PARTIAL (not implemented)
 
@@ -259,7 +259,7 @@ work sessions.
 - Available evidence (VERIFIED): the Phase 9 synthetic density volume compares
   compiled CPU `sample_volume` with WGSL spline/lerp output, all exact over
   60,000 cells on llvmpipe. This is a graph subset and is not chunk terrain.
-- CPU terrain tests (VERIFIED): `cargo test -p kurizon-world` passed, including
+- CPU terrain tests (VERIFIED): `cargo test -p rustxcraft-world` passed, including
   existing terrain fill-noise behavior tests. They do not invoke WGPU.
 
 ## Phase 13 — Documentation and final report — DONE (partial mission)
@@ -268,7 +268,7 @@ work sessions.
   sample-66 distinction, the adapter-specific contract limitation, current
   coverage, and the absence of a production GPU path.
 - `docs/api/shaders.md` was not changed in this continuation: the compute
-  probes are not part of Kurizon's shader-pack API. `docs/README.md` already
+  probes are not part of RustxCraft's shader-pack API. `docs/README.md` already
   indexes the guide.
 - Final state: Phase 8 DONE on llvmpipe; Phase 9 PARTIAL; Phase 10 SKIPPED-HW;
   Phase 11 PARTIAL/not implemented; Phase 12 PARTIAL; Phase 13 DONE. Exact
@@ -342,13 +342,13 @@ This append-only update corrects the preceding sandbox-only conclusion.
 ## Phase 14 — Density-program IR design — DONE
 
 - **[VERIFIED]** Compiler path: `DensityCompiler::get_sampler` in
-  `crates/kurizon-core/src/density/graph/compiler.rs:47-54` calls graph
+  `crates/rustxcraft-core/src/density/graph/compiler.rs:47-54` calls graph
   optimization (`:73-75`) and then `compile_raw` (`:150+`). `prepare`
   (`:77-101`) rewrites references and allocates cache samplers. Its result is
   `Arc<dyn DensitySampler>`, so the production compiled sampler does not
   retain an exportable node program.
 - **[VERIFIED]** Router path: `NoiseRouter::compile` in
-  `crates/kurizon-world/src/worldgen/router.rs:71-81` obtains eight samplers;
+  `crates/rustxcraft-world/src/worldgen/router.rs:71-81` obtains eight samplers;
   generator code selects `RouterField::FinalDensity` and calls
   `sample_volume` at `generator.rs:2883-2901`. The terrain seam calls
   `final_density.sample_volume` at `terrain.rs:675`.
@@ -365,7 +365,7 @@ This append-only update corrects the preceding sandbox-only conclusion.
   `llvmpipe (LLVM 22.1.8, 256 bits) (Cpu, Gl)`, WGPU/Naga 30.0.1,
   `shader_f64=false`, default pipeline compilation options, forced for the
   run with `LIBGL_ALWAYS_SOFTWARE=1 WGPU_ADAPTER_NAME=llvmpipe`.
-- **[VERIFIED]** `cargo run -p kurizon-client-lib --example
+- **[VERIFIED]** `cargo run -p rustxcraft-client-lib --example
   density_program_probe` passed with CPU IR vs existing `PerlinNoise` at
   0/60,000 and these CPU IR/WGSL bit mismatch counts:
 
@@ -421,7 +421,7 @@ This append-only update corrects the preceding sandbox-only conclusion.
   `docs/gpu-noise-parity.md`, and `docs/README.md`; this progress log is
   append-only. The guide names the adapter, backend, versions and compilation
   options for every new parity claim.
-- **[VERIFIED]** First requested `cargo test -p kurizon-core -p kurizon-world`
+- **[VERIFIED]** First requested `cargo test -p rustxcraft-core -p rustxcraft-world`
   run passed before the R2-R6 extension (Core 124 passed, 3 ignored; World
   338 passed, 2 ignored; integration tests passed). A post-extension final
   gate is still required.
@@ -430,10 +430,10 @@ This append-only update corrects the preceding sandbox-only conclusion.
 
 ## Phase 19 final gate — DONE
 
-- **[VERIFIED]** Post-extension `cargo test -p kurizon-core -p kurizon-world`
+- **[VERIFIED]** Post-extension `cargo test -p rustxcraft-core -p rustxcraft-world`
   passed: Core 124 passed / 3 ignored; World 338 passed / 2 ignored, plus
   integration tests and doctests.
-- **[VERIFIED]** `cargo build -p kurizon-client` completed without warnings.
+- **[VERIFIED]** `cargo build -p rustxcraft-client` completed without warnings.
 - **[VERIFIED]** The final forced-llvmpipe `density_program_probe` run printed
   WGPU/Naga 30.0.1, GL, `shader_f64=false`, default pipeline compilation
   options and zero mismatches at R1, R2 alpha 0/interior/1, R3, R4, R5 and
@@ -523,14 +523,14 @@ This append-only update corrects the preceding sandbox-only conclusion.
 
 ## Phase 22 — Docs and final gates — PARTIAL
 
-- **[VERIFIED]** `cargo test -p kurizon-core -p kurizon-world` passed:
-  Kurizon Core 124 passed / 3 ignored; Kurizon World library 339 passed / 1
+- **[VERIFIED]** `cargo test -p rustxcraft-core -p rustxcraft-world` passed:
+  RustxCraft Core 124 passed / 3 ignored; RustxCraft World library 339 passed / 1
   ignored, plus integration and doc tests (including 8 world I/O tests passed,
   1 ignored).
 - **[VERIFIED]** `cargo fmt --all -- --check` and `git diff --check` passed.
   Diagnostic entry files are below 500 lines (`radv_divergence_probe.rs` 449;
   `density_program_probe.rs` 395).
-- **[VERIFIED]** `cargo build -p kurizon-client` compiled the crates but failed
+- **[VERIFIED]** `cargo build -p rustxcraft-client` compiled the crates but failed
   at final link: `rust-lld: error: ... No space left on device`. At the time,
   the workspace filesystem had 347 MiB available. No cache or workspace files
   were removed to force a retry. This gate is therefore **OPEN**, not a code
@@ -606,7 +606,7 @@ This append-only update corrects the preceding sandbox-only conclusion.
   non-Add/Multiply Binary, IntervalSelect and DistanceToPoint →
   `UnsupportedOperation`. References recurse into their child and propagate
   its result.
-- **[VERIFIED]** `.local/kurizon-client/26.3` is absent in this checkout, so
+- **[VERIFIED]** `.local/rustxcraft-client/26.3` is absent in this checkout, so
   the default vanilla overworld preset cannot be decoded here. **[OPEN]** Its
   export result and exact blocking-node list are undetermined. No claim is
   made that vanilla exports.
@@ -618,16 +618,16 @@ This append-only update corrects the preceding sandbox-only conclusion.
 
 ## Phase 27 — Final gates — PARTIAL; Phase 25 input required
 
-- **[VERIFIED]** With the user-freed storage, `cargo build -p kurizon-client`
+- **[VERIFIED]** With the user-freed storage, `cargo build -p rustxcraft-client`
   completed successfully without warnings; filesystem space remained 3.4 GiB
   after linking. Phase 23 cleanup itself remained skipped as requested.
 - **[VERIFIED]** After the final exporter/blocker-list changes, the full client
   build passed again without warnings; a fresh `df -h .` showed 3.7 GiB free.
-- **[VERIFIED]** Final `cargo test -p kurizon-core -p kurizon-world` passed:
-  Kurizon Core 125 passed / 3 ignored; Kurizon World 339 passed / 2 ignored,
+- **[VERIFIED]** Final `cargo test -p rustxcraft-core -p rustxcraft-world` passed:
+  RustxCraft Core 125 passed / 3 ignored; RustxCraft World 339 passed / 2 ignored,
   plus integration tests and doctests. The focused router-export test passed.
-- **[VERIFIED]** `cargo build -p kurizon-client --features gpu-worldgen` reports
-  that `kurizon-client` does not contain this feature. This is expected because
+- **[VERIFIED]** `cargo build -p rustxcraft-client --features gpu-worldgen` reports
+  that `rustxcraft-client` does not contain this feature. This is expected because
   Phase 26's vanilla-export precondition was not met; no feature was invented.
 - **[VERIFIED]** `cargo fmt --all -- --check` and `git diff --check` passed;
   the RADV diagnostic entry file is 450 lines and the density ladder probe is
@@ -641,9 +641,9 @@ This append-only update corrects the preceding sandbox-only conclusion.
 ## Phase 28 — Vanilla router export measured — PHASE 25 BLOCKER CLEARED
 
 - **[VERIFIED]** The prepared 26.3 bundle is now present at
-  `.local/kurizon-client/26.3` (374 MiB, `/.local/` is gitignored). It was
+  `.local/rustxcraft-client/26.3` (374 MiB, `/.local/` is gitignored). It was
   copied from the sibling checkout
-  `../kurizon-android/.local/kurizon-client/26.3`; no download, bootstrap or
+  `../rustxcraft-android/.local/rustxcraft-client/26.3`; no download, bootstrap or
   launcher step was run. `Projects` is mounted NTFS3, where `ln -s` fails with
   `EINVAL`, so a copy was the only option. A `find . -maxdepth 4 -name 26.3
   -not -path './target/*'` now returns that path.
@@ -656,16 +656,16 @@ This append-only update corrects the preceding sandbox-only conclusion.
   unit test file gained `export_coverage_counts_reachable_nodes_and_attributes_blocker_depth`,
   which pins reachability through interning and the depth-1 attribution of two
   different blocker families.
-- **[VERIFIED]** New probe `crates/kurizon-world/examples/vanilla_router_export.rs`
+- **[VERIFIED]** New probe `crates/rustxcraft-world/examples/vanilla_router_export.rs`
   reads the `GeneratorData` bundle (`noises.json`, `densities.json`,
   `settings.json`), decodes each noise setting with the existing
   `DensityRegistry` / `NoiseRouter` loaders, and reports per router field:
   export result, reachable nodes, supported nodes, blocker count, the first
   failure, the reached family set, and blocker kinds with depth ranges.
   Command:
-  `cargo build --profile fast -p kurizon-world --example vanilla_router_export`
+  `cargo build --profile fast -p rustxcraft-world --example vanilla_router_export`
   then
-  `./target/fast/examples/vanilla_router_export .local/kurizon-client/26.3/worldgen --summary`.
+  `./target/fast/examples/vanilla_router_export .local/rustxcraft-client/26.3/worldgen --summary`.
 - **[VERIFIED]** Bundle contents: 64 noises, 55 density functions, 7 noise
   settings (`amplified`, `caves`, `end`, `floating_islands`, `large_biomes`,
   `nether`, `overworld`).
@@ -699,7 +699,7 @@ This append-only update corrects the preceding sandbox-only conclusion.
 - **[VERIFIED]** `Cache` is pure memoization of the child at the same
   position: `CachingDensitySampler::sample_value` returns an already stored
   `(position, value)` pair or the child's value for that position
-  (`crates/kurizon-core/src/density/cache.rs`). Unwrapping `Cache(input)` to
+  (`crates/rustxcraft-core/src/density/cache.rs`). Unwrapping `Cache(input)` to
   `input` for a pointwise export is therefore an identity rule, not new
   semantics. It is unproven in this probe and is *not* implemented.
 - **[OPEN]** A2 decision required before any IR family extension. The numbers
@@ -714,9 +714,9 @@ This append-only update corrects the preceding sandbox-only conclusion.
   `NoiseKind` needs a per-leaf scaled sample model (or CPU-precomputed
   per-leaf lattice tables) in addition to the WGSL leaf that R1 already
   validates. No IR change was started.
-- **[VERIFIED]** Gates for this phase: `cargo test -p kurizon-core -p
-  kurizon-world --lib --bins` passed (Kurizon Core 126 passed / 3 ignored;
-  Kurizon World 339 passed / 2 ignored) once the staged bundle was present;
+- **[VERIFIED]** Gates for this phase: `cargo test -p rustxcraft-core -p
+  rustxcraft-world --lib --bins` passed (RustxCraft Core 126 passed / 3 ignored;
+  RustxCraft World 339 passed / 2 ignored) once the staged bundle was present;
   `cargo fmt --all -- --check` and `git diff --check` passed; the four
   protected files are unchanged. No dependency was added.
 
@@ -726,10 +726,10 @@ Read-only phase: no source file was changed. All line references are to HEAD
 `eaa7da4fb` plus the working tree.
 
 - **[VERIFIED]** The far-terrain path is `GeneratorWorker::lod_grid`
-  (`crates/kurizon-world/src/worldgen/generator.rs:2836`), called by
+  (`crates/rustxcraft-world/src/worldgen/generator.rs:2836`), called by
   `VanillaLodSampler::grid`
-  (`crates/kurizon-client/src/vanillagen/lod.rs:564`). The single-column
-  `lod_surface` path (`crates/kurizon-client/src/vanillagen.rs:744`) goes
+  (`crates/rustxcraft-client/src/vanillagen/lod.rs:564`). The single-column
+  `lod_surface` path (`crates/rustxcraft-client/src/vanillagen.rs:744`) goes
   through `surface_sample` → `noise_column`
   (`generator.rs:1876`). Both use
   `self.router.get(RouterField::FinalDensity)`; `lod_grid` calls
@@ -755,7 +755,7 @@ Read-only phase: no source file was changed. All line references are to HEAD
   Approximate mode adds a `17 x 7 x 17 = 2,023`-point coarse pass (175 at
   level 0) and shrinks the fine band to the surface.
 - **[VERIFIED]** Measured with `target/fast/examples/lod_grid_bench
-  .local/kurizon-client/26.3 --tiles 25 --levels 0,2,4,6`, seed 0, single
+  .local/rustxcraft-client/26.3 --tiles 25 --levels 0,2,4,6`, seed 0, single
   threaded, best of two runs on the 6-core/12-thread dev machine: exact
   4.1 / 16.4 / 17.2 / 16.0 ms per tile at levels 0/2/4/6; approximate
   3.3 / 13.4 / 14.2 / 11.3 ms. Exact-mode output hashes reproduced the
@@ -774,7 +774,7 @@ Read-only phase: no source file was changed. All line references are to HEAD
   run on an exportable subset.
 - **[VERIFIED]** (b) The only solid/air threshold in this path is
   `density > 0.` in `DisabledAquifer::compute_substance`
-  (`crates/kurizon-world/src/worldgen/aquifer.rs:85`–`91`), applied to the
+  (`crates/rustxcraft-world/src/worldgen/aquifer.rs:85`–`91`), applied to the
   f32 density after the trilinear lattice interpolation. A 2.4e-7 absolute
   error can therefore change the output only where `|density| <= 2.4e-7`.
   **[INFERRED]** Visually that is irrelevant for far tiles: one block in one
@@ -787,7 +787,7 @@ Read-only phase: no source file was changed. All line references are to HEAD
   expressions, so any terrain threshold claim needs its own measured bound and
   a comparison against the production sampler. The `2.4e-7` number alone does
   not license a "no visible seams" conclusion for generated chunks.
-- **[VERIFIED]** Gates: `cargo test -p kurizon-core -p kurizon-world --lib
+- **[VERIFIED]** Gates: `cargo test -p rustxcraft-core -p rustxcraft-world --lib
   --bins` passed (126 core / 339 world, 3 and 2 ignored); no source file was
   touched in this phase.
 - **[OPEN]** A2 decision required: Phase 30's stated goal (export the climate
@@ -796,7 +796,7 @@ Read-only phase: no source file was changed. All line references are to HEAD
 
 ## Phase 30 — Separable-leaf share of far-LOD density — DONE (G30 pass)
 
-- Probe: `crates/kurizon-world/examples/hybrid_leaf_probe.rs` (new, untracked).
+- Probe: `crates/rustxcraft-world/examples/hybrid_leaf_probe.rs` (new, untracked).
   It compiles overworld `final_density`, interns the leaves, and times the real
   graph against (a) the graph on the same coarse lattice and (b) the graph with
   every separable leaf held constant.
@@ -824,9 +824,9 @@ Read-only phase: no source file was changed. All line references are to HEAD
 
 ## Phase 31 — wgpu separable-leaf kernel — PARTIAL (parity); throughput pass
 
-- Files: `crates/kurizon-client/examples/gpu_leaves_probe.rs` (486 lines),
+- Files: `crates/rustxcraft-client/examples/gpu_leaves_probe.rs` (486 lines),
   `gpu_leaves_kernel.rs` (121), `gpu_leaves_tables.rs` (125); registered in
-  `crates/kurizon-client-lib/Cargo.toml`. The CPU narrows each leaf per axis
+  `crates/rustxcraft-client-lib/Cargo.toml`. The CPU narrows each leaf per axis
   (`5 x 49 x 5`, layers included); the WGSL kernel expands the cartesian
   product and sums the per-octave Perlin layers with the bulk `add_volume`
   association `(gx*px + gz*pz) + gy*py`. Read-only: no production file was
@@ -883,13 +883,13 @@ Read-only phase: no source file was changed. All line references are to HEAD
 
 ## Phase 32 — Hybrid prototype (GPU separable leaves + CPU pointwise graph) — DONE; frozen (G32 not met)
 
-- Files: `crates/kurizon-client/examples/gpu_leaves_hybrid.rs` (342 lines,
+- Files: `crates/rustxcraft-client/examples/gpu_leaves_hybrid.rs` (342 lines,
   read-only example) and a new additive `DensityGraph::rebind` in
-  `crates/kurizon-core/src/density/graph/mod.rs` (`rebind(id, sampler, range,
+  `crates/rustxcraft-core/src/density/graph/mod.rs` (`rebind(id, sampler, range,
   axes)` replaces a definition with a precompiled `Bound` sampler, keeping the
   function's identity; no behaviour change for existing callers). The
   wgpu dispatch is shared with the probe through
-  `crates/kurizon-client/examples/gpu_leaves_gpu.rs`. No production worldgen
+  `crates/rustxcraft-client/examples/gpu_leaves_gpu.rs`. No production worldgen
   file is changed; the production injection seam (`lod_grid` in
   `worldgen/generator.rs`, `fill_noise_inner` in `worldgen/terrain.rs`) is
   off-limits by mission rule (both protected), so the prototype instead binds
@@ -936,7 +936,7 @@ Read-only phase: no source file was changed. All line references are to HEAD
 
 ## Phase 33 — Light stage split and GPU light contract — DONE (read-only; contract defined; no GPU work started)
 
-- **[VERIFIED]** Measured with `gen_light_bench .local/kurizon-client/26.3
+- **[VERIFIED]** Measured with `gen_light_bench .local/rustxcraft-client/26.3
   --radius 3 --threads 1` (meshing off, fresh layout): 49 columns in
   `2.52 s`, `51.5 ms` CPU per column; the light job (`streaming::
   job_stats` kind 4) was **49 x 1.23 ms = 0.06 s** — about 1.2 % of the
@@ -944,7 +944,7 @@ Read-only phase: no source file was changed. All line references are to HEAD
   Far-LOD does not relight at all: the far-LOD column path samples density
   only and never calls `light_chunk`.
 - **[VERIFIED]** There is one solver, not two. `light_chunk`
-  (`crates/kurizon-client-render/src/light.rs:316`) solves the whole 3x3
+  (`crates/rustxcraft-client-render/src/light.rs:316`) solves the whole 3x3
   region; the caller (`streaming.rs:1653`) picks the apply path afterwards:
   first lit -> `apply_lighting` (overwrite each section, share uniform
   sections); a relit chunk (a neighbour loaded or changed) ->
@@ -953,7 +953,7 @@ Read-only phase: no source file was changed. All line references are to HEAD
   codebase is the *same* solve plus a diff-aware apply — not a cheaper
   incremental solve — so a GPU port of the solver serves both paths, but the
   apply path's `LightChanges` comparison must be ported too if relight dirtiness is to
-  match vanilla/Kurizon remeshing.
+  match vanilla/RustxCraft remeshing.
 - **[VERIFIED]** `light_chunk` internal stages (read-only analysis,
   `light.rs:316-570`): (1) section unpack + block-info scatter + emission
   seeds; (2) per-column top-down sky scan computing `lowest[x,z]`
@@ -1030,7 +1030,7 @@ touched.
 | 31 | wgpu separable-leaf kernel (`gpu_leaves_probe.rs`) | done; RADV GPU-only 6.1–6.3k chunks/s, GPU+narrow 3.06k; radeonsi 4.40k GPU-only / 2.46k GPU+narrow; readback 148.3 KiB/chunk; 0 sign flips in 9.7M points; **llvmpipe 31/31 bit-exact**; RADV/radeonsi worst 3.755e-6 / 3.844e-6 (rel 1e-5) | **G31 PARTIAL** — throughput passes vs proto baseline; parity is a documented tolerance on AMD, not the 2.4e-7 contract (llvmpipe exact) |
 | 32 | Hybrid prototype (`gpu_leaves_hybrid.rs` + `DensityGraph::rebind`) | done; 1.03x at 256 chunks steady state, 0.85x at 16; max field diff 3.0e-6; **0 threshold flips in 313,600 samples**; `old_blended_noise`/`blended_noise` still CPU-side | **G32 FAIL** (needs >= 1.08x) — direction frozen |
 | 33 | Light split (`light.rs`) — read-only | done; light = 1.23 ms/chunk, 1.2 % of column CPU (radius 3, 1 worker, meshing off); one solver, two apply paths; GPU whole-chunk light contract sketched (integer-exact) | not pursued — far-LOD never lights |
-| 34 | This report; `cargo test -p kurizon-core -p kurizon-world` (all ok), rustfmt, `git diff --check`, probe files all < 500 lines | done | — |
+| 34 | This report; `cargo test -p rustxcraft-core -p rustxcraft-world` (all ok), rustfmt, `git diff --check`, probe files all < 500 lines | done | — |
 
 ### Per-adapter coverage (all measured on the dev machine; WGPU/Naga 30.0.1)
 
@@ -1044,10 +1044,10 @@ touched.
 
 - New examples: `gpu_leaves_probe.rs` (257 lines), `gpu_leaves_hybrid.rs`
   (342), `gpu_leaves_kernel.rs` (121), `gpu_leaves_tables.rs` (125),
-  `gpu_leaves_gpu.rs` (268) — `crates/kurizon-client{-lib}/`; registered in
-  `crates/kurizon-client-lib/Cargo.toml`.
-- Additive API: `DensityGraph::rebind` (`crates/kurizon-core/src/density/graph/mod.rs`).
-- Read-only example: `crates/kurizon-world/examples/hybrid_leaf_probe.rs` (Phase 30).
+  `gpu_leaves_gpu.rs` (268) — `crates/rustxcraft-client{-lib}/`; registered in
+  `crates/rustxcraft-client-lib/Cargo.toml`.
+- Additive API: `DensityGraph::rebind` (`crates/rustxcraft-core/src/density/graph/mod.rs`).
+- Read-only example: `crates/rustxcraft-world/examples/hybrid_leaf_probe.rs` (Phase 30).
 - Docs: `docs/gpu-noise-parity-progress.md` (Phases 28–34), plus pre-existing
   unrelated modifications already in the worktree from earlier phases
   (`docs/README.md`, `docs/api/shaders.md`, `docs/shaders.md`, density-IR
@@ -1105,8 +1105,8 @@ or posted; `.local/` remains untracked; all tagged numbers are either
   Phases 26–34 as of this snapshot; later phases are not included.
 - **[VERIFIED]** Default build unaffected: additions are examples only plus
   one additive method (`DensityGraph::rebind`); no production worldgen file
-  was edited. `cargo check -p kurizon-core -p kurizon-world` emits no
-  warning/error lines; `cargo test -p kurizon-core -p kurizon-world` passes
+  was edited. `cargo check -p rustxcraft-core -p rustxcraft-world` emits no
+  warning/error lines; `cargo test -p rustxcraft-core -p rustxcraft-world` passes
   (339 + suites green, same as Phase 34).
 - **[INFERRED]** "Default build unchanged" in the strict sense (the default
   `cargo build` producing bit-identical artifacts) cannot be literally
@@ -1128,7 +1128,7 @@ or posted; `.local/` remains untracked; all tagged numbers are either
   it reproduces identical chunk state in all six runs (checksum
   `8d759dfac1bf4f28` every time, including the two noisy 4-worker runs).
   Bench: `gen_light_bench <resources> --radius 5 --threads {1,4,8} [--mesh]`,
-  113 columns lit, real shared worker pool (`KURIZON_JOB_THREADS`, pinned per
+  113 columns lit, real shared worker pool (`RUSTXCRAFT_JOB_THREADS`, pinned per
   child run), seed 1234, center (-60, 10). `mesh` job count is per finished
   column (~14: the column is remeshed for each of its neighbours finishing).
 - **[VERIFIED]** Meshing OFF (numbers per lit column; shares use the
@@ -1274,7 +1274,7 @@ or posted; `.local/` remains untracked; all tagged numbers are either
      LRU/shard): cuts the duplicated climate samples. Impact: ~0.1–0.2 ms/chunk
      CPU (~2–4 % of structures stage at 1 t, less at high t). Complexity: low.
   5. **Leave one core for the main thread / reserve SMT siblings**
-     (`KURIZON_JOB_THREADS` policy): the ~x1.3 SMT inflation on all stages at
+     (`RUSTXCRAFT_JOB_THREADS` policy): the ~x1.3 SMT inflation on all stages at
      8 threads on 6 cores; no effect on the convoy itself. Complexity: trivial
      (pool sizing policy), benefit everywhere except the structures stage's
      wait component.
@@ -1288,7 +1288,7 @@ or posted; `.local/` remains untracked; all tagged numbers are either
   maintainer to adapt):
 
   > Follow-up on the structure-start convoy from the #1760 work: on
-  > Ryzen 5 6600H (6c/12T), Linux 7.2, Kurizon @ fast profile, seed 0,
+  > Ryzen 5 6600H (6c/12T), Linux 7.2, RustxCraft @ fast profile, seed 0,
   > `--size 16 --warmup --no-map --json`, medians of 3:
   > structures stage wall per proto chunk 1.04 / 3.39 / 6.44 ms at 1 / 4 / 8
   > threads, while process CPU per chunk grows only 10.4 → 10.9 → 13.1 ms and
@@ -1311,7 +1311,7 @@ or posted; `.local/` remains untracked; all tagged numbers are either
 ## Phase 38 — Surface stage breakdown (per column vs per block) — DONE (read-only)
 
 - **[VERIFIED]** Measurement tool: new example
-  `crates/kurizon-world/examples/surface_stage_probe.rs` (~330 lines). It
+  `crates/rustxcraft-world/examples/surface_stage_probe.rs` (~330 lines). It
   rebuilds the real surface worker for the overworld's `minecraft:overworld`
   material rule from the `.local` bundle (same rule library, same compiled
   rule, same density sources, same per-column traversal and counter
@@ -1434,9 +1434,9 @@ algorithms and pool policy, not kernels.
 
 ### Constraint check for this phase
 
-- `cargo test -p kurizon-core -p kurizon-world` — pass (re-run for Phase 39).
+- `cargo test -p rustxcraft-core -p rustxcraft-world` — pass (re-run for Phase 39).
 - Default build warning-free: Phases 35–39 add only examples and docs;
-  `cargo check -p kurizon-core -p kurizon-world` is clean.
+  `cargo check -p rustxcraft-core -p rustxcraft-world` is clean.
 - Every probe file < 500 lines (`surface_stage_probe.rs` 303; `gen_light_bench.rs` ~410).
 - Every number above is tagged [VERIFIED] (this machine, named flags),
   [INFERRED] (basis stated) or [OPEN] (missing evidence named).
@@ -1512,7 +1512,7 @@ algorithms and pool policy, not kernels.
 
 ### What shipped (the fix)
 
-- `crates/kurizon-world/src/worldgen/generator_structures.rs`: in
+- `crates/rustxcraft-world/src/worldgen/generator_structures.rs`: in
   `build_starts`, after the cache check and the old-chunk check, a new fast
   rejection returns the shared static `EMPTY_STARTS` when **no**
   `possible_sets` entry's `is_structure_chunk` passes for this chunk (rings
@@ -1520,7 +1520,7 @@ algorithms and pool policy, not kernels.
   locked path (all-false means `create_starts` yields an empty vector, which
   is exactly what the locked path returns and caches), identical placement
   order (empty), ~35 lines, no protected file touched.
-- `crates/kurizon-client/examples/chunkgen_bench.rs`: adds an opt-in
+- `crates/rustxcraft-client/examples/chunkgen_bench.rs`: adds an opt-in
   `CHUNKGEN_NO_STRUCTURES=1` diagnostic that builds the generator without
   the structures registry (for the before/after attribution to the
   structures stage only; not a shipping configuration).
@@ -1539,10 +1539,10 @@ algorithms and pool policy, not kernels.
   artifacts are absent (`.local/minecraft/26.3/manifest.json` does not
   exist; the harness fails inside `verify_artifacts` identically on HEAD
   and with the fix; `.local/parity-runner` holds a recorded fail from this
-  attempt). `cargo test -p kurizon-world --lib`: **339 passed** with
+  attempt). `cargo test -p rustxcraft-world --lib`: **339 passed** with
   `--test-threads=2` (the default parallelism SIGKILLed the test process
   under co-tenant memory pressure both times — not a test result);
-  `cargo test -p kurizon-core`: 10 suites ok. These do not substitute for
+  `cargo test -p rustxcraft-core`: 10 suites ok. These do not substitute for
   the vanilla harness; they are recorded as the offline floor of evidence.
 - **G40c FAIL** — structures-stage wall per proto chunk (`chunkgen_bench
   --size 16 --warmup --no-map`, medians of 3, `taskset -c 0-11`):
@@ -1556,8 +1556,8 @@ algorithms and pool policy, not kernels.
   for ≤ 2x; the untouchable part of the wait (happens-before on the host
   build) is what remains. No gate criterion is fudged or re-measured away;
   all runs are reported.
-- **G40d PASS** — `cargo test -p kurizon-core -p kurizon-world` passes
-  (kurizon-world with `--test-threads=2`, see above); default builds
+- **G40d PASS** — `cargo test -p rustxcraft-core -p rustxcraft-world` passes
+  (rustxcraft-world with `--test-threads=2`, see above); default builds
   warning-free (the fix adds one static and one branch, no public API
   change); rustfmt clean; `git diff --check` silent; no protected file
   edited; probe counters reverted.
@@ -1585,14 +1585,14 @@ algorithms and pool policy, not kernels.
 ## Phase 41 — SMT-aware pool sizing (read-only) — DONE
 
 - **[VERIFIED]** In this repo the worker count for the worldgen/mesh pool is
-  decided by (in order): `options.txt` `kurizon.workers` (graphics setting,
-  UI "Auto (N)", 0 = Auto, capped at 64) → `kurizon_client_render::graphics::
-  Settings::kurizon.workers`; Auto computes `kurizon_threads::worker_count()
-  - 1` = `KURIZON_WORKER_THREADS`-or-`available_parallelism()` minus one
+  decided by (in order): `options.txt` `rustxcraft.workers` (graphics setting,
+  UI "Auto (N)", 0 = Auto, capped at 64) → `rustxcraft_client_render::graphics::
+  Settings::rustxcraft.workers`; Auto computes `rustxcraft_threads::worker_count()
+  - 1` = `RUSTXCRAFT_WORKER_THREADS`-or-`available_parallelism()` minus one
   (11 on this 6c/12T box); on battery halves it (ceil 11/2 = 6).
-  `kurizon_threads::jobs::default_threads()` repeats the same rule for the
-  shared `jobs` pool; `Pool::new` spawns `kurizon-worker-N`, niced on Linux
-  (`behind_server`). `KURIZON_JOB_THREADS` additionally overrides at pool
+  `rustxcraft_threads::jobs::default_threads()` repeats the same rule for the
+  shared `jobs` pool; `Pool::new` spawns `rustxcraft-worker-N`, niced on Linux
+  (`behind_server`). `RUSTXCRAFT_JOB_THREADS` additionally overrides at pool
   init (benches only). The streaming/far pools all derive from the same
   count (far pool a third of it).
 - **[VERIFIED]** A/B on this 6c/12T machine, `chunkgen_bench --size 16
@@ -1614,8 +1614,8 @@ algorithms and pool policy, not kernels.
   bench (`tools/graphics_bench.py`), not proto-bench throughput. #1778's
   framing ("leave one core free as vanilla does") is already the behaviour.
 - **Recommendation (no code change)**:
-  1. Keep `KURIZON_WORKER_THREADS` (documented as the escape hatch in this
-     phase) and `kurizon.workers` in options.txt.
+  1. Keep `RUSTXCRAFT_WORKER_THREADS` (documented as the escape hatch in this
+     phase) and `rustxcraft.workers` in options.txt.
   2. Do NOT add SMT detection to `worker_count()` now; rebaser/pkg regression
      risk on non-x86 and on machines where SMT helps; measure with
      `tools/graphics_bench.py` first (6 vs 11 Auto on a fresh world load).
@@ -1698,10 +1698,10 @@ algorithms and pool policy, not kernels.
 
 ### Files changed/added this mission (all uncommitted)
 
-- Modified: `crates/kurizon-world/src/worldgen/generator_structures.rs` (fast
+- Modified: `crates/rustxcraft-world/src/worldgen/generator_structures.rs` (fast
   rejection in `build_starts` + static `EMPTY_STARTS`),
-  `crates/kurizon-world/examples/chunkgen_bench.rs` (opt-in
-  `CHUNKGEN_NO_STRUCTURES=1` diagnostic), `crates/kurizon-client/examples/gen_light_bench.rs`
+  `crates/rustxcraft-world/examples/chunkgen_bench.rs` (opt-in
+  `CHUNKGEN_NO_STRUCTURES=1` diagnostic), `crates/rustxcraft-client/examples/gen_light_bench.rs`
   and Phases 36–39 docs/probes from the previous mission.
 - Appended docs: Phases 40–43 sections above.
 - Untouched/protected: `noise/perlin.rs`, `density/interpolation.rs`,
@@ -1747,7 +1747,7 @@ certify a restructure.
   bit-identical but measured slower end-to-end.
 - **[OPEN]** Empty fast path kept: bit-identical, but moves no measurable
   wall time; keep or drop at the maintainer's discretion.
-- **[VERIFIED]** `cargo test -p kurizon-world --lib` only passes with
+- **[VERIFIED]** `cargo test -p rustxcraft-world --lib` only passes with
   `--test-threads=2` on this machine under co-tenant memory pressure
   (default parallelism SIGKILLed the test binary; it is not a test
   failure — see Phase 40b/G40d).
@@ -1763,13 +1763,13 @@ translator and that ambiguity.
 
 ### What was built
 
-- `crates/kurizon-client/examples/spv/perlin_ladder.spvasm` — the whole
+- `crates/rustxcraft-client/examples/spv/perlin_ladder.spvasm` — the whole
   ladder (R1, R2 at alpha 0/0.375/1, R3, R4, R5, R6) in one compute module,
   414 lines, all eight outputs per sample. Every float
   add/sub/mul/div carries `NoContraction` (34 decorations); every site where
   the Rust reference calls `mul_add` is an explicit `GLSL.std.450 Fma`
   (12 of them). No fast-math mode anywhere.
-- `crates/kurizon-client/examples/perlin_spirv_probe.rs` — assembles it with
+- `crates/rustxcraft-client/examples/perlin_spirv_probe.rs` — assembles it with
   `spirv-as --target-env vulkan1.3` at run time and submits it through
   `device.create_shader_module_passthrough` (`Features::PASSTHROUGH_SHADERS`).
   Also checks that the decoration count equals the arithmetic count before
@@ -1858,10 +1858,10 @@ implementation must diverge; a different lowering remains open until measured.
   and executed the `DenormPreserve 32` execution mode without a validation
   error. Treat the float-controls rung as "requested and accepted", not as
   "denormal behaviour proven" on this device.
-- **[VERIFIED]** `cargo test -p kurizon-core -p kurizon-world` passes
+- **[VERIFIED]** `cargo test -p rustxcraft-core -p rustxcraft-world` passes
   (126 core, 339 world plus the smaller targets).
 - **[OPEN]** `cargo clippy -D warnings` on this toolchain fails in
-  `crates/kurizon-world/src/worldgen/aquifer/noise_based.rs:476`
+  `crates/rustxcraft-world/src/worldgen/aquifer/noise_based.rs:476`
   (`manual_range_contains`), a file untouched by this phase; the example
   itself is clean. Pre-existing on rustc 1.97.1.
 
@@ -1946,7 +1946,7 @@ The density cost in the same session comes from `hybrid_leaf_probe
   ordering of the earlier recommendation (scheduling first) still holds.
 - **[OPEN]** A *measured* replay ablation (replace density/biome/aquifer with
   cached results and re-time) needs a switch inside
-  `crates/kurizon-world/src/worldgen/generator.rs`, which is protected by the
+  `crates/rustxcraft-world/src/worldgen/generator.rs`, which is protected by the
   mission. The ceilings above are therefore Amdahl over measured stage
   timings, not a replay run; the arithmetic is small enough that a replay would
   only confirm the shares.
@@ -1961,7 +1961,7 @@ Design, read-only:
    `(adapter, driver, contract)` triple and only when the ladder reads
    0/60,000 on every rung it uses. It is never enabled partially: a device that
    passes R1–R5 but not R6 runs all density on the CPU.
-2. **Default off.** No auto-detection. The switch follows the Kurizon-only
+2. **Default off.** No auto-detection. The switch follows the RustxCraft-only
    feature rule: off unless the player turns it on, and a settings screen that
    names the adapter it was certified on.
 3. **Contract is part of the certification.** The probe's three variants are
@@ -2037,7 +2037,7 @@ actually reach:
   families; R1–R6 cover the leaf arithmetic and several composition shapes but
   not `Gradient`, `Clamp`, `IntervalSelect`, `BlendedNoise`, or the per-leaf
   scaled sample model.
-- **[VERIFIED]** Gates: `cargo test -p kurizon-core -p kurizon-world` passes
+- **[VERIFIED]** Gates: `cargo test -p rustxcraft-core -p rustxcraft-world` passes
   (126 core, 339 world, plus the smaller targets); `cargo fmt --check` clean
   for the touched crate. `cargo clippy -D warnings` fails on an untouched file
   under rustc 1.97.1 (`aquifer/noise_based.rs:476`, `manual_range_contains`);
@@ -2061,9 +2061,9 @@ claimed as a passed gate unless it says VERIFIED.
   `input`; `export_node_failure` marks `Cache` supported. Graph tests now assert
   the same bits at five sample points and that `export_blockers(blocked).len()`
   drops from 2 to 1.
-- **[VERIFIED]** `cargo test -p kurizon-core --lib`: 126 passed, 0 failed,
+- **[VERIFIED]** `cargo test -p rustxcraft-core --lib`: 126 passed, 0 failed,
   3 ignored.
-- **[VERIFIED]** `vanilla_router_export .local/kurizon-client/26.3/worldgen
+- **[VERIFIED]** `vanilla_router_export .local/rustxcraft-client/26.3/worldgen
   --summary` on `minecraft:overworld`: `final_density` reachable 229,
   supported 136 (was 120), blockers 93 (was 109), first blocker
   `Unary (UnsupportedOperation)`. Still **0 of 8** fields export; the other
@@ -2082,10 +2082,10 @@ claimed as a passed gate unless it says VERIFIED.
   crate-visible to `program.rs`.
 - The graph exporter maps `Clamp`, every `Unary` except `Sqrt`/`Log`, and every
   `Binary`; `export_node_failure` agrees with it.
-- **[VERIFIED]** `cargo test -p kurizon-core --lib`: 126 passed. Nothing in the
+- **[VERIFIED]** `cargo test -p rustxcraft-core --lib`: 126 passed. Nothing in the
   new path is exercised yet, so this only proves the crate compiles and the
   existing behaviour is intact.
-- **New emitter**: `crates/kurizon-core/src/density/spirv.rs` emits SPIR-V text
+- **New emitter**: `crates/rustxcraft-core/src/density/spirv.rs` emits SPIR-V text
   from the IR instead of hand-extending `perlin_ladder.spvasm`. Every
   `OpFAdd`/`OpFSub`/`OpFMul`/`OpFDiv` carries `OpDecorate ... NoContraction`,
   and every `mul_add` site is an explicit `GLSL.std.450 Fma`. Float constants
@@ -2112,7 +2112,7 @@ claimed as a passed gate unless it says VERIFIED.
   the `f32` pointer type. The exporter also mirrors `compile_binary`'s
   constant-right folds (`x-c` -> `x+-c`, `x/c` -> `x*(1/c)`) so a constant
   divisor cannot round differently from the compiled sampler.
-- **Follow-up audit tests**: `cargo test -p kurizon-core --lib` is now 131
+- **Follow-up audit tests**: `cargo test -p rustxcraft-core --lib` is now 131
   passed, 3 ignored. Four new SPIR-V tests assemble and validate `Constant`,
   `Perlin`, a rung-2 module and literal extract indices; one graph test pins
   the constant-divisor fold against the compiled sampler.
@@ -2125,7 +2125,7 @@ claimed as a passed gate unless it says VERIFIED.
 
 - Base commit `eaa7da4fb`. Upstream `origin/main` had advanced by 31,478
   commits when this was written; a rebase or a fresh port will be needed.
-- No push permission on `kurizon-rust/kurizon` for the account used here; the
+- No push permission on `rustxcraft-rust/rustxcraft` for the account used here; the
   work is published through the fork in #19144 (code) and #19148 (docs), with
   #19146 tracking the rung-2 port.
 - Resume from `docs/session-handoff.md`; the next concrete step is to finish the

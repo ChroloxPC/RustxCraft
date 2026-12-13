@@ -1,8 +1,8 @@
 //! Compiler-driven discovery uses an isolated, per-pin source and metadata cache.
 use super::{api, dependencies, internals, rust_toolchain};
 use crate::i18n::trf;
-use kurizon_platform::mod_package::build_data;
-use kurizon_platform::mod_package::internals::{self as catalog, ListedInternal};
+use rustxcraft_platform::mod_package::build_data;
+use rustxcraft_platform::mod_package::internals::{self as catalog, ListedInternal};
 use serde::Deserialize;
 use std::{
     collections::BTreeSet,
@@ -53,7 +53,7 @@ fn discover_catalog(folder: &Path, game: &Path) -> Result<Vec<ListedInternal>, E
     let projects = [api::Project::read(&bundle).map_err(|e| e.to_string())?];
     let declared = [dependencies::from_manifest(
         &bundle.manifest.dependencies,
-        kurizon_platform::mod_package::manifest::Side::Both,
+        rustxcraft_platform::mod_package::manifest::Side::Both,
     )];
     let inputs = [dependencies::Mod {
         id: &bundle.manifest.id,
@@ -82,7 +82,7 @@ fn discover_catalog(folder: &Path, game: &Path) -> Result<Vec<ListedInternal>, E
             "RUSTC_WRAPPER",
             std::env::current_exe().map_err(|e| e.to_string())?,
         )
-        .env("KURIZON_INTERNALS_CHECK_MOD", &mod_dir)
+        .env("RUSTXCRAFT_INTERNALS_CHECK_MOD", &mod_dir)
         .stdout(Stdio::piped())
         .stderr(Stdio::inherit());
     let mut child = cmd.spawn().map_err(|e| e.to_string())?;
@@ -152,7 +152,7 @@ pub fn pinned_catalog_with_modules(folder: &Path) -> Result<DiscoveryCatalog, St
 
 /// Return the pinned game's discovery tree and catalog pair with only this mod's modules
 /// applied. Each module discovery starts from pristine pinned source, never a staged tree.
-/// The launcher owns source downloads, Rust installation and kurizon-mixins management.
+/// The launcher owns source downloads, Rust installation and rustxcraft-mixins management.
 fn catalog_for_mod(folder: &Path, cache_root: &Path) -> Result<PathBuf, Error> {
     catalog_for_mod_with(
         folder,
@@ -163,7 +163,7 @@ fn catalog_for_mod(folder: &Path, cache_root: &Path) -> Result<PathBuf, Error> {
             let tool = super::tool(&rust, &bundle.native().mixins, &|_| {})?;
             super::run(
                 super::apply(&rust, &tool, prepared, input, fresh),
-                "kurizon-mixins",
+                "rustxcraft-mixins",
                 |_| {},
             )
         },
@@ -182,11 +182,11 @@ fn catalog_for_mod_with(
     let native = bundle.native();
     let cache = if bundle.needs_mixins() {
         cache_root
-            .join(&native.kurizon)
+            .join(&native.rustxcraft)
             .join("modules")
             .join(&bundle.manifest.id)
     } else {
-        cache_root.join(&native.kurizon)
+        cache_root.join(&native.rustxcraft)
     };
     let game = cache.join(if bundle.needs_mixins() {
         "module-game"
@@ -196,8 +196,8 @@ fn catalog_for_mod_with(
     if !bundle.needs_mixins() && game.join(".discovery-ready").is_file() {
         return Ok(game);
     }
-    let source = source(&native.kurizon).map_err(|reason| Error::SourceUnavailable {
-        revision: native.kurizon.clone(),
+    let source = source(&native.rustxcraft).map_err(|reason| Error::SourceUnavailable {
+        revision: native.rustxcraft.clone(),
         reason,
     })?;
     let fresh = cache.join("game.new");
@@ -214,13 +214,13 @@ fn catalog_for_mod_with(
     } else {
         super::sync(&source, &fresh)?;
     }
-    kurizon_platform::mod_build::api_gen::staging::stage(
+    rustxcraft_platform::mod_build::api_gen::staging::stage(
         &fresh,
         &fresh.join("points.json"),
         &fresh.join(internals::INTERNALS),
-        kurizon_platform::mod_build::api_gen::staging::Mode::Discovery,
-        &kurizon_platform::mod_build::api_gen::staging::Build {
-            commit: native.kurizon.clone(),
+        rustxcraft_platform::mod_build::api_gen::staging::Mode::Discovery,
+        &rustxcraft_platform::mod_build::api_gen::staging::Build {
+            commit: native.rustxcraft.clone(),
         },
     )?;
     fs::write(fresh.join(".discovery-ready"), "").map_err(|e| e.to_string())?;
@@ -232,7 +232,7 @@ fn catalog_for_mod_with(
 }
 
 // The pinned game never changes in this cache. Keep Cargo.lock after the first check:
-// kurizon-world watches it, so restoring the pristine lock would rebuild the entire game
+// rustxcraft-world watches it, so restoring the pristine lock would rebuild the entire game
 // every time. Reset only the workspace membership and the generated mod source copies.
 // The first copy is published by a rename, so an interrupted copy is never taken as warm.
 fn prepare_stage(game: &Path, stage: &Path) -> Result<(), String> {
@@ -259,7 +259,7 @@ fn prepare_stage(game: &Path, stage: &Path) -> Result<(), String> {
 /// Force the lint for the selected mod, including macro expansions and local allow/deny
 /// attributes, without enabling warnings in the game's own crates or other dependencies.
 pub(crate) fn rustc_wrapper() -> Option<i32> {
-    let selected = std::env::var_os("KURIZON_INTERNALS_CHECK_MOD")?;
+    let selected = std::env::var_os("RUSTXCRAFT_INTERNALS_CHECK_MOD")?;
     let mut args = std::env::args_os().skip(1);
     let compiler = args.next()?;
     if Some(&compiler) != std::env::var_os("RUSTC").as_ref() {
@@ -354,7 +354,7 @@ fn parse(line: &str, mod_dir: &Path, stage: &Path) -> Option<Message> {
     {
         return None;
     }
-    let (_, note) = diagnostic.message.rsplit_once("kurizon-internal:")?;
+    let (_, note) = diagnostic.message.rsplit_once("rustxcraft-internal:")?;
     let (kind, path) = note.split_once(':')?;
     Some(Message::Used(kind.into(), path.into()))
 }
@@ -427,7 +427,7 @@ mod tests {
         let stage = Path::new("/cache/stage");
         let own = stage.join("native-api/example");
         let mut event = json!({"reason":"compiler-message", "manifest_path":own.join("Cargo.toml"), "message": {
-            "level":"warning", "message":"use of deprecated method: kurizon-internal:method:kurizon_client::game::Thing::method",
+            "level":"warning", "message":"use of deprecated method: rustxcraft-internal:method:rustxcraft_client::game::Thing::method",
             "code":{"code":"deprecated"}, "spans":[{"file_name":"native-api/example/src/lib.rs"}], "rendered":null
         }});
         assert!(

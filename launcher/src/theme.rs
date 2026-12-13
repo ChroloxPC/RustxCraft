@@ -1,11 +1,11 @@
-//! The launcher's view of Kurizon's design tokens (`crates/kurizon-theme`, described in
-//! `docs/design-system.md`): the night look (`kurizon_theme::night`, a night sky or a dawn with
-//! Kurizon's violet) in Bricolage Grotesque, with Geist Mono for paths and codes (all bundled, SIL
+//! The launcher's view of RustxCraft's design tokens (`crates/rustxcraft-theme`, described in
+//! `docs/design-system.md`): the night look (`rustxcraft_theme::night`, a night sky or a dawn with
+//! RustxCraft's violet) in Bricolage Grotesque, with Geist Mono for paths and codes (all bundled, SIL
 //! Open Font License). Screens not rebuilt yet draw the Blocks parts in the night's colours.
 use gpui::{rgb, Hsla, WindowAppearance};
-use kurizon_launcher::backend::{Appearance, Settings};
-use kurizon_launcher::themes::{self, Accent};
-use kurizon_theme as tokens;
+use rustxcraft_launcher::backend::{Appearance, Settings};
+use rustxcraft_launcher::themes::{self, Accent};
+use rustxcraft_theme as tokens;
 use std::time::Duration;
 
 pub use tokens::night::{self, Night};
@@ -57,7 +57,7 @@ pub struct Theme {
     pub danger: Hsla,
     pub success: Hsla,
     pub warn: Hsla,
-    /// The blocky parts (`kurizon_theme::Blocks`).
+    /// The blocky parts (`rustxcraft_theme::Blocks`).
     pub side: Hsla,
     pub panel: Hsla,
     pub raised: Hsla,
@@ -130,10 +130,10 @@ fn c(hex: u32) -> Hsla {
 }
 
 /// Whether the launcher is pinned dark (`Some(true)`) or light, or follows the system (`None`):
-/// `KURIZON_LAUNCHER_APPEARANCE=light` or `dark` (for screenshots and tests), else the player's
+/// `RUSTXCRAFT_LAUNCHER_APPEARANCE=light` or `dark` (for screenshots and tests), else the player's
 /// choice in Settings.
 pub fn pinned_dark(choice: Appearance) -> Option<bool> {
-    match std::env::var("KURIZON_LAUNCHER_APPEARANCE").as_deref() {
+    match std::env::var("RUSTXCRAFT_LAUNCHER_APPEARANCE").as_deref() {
         Ok("light") => Some(false),
         Ok("dark") => Some(true),
         _ => match choice {
@@ -145,7 +145,7 @@ pub fn pinned_dark(choice: Appearance) -> Option<bool> {
 }
 
 /// The look Settings ask for: the accent and launcher theme, at the player's Glass and Blur. A
-/// theme is one look: Kurizon's own is the night (an old light appearance became Taiga when the
+/// theme is one look: RustxCraft's own is the night (an old light appearance became Taiga when the
 /// settings were read).
 pub fn from_settings(settings: &Settings, system: WindowAppearance) -> Theme {
     let mut theme = Theme::for_appearance(Appearance::Dark, settings.accent, system);
@@ -175,7 +175,7 @@ impl Theme {
         let night = *night;
         let accent = self.accent_choice;
         if picked.look != themes::Look::Solid {
-            // The same glass pages as Kurizon's own: only the skies, the plates and the accent
+            // The same glass pages as RustxCraft's own: only the skies, the plates and the accent
             // change, so a theme never changes how a page is laid out or works.
             let mut themed = Self::from(accent.apply(night.blocks()), night, accent).glass(accent);
             if themed.dark && picked.look == themes::Look::Oled {
@@ -240,14 +240,14 @@ impl Theme {
     /// pages not rebuilt for it yet draw with these tokens comes out as the mockup's parts do,
     /// white text and fills at a few opacities, no borders, no bevels.
     fn glass(self, accent: Accent) -> Self {
-        use kurizon_theme::glass::{fill, ink, Glass, BLUR, DANGER, LIVE, TINT, WARN};
+        use rustxcraft_theme::glass::{fill, ink, Glass, BLUR, DANGER, LIVE, TINT, WARN};
         let dark = self.dark;
         // Light: the ink where dark has white, as `glass_ui::white` does.
         let white = |a: f32| {
             if dark {
                 gpui::white().opacity(a)
             } else {
-                c(kurizon_theme::glass::ON_LIGHT).opacity(a)
+                c(rustxcraft_theme::glass::ON_LIGHT).opacity(a)
             }
         };
         let none = gpui::transparent_black();
@@ -331,11 +331,11 @@ pub const SELECTION: f32 = 0.22;
 mod tests {
     use super::{from_settings, tokens, SELECTION};
     use gpui::WindowAppearance;
-    use kurizon_launcher::backend::{Appearance, Settings};
-    use kurizon_launcher::themes::Accent;
+    use rustxcraft_launcher::backend::{Appearance, Settings};
+    use rustxcraft_launcher::themes::Accent;
 
     /// Nord asks for the solid, square Blocks look: no glass, and its own polar-night palette
-    /// with the frost accent rather than Kurizon's violet glass colours.
+    /// with the frost accent rather than RustxCraft's violet glass colours.
     #[test]
     fn a_palette_theme_is_solid_and_square() {
         let settings = Settings {
@@ -352,7 +352,7 @@ mod tests {
         assert_eq!(theme.accent_choice.rgb(), 0x88c0d0);
     }
 
-    /// Every theme keeps Kurizon's glass pages (so no page changes how it works) in its one
+    /// Every theme keeps RustxCraft's glass pages (so no page changes how it works) in its one
     /// look: Hypr's plates frost its black night with an edge, the painted ones their own sky,
     /// Taiga a snowy blue hour.
     #[test]
@@ -364,7 +364,7 @@ mod tests {
             ("taiga", false, true),
         ] {
             let settings = Settings {
-                accent: kurizon_launcher::themes::starting_accent(Some(id), &Default::default()),
+                accent: rustxcraft_launcher::themes::starting_accent(Some(id), &Default::default()),
                 theme: Some(id.into()),
                 ..Settings::default()
             };
@@ -419,7 +419,7 @@ mod tests {
         );
     }
 
-    /// The light look keeps Kurizon's violet as it is and darkens only accents too pale for white.
+    /// The light look keeps RustxCraft's violet as it is and darkens only accents too pale for white.
     #[test]
     fn the_light_accent_reads_on_white() {
         assert_eq!(super::readable_on_white(0x6b4bff), 0x6b4bff);
@@ -436,7 +436,7 @@ mod tests {
         channel(16) | channel(8) | channel(0)
     }
 
-    /// What the Servers page draws besides text (whose colours kurizon-theme's own test holds to
+    /// What the Servers page draws besides text (whose colours rustxcraft-theme's own test holds to
     /// WCAG AA on every background): the keyboard focus ring, the borders of a focused or refused
     /// field (WCAG 1.4.11 asks 3:1 for those), and text over a selected suggestion.
     #[test]

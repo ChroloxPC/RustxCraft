@@ -20,7 +20,7 @@ static COUNTER: AttachmentType<i32> = AttachmentType {
 // ANCHOR_END: counter
 
 // ANCHOR: tick_hook
-#[mod_api::kurizon_mod]
+#[mod_api::rustxcraft_mod]
 impl Hooks for Mod {
     fn server_tick(&self, host: &mut dyn ServerHost, _: &mut ServerTickEvent<'_>) {
         let _ = count(host);

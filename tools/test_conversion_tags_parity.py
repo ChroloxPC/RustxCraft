@@ -19,10 +19,10 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    paths = ['crates/kurizon-client/src/entity_nbt.rs',
-             'crates/kurizon-client/src/game/mobs/creatures/mod.rs',
-             'crates/kurizon-client/examples/probe/conversion_tags_fixture.rs',
-             'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaConversionTagsOracle.java',
+    paths = ['crates/rustxcraft-client/src/entity_nbt.rs',
+             'crates/rustxcraft-client/src/game/mobs/creatures/mod.rs',
+             'crates/rustxcraft-client/examples/probe/conversion_tags_fixture.rs',
+             'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaConversionTagsOracle.java',
              'tools/test_conversion_tags_parity.py']
     sources = [lab.ROOT / p for p in paths]
     hashes = base.source_hashes(sources)
@@ -36,7 +36,7 @@ def main():
         libraries, lock['minecraft']['java_major'])
     h.java_run(build, classes, dependencies, 'VanillaConversionTagsOracle',
                [inputs, build / 'vanilla.txt'], 'vanilla')
-    h.run_logged(['cargo', 'build', '--locked', '-p', 'kurizon-client-lib',
+    h.run_logged(['cargo', 'build', '--locked', '-p', 'rustxcraft-client-lib',
                   '--example', 'client_probe'], build, 'build-rust',
                  env=dict(os.environ, CARGO_BUILD_JOBS='2'))
     metadata = json.loads(subprocess.check_output(

@@ -1,6 +1,6 @@
 # Native mods
 
-Native mod docs live in the modding book: [native mods](modding/src/how-to/native-mods.md), [trait mods, Parts and attachments](modding/src/concepts/parts.md) and the [hook notes](https://github.com/kurizon-rust/kurizon/tree/main/crates/kurizon-mod-vocab/src/hooks).
+Native mod docs live in the modding book: [native mods](modding/src/how-to/native-mods.md), [trait mods, Parts and attachments](modding/src/concepts/parts.md) and the [hook notes](https://github.com/rustxcraft-rust/rustxcraft/tree/main/crates/rustxcraft-mod-vocab/src/hooks).
 
 ## Living death version 2
 
@@ -28,13 +28,13 @@ The cancelled continuation belongs to the living body: full-body teleports prese
 its original removal deadline, rather than restarting it or retrying death.
 A later positive `set_health` revives a cancelled dying body, clears that deadline
 and permits a subsequent genuine death; transaction abort restores the prior
-health and continuation together. Saved mobs retain the optional Kurizon-owned
-`kurizon:death_canceled` bit alongside their real `DeathTime`; ordinary loading
+health and continuation together. Saved mobs retain the optional RustxCraft-owned
+`rustxcraft:death_canceled` bit alongside their real `DeathTime`; ordinary loading
 resumes a saved dying body without running its death callback or loot again.
 
 ### Portable contract regression
 
-`crates/kurizon-mod-wasm/tests/fixture/src/lending.rs` supplies the same
+`crates/rustxcraft-mod-wasm/tests/fixture/src/lending.rs` supplies the same
 `Lender::living_death` listener and `check_death` assertions to the native
 `collect_positions_copy_in_and_out_natively_as_in_the_real_guest` test and
 the compiled-guest `real_member` test. They dispatch a player/arrow source
@@ -46,13 +46,13 @@ the portable record boundary, not Game death timing or loot behavior.
 Build the matching real guest and standard module, then run both selectors:
 
 ```sh
-cargo build -p cargo-kurizon-mod
-# From crates/kurizon-mod-wasm/tests/fixture, with ROOT set to the repository:
-"$ROOT/target/debug/cargo-kurizon-mod" kurizon-mod build --wasm
-"$ROOT/target/debug/cargo-kurizon-mod" kurizon-mod wasm-std "$ROOT/target/kurizon-wasm-std.wasm"
+cargo build -p cargo-rustxcraft-mod
+# From crates/rustxcraft-mod-wasm/tests/fixture, with ROOT set to the repository:
+"$ROOT/target/debug/cargo-rustxcraft-mod" rustxcraft-mod build --wasm
+"$ROOT/target/debug/cargo-rustxcraft-mod" rustxcraft-mod wasm-std "$ROOT/target/rustxcraft-wasm-std.wasm"
 # From the repository root:
-cargo test -p kurizon-mod-wasm --features listener-fixture --test native_listener collect_positions_copy_in_and_out_natively_as_in_the_real_guest -- --exact
-KURIZON_WASM_FIXTURE="$PWD/crates/kurizon-mod-wasm/tests/fixture/target/kurizon-mod/wasm_fixture.hmod" KURIZON_WASM_STD="$PWD/target/kurizon-wasm-std.wasm" cargo test -p kurizon-mod-wasm --features listener-fixture --test real_member real_member -- --ignored --exact
+cargo test -p rustxcraft-mod-wasm --features listener-fixture --test native_listener collect_positions_copy_in_and_out_natively_as_in_the_real_guest -- --exact
+RUSTXCRAFT_WASM_FIXTURE="$PWD/crates/rustxcraft-mod-wasm/tests/fixture/target/rustxcraft-mod/wasm_fixture.hmod" RUSTXCRAFT_WASM_STD="$PWD/target/rustxcraft-wasm-std.wasm" cargo test -p rustxcraft-mod-wasm --features listener-fixture --test real_member real_member -- --ignored --exact
 ```
 
 ### Victim ownership and hot path

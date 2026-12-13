@@ -5,22 +5,22 @@ use std::path::Path;
 use std::process::Command;
 
 fn desktop_entry(home: &Path, wrapper: Option<&str>, args: &[&str]) {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_kurizon-launcher"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_rustxcraft-launcher"));
     command
         .arg("desktop-entry")
         .args(args)
-        .env("KURIZON_LAUNCHER_HOME", home.join("launcher"))
-        .env("KURIZON_HOME", home.join("game"))
+        .env("RUSTXCRAFT_LAUNCHER_HOME", home.join("launcher"))
+        .env("RUSTXCRAFT_HOME", home.join("game"))
         .env("XDG_CONFIG_HOME", home.join("config"))
-        .env("KURIZON_LAUNCHER_TRASH", home.join("trash"))
-        .env("KURIZON_LAUNCHER_CLIPBOARD", home.join("clipboard"))
-        .env("KURIZON_LAUNCHER_DESKTOP", home.join("desktop"))
-        .env("KURIZON_NO_AUDIO", "1")
+        .env("RUSTXCRAFT_LAUNCHER_TRASH", home.join("trash"))
+        .env("RUSTXCRAFT_LAUNCHER_CLIPBOARD", home.join("clipboard"))
+        .env("RUSTXCRAFT_LAUNCHER_DESKTOP", home.join("desktop"))
+        .env("RUSTXCRAFT_NO_AUDIO", "1")
         .env("XDG_DATA_HOME", home.join("data"))
-        .env("KURIZON_LAUNCHER_NO_SELF_UPDATE", "1")
-        .env_remove("KURIZON_LAUNCHER_DESKTOP_EXEC");
+        .env("RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE", "1")
+        .env_remove("RUSTXCRAFT_LAUNCHER_DESKTOP_EXEC");
     if let Some(wrapper) = wrapper {
-        command.env("KURIZON_LAUNCHER_DESKTOP_EXEC", wrapper);
+        command.env("RUSTXCRAFT_LAUNCHER_DESKTOP_EXEC", wrapper);
     }
     let output = command.output().unwrap();
     assert!(
@@ -32,19 +32,19 @@ fn desktop_entry(home: &Path, wrapper: Option<&str>, args: &[&str]) {
 
 #[test]
 fn menu_registration_preserves_the_package_wrapper() {
-    let home = std::env::temp_dir().join(format!("kurizon-desktop-wrapper-{}", std::process::id()));
+    let home = std::env::temp_dir().join(format!("rustxcraft-desktop-wrapper-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&home);
-    let entry = home.join("data/applications/kurizon-launcher.desktop");
+    let entry = home.join("data/applications/rustxcraft-launcher.desktop");
 
     // Migrate a registration that pointed at the private executable.
     desktop_entry(&home, None, &[]);
     let original = std::fs::read_to_string(&entry).unwrap();
     assert!(original.contains(&format!(
         "Exec=\"{}\"\n",
-        env!("CARGO_BIN_EXE_kurizon-launcher")
+        env!("CARGO_BIN_EXE_rustxcraft-launcher")
     )));
 
-    let wrapper = "/usr/bin/kurizon-launcher";
+    let wrapper = "/usr/bin/rustxcraft-launcher";
     for _ in 0..2 {
         desktop_entry(&home, Some(wrapper), &[]);
         let text = std::fs::read_to_string(&entry).unwrap();

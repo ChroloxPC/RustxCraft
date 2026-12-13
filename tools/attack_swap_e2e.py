@@ -17,7 +17,7 @@ ends on the wall (`getHitEntitiesAlong`'s block result), so the mace misses
 the pig; with nothing behind it the spear's pick misses and the plain pick
 finds the pig. A stick given an `attack_range` does not attack that pig,
 inside its minimum (`startAttack`).
-Requires prepared resources and built kurizon-client/kurizon-ctl binaries.
+Requires prepared resources and built rustxcraft-client/rustxcraft-ctl binaries.
 """
 import argparse
 import json
@@ -59,8 +59,8 @@ CASES = [
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--game', type=Path, default=ROOT / f'target/fast/kurizon-client{EXE}')
-    parser.add_argument('--ctl', type=Path, default=ROOT / f'target/fast/kurizon-ctl{EXE}')
+    parser.add_argument('--game', type=Path, default=ROOT / f'target/fast/rustxcraft-client{EXE}')
+    parser.add_argument('--ctl', type=Path, default=ROOT / f'target/fast/rustxcraft-ctl{EXE}')
     parser.add_argument('--resources', type=Path, default=lab.RESOURCES)
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()

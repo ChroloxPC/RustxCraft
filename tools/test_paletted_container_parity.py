@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Compare Kurizon's resident PalettedContainer with the client's own.
+"""Compare RustxCraft's resident PalettedContainer with the client's own.
 
 Scripted edits run through vanilla's PalettedContainer (block-state and biome
 strategies: single-value, linear, hash-map and global palettes, resizing, network
-write and read, pack and unpack) and through kurizon_core::paletted. Both sides
+write and read, pack and unpack) and through rustxcraft_core::paletted. Both sides
 print the set results, the serialized container after every few edits, the
 container read back from the wire, the saved form (palette, bit width, storage)
 and the container loaded from it, as hashes.
@@ -56,10 +56,10 @@ def main():
     parser.parse_args()
     lock, jars, libraries = base.verify_artifacts()
     BUILD.mkdir(parents=True, exist_ok=True)
-    oracle = lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaPalettedContainerOracle.java'
+    oracle = lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaPalettedContainerOracle.java'
     sources = [Path(__file__), oracle, lab.ROOT / 'tools/lab.py', lab.ROOT / 'tools/test_rust_parity.py', lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock',
-               lab.ROOT / 'crates/kurizon-core/Cargo.toml', lab.ROOT / 'crates/kurizon-core/examples/paletted_fixture.rs',
-               *sorted((lab.ROOT / 'crates/kurizon-core/src').rglob('*.rs'))]
+               lab.ROOT / 'crates/rustxcraft-core/Cargo.toml', lab.ROOT / 'crates/rustxcraft-core/examples/paletted_fixture.rs',
+               *sorted((lab.ROOT / 'crates/rustxcraft-core/src').rglob('*.rs'))]
     tested = base.source_hashes(sources)
     scenarios = list(corpus())
     inputs = BUILD / 'inputs.txt'
@@ -73,11 +73,11 @@ def main():
     classes.mkdir(exist_ok=True)
     dependencies = os.pathsep.join(map(str, [jars['client'], *libraries]))
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-cp', dependencies, '-d', classes, oracle], 'compile-java')
-    run(['cargo', 'build', '--locked', '--profile', 'fast', '-j', os.environ.get('CARGO_BUILD_JOBS', '3'), '-p', 'kurizon-core', '--example', 'paletted_fixture'], 'compile-rust')
+    run(['cargo', 'build', '--locked', '--profile', 'fast', '-j', os.environ.get('CARGO_BUILD_JOBS', '3'), '-p', 'rustxcraft-core', '--example', 'paletted_fixture'], 'compile-rust')
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--locked', '--no-deps', '--format-version', '1'], cwd=lab.ROOT))
     binary = Path(metadata['target_directory']) / 'fast/examples/paletted_fixture'
     run([binary, inputs, BUILD / 'rust.txt'], 'rust')
-    run(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + dependencies, 'dev.kurizonlab.parity.VanillaPalettedContainerOracle', inputs, BUILD / 'client.txt'], 'client')
+    run(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + dependencies, 'dev.rustxcraftlab.parity.VanillaPalettedContainerOracle', inputs, BUILD / 'client.txt'], 'client')
     client = (BUILD / 'client.txt').read_text().splitlines()
     rust = (BUILD / 'rust.txt').read_text().splitlines()
     assert len(client) == len(rust) == len(scenarios), (len(client), len(rust), len(scenarios))

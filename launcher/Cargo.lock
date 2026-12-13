@@ -3548,11 +3548,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-addresses"
+name = "rustxcraft-addresses"
 version = "0.1.0"
 
 [[package]]
-name = "kurizon-anticheat"
+name = "rustxcraft-anticheat"
 version = "0.1.0"
 dependencies = [
  "serde",
@@ -3560,11 +3560,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-assets"
+name = "rustxcraft-assets"
 version = "0.1.0"
 dependencies = [
  "flate2",
- "kurizon-core",
+ "rustxcraft-core",
  "log",
  "serde",
  "serde_json",
@@ -3572,26 +3572,26 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-bench"
+name = "rustxcraft-bench"
 version = "0.1.0"
 dependencies = [
- "kurizon-system",
+ "rustxcraft-system",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "kurizon-chat-filter"
+name = "rustxcraft-chat-filter"
 version = "0.1.0"
 dependencies = [
- "kurizon-server-files",
+ "rustxcraft-server-files",
  "serde",
  "serde_json",
  "toml 1.1.8+spec-1.1.0",
 ]
 
 [[package]]
-name = "kurizon-core"
+name = "rustxcraft-core"
 version = "0.1.0"
 dependencies = [
  "libm",
@@ -3601,12 +3601,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-cosmetics"
+name = "rustxcraft-cosmetics"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "glam",
- "kurizon-addresses",
+ "rustxcraft-addresses",
  "png 0.18.1",
  "serde",
  "serde_json",
@@ -3614,14 +3614,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-friends"
+name = "rustxcraft-friends"
 version = "0.1.0"
 dependencies = [
  "chacha20poly1305",
  "getrandom 0.3.4",
  "hkdf",
  "if-addrs",
- "kurizon-addresses",
+ "rustxcraft-addresses",
  "serde",
  "serde_json",
  "sha2",
@@ -3630,10 +3630,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-game-discovery"
+name = "rustxcraft-game-discovery"
 version = "0.1.0"
 dependencies = [
- "kurizon-mod-source",
+ "rustxcraft-mod-source",
  "proc-macro2",
  "quote",
  "serde_json",
@@ -3641,22 +3641,22 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-guest-stack"
+name = "rustxcraft-guest-stack"
 version = "0.1.0"
 dependencies = [
  "libc",
 ]
 
 [[package]]
-name = "kurizon-hooks"
+name = "rustxcraft-hooks"
 version = "0.1.0"
 
 [[package]]
-name = "kurizon-java-properties"
+name = "rustxcraft-java-properties"
 version = "0.1.0"
 
 [[package]]
-name = "kurizon-launcher"
+name = "rustxcraft-launcher"
 version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
@@ -3677,20 +3677,20 @@ dependencies = [
  "httpdate",
  "image",
  "keyring",
- "kurizon-addresses",
- "kurizon-cosmetics",
- "kurizon-friends",
- "kurizon-launcher-scenery",
- "kurizon-mcp",
- "kurizon-mod-api-gen",
- "kurizon-mod-vocab",
- "kurizon-platform",
- "kurizon-port-pack",
- "kurizon-release-sign",
- "kurizon-server-launch",
- "kurizon-shader-api",
- "kurizon-telemetry",
- "kurizon-theme",
+ "rustxcraft-addresses",
+ "rustxcraft-cosmetics",
+ "rustxcraft-friends",
+ "rustxcraft-launcher-scenery",
+ "rustxcraft-mcp",
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-vocab",
+ "rustxcraft-platform",
+ "rustxcraft-port-pack",
+ "rustxcraft-release-sign",
+ "rustxcraft-server-launch",
+ "rustxcraft-shader-api",
+ "rustxcraft-telemetry",
+ "rustxcraft-theme",
  "libc",
  "objc2-app-kit 0.3.2",
  "object 0.39.1",
@@ -3701,6 +3701,8 @@ dependencies = [
  "quote",
  "raw-window-handle",
  "reqwest",
+ "rustxcraft-accounts",
+ "rustxcraft-resources",
  "security-framework 3.7.0",
  "semver",
  "serde",
@@ -3724,31 +3726,31 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-launcher-scenery"
+name = "rustxcraft-launcher-scenery"
 version = "0.1.0"
 dependencies = [
  "gpui-fast",
  "image",
- "kurizon-theme",
+ "rustxcraft-theme",
  "objc2-app-kit 0.3.2",
  "windows-sys 0.61.2",
 ]
 
 [[package]]
-name = "kurizon-mcp"
+name = "rustxcraft-mcp"
 version = "0.1.0"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
-name = "kurizon-mod-api-gen"
+name = "rustxcraft-mod-api-gen"
 version = "0.1.0"
 dependencies = [
  "heck 0.5.0",
- "kurizon-game-discovery",
- "kurizon-mod-source",
- "kurizon-mod-surface",
+ "rustxcraft-game-discovery",
+ "rustxcraft-mod-source",
+ "rustxcraft-mod-surface",
  "prettyplease",
  "proc-macro2",
  "quote",
@@ -3761,7 +3763,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-mod-api-macros"
+name = "rustxcraft-mod-api-macros"
 version = "0.1.0"
 dependencies = [
  "proc-macro2",
@@ -3770,17 +3772,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-mod-package"
+name = "rustxcraft-mod-package"
 version = "0.1.0"
 dependencies = [
  "cap-fs-ext",
  "cap-std",
  "getrandom 0.4.3",
- "kurizon-core",
- "kurizon-mod-api-macros",
- "kurizon-mod-surface",
- "kurizon-mod-vocab",
- "kurizon-shader-api",
+ "rustxcraft-core",
+ "rustxcraft-mod-api-macros",
+ "rustxcraft-mod-surface",
+ "rustxcraft-mod-vocab",
+ "rustxcraft-shader-api",
  "libc",
  "log",
  "minisign-verify",
@@ -3802,17 +3804,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-mod-runtime"
+name = "rustxcraft-mod-runtime"
 version = "0.1.0"
 dependencies = [
- "kurizon-core",
+ "rustxcraft-core",
 ]
 
 [[package]]
-name = "kurizon-mod-source"
+name = "rustxcraft-mod-source"
 version = "0.1.0"
 dependencies = [
- "kurizon-mod-surface",
+ "rustxcraft-mod-surface",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -3820,7 +3822,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-mod-surface"
+name = "rustxcraft-mod-surface"
 version = "0.1.0"
 dependencies = [
  "libc",
@@ -3832,22 +3834,22 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-mod-vocab"
+name = "rustxcraft-mod-vocab"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
  "glam",
- "kurizon-core",
- "kurizon-mod-api-gen",
- "kurizon-mod-api-macros",
- "kurizon-mod-runtime",
+ "rustxcraft-core",
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-api-macros",
+ "rustxcraft-mod-runtime",
  "log",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "kurizon-perf-format"
+name = "rustxcraft-perf-format"
 version = "0.1.0"
 dependencies = [
  "flate2",
@@ -3857,30 +3859,30 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-platform"
+name = "rustxcraft-platform"
 version = "0.1.0"
 dependencies = [
- "kurizon-bench",
- "kurizon-core",
- "kurizon-guest-stack",
- "kurizon-hooks",
- "kurizon-java-properties",
- "kurizon-mod-api-gen",
- "kurizon-mod-package",
- "kurizon-perf-format",
- "kurizon-prepare",
- "kurizon-protocol",
- "kurizon-server-files",
- "kurizon-system",
- "kurizon-world",
+ "rustxcraft-bench",
+ "rustxcraft-core",
+ "rustxcraft-guest-stack",
+ "rustxcraft-hooks",
+ "rustxcraft-java-properties",
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-package",
+ "rustxcraft-perf-format",
+ "rustxcraft-prepare",
+ "rustxcraft-protocol",
+ "rustxcraft-server-files",
+ "rustxcraft-system",
+ "rustxcraft-world",
 ]
 
 [[package]]
-name = "kurizon-port-pack"
+name = "rustxcraft-port-pack"
 version = "0.1.0"
 dependencies = [
- "kurizon-mod-api-gen",
- "kurizon-mod-package",
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-package",
  "serde",
  "serde_json",
  "sha1",
@@ -3892,7 +3894,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-prepare"
+name = "rustxcraft-prepare"
 version = "0.1.0"
 dependencies = [
  "crc32fast",
@@ -3904,7 +3906,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-protocol"
+name = "rustxcraft-protocol"
 version = "0.1.0"
 dependencies = [
  "aes",
@@ -3913,9 +3915,9 @@ dependencies = [
  "idna",
  "idna_adapter",
  "ipconfig",
- "kurizon-core",
- "kurizon-mod-runtime",
- "kurizon-world",
+ "rustxcraft-core",
+ "rustxcraft-mod-runtime",
+ "rustxcraft-world",
  "log",
  "serde_json",
  "sha1",
@@ -3924,7 +3926,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-release-sign"
+name = "rustxcraft-release-sign"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
@@ -3932,15 +3934,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-server-files"
+name = "rustxcraft-server-files"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "getrandom 0.3.4",
- "kurizon-core",
- "kurizon-java-properties",
- "kurizon-protocol",
- "kurizon-world",
+ "rustxcraft-core",
+ "rustxcraft-java-properties",
+ "rustxcraft-protocol",
+ "rustxcraft-world",
  "log",
  "serde",
  "ureq",
@@ -3948,15 +3950,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-server-launch"
+name = "rustxcraft-server-launch"
 version = "0.1.0"
 dependencies = [
  "dunce",
- "kurizon-anticheat",
- "kurizon-chat-filter",
- "kurizon-core",
- "kurizon-platform",
- "kurizon-server-files",
+ "rustxcraft-anticheat",
+ "rustxcraft-chat-filter",
+ "rustxcraft-core",
+ "rustxcraft-platform",
+ "rustxcraft-server-files",
  "rustix",
  "serde",
  "toml 1.1.8+spec-1.1.0",
@@ -3965,7 +3967,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-shader-api"
+name = "rustxcraft-shader-api"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
@@ -3979,16 +3981,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-system"
+name = "rustxcraft-system"
 version = "0.1.0"
 
 [[package]]
-name = "kurizon-telemetry"
+name = "rustxcraft-telemetry"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.3.4",
- "kurizon-addresses",
- "kurizon-platform",
+ "rustxcraft-addresses",
+ "rustxcraft-platform",
  "ruzstd",
  "serde",
  "serde_json",
@@ -3996,16 +3998,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-theme"
+name = "rustxcraft-theme"
 version = "0.1.0"
 
 [[package]]
-name = "kurizon-threads"
+name = "rustxcraft-threads"
 version = "0.1.0"
 dependencies = [
  "addr2line 0.26.1",
  "framehop",
- "kurizon-guest-stack",
+ "rustxcraft-guest-stack",
  "libc",
  "libmimalloc-sys",
  "memmap2",
@@ -4016,16 +4018,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-world"
+name = "rustxcraft-world"
 version = "0.1.0"
 dependencies = [
  "cap-fs-ext",
  "cap-std",
  "flate2",
  "indexmap",
- "kurizon-assets",
- "kurizon-core",
- "kurizon-threads",
+ "rustxcraft-assets",
+ "rustxcraft-core",
+ "rustxcraft-threads",
  "libm",
  "log",
  "lz4_flex",
@@ -6367,6 +6369,33 @@ name = "rustversion"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
+
+[[package]]
+name = "rustxcraft-accounts"
+version = "0.1.0"
+dependencies = [
+ "chacha20poly1305",
+ "getrandom 0.3.4",
+ "rustxcraft-protocol",
+ "serde",
+ "serde_json",
+ "sha2",
+ "ureq",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "rustxcraft-resources"
+version = "0.1.0"
+dependencies = [
+ "rustxcraft-prepare",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "ureq",
+ "zip",
+]
 
 [[package]]
 name = "rusty-fork"

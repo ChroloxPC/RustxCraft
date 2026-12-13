@@ -41,10 +41,10 @@ class ParityRunnerTests(unittest.TestCase):
 
     def test_artifacts_keep_the_package_and_feature_selection(self):
         self.assertEqual(parity.artifacts_of(["cargo", "build", "--locked", "--profile=fast", "-j", "4", "--package",
-                                              "kurizon-client", "--bins", "-F", "x"]),
-                         [["bins", "", "fast", ["-p", "kurizon-client", "--features", "x"], False]])
-        self.assertEqual(parity.artifacts_of(["cargo", "build", "--release", "-p", "kurizon-world", "--bin=kurizon-world"]),
-                         [["bin", "kurizon-world", "release", ["-p", "kurizon-world"], False]])
+                                              "rustxcraft-client", "--bins", "-F", "x"]),
+                         [["bins", "", "fast", ["-p", "rustxcraft-client", "--features", "x"], False]])
+        self.assertEqual(parity.artifacts_of(["cargo", "build", "--release", "-p", "rustxcraft-world", "--bin=rustxcraft-world"]),
+                         [["bin", "rustxcraft-world", "release", ["-p", "rustxcraft-world"], False]])
 
     def test_artifacts_keep_combined_short_package_and_feature_flags(self):
         combined = parity.artifacts_of(["cargo", "run", "-pfoo", "-Ffeat", "--example", "p"])
@@ -59,172 +59,172 @@ class ParityRunnerTests(unittest.TestCase):
     def test_a_harnesses_cargo_test_is_recorded_with_its_selection_and_target_filters(self):
         commands = [
             # A test name filter before `--`, the test binary's arguments after it.
-            ["cargo", "test", "--locked", "-p", "kurizon-client-lib", "--lib", "mobs::poi::vanilla_bed", "--",
+            ["cargo", "test", "--locked", "-p", "rustxcraft-client-lib", "--lib", "mobs::poi::vanilla_bed", "--",
              "--include-ignored", "--nocapture"],
             # Output, job and run flags key no unit: the same selection as a plain run.
-            ["cargo", "test", "--profile", "fast", "-p", "kurizon-client", "--lib", "--no-run",
+            ["cargo", "test", "--profile", "fast", "-p", "rustxcraft-client", "--lib", "--no-run",
              "--message-format=json", "-j", "2"],
-            ["cargo", "test", "--profile=fast", "--package=kurizon-client", "-j2", "--lib", "other_test"],
-            ["/usr/bin/cargo", "test", "-pkurizon-client", "--lib", "--no-default-features", "--test", "wire"],
-            ["cargo", "test", "--manifest-path", str(parity.ROOT / "Cargo.toml"), "-p", "kurizon-world", "--release",
+            ["cargo", "test", "--profile=fast", "--package=rustxcraft-client", "-j2", "--lib", "other_test"],
+            ["/usr/bin/cargo", "test", "-prustxcraft-client", "--lib", "--no-default-features", "--test", "wire"],
+            ["cargo", "test", "--manifest-path", str(parity.ROOT / "Cargo.toml"), "-p", "rustxcraft-world", "--release",
              "--lib"],
-            ["cargo", "build", "-p", "kurizon-client", "--lib"],  # a build is an artifact, not a test
+            ["cargo", "build", "-p", "rustxcraft-client", "--lib"],  # a build is an artifact, not a test
             ["cargo", "test", "--lib", "x"],  # no -p: which package depends on the harness's working folder
             ["cargo", "test", "--manifest-path", "/elsewhere/Cargo.toml", "-p", "probe", "--lib"],
-            ["cargo", "test", "--manifest-path", "Cargo.toml", "-p", "kurizon-world", "--lib"],  # relative to which folder?
-            ["cargo", "test", "-p", "kurizon-client", "--doc"],  # compiled when run
-            ["cargo", "test", "-p", "kurizon-client", "--target-dir", "/t", "--lib"],  # unknown: not repeated
+            ["cargo", "test", "--manifest-path", "Cargo.toml", "-p", "rustxcraft-world", "--lib"],  # relative to which folder?
+            ["cargo", "test", "-p", "rustxcraft-client", "--doc"],  # compiled when run
+            ["cargo", "test", "-p", "rustxcraft-client", "--target-dir", "/t", "--lib"],  # unknown: not repeated
             # A harness that forbids the network keeps that in its prebuild.
-            ["cargo", "test", "--frozen", "-p", "kurizon-world", "--lib"],
+            ["cargo", "test", "--frozen", "-p", "rustxcraft-world", "--lib"],
         ]
         self.assertEqual(parity.cargo_tests(commands), [
-            ["-p", "kurizon-client-lib", "--lib"],
-            ["--profile", "fast", "-p", "kurizon-client", "--lib"],
-            ["-p", "kurizon-client", "--no-default-features", "--lib", "--test", "wire"],
-            ["--release", "-p", "kurizon-world", "--lib"],
-            ["--offline", "-p", "kurizon-world", "--lib"],
+            ["-p", "rustxcraft-client-lib", "--lib"],
+            ["--profile", "fast", "-p", "rustxcraft-client", "--lib"],
+            ["-p", "rustxcraft-client", "--no-default-features", "--lib", "--test", "wire"],
+            ["--release", "-p", "rustxcraft-world", "--lib"],
+            ["--offline", "-p", "rustxcraft-world", "--lib"],
         ])
 
     def test_recorded_cargo_tests_are_prebuilt_with_no_run_before_and_apart_from_the_builds(self):
-        artifacts = [["bin", "kurizon-client", "dev", ["-p", "kurizon-client"], False]]
-        packages = {("bin", "kurizon-client"): "kurizon-client"}
-        tests = [["-p", "kurizon-client", "--lib"], ["-p", "kurizon-client", "--no-default-features", "--lib"],
-                 ["--profile", "fast", "-p", "kurizon-client", "--lib"], ["-p", "kurizon-client", "--lib"]]
+        artifacts = [["bin", "rustxcraft-client", "dev", ["-p", "rustxcraft-client"], False]]
+        packages = {("bin", "rustxcraft-client"): "rustxcraft-client"}
+        tests = [["-p", "rustxcraft-client", "--lib"], ["-p", "rustxcraft-client", "--no-default-features", "--lib"],
+                 ["--profile", "fast", "-p", "rustxcraft-client", "--lib"], ["-p", "rustxcraft-client", "--lib"]]
         self.assertEqual(parity.prebuild_commands(artifacts, packages, tests), [
-            ["cargo", "test", "--locked", "--no-run", "--profile", "fast", "-p", "kurizon-client", "--lib"],
-            ["cargo", "test", "--locked", "--no-run", "-p", "kurizon-client", "--lib"],
-            ["cargo", "test", "--locked", "--no-run", "-p", "kurizon-client", "--no-default-features", "--lib"],
-            ["cargo", "build", "--locked", "--profile", "dev", "-p", "kurizon-client", "--bin", "kurizon-client"],
+            ["cargo", "test", "--locked", "--no-run", "--profile", "fast", "-p", "rustxcraft-client", "--lib"],
+            ["cargo", "test", "--locked", "--no-run", "-p", "rustxcraft-client", "--lib"],
+            ["cargo", "test", "--locked", "--no-run", "-p", "rustxcraft-client", "--no-default-features", "--lib"],
+            ["cargo", "build", "--locked", "--profile", "dev", "-p", "rustxcraft-client", "--bin", "rustxcraft-client"],
         ])
         self.assertEqual(parity.prebuild_commands(artifacts, packages), parity.prebuild_commands(artifacts, packages, []))
         self.assertEqual(parity.describe_cargo_build(
-            ["cargo", "test", "--locked", "--no-run", "-p", "kurizon-client", "--lib"], [], 0.0, 5.0),
-            "test -p kurizon-client --lib: 5s, 0 crates compiled")
+            ["cargo", "test", "--locked", "--no-run", "-p", "rustxcraft-client", "--lib"], [], 0.0, 5.0),
+            "test -p rustxcraft-client --lib: 5s, 0 crates compiled")
         with tempfile.TemporaryDirectory() as temp:
             trace = Path(temp) / "trace.json"
             trace.write_text(json.dumps({"modules": [], "read": [], "commands": [
-                ["cargo", "test", "-p", "kurizon-client", "--lib", "x", "--", "--exact"]]}))
+                ["cargo", "test", "-p", "rustxcraft-client", "--lib", "x", "--", "--exact"]]}))
             script = Path(temp) / "test_x_parity.py"
             script.write_text("")
             record = parity.outcome("x", script, False, 1.0, trace)
-        self.assertEqual(record["tests"], [["-p", "kurizon-client", "--lib"]])
+        self.assertEqual(record["tests"], [["-p", "rustxcraft-client", "--lib"]])
         self.assertEqual(record["artifacts"], [])
 
     def test_prebuild_follows_a_moved_target_without_losing_features(self):
-        selection = ["-p", "kurizon-client", "--no-default-features", "--features", "kurizon-client/rng-trace"]
+        selection = ["-p", "rustxcraft-client", "--no-default-features", "--features", "rustxcraft-client/rng-trace"]
         artifacts = [["example", "client_probe", "fast", selection, True],
-                     ["bin", "kurizon-ctl", "fast", selection, False]]
-        packages = {("example", "client_probe"): "kurizon-client-lib", ("bin", "kurizon-ctl"): "kurizon-client-lib"}
+                     ["bin", "rustxcraft-ctl", "fast", selection, False]]
+        packages = {("example", "client_probe"): "rustxcraft-client-lib", ("bin", "rustxcraft-ctl"): "rustxcraft-client-lib"}
         commands = parity.prebuild_commands(artifacts, packages)
         self.assertEqual(len(commands), 2)
         for command in commands:
             self.assertEqual(command[:5], ["cargo", "build", "--locked", "--profile", "fast"])
             self.assertEqual(command[5:5 + len(selection)], selection)
-            self.assertEqual(command[5 + len(selection):7 + len(selection)], ["-p", "kurizon-client-lib"])
+            self.assertEqual(command[5 + len(selection):7 + len(selection)], ["-p", "rustxcraft-client-lib"])
         self.assertEqual(artifacts[0][3], selection)
 
     def test_old_broad_client_selections_include_the_moved_targets(self):
-        packages = {("bin", "kurizon-client"): "kurizon-client", ("bin", "kurizon-ctl"): "kurizon-client-lib",
-                    ("example", "client_probe"): "kurizon-client-lib"}
+        packages = {("bin", "rustxcraft-client"): "rustxcraft-client", ("bin", "rustxcraft-ctl"): "rustxcraft-client-lib",
+                    ("example", "client_probe"): "rustxcraft-client-lib"}
         for flag in ["--bins", "--examples"]:
-            command = ["cargo", "build", "-p", "kurizon-client", "--no-default-features", flag]
+            command = ["cargo", "build", "-p", "rustxcraft-client", "--no-default-features", flag]
             artifacts = parity.artifacts_of(command)
             before = [list(artifact[3]) for artifact in artifacts]
             self.assertEqual(parity.prebuild_commands(artifacts, packages),
-                             [["cargo", "build", "--locked", "--profile", "dev", "-p", "kurizon-client",
-                               "--no-default-features", "-p", "kurizon-client-lib", flag]])
+                             [["cargo", "build", "--locked", "--profile", "dev", "-p", "rustxcraft-client",
+                               "--no-default-features", "-p", "rustxcraft-client-lib", flag]])
             self.assertEqual([artifact[3] for artifact in artifacts], before)
 
     def test_prebuild_repeats_each_harness_selection(self):
         artifacts = [
-            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "kurizon-world", "--example", "a"]),
-            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "kurizon-world", "--example", "b"]),
-            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "kurizon-world", "--bin", "kurizon-world"]),
-            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "--bin", "kurizon-world"]),
-            *parity.artifacts_of(["cargo", "run", "-p", "kurizon-client", "--example", "c"]),
-            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "kurizon-world", "--example", "renamed"]),
+            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "rustxcraft-world", "--example", "a"]),
+            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "rustxcraft-world", "--example", "b"]),
+            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "rustxcraft-world", "--bin", "rustxcraft-world"]),
+            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "--bin", "rustxcraft-world"]),
+            *parity.artifacts_of(["cargo", "run", "-p", "rustxcraft-client", "--example", "c"]),
+            *parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "rustxcraft-world", "--example", "renamed"]),
             ["example", "old", "fast"],  # recorded before selections were kept: its own crate's -p
             ["example", "unknown", "fast"],  # no longer in the workspace: left to its harness
         ]
-        packages = {("example", "a"): "kurizon-world", ("example", "b"): "kurizon-world", ("example", "c"): "kurizon-client",
-                    ("bin", "kurizon-world"): "kurizon-world", ("example", "old"): "kurizon-world"}
+        packages = {("example", "a"): "rustxcraft-world", ("example", "b"): "rustxcraft-world", ("example", "c"): "rustxcraft-client",
+                    ("bin", "rustxcraft-world"): "rustxcraft-world", ("example", "old"): "rustxcraft-world"}
         self.assertEqual(parity.prebuild_commands(artifacts, packages), [
-            ["cargo", "build", "--locked", "--profile", "dev", "-p", "kurizon-client", "--example", "c"],
-            ["cargo", "build", "--locked", "--profile", "fast", "--bin", "kurizon-world"],
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "kurizon-world", "--bin", "kurizon-world"],
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "kurizon-world", "--example", "a", "--example", "b",
+            ["cargo", "build", "--locked", "--profile", "dev", "-p", "rustxcraft-client", "--example", "c"],
+            ["cargo", "build", "--locked", "--profile", "fast", "--bin", "rustxcraft-world"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "rustxcraft-world", "--bin", "rustxcraft-world"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "rustxcraft-world", "--example", "a", "--example", "b",
              "--example", "old"],
         ])
 
     def test_release_records_are_prebuilt_in_the_fast_profile(self):
         # Records from before the harnesses moved to the fast profile are built as the harnesses build them now.
-        packages = {("example", "world_probe"): "kurizon-world", ("bin", "kurizon-parity"): "kurizon-core",
-                    ("bin", "kurizon-client"): "kurizon-game"}
-        old = [*parity.artifacts_of(["cargo", "build", "--release", "-p", "kurizon-world", "--example", "world_probe"]),
-               *parity.artifacts_of(["cargo", "build", "--profile", "release", "--bin", "kurizon-parity"]),
-               ["bin", "kurizon-client", "release", ["-p", "kurizon-game"], False]]
-        new = [*parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "kurizon-world", "--example", "world_probe"]),
-               *parity.artifacts_of(["cargo", "build", "--profile", "fast", "--bin", "kurizon-parity"]),
-               *parity.artifacts_of(fast_bins.command("kurizon-client"))]
+        packages = {("example", "world_probe"): "rustxcraft-world", ("bin", "rustxcraft-parity"): "rustxcraft-core",
+                    ("bin", "rustxcraft-client"): "rustxcraft-game"}
+        old = [*parity.artifacts_of(["cargo", "build", "--release", "-p", "rustxcraft-world", "--example", "world_probe"]),
+               *parity.artifacts_of(["cargo", "build", "--profile", "release", "--bin", "rustxcraft-parity"]),
+               ["bin", "rustxcraft-client", "release", ["-p", "rustxcraft-game"], False]]
+        new = [*parity.artifacts_of(["cargo", "build", "--profile", "fast", "-p", "rustxcraft-world", "--example", "world_probe"]),
+               *parity.artifacts_of(["cargo", "build", "--profile", "fast", "--bin", "rustxcraft-parity"]),
+               *parity.artifacts_of(fast_bins.command("rustxcraft-client"))]
         self.assertEqual(parity.prebuild_commands(old, packages), parity.prebuild_commands(new, packages))
-        tests = [parity.test_selection(["cargo", "test", flag, "-p", "kurizon-world", "--lib"])
+        tests = [parity.test_selection(["cargo", "test", flag, "-p", "rustxcraft-world", "--lib"])
                  for flag in ("--release", "-r")]
-        tests.append(["--profile", "release", "-p", "kurizon-world", "--lib"])
+        tests.append(["--profile", "release", "-p", "rustxcraft-world", "--lib"])
         self.assertEqual(parity.prebuild_commands([], packages, tests), [
-            ["cargo", "test", "--locked", "--no-run", "--profile", "fast", "-p", "kurizon-world", "--lib"]])
+            ["cargo", "test", "--locked", "--no-run", "--profile", "fast", "-p", "rustxcraft-world", "--lib"]])
 
     def test_the_harnesses_fast_programs_share_one_prebuild_run(self):
-        # The game alone (most server harnesses), with kurizon-ctl (lan_e2e), with the server (management_protocol)
+        # The game alone (most server harnesses), with rustxcraft-ctl (lan_e2e), with the server (management_protocol)
         # and the official game with the relay (friends_integration).
-        programs = [["kurizon-client"], ["kurizon-client", "kurizon-ctl"], ["kurizon-client", "kurizon-server"],
-                    ["kurizon-official", "kurizon-ctl", "kurizon-relay"]]
+        programs = [["rustxcraft-client"], ["rustxcraft-client", "rustxcraft-ctl"], ["rustxcraft-client", "rustxcraft-server"],
+                    ["rustxcraft-official", "rustxcraft-ctl", "rustxcraft-relay"]]
         artifacts = [artifact for names in programs for artifact in parity.artifacts_of(fast_bins.command(*names))]
-        packages = {("bin", "kurizon-client"): "kurizon-game", ("bin", "kurizon-ctl"): "kurizon-client-lib",
-                    ("bin", "kurizon-server"): "kurizon-server", ("bin", "kurizon-official"): "kurizon-official",
-                    ("bin", "kurizon-relay"): "kurizon-relay"}
+        packages = {("bin", "rustxcraft-client"): "rustxcraft-game", ("bin", "rustxcraft-ctl"): "rustxcraft-client-lib",
+                    ("bin", "rustxcraft-server"): "rustxcraft-server", ("bin", "rustxcraft-official"): "rustxcraft-official",
+                    ("bin", "rustxcraft-relay"): "rustxcraft-relay"}
         self.assertEqual(parity.prebuild_commands(artifacts, packages), [
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "kurizon-game", "-p", "kurizon-client-lib",
-             "-p", "kurizon-server", "-p", "kurizon-official", "-p", "kurizon-relay", "--bin", "kurizon-client",
-             "--bin", "kurizon-ctl", "--bin", "kurizon-server", "--bin", "kurizon-official", "--bin", "kurizon-relay"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "rustxcraft-game", "-p", "rustxcraft-client-lib",
+             "-p", "rustxcraft-server", "-p", "rustxcraft-official", "-p", "rustxcraft-relay", "--bin", "rustxcraft-client",
+             "--bin", "rustxcraft-ctl", "--bin", "rustxcraft-server", "--bin", "rustxcraft-official", "--bin", "rustxcraft-relay"],
         ])
 
     def test_records_of_the_old_fast_selections_are_prebuilt_as_the_shared_one(self):
         # Harness records from before tools/fast_bins.py: calls 12, 13 (as --bins), 14 and 16 of the old prebuild.
-        old = [["bin", "kurizon-client", "fast", ["-p", "kurizon-game"], False],
-               ["bins", "", "fast", ["-p", "kurizon-game", "-p", "kurizon-client-lib"], False],
-               ["bin", "kurizon-client", "fast", ["-p", "kurizon-game", "-p", "kurizon-server"], False],
-               ["bin", "kurizon-server", "fast", ["-p", "kurizon-game", "-p", "kurizon-server"], False],
-               *[["bin", name, "fast", ["-p", "kurizon-official", "-p", "kurizon-client-lib", "-p", "kurizon-relay"], False]
-                 for name in ("kurizon-official", "kurizon-ctl", "kurizon-relay")]]
+        old = [["bin", "rustxcraft-client", "fast", ["-p", "rustxcraft-game"], False],
+               ["bins", "", "fast", ["-p", "rustxcraft-game", "-p", "rustxcraft-client-lib"], False],
+               ["bin", "rustxcraft-client", "fast", ["-p", "rustxcraft-game", "-p", "rustxcraft-server"], False],
+               ["bin", "rustxcraft-server", "fast", ["-p", "rustxcraft-game", "-p", "rustxcraft-server"], False],
+               *[["bin", name, "fast", ["-p", "rustxcraft-official", "-p", "rustxcraft-client-lib", "-p", "rustxcraft-relay"], False]
+                 for name in ("rustxcraft-official", "rustxcraft-ctl", "rustxcraft-relay")]]
         untouched = [
-            ["example", "client_probe", "fast", ["-p", "kurizon-client-lib"], True],
-            ["bin", "kurizon-client", "fast", ["-p", "kurizon-game", "--features", "x"], False],
-            ["bin", "kurizon-mod-dimension-game", "fast", ["-p", "kurizon-game", "-p", "kurizon-mod-dimension-game"], False],
+            ["example", "client_probe", "fast", ["-p", "rustxcraft-client-lib"], True],
+            ["bin", "rustxcraft-client", "fast", ["-p", "rustxcraft-game", "--features", "x"], False],
+            ["bin", "rustxcraft-mod-dimension-game", "fast", ["-p", "rustxcraft-game", "-p", "rustxcraft-mod-dimension-game"], False],
         ]
-        packages = {("bin", "kurizon-client"): "kurizon-game", ("bin", "kurizon-ctl"): "kurizon-client-lib",
-                    ("bin", "kurizon-server"): "kurizon-server", ("bin", "kurizon-official"): "kurizon-official",
-                    ("bin", "kurizon-relay"): "kurizon-relay", ("example", "client_probe"): "kurizon-client-lib",
-                    ("bin", "kurizon-mod-dimension-game"): "kurizon-mod-dimension-game"}
-        new = parity.artifacts_of(fast_bins.command("kurizon-client"))  # a harness's record made since
+        packages = {("bin", "rustxcraft-client"): "rustxcraft-game", ("bin", "rustxcraft-ctl"): "rustxcraft-client-lib",
+                    ("bin", "rustxcraft-server"): "rustxcraft-server", ("bin", "rustxcraft-official"): "rustxcraft-official",
+                    ("bin", "rustxcraft-relay"): "rustxcraft-relay", ("example", "client_probe"): "rustxcraft-client-lib",
+                    ("bin", "rustxcraft-mod-dimension-game"): "rustxcraft-mod-dimension-game"}
+        new = parity.artifacts_of(fast_bins.command("rustxcraft-client"))  # a harness's record made since
         self.assertEqual(parity.prebuild_commands([*old, *untouched, *new], packages), [
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "kurizon-client-lib", "--example", "client_probe"],
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "kurizon-game", "--features", "x",
-             "--bin", "kurizon-client"],
-            fast_bins.command("kurizon-client", "kurizon-ctl", "kurizon-server", "kurizon-official", "kurizon-relay"),
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "kurizon-game", "-p", "kurizon-mod-dimension-game",
-             "--bin", "kurizon-mod-dimension-game"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "rustxcraft-client-lib", "--example", "client_probe"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "rustxcraft-game", "--features", "x",
+             "--bin", "rustxcraft-client"],
+            fast_bins.command("rustxcraft-client", "rustxcraft-ctl", "rustxcraft-server", "rustxcraft-official", "rustxcraft-relay"),
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "rustxcraft-game", "-p", "rustxcraft-mod-dimension-game",
+             "--bin", "rustxcraft-mod-dimension-game"],
         ])
 
     def test_a_prebuild_cargo_run_says_where_its_time_went(self):
-        command = ["cargo", "build", "--locked", "--profile", "release", "-p", "kurizon-world", "--features", "f",
+        command = ["cargo", "build", "--locked", "--profile", "release", "-p", "rustxcraft-world", "--features", "f",
                    "--example", "a", "--example", "b", "--bins"]
         # As Cargo prints them with CARGO_TERM_COLOR=always: a bold, coloured status word, then a reset.
         lines = [(10.0, "\x1b[1m\x1b[36m    Blocking\x1b[0m waiting for file lock on package cache\n"),
                  (12.0, "\x1b[1m\x1b[36m    Blocking\x1b[0m waiting for file lock on build directory\n"),
                  (700.0, "\x1b[1m\x1b[92m   Compiling\x1b[0m serde v1.0.0\n"),
-                 (900.0, "\x1b[1m\x1b[32m   Compiling\x1b[0m kurizon-world v0.1.0 (/w)\n"),
+                 (900.0, "\x1b[1m\x1b[32m   Compiling\x1b[0m rustxcraft-world v0.1.0 (/w)\n"),
                  (1000.0, "\x1b[1m\x1b[92m    Finished\x1b[0m `release` profile [optimized] target(s) in 16m 40s\n")]
-        expected = ("release -p kurizon-world --features f --bins 2 targets: 1001s, 2 crates compiled, "
+        expected = ("release -p rustxcraft-world --features f --bins 2 targets: 1001s, 2 crates compiled, "
                     "about 2s waiting for the package cache lock (to cargo's next line), "
                     "about 688s waiting for the build directory lock (to cargo's next line)")
         self.assertEqual(parity.describe_cargo_build(command, lines, 0.0, 1001.0), expected)
@@ -280,7 +280,7 @@ class ParityRunnerTests(unittest.TestCase):
                 mock.patch.object(parity, "sccache_stats", return_value=None), \
                 mock.patch.object(parity, "PREBUILD_LIMIT", {"main": 1}), \
                 mock.patch.object(parity.compile_lock, "active", return_value=False), \
-                mock.patch.dict(os.environ, {"KURIZON_COMPILE_LOCK_ROLE": "main"}), \
+                mock.patch.dict(os.environ, {"RUSTXCRAFT_COMPILE_LOCK_ROLE": "main"}), \
                 mock.patch("builtins.print") as printed:
             started = time.monotonic()
             with self.assertRaises(SystemExit) as stopped:
@@ -310,7 +310,7 @@ class ParityRunnerTests(unittest.TestCase):
                 mock.patch.object(parity, "sccache_stats", return_value=None), \
                 mock.patch.object(parity, "PREBUILD_LIMIT", {"main": 2}), \
                 mock.patch.object(parity.compile_lock, "active", return_value=False), \
-                mock.patch.dict(os.environ, {"KURIZON_COMPILE_LOCK_ROLE": "main"}), \
+                mock.patch.dict(os.environ, {"RUSTXCRAFT_COMPILE_LOCK_ROLE": "main"}), \
                 mock.patch("builtins.print") as printed:
             started = time.monotonic()
             with self.assertRaises(SystemExit):
@@ -344,7 +344,7 @@ class ParityRunnerTests(unittest.TestCase):
                     mock.patch.object(parity.compile_lock, "active", return_value=False):
                 parity.prebuild([], 2)
         """)
-        process = subprocess.Popen([sys.executable, "-c", script], env=dict(os.environ, KURIZON_COMPILE_LOCK_ROLE="main"),
+        process = subprocess.Popen([sys.executable, "-c", script], env=dict(os.environ, RUSTXCRAFT_COMPILE_LOCK_ROLE="main"),
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.addCleanup(lambda: (process.poll() is None and process.kill(), process.wait()))
         for _ in range(100):
@@ -493,7 +493,7 @@ class ParityRunnerTests(unittest.TestCase):
         if switch:
             environment[parity.PREBUILD_TIMINGS] = "1"
         if role:
-            environment["KURIZON_COMPILE_LOCK_ROLE"] = role
+            environment["RUSTXCRAFT_COMPILE_LOCK_ROLE"] = role
         events = []
 
         class Turn:
@@ -528,7 +528,7 @@ class ParityRunnerTests(unittest.TestCase):
             ]:
                 stack.enter_context(patch)
             if not role:
-                os.environ.pop("KURIZON_COMPILE_LOCK_ROLE", None)
+                os.environ.pop("RUSTXCRAFT_COMPILE_LOCK_ROLE", None)
             if not switch:
                 os.environ.pop(parity.PREBUILD_TIMINGS, None)
             try:
@@ -904,7 +904,7 @@ class ParityRunnerTests(unittest.TestCase):
 
     def test_a_probe_binary_depends_only_on_the_probes_it_ran(self):
         commands = [["/t/release/examples/world_probe", "a_fixture", "/dir"],
-                    ["cargo", "run", "-p", "kurizon-client", "--example", "client_probe", "--", "b_fixture"]]
+                    ["cargo", "run", "-p", "rustxcraft-client", "--example", "client_probe", "--", "b_fixture"]]
         self.assertEqual(parity.probes_run(commands), {"a_fixture", "b_fixture"})
         with tempfile.TemporaryDirectory() as temp, mock.patch.object(parity, "ROOT", Path(temp)):
             probe = Path(temp, "crates/w/examples/probe")
@@ -933,24 +933,24 @@ class ParityRunnerTests(unittest.TestCase):
         ]), {"a_fixture", "b_fixture"})
 
     def test_records_of_the_shared_probe_name_build_their_crates_probe(self):
-        record = {"dependencies": ["crates/kurizon-world/examples/probe/a_fixture.rs", "crates/kurizon-world/src/lib.rs"],
-                  "artifacts": [["example", "probe", "release", ["-p", "kurizon-client"], True],
+        record = {"dependencies": ["crates/rustxcraft-world/examples/probe/a_fixture.rs", "crates/rustxcraft-world/src/lib.rs"],
+                  "artifacts": [["example", "probe", "release", ["-p", "rustxcraft-client"], True],
                                 ["example", "probe", "release"],  # no selection: the crate of its probe sources
-                                ["example", "probe", "release", ["-p", "kurizon-core", "-p", "kurizon-world"], True],
-                                ["bin", "kurizon-world", "release", ["-p", "kurizon-world"], False]]}
+                                ["example", "probe", "release", ["-p", "rustxcraft-core", "-p", "rustxcraft-world"], True],
+                                ["bin", "rustxcraft-world", "release", ["-p", "rustxcraft-world"], False]]}
         artifacts = parity.recorded_artifacts(record)
-        self.assertEqual(artifacts, [["example", "client_probe", "release", ["-p", "kurizon-client"], True],
+        self.assertEqual(artifacts, [["example", "client_probe", "release", ["-p", "rustxcraft-client"], True],
                                      ["example", "world_probe", "release"],
-                                     ["example", "world_probe", "release", ["-p", "kurizon-core", "-p", "kurizon-world"], True],
-                                     ["bin", "kurizon-world", "release", ["-p", "kurizon-world"], False]])
-        packages = {("example", "client_probe"): "kurizon-client", ("example", "world_probe"): "kurizon-world",
-                    ("bin", "kurizon-world"): "kurizon-world"}
+                                     ["example", "world_probe", "release", ["-p", "rustxcraft-core", "-p", "rustxcraft-world"], True],
+                                     ["bin", "rustxcraft-world", "release", ["-p", "rustxcraft-world"], False]])
+        packages = {("example", "client_probe"): "rustxcraft-client", ("example", "world_probe"): "rustxcraft-world",
+                    ("bin", "rustxcraft-world"): "rustxcraft-world"}
         self.assertEqual(parity.prebuild_commands(artifacts, packages), [
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "kurizon-client", "--example", "client_probe"],
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "kurizon-core", "-p", "kurizon-world",
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "rustxcraft-client", "--example", "client_probe"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "rustxcraft-core", "-p", "rustxcraft-world",
              "--example", "world_probe"],
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "kurizon-world", "--bin", "kurizon-world"],
-            ["cargo", "build", "--locked", "--profile", "fast", "-p", "kurizon-world", "--example", "world_probe"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "rustxcraft-world", "--bin", "rustxcraft-world"],
+            ["cargo", "build", "--locked", "--profile", "fast", "-p", "rustxcraft-world", "--example", "world_probe"],
         ])
         self.assertEqual(parity.recorded_artifacts({"artifacts": [["example", "probe", "release"]]}),
                          [["example", "probe", "release"]])  # no crate to tell: left to its harness
@@ -1053,9 +1053,9 @@ class ParityRunnerTests(unittest.TestCase):
         executor._log.assert_called_once()
 
     def test_a_hosts_excludes_are_skipped_when_it_runs_parity_itself(self):
-        config = {"hosts": {"playkurizon": {"exclude": {"remote_fireworks": "starved"}}, "macmini": {"exclude": {}}}}
+        config = {"hosts": {"playrustxcraft": {"exclude": {"remote_fireworks": "starved"}}, "macmini": {"exclude": {}}}}
         with mock.patch.object(parity.sys, "platform", "linux"):
-            self.assertEqual(parity.platform_skips(config, "playkurizon"), {"remote_fireworks": "starved"})
+            self.assertEqual(parity.platform_skips(config, "playrustxcraft"), {"remote_fireworks": "starved"})
             self.assertEqual(parity.platform_skips(config, "macmini"), {})
             self.assertEqual(parity.platform_skips(config, "elsewhere"), {})
 
@@ -1155,7 +1155,7 @@ class DependencyPathTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp, mock.patch.object(parity, "ROOT", Path(temp)):
             found = {"probe": Path(temp, "tools/test_probe_parity.py")}
             for path in ("crates/w/examples/probe.rs", "crates/w/src/bin/probe.rs",
-                         "mods/kurizon/src/test/java/Oracle.java"):
+                         "mods/rustxcraft/src/test/java/Oracle.java"):
                 with self.subTest(path=path), mock.patch.object(parity, "changed_files", return_value={path}):
                     records = {"probe": {"dependencies": [path.replace("/", "\\")]}}
                     self.assertEqual(parity.changed_harnesses(found, records, "main"), {"probe"})
@@ -1169,12 +1169,12 @@ class DependencyPathTests(unittest.TestCase):
                 mock.patch.object(parity, "STATE_DIR", Path(temp, "state")):
             root = Path(temp)
             files = {
-                "crates/kurizon-world/Cargo.toml": '[package]\nname = "kurizon-world"\n'
+                "crates/rustxcraft-world/Cargo.toml": '[package]\nname = "rustxcraft-world"\n'
                                                    '\n[[example]]\nname = "world_probe"\npath = "examples/probe.rs"\n',
-                "crates/kurizon-world/src/lib.rs": "pub mod used;\npub mod unused;\n",
-                "crates/kurizon-world/src/used.rs": "pub fn f() {}\n",
-                "crates/kurizon-world/src/unused.rs": "pub fn f() {}\n",
-                "crates/kurizon-world/examples/probe.rs": "fn main() { kurizon_world::used::f(); }\n",
+                "crates/rustxcraft-world/src/lib.rs": "pub mod used;\npub mod unused;\n",
+                "crates/rustxcraft-world/src/used.rs": "pub fn f() {}\n",
+                "crates/rustxcraft-world/src/unused.rs": "pub fn f() {}\n",
+                "crates/rustxcraft-world/examples/probe.rs": "fn main() { rustxcraft_world::used::f(); }\n",
             }
             for path, text in files.items():
                 target = root / path
@@ -1184,8 +1184,8 @@ class DependencyPathTests(unittest.TestCase):
             dependencies[1] += "#keep:used"
             record = {"dependencies": dependencies, "artifacts": [["example", "probe", "release"]]}
             found = {"probe": root / "tools/test_probe_parity.py"}
-            for path, expected in (("crates/kurizon-world/src/used.rs", {"probe"}),
-                                   ("crates/kurizon-world/src/unused.rs", set())):
+            for path, expected in (("crates/rustxcraft-world/src/used.rs", {"probe"}),
+                                   ("crates/rustxcraft-world/src/unused.rs", set())):
                 with self.subTest(path=path):
                     self.assertEqual(parity.affected_harnesses(found, {"probe": record}, {path}), expected)
             self.assertEqual(record["dependencies"], dependencies)
@@ -1301,14 +1301,14 @@ class ShimDecisionSummaryTests(unittest.TestCase):
     def test_the_summary_counts_reasons_and_seconds(self):
         lines = [{"harness": "a", "reason": "hit", "seconds": 30.0, "call": "c1"},
                  {"harness": "a", "reason": "input-set", "seconds": 50.0, "call": "c2"},
-                 {"harness": "b", "reason": "environment", "seconds": 20.0, "variables": ["KURIZON_ORDER"]},
+                 {"harness": "b", "reason": "environment", "seconds": 20.0, "variables": ["RUSTXCRAFT_ORDER"]},
                  {"harness": "b", "reason": "passthrough-pipe", "seconds": None}]
         printed = self.summary("".join(json.dumps(line) + "\n" for line in lines))
         self.assertIn("Java calls: 4 (", printed)
         self.assertIn("Java ran 70 s, replayed 30 s; 1 calls untimed", printed)
         self.assertIn("Most Java seconds not replayed: a 50 s, b 20 s", printed)
         # Nothing from the calls themselves.
-        self.assertNotIn("KURIZON_ORDER", printed)
+        self.assertNotIn("RUSTXCRAFT_ORDER", printed)
         self.assertNotIn("c1", printed)
 
     def test_a_broken_line_is_skipped_and_counted(self):
@@ -1372,7 +1372,7 @@ class OracleReuseTests(unittest.TestCase):
         self.env = dict(os.environ, PATH=f"{self.shim}:{self.bin}:{python}", PARITY_SHIM_REAL_PATH=str(self.bin),
                         PARITY_SHIM_CACHE=str(root / "cache"), PARITY_SHIM_DECISIONS=str(self.decisions),
                         PARITY_SHIM_HARNESS="fake")
-        for name in ("PARITY_JAVA_CACHE", "KURIZON_PHASE", "KURIZON_ORDER", "KURIZON_DATAPACKS", *UNKEYED_VARIABLES):
+        for name in ("PARITY_JAVA_CACHE", "RUSTXCRAFT_PHASE", "RUSTXCRAFT_ORDER", "RUSTXCRAFT_DATAPACKS", *UNKEYED_VARIABLES):
             self.env.pop(name, None)
         self.subprocess = subprocess
 
@@ -1447,19 +1447,19 @@ class OracleReuseTests(unittest.TestCase):
         self.output.write_text("tampered")
         self.oracle(extra)
         self.assertEqual(self.reasons(), ["output-stamp"])
-        self.oracle(extra, KURIZON_PHASE="terrain")
+        self.oracle(extra, RUSTXCRAFT_PHASE="terrain")
         line = self.last()
         self.assertEqual(self.reasons(), ["environment"])
-        self.assertEqual(line["variables"], ["KURIZON_PHASE"])
+        self.assertEqual(line["variables"], ["RUSTXCRAFT_PHASE"])
         self.fake_java("2.0")  # another size, as a JDK update gives
-        self.oracle(extra, KURIZON_PHASE="terrain")
+        self.oracle(extra, RUSTXCRAFT_PHASE="terrain")
         self.assertEqual(self.reasons(), ["java-runtime"])
         self.call("-version")
-        self.call(extra, stdin=self.subprocess.PIPE, KURIZON_PHASE="terrain")
-        self.call(extra, PARITY_JAVA_CACHE="0", KURIZON_PHASE="terrain")
-        self.call(extra, KURIZON_PHASE="terrain", JAVA_TOOL_OPTIONS="-javaagent:/x/agent.jar")
+        self.call(extra, stdin=self.subprocess.PIPE, RUSTXCRAFT_PHASE="terrain")
+        self.call(extra, PARITY_JAVA_CACHE="0", RUSTXCRAFT_PHASE="terrain")
+        self.call(extra, RUSTXCRAFT_PHASE="terrain", JAVA_TOOL_OPTIONS="-javaagent:/x/agent.jar")
         self.input.write_text("fail")
-        self.assertEqual(self.call(extra, check=False, KURIZON_PHASE="terrain").returncode, 2)
+        self.assertEqual(self.call(extra, check=False, RUSTXCRAFT_PHASE="terrain").returncode, 2)
         line = self.last()
         self.assertEqual(self.reasons(), ["passthrough-version", "passthrough-pipe", "passthrough-off",
                                           "passthrough-jvm-options", "passthrough-failed"])
@@ -1543,7 +1543,7 @@ class OracleReuseTests(unittest.TestCase):
         self.assertEqual((second / "server.txt").read_text(), "cases")
 
     def test_jvm_options_from_the_environment_give_another_folder(self):
-        # They can change what an oracle writes (VanillaCollisionOracle's kurizon.prepare.reuse), and the shim runs such
+        # They can change what an oracle writes (VanillaCollisionOracle's rustxcraft.prepare.reuse), and the shim runs such
         # a call each time: it must not find the outputs of a call without them.
         from tools import oracle_folders
         self.assertEqual(oracle_folders.UNKEYED, UNKEYED_VARIABLES)
@@ -1552,7 +1552,7 @@ class OracleReuseTests(unittest.TestCase):
         (build / "inputs.txt").write_text("cases")
         plain = self.own_folder(build, [build / "inputs.txt"])
         (plain / "server.txt").write_text("cases")
-        with mock.patch.dict(os.environ, {"JAVA_TOOL_OPTIONS": "-Dkurizon.prepare.reuse=true"}):
+        with mock.patch.dict(os.environ, {"JAVA_TOOL_OPTIONS": "-Drustxcraft.prepare.reuse=true"}):
             reusing = self.own_folder(build, [build / "inputs.txt"])
         self.assertNotEqual(reusing, plain)
         self.assertEqual(sorted(path.name for path in reusing.iterdir()), ["inputs.txt"])
@@ -1770,18 +1770,18 @@ class OracleReuseTests(unittest.TestCase):
     def test_the_key_holds_the_variables_oracles_read_and_what_they_name(self):
         order = self.input.parent.parent / "order.txt"
         order.write_text("0 0\n")
-        self.assertEqual(self.oracle(KURIZON_PHASE="full", KURIZON_ORDER=str(order)), 1)
+        self.assertEqual(self.oracle(RUSTXCRAFT_PHASE="full", RUSTXCRAFT_ORDER=str(order)), 1)
         # Variables that change between runs of the same call stay out of it.
-        self.assertEqual(self.oracle(KURIZON_PHASE="full", KURIZON_ORDER=str(order), TERM="dumb", PARITY_RUN_ID="7",
-                                     GITHUB_RUN_ID="8", KURIZON_HOME="/elsewhere", BASE_SHA="c0ffee", GH_TOKEN="t",
+        self.assertEqual(self.oracle(RUSTXCRAFT_PHASE="full", RUSTXCRAFT_ORDER=str(order), TERM="dumb", PARITY_RUN_ID="7",
+                                     GITHUB_RUN_ID="8", RUSTXCRAFT_HOME="/elsewhere", BASE_SHA="c0ffee", GH_TOKEN="t",
                                      XDG_SESSION_ID="3"), 1)
         self.assertEqual(self.reasons(), ["no-record", "hit"])
-        # The same file name with other content: Kurizon writes KURIZON_ORDER's file.
+        # The same file name with other content: RustxCraft writes RUSTXCRAFT_ORDER's file.
         order.write_text("1 1\n")
-        self.assertEqual(self.oracle(KURIZON_PHASE="full", KURIZON_ORDER=str(order)), 2)
-        self.assertEqual(self.oracle(KURIZON_PHASE="terrain", KURIZON_ORDER=str(order)), 3)
-        self.assertEqual(self.oracle(KURIZON_PHASE="terrain", KURIZON_ORDER=str(order), SOMETHING_NEW="1"), 4)
-        self.assertEqual(self.oracle(KURIZON_PHASE="terrain", KURIZON_ORDER=str(order), SOMETHING_NEW="1"), 4)
+        self.assertEqual(self.oracle(RUSTXCRAFT_PHASE="full", RUSTXCRAFT_ORDER=str(order)), 2)
+        self.assertEqual(self.oracle(RUSTXCRAFT_PHASE="terrain", RUSTXCRAFT_ORDER=str(order)), 3)
+        self.assertEqual(self.oracle(RUSTXCRAFT_PHASE="terrain", RUSTXCRAFT_ORDER=str(order), SOMETHING_NEW="1"), 4)
+        self.assertEqual(self.oracle(RUSTXCRAFT_PHASE="terrain", RUSTXCRAFT_ORDER=str(order), SOMETHING_NEW="1"), 4)
         self.assertEqual(self.reasons(), ["environment", "environment", "environment", "hit"])
 
     def test_a_call_on_another_hosted_runner_replays(self):
@@ -2008,11 +2008,11 @@ class OracleReuseTests(unittest.TestCase):
     def test_an_environment_miss_names_every_variable_that_differs(self):
         # Against the last run of the same command line: one changed, one added, one gone, and an ignored one that
         # changed too, which is not named. Names only: no value reaches the line.
-        self.assertEqual(self.oracle(KURIZON_PHASE="full", KURIZON_A="1", KURIZON_GONE="x", VM_ID="vm-1"), 1)
-        self.assertEqual(self.oracle(KURIZON_PHASE="terrain", KURIZON_A="1", KURIZON_NEW="y", VM_ID="vm-2"), 2)
+        self.assertEqual(self.oracle(RUSTXCRAFT_PHASE="full", RUSTXCRAFT_A="1", RUSTXCRAFT_GONE="x", VM_ID="vm-1"), 1)
+        self.assertEqual(self.oracle(RUSTXCRAFT_PHASE="terrain", RUSTXCRAFT_A="1", RUSTXCRAFT_NEW="y", VM_ID="vm-2"), 2)
         line = self.last()
         self.assertEqual(line["reason"], "environment")
-        self.assertEqual(line["variables"], ["KURIZON_GONE", "KURIZON_NEW", "KURIZON_PHASE"])
+        self.assertEqual(line["variables"], ["RUSTXCRAFT_GONE", "RUSTXCRAFT_NEW", "RUSTXCRAFT_PHASE"])
         self.assertNotIn("terrain", json.dumps(line))
 
     def test_a_datapack_folder_is_keyed_through_its_linked_folders(self):
@@ -2023,10 +2023,10 @@ class OracleReuseTests(unittest.TestCase):
         (elsewhere / "pack.mcmeta").write_text("1")
         (packs / "linked").symlink_to(elsewhere, target_is_directory=True)
         (elsewhere / "loop").symlink_to(packs, target_is_directory=True)  # a cycle: named once, not walked forever
-        self.assertEqual(self.oracle(KURIZON_DATAPACKS=str(packs)), 1)
-        self.assertEqual(self.oracle(KURIZON_DATAPACKS=str(packs)), 1)
+        self.assertEqual(self.oracle(RUSTXCRAFT_DATAPACKS=str(packs)), 1)
+        self.assertEqual(self.oracle(RUSTXCRAFT_DATAPACKS=str(packs)), 1)
         (elsewhere / "pack.mcmeta").write_text("2")
-        self.assertEqual(self.oracle(KURIZON_DATAPACKS=str(packs)), 2)
+        self.assertEqual(self.oracle(RUSTXCRAFT_DATAPACKS=str(packs)), 2)
         self.assertEqual(self.reasons(), ["no-record", "hit", "environment"])
 
     def test_a_datapack_link_retargeted_to_an_equal_looking_pack_changes_the_key(self):
@@ -2038,14 +2038,14 @@ class OracleReuseTests(unittest.TestCase):
             os.utime(folder / "pack.mcmeta", ns=(10**18, 10**18))  # the same size and mtime in both
         packs.mkdir()
         (packs / "linked").symlink_to(first, target_is_directory=True)
-        self.assertEqual(self.oracle(KURIZON_DATAPACKS=str(packs)), 1)
+        self.assertEqual(self.oracle(RUSTXCRAFT_DATAPACKS=str(packs)), 1)
         (packs / "linked").unlink()
         (packs / "linked").symlink_to(second, target_is_directory=True)
-        self.assertEqual(self.oracle(KURIZON_DATAPACKS=str(packs)), 2)
+        self.assertEqual(self.oracle(RUSTXCRAFT_DATAPACKS=str(packs)), 2)
         # The same bytes as before, size and mtime kept: hashed again, not taken from a memo.
         (second / "pack.mcmeta").write_text("3")
         os.utime(second / "pack.mcmeta", ns=(10**18, 10**18))
-        self.assertEqual(self.oracle(KURIZON_DATAPACKS=str(packs)), 3)
+        self.assertEqual(self.oracle(RUSTXCRAFT_DATAPACKS=str(packs)), 3)
         self.assertEqual(self.reasons(), ["no-record", "environment", "environment"])
 
     @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "root reads any folder")
@@ -2055,7 +2055,7 @@ class OracleReuseTests(unittest.TestCase):
         (packs / "locked").mkdir(parents=True)
         (packs / "locked").chmod(0)
         try:
-            result = self.call(KURIZON_DATAPACKS=str(packs))
+            result = self.call(RUSTXCRAFT_DATAPACKS=str(packs))
         finally:
             (packs / "locked").chmod(0o755)
         self.assertEqual(result.stdout, "done\n")
@@ -2069,7 +2069,7 @@ class OracleReuseTests(unittest.TestCase):
         (locked / "order.txt").write_text("a\n")
         locked.chmod(0)
         try:
-            result = self.call(KURIZON_ORDER=str(locked / "order.txt"))
+            result = self.call(RUSTXCRAFT_ORDER=str(locked / "order.txt"))
         finally:
             locked.chmod(0o755)
         self.assertEqual(result.stdout, "done\n")
@@ -2476,7 +2476,7 @@ class KnownFlakyTests(unittest.TestCase):
 
 
 class SoloTests(unittest.TestCase):
-    """Harnesses driving game windows run alone on a small machine (playkurizon's 4-CPU runner)."""
+    """Harnesses driving game windows run alone on a small machine (playrustxcraft's 4-CPU runner)."""
 
     def executor(self, running):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(parity, "STATE_DIR", Path(tmp)):
@@ -2508,16 +2508,16 @@ class SoloTests(unittest.TestCase):
 
 class ClashTests(unittest.TestCase):
     """On Windows, harnesses that build one program with different selections don't run at once."""
-    PACKAGES = {("bin", "kurizon-client"): "kurizon-client", ("bin", "kurizon-ctl"): "kurizon-client-lib",
-                ("example", "client_probe"): "kurizon-client-lib"}
-    SERVER = ["bin", "kurizon-client", "fast", ["-p", "kurizon-client"], False]
-    BOTH = ["bins", "", "fast", ["-p", "kurizon-client", "-p", "kurizon-client-lib"], False]
-    PROBE = ["example", "client_probe", "dev", ["-p", "kurizon-client-lib"], True]
+    PACKAGES = {("bin", "rustxcraft-client"): "rustxcraft-client", ("bin", "rustxcraft-ctl"): "rustxcraft-client-lib",
+                ("example", "client_probe"): "rustxcraft-client-lib"}
+    SERVER = ["bin", "rustxcraft-client", "fast", ["-p", "rustxcraft-client"], False]
+    BOTH = ["bins", "", "fast", ["-p", "rustxcraft-client", "-p", "rustxcraft-client-lib"], False]
+    PROBE = ["example", "client_probe", "dev", ["-p", "rustxcraft-client-lib"], True]
 
     def test_a_run_naming_every_bin_builds_those_of_its_packages(self):
         self.assertEqual(parity.executables([self.BOTH], self.PACKAGES), {
-            ("bin", "kurizon-client", "fast"): (("-p", "kurizon-client", "-p", "kurizon-client-lib"), False),
-            ("bin", "kurizon-ctl", "fast"): (("-p", "kurizon-client", "-p", "kurizon-client-lib"), False)})
+            ("bin", "rustxcraft-client", "fast"): (("-p", "rustxcraft-client", "-p", "rustxcraft-client-lib"), False),
+            ("bin", "rustxcraft-ctl", "fast"): (("-p", "rustxcraft-client", "-p", "rustxcraft-client-lib"), False)})
 
     def test_another_selection_of_a_running_harness_program_waits(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(parity, "STATE_DIR", Path(tmp)):
@@ -2526,7 +2526,7 @@ class ClashTests(unittest.TestCase):
             "server": [self.SERVER], "same": [self.SERVER, self.PROBE], "both": [self.BOTH], "probe": [self.PROBE],
             "python_only": []}.items()}
         local.running = {"server": {}}
-        self.assertFalse(local.accepts("both"))  # it would relink kurizon-client.exe while "server" runs it
+        self.assertFalse(local.accepts("both"))  # it would relink rustxcraft-client.exe while "server" runs it
         self.assertTrue(local.accepts("same"))  # Cargo finds it fresh
         self.assertTrue(local.accepts("probe"))
         self.assertTrue(local.accepts("python_only"))
@@ -2543,8 +2543,8 @@ if __name__ == "__main__":
 
 class WorkspaceManifestTests(unittest.TestCase):
     """A crate split's Cargo.toml and Cargo.lock changes don't select every harness; a dependency change still does."""
-    CLIENT = '[package]\nname = "kurizon-client"\n\n[dependencies]\nserde = "1"\nwgpu = { version = "27", features = ["x"] }\n'
-    LOCK = ('version = 4\n\n[[package]]\nname = "kurizon-client"\nversion = "0.1.0"\ndependencies = [\n "serde",\n]\n\n'
+    CLIENT = '[package]\nname = "rustxcraft-client"\n\n[dependencies]\nserde = "1"\nwgpu = { version = "27", features = ["x"] }\n'
+    LOCK = ('version = 4\n\n[[package]]\nname = "rustxcraft-client"\nversion = "0.1.0"\ndependencies = [\n "serde",\n]\n\n'
             '[[package]]\nname = "serde"\nversion = "1.0.1"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\n')
 
     def verdict(self, base, head):
@@ -2559,22 +2559,22 @@ class WorkspaceManifestTests(unittest.TestCase):
             return parity.workspace_only_manifests(set(head) | set(base), "base")
 
     def test_a_crate_split_is_left_out(self):
-        command = '[package]\nname = "kurizon-command"\n\n[dependencies]\nserde = "1"\nkurizon-core = { path = "../kurizon-core" }\n'
-        client = self.CLIENT + 'kurizon-command = { path = "../kurizon-command" }\n'
-        lock = self.LOCK.replace('[[package]]\nname = "serde"', '[[package]]\nname = "kurizon-command"\nversion = "0.1.0"\n\n'
+        command = '[package]\nname = "rustxcraft-command"\n\n[dependencies]\nserde = "1"\nrustxcraft-core = { path = "../rustxcraft-core" }\n'
+        client = self.CLIENT + 'rustxcraft-command = { path = "../rustxcraft-command" }\n'
+        lock = self.LOCK.replace('[[package]]\nname = "serde"', '[[package]]\nname = "rustxcraft-command"\nversion = "0.1.0"\n\n'
                                  '[[package]]\nname = "serde"')
-        base = {"Cargo.toml": '[workspace]\nmembers = ["crates/kurizon-client"]\nresolver = "2"\n',
-                "crates/kurizon-client/Cargo.toml": self.CLIENT, "Cargo.lock": self.LOCK}
-        head = {"Cargo.toml": '[workspace]\nmembers = ["crates/kurizon-client", "crates/kurizon-command"]\nresolver = "2"\n',
-                "crates/kurizon-client/Cargo.toml": client, "crates/kurizon-command/Cargo.toml": command, "Cargo.lock": lock}
+        base = {"Cargo.toml": '[workspace]\nmembers = ["crates/rustxcraft-client"]\nresolver = "2"\n',
+                "crates/rustxcraft-client/Cargo.toml": self.CLIENT, "Cargo.lock": self.LOCK}
+        head = {"Cargo.toml": '[workspace]\nmembers = ["crates/rustxcraft-client", "crates/rustxcraft-command"]\nresolver = "2"\n',
+                "crates/rustxcraft-client/Cargo.toml": client, "crates/rustxcraft-command/Cargo.toml": command, "Cargo.lock": lock}
         self.assertEqual(self.verdict(base, head), set(head))
 
     def test_a_dependency_change_still_counts(self):
-        base = {"crates/kurizon-client/Cargo.toml": self.CLIENT, "Cargo.lock": self.LOCK}
-        bumped = {"crates/kurizon-client/Cargo.toml": self.CLIENT, "Cargo.lock": self.LOCK.replace("1.0.1", "1.0.2")}
+        base = {"crates/rustxcraft-client/Cargo.toml": self.CLIENT, "Cargo.lock": self.LOCK}
+        bumped = {"crates/rustxcraft-client/Cargo.toml": self.CLIENT, "Cargo.lock": self.LOCK.replace("1.0.1", "1.0.2")}
         self.assertEqual(self.verdict(base, bumped), set())
-        feature = {"crates/kurizon-client/Cargo.toml": self.CLIENT.replace('["x"]', '["x", "y"]')}
-        self.assertEqual(self.verdict({"crates/kurizon-client/Cargo.toml": self.CLIENT}, feature), set())
+        feature = {"crates/rustxcraft-client/Cargo.toml": self.CLIENT.replace('["x"]', '["x", "y"]')}
+        self.assertEqual(self.verdict({"crates/rustxcraft-client/Cargo.toml": self.CLIENT}, feature), set())
         resolver = {"Cargo.toml": '[workspace]\nmembers = ["a"]\nresolver = "3"\n'}
         self.assertEqual(self.verdict({"Cargo.toml": '[workspace]\nmembers = ["a"]\nresolver = "2"\n'}, resolver), set())
 
@@ -2587,25 +2587,25 @@ class WorkspaceManifestTests(unittest.TestCase):
         self.assertEqual(self.verdict({path: git.format("rev1")}, {path: git.format("rev2")}), set())
 
     def test_a_feature_of_a_workspace_crate_counts_through_its_sources(self):
-        items = '[package]\nname = "kurizon-items"\n\n[features]\ntest-support = []\n'
-        client = self.CLIENT + '\n[dev-dependencies]\nkurizon-items = { path = "../kurizon-items", features = ["test-support"] }\n'
-        head = {"crates/kurizon-items/Cargo.toml": items, "crates/kurizon-client/Cargo.toml": client,
-                "crates/kurizon-items/src/lib.rs": '#[cfg(feature = "test-support")]\npub fn for_tests() {}\n'}
-        base = {"crates/kurizon-client/Cargo.toml": self.CLIENT}
+        items = '[package]\nname = "rustxcraft-items"\n\n[features]\ntest-support = []\n'
+        client = self.CLIENT + '\n[dev-dependencies]\nrustxcraft-items = { path = "../rustxcraft-items", features = ["test-support"] }\n'
+        head = {"crates/rustxcraft-items/Cargo.toml": items, "crates/rustxcraft-client/Cargo.toml": client,
+                "crates/rustxcraft-items/src/lib.rs": '#[cfg(feature = "test-support")]\npub fn for_tests() {}\n'}
+        base = {"crates/rustxcraft-client/Cargo.toml": self.CLIENT}
         # The new crate's files are all changed, the code the feature gates with them.
-        self.assertEqual(self.verdict(base, head), {"crates/kurizon-items/Cargo.toml", "crates/kurizon-client/Cargo.toml"})
+        self.assertEqual(self.verdict(base, head), {"crates/rustxcraft-items/Cargo.toml", "crates/rustxcraft-client/Cargo.toml"})
         # Turning on a feature of a crate whose gated code didn't change selects as before.
-        world = '[package]\nname = "kurizon-world"\n\n[features]\nextra = ["more"]\nmore = []\n'
+        world = '[package]\nname = "rustxcraft-world"\n\n[features]\nextra = ["more"]\nmore = []\n'
         with tempfile.TemporaryDirectory() as temp, mock.patch.object(parity, "ROOT", Path(temp)):
-            Path(temp, "crates/kurizon-world/src").mkdir(parents=True)
-            Path(temp, "crates/kurizon-world/Cargo.toml").write_text(world)
-            Path(temp, "crates/kurizon-world/src/lib.rs").write_text('#[cfg(feature = "more")]\nfn x() {}\n')
-            self.assertFalse(parity.feature_sources_changed("kurizon-world", "extra", {"crates/kurizon-client/Cargo.toml"}))
-            self.assertTrue(parity.feature_sources_changed("kurizon-world", "extra", {"crates/kurizon-world/src/lib.rs"}))
-            self.assertFalse(parity.feature_sources_changed("kurizon-nothing", "extra", set()))
+            Path(temp, "crates/rustxcraft-world/src").mkdir(parents=True)
+            Path(temp, "crates/rustxcraft-world/Cargo.toml").write_text(world)
+            Path(temp, "crates/rustxcraft-world/src/lib.rs").write_text('#[cfg(feature = "more")]\nfn x() {}\n')
+            self.assertFalse(parity.feature_sources_changed("rustxcraft-world", "extra", {"crates/rustxcraft-client/Cargo.toml"}))
+            self.assertTrue(parity.feature_sources_changed("rustxcraft-world", "extra", {"crates/rustxcraft-world/src/lib.rs"}))
+            self.assertFalse(parity.feature_sources_changed("rustxcraft-nothing", "extra", set()))
         # A feature that reaches an external package counts.
-        optional = {"crates/kurizon-client/Cargo.toml": self.CLIENT + '\n[features]\nfast = ["wgpu/x"]\n'}
-        self.assertEqual(self.verdict({"crates/kurizon-client/Cargo.toml": self.CLIENT}, optional), set())
+        optional = {"crates/rustxcraft-client/Cargo.toml": self.CLIENT + '\n[features]\nfast = ["wgpu/x"]\n'}
+        self.assertEqual(self.verdict({"crates/rustxcraft-client/Cargo.toml": self.CLIENT}, optional), set())
 
     def test_external_feature_sources_are_not_discarded(self):
         with tempfile.TemporaryDirectory() as temp, mock.patch.object(parity, "ROOT", Path(temp)):

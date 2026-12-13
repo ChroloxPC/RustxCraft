@@ -4,5 +4,5 @@
 // The whole file is mounted for its tests; the server's list locking in it (`lock`,
 // `write_in_place`) has no caller here.
 #[allow(dead_code)]
-#[path = "../../crates/kurizon-server-files/src/durable.rs"]
+#[path = "../../crates/rustxcraft-server-files/src/durable.rs"]
 mod durable;

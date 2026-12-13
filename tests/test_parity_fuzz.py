@@ -86,10 +86,10 @@ class SnbtDiffTests(unittest.TestCase):
     def test_a_difference_names_its_field_and_key_order_is_not_one(self):
         vanilla = record('Pig has the following entity data: {Motion: [0.0d, 0.1d, 0.0d], Tags: ["a b"], '
                          'UUID: [I; 1, 2, 3, 4], Brain: {memories: {}}, OnGround: 1b}')
-        kurizon = record('Pig has the following entity data: {OnGround: 0b, Brain: {memories: {}}, '
+        rustxcraft = record('Pig has the following entity data: {OnGround: 0b, Brain: {memories: {}}, '
                          'UUID: [I; 1, 2, 3, 4], Tags: ["a b"], Motion: [0.0d, 0.1d, 0.0d]}')
         self.assertEqual(fuzz.compare(vanilla, vanilla), [])
-        self.assertEqual(fuzz.compare(vanilla, kurizon), [('OnGround', '1b', '0b')])
+        self.assertEqual(fuzz.compare(vanilla, rustxcraft), [('OnGround', '1b', '0b')])
 
     def test_list_lengths_names_and_missing_data_differ(self):
         self.assertEqual(fuzz.diff({'Items': ['1', '2']}, {'Items': ['1']}), [('Items[#]', 2, 1)])
@@ -233,7 +233,7 @@ class StackTests(unittest.TestCase):
         self.assertEqual(probe.cluster('items|with|live|[0].components', where),
                          'items|with|[].components.minecraft:food.saturation|tag type')
         where[2][0][1:] = [None, '{}']
-        self.assertTrue(probe.cluster('items|with|live|x', where).endswith('|only kurizon'))
+        self.assertTrue(probe.cluster('items|with|live|x', where).endswith('|only rustxcraft'))
 
 
     def test_a_stack_count_stays_within_the_limit_its_patch_leaves(self):
@@ -295,7 +295,7 @@ class StackTests(unittest.TestCase):
         stub = ('import json, os, sys\n'
                 'args = sys.argv[1:]\n'
                 'seed, work = args[args.index("--seed") + 1], args[args.index("--work-dir") + 1]\n'
-                'print("home", os.path.basename(os.path.dirname(os.environ["KURIZON_HOME"])), "args", " ".join(args[:7]))\n'
+                'print("home", os.path.basename(os.path.dirname(os.environ["RUSTXCRAFT_HOME"])), "args", " ".join(args[:7]))\n'
                 'if seed != "30":\n'
                 '    json.dump({"scenarios": int(args[args.index("--count") + 1]), "invalid": [], "refused": [],\n'
                 '               "groups": []}, open(os.path.join(work, "found.json"), "w"))\n')
@@ -419,7 +419,7 @@ class StackTests(unittest.TestCase):
             for name in [name for name in os.environ if name.startswith('GITHUB_')]:
                 del os.environ[name]
             os.environ.update({name: str(folder / name.lower()) for name in probe.STEP_FILES},
-                              GITHUB_OUTPUT=str(output), GITHUB_ACTIONS='true', GITHUB_REPOSITORY='kurizon-rust/kurizon')
+                              GITHUB_OUTPUT=str(output), GITHUB_ACTIONS='true', GITHUB_REPOSITORY='rustxcraft-rust/rustxcraft')
             self.assertEqual(sorted(probe.STEP_FILES), ['GITHUB_ENV', 'GITHUB_OUTPUT', 'GITHUB_PATH', 'GITHUB_STATE',
                                                         'GITHUB_STEP_SUMMARY'])
             arguments = argparse.Namespace(family='commands', seed=1, count=1, slices=1, seeds=[71, 72], shrink_rounds=0,

@@ -49,7 +49,7 @@ impl Processing {
 // ANCHOR_END: cache
 
 // ANCHOR: publication
-#[mod_api::kurizon_mod]
+#[mod_api::rustxcraft_mod]
 impl Hooks for Processing {
     fn server_about_to_start(&self, _: &mut dyn ServerHost, _: &mut ServerAboutToStartEvent) {
         self.clear();

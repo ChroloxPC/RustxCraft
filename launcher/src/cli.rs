@@ -1,19 +1,19 @@
-//! `kurizon-launcher <subcommand>`: the same steps as the window, from a terminal. Every
+//! `rustxcraft-launcher <subcommand>`: the same steps as the window, from a terminal. Every
 //! command goes through `backend`; this file only parses arguments and prints.
 mod progress;
 use progress::{native_progress, progress};
 
 use clap::{Parser, Subcommand};
-use kurizon_launcher::account::{self, Accounts};
-use kurizon_launcher::backend::{self, Release};
-use kurizon_launcher::github_mods;
-use kurizon_launcher::i18n::{tr, trf};
-use kurizon_launcher::instances;
-use kurizon_launcher::loaders;
-use kurizon_launcher::native_mods;
-use kurizon_launcher::other_launchers;
-use kurizon_launcher::server_list;
-use kurizon_launcher::storage::{Category, Storage};
+use rustxcraft_launcher::account::{self, Accounts};
+use rustxcraft_launcher::backend::{self, Release};
+use rustxcraft_launcher::github_mods;
+use rustxcraft_launcher::i18n::{tr, trf};
+use rustxcraft_launcher::instances;
+use rustxcraft_launcher::loaders;
+use rustxcraft_launcher::native_mods;
+use rustxcraft_launcher::other_launchers;
+use rustxcraft_launcher::server_list;
+use rustxcraft_launcher::storage::{Category, Storage};
 #[derive(Clone, Debug)]
 enum ClearStorage {
     All,
@@ -36,9 +36,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 #[derive(Parser)]
 #[command(
-    name = "kurizon-launcher",
+    name = "rustxcraft-launcher",
     version = backend::VERSION,
-    about = "Installs, prepares and starts Kurizon. Without a subcommand, opens the window."
+    about = "Installs, prepares and starts RustxCraft. Without a subcommand, opens the window."
 )]
 struct Cli {
     /// Print JSON instead of text, where a command has something to report
@@ -49,7 +49,7 @@ struct Cli {
 }
 #[derive(Subcommand)]
 enum JavaCmd {
-    /// The Java runtimes Kurizon downloaded from Mojang and the ones installed on this computer
+    /// The Java runtimes RustxCraft downloaded from Mojang and the ones installed on this computer
     List,
     /// Download Mojang's Java runtime: a major (8, 16, 17, 21, 25) or a component name from a
     /// version's JSON (java-runtime-delta)
@@ -108,7 +108,7 @@ enum ServersCmd {
         #[arg(long)]
         version: Option<String>,
     },
-    /// Run a kurizon-server command on a server, for example: servers run "My server" -- status
+    /// Run a rustxcraft-server command on a server, for example: servers run "My server" -- status
     Run {
         /// The server's name or folder
         server: String,
@@ -230,7 +230,7 @@ enum InstanceCmd {
         #[arg(long)]
         copy: Option<String>,
         /// Make a Minecraft: Java Edition instance of this version (1.21.4, latest or
-        /// latest-snapshot) instead of a Kurizon one
+        /// latest-snapshot) instead of a RustxCraft one
         #[arg(long, conflicts_with = "copy")]
         minecraft: Option<String>,
         /// With this mod loader: fabric, quilt, forge or neoforge
@@ -282,7 +282,7 @@ enum InstanceCmd {
     /// Rename an instance (its folder stays)
     Rename { instance: String, name: String },
     /// Delete an instance: its folder (worlds, options, packs) goes to the Trash, where you can
-    /// get it back. Kurizon's own instance stays
+    /// get it back. RustxCraft's own instance stays
     Delete { instance: String },
     /// Set an instance's icon: a block or item name from your prepared files (grass_block),
     /// a colour (#3fa7d6), or none
@@ -294,9 +294,9 @@ enum InstanceCmd {
     },
     /// Make Play start this instance
     Select { instance: String },
-    /// Keep an instance on one installed Kurizon version, or "latest" to follow updates again
+    /// Keep an instance on one installed RustxCraft version, or "latest" to follow updates again
     Version { instance: String, version: String },
-    /// Export an instance (or a port) to share: its settings, packs, Kurizon mods and the worlds
+    /// Export an instance (or a port) to share: its settings, packs, RustxCraft mods and the worlds
     /// named, as a .mrpack (resource packs from Modrinth listed by download) or a zip. Never
     /// logs, screenshots or account data; worlds go without their per-player files
     Export {
@@ -356,7 +356,7 @@ enum InstanceCmd {
         #[arg(long)]
         instance: Option<String>,
         /// A .mrpack becomes a Minecraft: Java Edition instance with its Minecraft version, mod
-        /// loader, mods and overrides, instead of a Kurizon instance or a Modpacks import
+        /// loader, mods and overrides, instead of a RustxCraft instance or a Modpacks import
         #[arg(long)]
         java: bool,
     },
@@ -451,7 +451,7 @@ enum PackKindArg {
     Shader,
 }
 
-impl From<PackKindArg> for kurizon_launcher::packs::Kind {
+impl From<PackKindArg> for rustxcraft_launcher::packs::Kind {
     fn from(k: PackKindArg) -> Self {
         match k {
             PackKindArg::Resource => Self::Resource,
@@ -555,7 +555,7 @@ enum ModsCmd {
         #[arg(long)]
         instance: Option<String>,
     },
-    /// Search for packs Kurizon loads, or for what a Java instance runs (made for its
+    /// Search for packs RustxCraft loads, or for what a Java instance runs (made for its
     /// Minecraft version and loader)
     Search {
         text: Vec<String>,
@@ -570,7 +570,7 @@ enum ModsCmd {
         #[arg(long)]
         instance: Option<String>,
     },
-    /// Say how well a Java mod runs in Kurizon: its jar is downloaded (checksum checked),
+    /// Say how well a Java mod runs in RustxCraft: its jar is downloaded (checksum checked),
     /// carried over and read; the answer is kept
     Check {
         project: String,
@@ -581,7 +581,7 @@ enum ModsCmd {
         source: SourceArg,
     },
     /// Install a pack and what it needs into an instance, by its id or slug (checksums
-    /// checked); a Java mod is ported into kurizon-mods and turned on (a Java instance gets the
+    /// checked); a Java mod is ported into rustxcraft-mods and turned on (a Java instance gets the
     /// jar made for its version and loader in mods/); a modpack is imported as an instance of
     /// its own; a data pack goes into the world `--world` names
     Install {
@@ -611,7 +611,7 @@ enum ModsCmd {
     /// Install a native mod from a GitHub link (docs/modding/src/how-to/native-mods.md, "Install from GitHub"):
     /// https://github.com/OWNER/REPO (its latest release, else its default branch),
     /// .../releases/tag/TAG, .../tree/REF or .../commit/SHA. Resolved to an exact release file or
-    /// commit, checked like a registry mod. NOT reviewed by the Kurizon registry
+    /// commit, checked like a registry mod. NOT reviewed by the RustxCraft registry
     AddGithub {
         url: String,
         /// The mod to install when the link holds several
@@ -649,7 +649,7 @@ enum ModsCmd {
         #[arg(long)]
         instance: Option<String>,
     },
-    /// Turn on a mod the browser installed (kurizon-mods.txt; the game's Mods screen has no
+    /// Turn on a mod the browser installed (rustxcraft-mods.txt; the game's Mods screen has no
     /// switch; in a Java instance, its file loses `.disabled`)
     Enable {
         project: String,
@@ -672,7 +672,7 @@ enum KindArg {
     Mod,
     Resource,
     Modpack,
-    /// Kurizon's own shader packs (Kurizon's registry only)
+    /// RustxCraft's own shader packs (RustxCraft's registry only)
     Shader,
     /// Data packs (Modrinth): install one into a world with `mods install <pack> --world <name>`
     Datapack,
@@ -683,17 +683,17 @@ enum SourceArg {
     Modrinth,
     /// CurseForge support is coming soon
     Curseforge,
-    /// Kurizon's own registry: mods, modpacks and resource packs made for Kurizon, reviewed
-    Kurizon,
+    /// RustxCraft's own registry: mods, modpacks and resource packs made for RustxCraft, reviewed
+    RustxCraft,
 }
 
 impl SourceArg {
-    fn get(self) -> Result<Box<dyn kurizon_launcher::browser::Source>, String> {
-        use kurizon_launcher::browser::{self, SourceId};
+    fn get(self) -> Result<Box<dyn rustxcraft_launcher::browser::Source>, String> {
+        use rustxcraft_launcher::browser::{self, SourceId};
         let id = match self {
             SourceArg::Modrinth => SourceId::Modrinth,
             SourceArg::Curseforge => SourceId::CurseForge,
-            SourceArg::Kurizon => SourceId::Kurizon,
+            SourceArg::RustxCraft => SourceId::RustxCraft,
         };
         browser::source(id).ok_or_else(|| browser::CURSEFORGE_SOON.into())
     }
@@ -703,7 +703,7 @@ impl SourceArg {
 enum Cmd {
     /// Write a shell completion script to stdout
     Completions { shell: clap_complete::Shell },
-    /// List Kurizon releases, or the installed versions
+    /// List RustxCraft releases, or the installed versions
     Versions {
         /// Only the versions installed here (no network)
         #[arg(long)]
@@ -712,19 +712,19 @@ enum Cmd {
     /// Download and install a release (a tag such as v2026.10.13, or "latest")
     Install { tag: String },
     /// Install a local unsigned developer build from a trusted checkout
-    #[command(about = tr("Install a local unsigned developer build from a trusted checkout"), after_help = tr("Example: kurizon-launcher developer-install CHECKOUT --program CHECKOUT/target/debug/kurizon-client --trust-unsigned\nThis executes the checkout's build code and an unsigned game with your rights. Trust both before continuing."), long_about = tr("Install a local unsigned developer build. This runs the checkout's build code through cargo run -p xtask -- package. Commit tracked changes and rebuild first. Build kurizon-ctl, kurizon-prepare and kurizon-server beside the game, generate kurizon-wasm-std.wasm beside it with cargo run --locked -p cargo-kurizon-mod -- wasm-std PATH, and compile exporters into the checkout's exporters folder. Native builds use the saved local source commit, including unpublished commits. Select this base explicitly; automatic updates never replace it."))]
+    #[command(about = tr("Install a local unsigned developer build from a trusted checkout"), after_help = tr("Example: rustxcraft-launcher developer-install CHECKOUT --program CHECKOUT/target/debug/rustxcraft-client --trust-unsigned\nThis executes the checkout's build code and an unsigned game with your rights. Trust both before continuing."), long_about = tr("Install a local unsigned developer build. This runs the checkout's build code through cargo run -p xtask -- package. Commit tracked changes and rebuild first. Build rustxcraft-ctl, rustxcraft-prepare and rustxcraft-server beside the game, generate rustxcraft-wasm-std.wasm beside it with cargo run --locked -p cargo-rustxcraft-mod -- wasm-std PATH, and compile exporters into the checkout's exporters folder. Native builds use the saved local source commit, including unpublished commits. Select this base explicitly; automatic updates never replace it."))]
     DeveloperInstall(developer_builds::DeveloperInstall),
     /// Remove an installed version
     Remove { tag: String },
-    /// Install a game program you have, such as a kurizon-client built on your fork's Actions,
+    /// Install a game program you have, such as a rustxcraft-client built on your fork's Actions,
     /// as its own version on an installed base's game files, and select it. A local unsigned
     /// developer base is allowed only when explicitly selected or named with --version.
     /// Nothing signed it: it runs with your rights, and updates never replace it
     #[command(
-        after_help = "The program must match this computer's executable format and carry the exact `kurizon-game-executable;`\nidentity signature embedded by ordinary and launcher-generated games. It carries no mod API level or build id,\nand is not a signature of authenticity. Unmarked programs are refused."
+        after_help = "The program must match this computer's executable format and carry the exact `rustxcraft-game-executable;`\nidentity signature embedded by ordinary and launcher-generated games. It carries no mod API level or build id,\nand is not a signature of authenticity. Unmarked programs are refused."
     )]
     ImportBuild {
-        /// The program (kurizon-client, kurizon-client.exe on Windows), or a zip holding it
+        /// The program (rustxcraft-client, rustxcraft-client.exe on Windows), or a zip holding it
         path: PathBuf,
         /// The installed base whose game files it plays with (default: the selected usable
         /// base, else the newest release or Nightly; developer bases need explicit selection)
@@ -831,11 +831,11 @@ enum Cmd {
         update_lock: bool,
     },
     /// Native mods (docs/modding/src/how-to/native-mods.md): compile flat Rust mod projects against the instance's exact
-    /// Kurizon source revision with the launcher's own Rust, as the version the instance then
+    /// RustxCraft source revision with the launcher's own Rust, as the version the instance then
     /// plays. Not sandboxed: the mods' code runs with your rights
     NativeBuild {
         /// Discover internal uses through compiler diagnostics. Prints resolved declarations
-        /// as JSON for cargo kurizon-mod internals sync; never installs or selects a game
+        /// as JSON for cargo rustxcraft-mod internals sync; never installs or selects a game
         #[arg(long, conflicts_with_all = ["server_output", "instance", "version", "update", "profile"], requires = "folder")]
         sync_internals: bool,
         #[arg(long, requires = "folder", conflicts_with_all = ["sync_internals", "server_output", "instance", "version", "update", "profile"])]
@@ -843,7 +843,7 @@ enum Cmd {
         /// Copy discovery catalogs into this caller-owned empty directory
         #[arg(long, requires = "catalog")]
         catalog_output: Option<PathBuf>,
-        /// A mod folder (kurizon-mod.toml with [native], Cargo.toml and src/), or a folder of them
+        /// A mod folder (rustxcraft-mod.toml with [native], Cargo.toml and src/), or a folder of them
         /// (default: the native mods installed and turned on in the instance). Server exports
         /// also read wasm internals declarations from .hmod packages directly in this folder
         folder: Option<PathBuf>,
@@ -867,10 +867,10 @@ enum Cmd {
         instance: Option<String>,
         /// The installed version whose game files the build reuses, and whose commit it builds on
         /// when no mod pins one (default: the one the instance plays, so a rebuild stays on its
-        /// Kurizon)
+        /// RustxCraft)
         #[arg(long)]
         version: Option<String>,
-        /// Move to the newest installed release or Nightly instead of the Kurizon the instance
+        /// Move to the newest installed release or Nightly instead of the RustxCraft the instance
         /// plays (rebuilds the mods for that pinned SDK)
         #[arg(long, conflicts_with = "version")]
         update: bool,
@@ -881,7 +881,7 @@ enum Cmd {
         /// The game is never rebuilt by a mod build.
         #[arg(long, value_enum)]
         profile: Option<native_mods::Profile>,
-        /// Build the kurizon-mixins tool from its pinned source instead of downloading the
+        /// Build the rustxcraft-mixins tool from its pinned source instead of downloading the
         /// prebuilt one: for CI, which keeps that path proven
         #[arg(long, hide = true)]
         mixins_from_source: bool,
@@ -901,7 +901,7 @@ enum Cmd {
         action: Option<AccountCmd>,
     },
     /// Show the launcher's settings, or set one (the Settings page): selected-version TAG
-    /// (use this version for the selected Kurizon instance), game-architecture auto|x64|arm64,
+    /// (use this version for the selected RustxCraft instance), game-architecture auto|x64|arm64,
     /// minecraft-dir PATH, server-dir PATH ("default" resets a folder), install-new-versions
     /// on|off, prune-old-versions on|off (delete old versions after an install, keeping the
     /// ones instances use and the newest few), keep-versions N (how many of the
@@ -910,7 +910,7 @@ enum Cmd {
     /// system|en|fr|ru|de|zh|es|uk|pl (the window's language; system follows the computer's), accent
     /// violet|blue|teal|green|amber|red|pink|#rrggbb|DEGREES (a named accent, any colour, or any
     /// hue), background PATH (a picture behind Home; "default"
-    /// shows Kurizon's landscape), cache-limit-gib N (managed cache limit
+    /// shows RustxCraft's landscape), cache-limit-gib N (managed cache limit
     /// in GiB: 10, 25 (default), 50, 100; 0 disables automatic cleanup)
     Settings {
         #[arg(value_parser = SETTING_KEYS)]
@@ -946,13 +946,13 @@ enum Cmd {
         #[arg(long)]
         crash: bool,
     },
-    /// Look for a newer Kurizon release and launcher, and install them
+    /// Look for a newer RustxCraft release and launcher, and install them
     Update {
         /// Only report what is available
         #[arg(long)]
         check: bool,
     },
-    /// Linux: put Kurizon in the applications menu (an entry and the icon, under
+    /// Linux: put RustxCraft in the applications menu (an entry and the icon, under
     /// $XDG_DATA_HOME), or take it out with --remove
     DesktopEntry {
         /// Remove the entry and the icon, and stop adding them back
@@ -1022,8 +1022,8 @@ enum Cmd {
         #[command(subcommand)]
         action: Option<RustCmd>,
     },
-    /// Servers hosted with kurizon-server (the Servers page): list them, create one, or run any
-    /// kurizon-server command on one
+    /// Servers hosted with rustxcraft-server (the Servers page): list them, create one, or run any
+    /// rustxcraft-server command on one
     Servers {
         #[command(subcommand)]
         action: Option<ServersCmd>,
@@ -1042,7 +1042,7 @@ enum Cmd {
         test: bool,
     },
     /// Show or set No AI: on hides and turns off every AI feature (the companion, agent control,
-    /// kurizon-ctl and both MCP servers); off, the default, makes them available
+    /// rustxcraft-ctl and both MCP servers); off, the default, makes them available
     NoAi {
         /// Omit to show the current state
         #[arg(value_parser = ["on", "off"])]
@@ -1128,7 +1128,7 @@ fn set_setting(s: &mut backend::Settings, key: &str, value: &str) -> Result<(), 
                 .ok_or_else(|| format!("{value}: say stay, minimize or hide"))?
         }
         "accent" => {
-            use kurizon_launcher::themes::Accent;
+            use rustxcraft_launcher::themes::Accent;
             s.accent = Accent::parse(value).ok_or_else(|| {
                 let names: Vec<_> = Accent::ALL.iter().map(|a| a.name()).collect();
                 format!(
@@ -1140,14 +1140,14 @@ fn set_setting(s: &mut backend::Settings, key: &str, value: &str) -> Result<(), 
         "background" => {
             s.background = match value.trim() {
                 "default" | "" => None,
-                file => Some(kurizon_launcher::themes::keep_background(
+                file => Some(rustxcraft_launcher::themes::keep_background(
                     &backend::data_dir(),
                     std::path::Path::new(file),
                 )?),
             }
         }
         "language" => {
-            use kurizon_launcher::i18n::Language;
+            use rustxcraft_launcher::i18n::Language;
             s.language = match value.trim() {
                 "system" | "default" => None,
                 code => Some(Language::parse(code).ok_or_else(|| {
@@ -1172,7 +1172,7 @@ fn set_setting(s: &mut backend::Settings, key: &str, value: &str) -> Result<(), 
         "proxy" => {
             if value == "default" || value.is_empty() {
                 s.proxy = None;
-            } else if let Some(why) = kurizon_launcher::proxy::refuse(value) {
+            } else if let Some(why) = rustxcraft_launcher::proxy::refuse(value) {
                 return Err(why);
             } else {
                 s.proxy = Some(value.trim().to_string());
@@ -1197,7 +1197,7 @@ pub fn run() -> Option<i32> {
     let cli = Cli::from_arg_matches(&definition.get_matches()).unwrap_or_else(|e| e.exit());
     let command = cli.command?;
     let result = instances::absorb_held_selection().and_then(|()| match command {
-        Cmd::Mcp | Cmd::AgentConfig { .. } if no_ai => Err(kurizon_platform::no_ai::REFUSAL.into()),
+        Cmd::Mcp | Cmd::AgentConfig { .. } if no_ai => Err(rustxcraft_platform::no_ai::REFUSAL.into()),
         Cmd::Mcp => crate::mcp::serve().map(|()| 0),
         command => {
             let result = execute(command, cli.json);
@@ -1231,7 +1231,7 @@ fn attached(cmd: Command) -> Result<i32, String> {
         .map_err(|e| format!("Could not start {:?}: {e}", cmd.get_program()))?;
     #[cfg(unix)]
     {
-        kurizon_launcher::process::supervisor::exit_code(status).map_err(|error| error.to_string())
+        rustxcraft_launcher::process::supervisor::exit_code(status).map_err(|error| error.to_string())
     }
     #[cfg(not(unix))]
     {
@@ -1259,7 +1259,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             clap_complete::generate(
                 shell,
                 &mut self::command(),
-                "kurizon-launcher",
+                "rustxcraft-launcher",
                 &mut std::io::stdout(),
             );
         }
@@ -1285,7 +1285,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                     "prepared, no sounds (prepare again)"
                 };
                 let label =
-                    kurizon_launcher::developer_install::label(tag).unwrap_or_else(|| tag.clone());
+                    rustxcraft_launcher::developer_install::label(tag).unwrap_or_else(|| tag.clone());
                 println!("{mark} {label}  {state}");
             }
         }
@@ -1318,7 +1318,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                 );
             } else {
                 println!(
-                    "Installed {tag}. Prepare it next: kurizon-launcher prepare --version {tag}"
+                    "Installed {tag}. Prepare it next: rustxcraft-launcher prepare --version {tag}"
                 );
             }
         }
@@ -1472,7 +1472,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                     }
                     let error = String::from(error);
                     if error.starts_with(native_mods::MISMATCH) {
-                        trf("{error} Run `cargo kurizon-mod update --kurizon {commit}` in each mod's folder to pin it to this game, then build again.", &[("error", &error), ("commit", &base)])
+                        trf("{error} Run `cargo rustxcraft-mod update --rustxcraft {commit}` in each mod's folder to pin it to this game, then build again.", &[("error", &error), ("commit", &base)])
                     } else { error }
                 })?;
             println!(
@@ -1597,7 +1597,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                 {
                     return Err(format!(
                         "{} plays Minecraft: Java Edition: --version, --world, --creative, \
-                         --join and --account are for Kurizon instances.",
+                         --join and --account are for RustxCraft instances.",
                         instance.name
                     ));
                 }
@@ -1615,7 +1615,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                 cmd.envs(vars.iter().map(|(k, v)| (k, v)));
                 let started = std::time::Instant::now();
                 let played =
-                    kurizon_launcher::launch::wrap(cmd, &instance.launch).and_then(attached);
+                    rustxcraft_launcher::launch::wrap(cmd, &instance.launch).and_then(attached);
                 if let Err(e) = instances::record_play(&instance.id, started.elapsed()) {
                     eprintln!("Play time not saved: {e}");
                 }
@@ -1628,7 +1628,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                     Accounts::load()
                         .find(&who)
                         .ok_or_else(|| {
-                            format!("No signed-in account {who}. See `kurizon-launcher account`.")
+                            format!("No signed-in account {who}. See `rustxcraft-launcher account`.")
                         })?
                         .uuid
                         .clone(),
@@ -1658,13 +1658,13 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             let started = std::time::Instant::now();
             let vars = instance.vars(cmd.get_program());
             cmd.envs(vars.iter().map(|(k, v)| (k, v)));
-            kurizon_launcher::jars::prepare_launch(
+            rustxcraft_launcher::jars::prepare_launch(
                 &mut cmd,
                 &instance.launch,
-                kurizon_launcher::jars::Permission::headless(allow_jar_downloads),
+                rustxcraft_launcher::jars::Permission::headless(allow_jar_downloads),
             )
             .map_err(|error| error.to_string())?;
-            let played = kurizon_launcher::launch::wrap(cmd, &instance.launch).and_then(attached);
+            let played = rustxcraft_launcher::launch::wrap(cmd, &instance.launch).and_then(attached);
             if let Err(e) = instances::record_play(&instance.id, started.elapsed()) {
                 eprintln!("Play time not saved: {e}");
             }
@@ -1681,10 +1681,10 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             let dir = backend::server_dir(dir);
             // The server inherits this terminal, so typed lines reach its console.
             let mut cmd = backend::server(&tag, &dir, accept_eula)?;
-            kurizon_launcher::jars::prepare_launch(
+            rustxcraft_launcher::jars::prepare_launch(
                 &mut cmd,
                 &Default::default(),
-                kurizon_launcher::jars::Permission::headless(allow_jar_downloads),
+                rustxcraft_launcher::jars::Permission::headless(allow_jar_downloads),
             )
             .map_err(|error| error.to_string())?;
             return attached(cmd);
@@ -1745,7 +1745,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             }
         }
         Cmd::AgentConfig { test: true, .. } => {
-            let tools = kurizon_launcher::agents::self_test(&backend::update_target())?;
+            let tools = rustxcraft_launcher::agents::self_test(&backend::update_target())?;
             if as_json {
                 json(serde_json::json!({ "answered": true, "tools": tools }));
             } else {
@@ -1753,7 +1753,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             }
         }
         Cmd::AgentConfig { client, .. } => {
-            use kurizon_launcher::agents;
+            use rustxcraft_launcher::agents;
             let exe = &backend::update_target();
             if as_json {
                 let mut all = agents::json(exe);
@@ -1794,7 +1794,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                 } else {
                     set_setting(&mut settings, &key, &value)?;
                     settings.save()?;
-                    kurizon_launcher::proxy::announce(settings.proxy.clone());
+                    rustxcraft_launcher::proxy::announce(settings.proxy.clone());
                 }
             }
             let all = settings_json(&settings);
@@ -1825,7 +1825,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             }
         }
         Cmd::ShareLog { instance } => {
-            use kurizon_launcher::game_log;
+            use rustxcraft_launcher::game_log;
             let i = match instance {
                 Some(name) => instances::find(&name)?,
                 None => instances::selected(),
@@ -1843,7 +1843,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             } else {
                 println!("{}", shared.url);
                 println!(
-                    "Delete it: kurizon-launcher unshare-log {}:{}",
+                    "Delete it: rustxcraft-launcher unshare-log {}:{}",
                     shared.id, shared.token
                 );
             }
@@ -1852,7 +1852,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             let (id, token) = shared
                 .split_once(':')
                 .ok_or("Give the \"<id>:<token>\" share-log printed.")?;
-            kurizon_launcher::game_log::unshare(&kurizon_launcher::game_log::Shared {
+            rustxcraft_launcher::game_log::unshare(&rustxcraft_launcher::game_log::Shared {
                 url: String::new(),
                 id: id.into(),
                 token: token.into(),
@@ -1872,7 +1872,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             if let Some(note) = old_launcher_note() {
                 eprintln!("{note}");
             }
-            let path = kurizon_launcher::bug_report::write(&text, log)?;
+            let path = rustxcraft_launcher::bug_report::write(&text, log)?;
             if as_json {
                 json(serde_json::json!({ "path": path }));
             } else {
@@ -1887,11 +1887,11 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             settings.desktop_entry = Some(!remove);
             settings.save()?;
             if remove {
-                kurizon_launcher::desktop::remove()?;
-                println!("Removed Kurizon from the applications menu.");
+                rustxcraft_launcher::desktop::remove()?;
+                println!("Removed RustxCraft from the applications menu.");
             } else {
-                kurizon_launcher::desktop::install(backend::exe_path())?;
-                println!("Kurizon is in the applications menu.");
+                rustxcraft_launcher::desktop::install(backend::exe_path())?;
+                println!("RustxCraft is in the applications menu.");
             }
         }
         Cmd::Worlds { action } => worlds(
@@ -1924,7 +1924,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
     Ok(0)
 }
 fn java(action: JavaCmd, as_json: bool) -> Result<(), String> {
-    use kurizon_launcher::java;
+    use rustxcraft_launcher::java;
     match action {
         JavaCmd::List => {
             let mut all = java::mojang_runtimes(&java::runtimes_dir());
@@ -1932,11 +1932,11 @@ fn java(action: JavaCmd, as_json: bool) -> Result<(), String> {
             if as_json {
                 json(serde_json::json!(all));
             } else if all.is_empty() {
-                println!("No Java yet. Kurizon downloads Mojang's when an instance needs it.");
+                println!("No Java yet. RustxCraft downloads Mojang's when an instance needs it.");
             } else {
                 for r in &all {
                     let from = match r.source {
-                        java::Source::Mojang => "Mojang's, downloaded by Kurizon",
+                        java::Source::Mojang => "Mojang's, downloaded by RustxCraft",
                         java::Source::Installed => "installed",
                     };
                     println!("Java {}  ({from})\n  {}", r.version, r.home.display());
@@ -1960,7 +1960,7 @@ fn java(action: JavaCmd, as_json: bool) -> Result<(), String> {
     Ok(())
 }
 fn rust(action: RustCmd, as_json: bool) -> Result<(), String> {
-    use kurizon_launcher::rust_toolchain as rust;
+    use rustxcraft_launcher::rust_toolchain as rust;
     match action {
         RustCmd::Status => {
             let installed = rust::installed();
@@ -1978,7 +1978,7 @@ fn rust(action: RustCmd, as_json: bool) -> Result<(), String> {
                 match (&installed, &version) {
                     (Some(t), Some(v)) => println!("{v} in {}", t.dir.display()),
                     _ => println!(
-                        "Rust {} is not installed (`kurizon-launcher rust install`).",
+                        "Rust {} is not installed (`rustxcraft-launcher rust install`).",
                         rust::VERSION
                     ),
                 }
@@ -2010,19 +2010,19 @@ fn update(check: bool, as_json: bool) -> Result<(), String> {
     let updates = backend::check_updates()?;
     if as_json && check {
         json(serde_json::json!({
-            "kurizon": updates.kurizon.as_ref().map(|r| &r.tag),
+            "rustxcraft": updates.rustxcraft.as_ref().map(|r| &r.tag),
             "launcher": updates.launcher.as_ref().and_then(|r| backend::launcher_version(&r.tag)),
             "launcher_current": backend::VERSION,
         }));
         return Ok(());
     }
-    match &updates.kurizon {
-        None => println!("Kurizon: up to date."),
-        Some(r) if check => println!("Kurizon: {} is available.", r.tag),
+    match &updates.rustxcraft {
+        None => println!("RustxCraft: up to date."),
+        Some(r) if check => println!("RustxCraft: {} is available.", r.tag),
         Some(r) => {
             let tag =
                 backend::install_tag(&r.tag, true, progress(format!("Installing {}", r.tag)))?;
-            println!("Kurizon: installed {tag}.");
+            println!("RustxCraft: installed {tag}.");
         }
     }
     match &updates.launcher {
@@ -2051,7 +2051,7 @@ fn account_command(action: AccountCmd, as_json: bool) -> Result<(), String> {
         accounts
             .find(who)
             .cloned()
-            .ok_or_else(|| format!("No signed-in account {who}. See `kurizon-launcher account`."))
+            .ok_or_else(|| format!("No signed-in account {who}. See `rustxcraft-launcher account`."))
     };
     match action {
         AccountCmd::List => {
@@ -2068,7 +2068,7 @@ fn account_command(action: AccountCmd, as_json: bool) -> Result<(), String> {
             } else if accounts.accounts.is_empty() {
                 println!(
                     "No Microsoft account signed in. Play needs one that owns Minecraft: Java \
-                     Edition: kurizon-launcher account sign-in"
+                     Edition: rustxcraft-launcher account sign-in"
                 );
             } else {
                 for a in &accounts.accounts {
@@ -2156,7 +2156,7 @@ fn account_command(action: AccountCmd, as_json: bool) -> Result<(), String> {
             let (signed_in, secrets) = account::finish_sign_in(&ep, ms)?;
             accounts.add(account::store(), signed_in.clone(), &secrets)?;
             accounts.save()?;
-            kurizon_launcher::offline_profiles::clear_active_offline();
+            rustxcraft_launcher::offline_profiles::clear_active_offline();
             println!("Signed in as {}.", signed_in.name);
             if let Some(said) = account::no_keychain() {
                 eprintln!("{said}");
@@ -2172,16 +2172,16 @@ fn account_command(action: AccountCmd, as_json: bool) -> Result<(), String> {
             if let Ok(a) = find(&accounts, &who) {
                 accounts.play_as(&a.uuid)?;
                 accounts.save()?;
-                kurizon_launcher::offline_profiles::clear_active_offline();
+                rustxcraft_launcher::offline_profiles::clear_active_offline();
                 println!("The game plays as {}.", a.name);
-            } else if let Ok(profile) = kurizon_launcher::offline_profiles::select_offline(&who) {
+            } else if let Ok(profile) = rustxcraft_launcher::offline_profiles::select_offline(&who) {
                 println!("The game plays offline as {}.", profile.name);
             } else {
                 return Err(format!("No signed-in or offline profile matching {who:?}."));
             }
         }
         AccountCmd::AddOffline { name } => {
-            let profile = kurizon_launcher::offline_profiles::add_offline(&name)?;
+            let profile = rustxcraft_launcher::offline_profiles::add_offline(&name)?;
             if as_json {
                 json(serde_json::json!({ "offline_profile": profile.name, "uuid": profile.uuid }));
             } else {
@@ -2189,7 +2189,7 @@ fn account_command(action: AccountCmd, as_json: bool) -> Result<(), String> {
             }
         }
         AccountCmd::SelectOffline { name } => {
-            let profile = kurizon_launcher::offline_profiles::select_offline(&name)?;
+            let profile = rustxcraft_launcher::offline_profiles::select_offline(&name)?;
             if as_json {
                 json(serde_json::json!({ "offline_profile": profile.name, "uuid": profile.uuid }));
             } else {
@@ -2197,7 +2197,7 @@ fn account_command(action: AccountCmd, as_json: bool) -> Result<(), String> {
             }
         }
         AccountCmd::RemoveOffline { name } => {
-            let removed = kurizon_launcher::offline_profiles::remove_offline(&name)?;
+            let removed = rustxcraft_launcher::offline_profiles::remove_offline(&name)?;
             if as_json {
                 json(serde_json::json!({ "removed": removed, "name": name }));
             } else if removed {
@@ -2211,15 +2211,15 @@ fn account_command(action: AccountCmd, as_json: bool) -> Result<(), String> {
 }
 /// What a bug report says first when a newer launcher is out (#18631).
 fn old_launcher_note() -> Option<String> {
-    use kurizon_launcher::bug_report;
+    use rustxcraft_launcher::bug_report;
     bug_report::old_launcher_note(backend::VERSION, bug_report::newer_launcher().as_deref())
 }
 
 /// `data`: the same consent as Settings → Data collection.
 fn data(action: DataCmd, as_json: bool) -> Result<(), String> {
-    use kurizon_launcher::telemetry;
+    use rustxcraft_launcher::telemetry;
     let review =
-        |item: &kurizon_telemetry::Item, yes: bool, note: Option<String>| -> Result<bool, String> {
+        |item: &rustxcraft_telemetry::Item, yes: bool, note: Option<String>| -> Result<bool, String> {
             println!(
                 "{}",
                 serde_json::to_string_pretty(item).map_err(|e| e.to_string())?
@@ -2256,9 +2256,9 @@ fn data(action: DataCmd, as_json: bool) -> Result<(), String> {
                 println!("{name}: {}", if on { "on" } else { "off" });
             }
             println!("Waiting to be sent: {}", status["waiting"]);
-            match kurizon_telemetry::endpoint() {
+            match rustxcraft_telemetry::endpoint() {
                 Some(url) => println!("Server: {url}"),
-                None => println!("Server: turned off (KURIZON_TELEMETRY_URL=off), nothing is sent"),
+                None => println!("Server: turned off (RUSTXCRAFT_TELEMETRY_URL=off), nothing is sent"),
             }
         }
         DataCmd::Allow { kinds } => {
@@ -2277,14 +2277,14 @@ fn data(action: DataCmd, as_json: bool) -> Result<(), String> {
         DataCmd::Delete => println!("{}", telemetry::delete_my_data()?),
         DataCmd::Send => println!("{:?}", telemetry::send()),
         DataCmd::Bug { text, log, yes } => {
-            telemetry::ensure_allowed(kurizon_telemetry::Kind::Bug)?;
+            telemetry::ensure_allowed(rustxcraft_telemetry::Kind::Bug)?;
             let item = telemetry::bug_report(&text, log)?;
             if review(&item, yes, old_launcher_note())? {
                 println!("{}", telemetry::submit(&item)?);
             }
         }
         DataCmd::Benchmark { file, yes } => {
-            telemetry::ensure_allowed(kurizon_telemetry::Kind::Benchmark)?;
+            telemetry::ensure_allowed(rustxcraft_telemetry::Kind::Benchmark)?;
             let item = telemetry::benchmark_report(&file)?;
             if review(&item, yes, None)? {
                 println!("{}", telemetry::submit(&item)?);
@@ -2294,13 +2294,13 @@ fn data(action: DataCmd, as_json: bool) -> Result<(), String> {
     Ok(())
 }
 fn servers(action: ServersCmd, as_json: bool) -> Result<(), String> {
-    use kurizon_launcher::servers::{self, NewServer, World};
+    use rustxcraft_launcher::servers::{self, NewServer, World};
     let find = |which: &str| {
         servers::list()
             .into_iter()
             .find(|e| e.name == which || e.dir == std::path::Path::new(which))
             .ok_or_else(|| {
-                format!("No server called {which}: `kurizon-launcher servers` lists them")
+                format!("No server called {which}: `rustxcraft-launcher servers` lists them")
             })
     };
     match action {
@@ -2318,7 +2318,7 @@ fn servers(action: ServersCmd, as_json: bool) -> Result<(), String> {
                         .collect(),
                 ));
             } else if list.is_empty() {
-                println!("No server yet: kurizon-launcher servers create --accept-eula");
+                println!("No server yet: rustxcraft-launcher servers create --accept-eula");
             }
             for e in list.iter().filter(|_| !as_json) {
                 println!(
@@ -2372,7 +2372,7 @@ fn servers(action: ServersCmd, as_json: bool) -> Result<(), String> {
             let tag = backend::resolve_version(version.as_deref())?;
             servers::set_up(&tag)?;
             println!(
-                "Servers run Kurizon {}",
+                "Servers run RustxCraft {}",
                 servers::runtime_release().unwrap_or(tag)
             );
         }
@@ -2383,7 +2383,7 @@ fn servers(action: ServersCmd, as_json: bool) -> Result<(), String> {
                 .status()
                 .map_err(|e| e.to_string())?;
             if !status.success() {
-                return Err(format!("kurizon-server exited with {status}"));
+                return Err(format!("rustxcraft-server exited with {status}"));
             }
         }
         ServersCmd::Forget { server } => {
@@ -2401,8 +2401,8 @@ fn servers(action: ServersCmd, as_json: bool) -> Result<(), String> {
 /// Installs the native mods of `found` (a GitHub link, resolved) into the game folder `home`: the
 /// warning and the exact source link first, and nothing downloaded without `trust`.
 fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
-    use kurizon_launcher::browser::{kurizon, installed, java_instance, Kind, Query, SourceId};
-    use kurizon_launcher::modpacks;
+    use rustxcraft_launcher::browser::{rustxcraft, installed, java_instance, Kind, Query, SourceId};
+    use rustxcraft_launcher::modpacks;
     // What the browser installs goes into an instance's game folder; Java mods' checks are kept
     // in the default one, shared by all.
     let instance = match &action {
@@ -2432,16 +2432,16 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
     // What is found, installed and updated is for the game this instance plays.
     let _game = instance
         .as_ref()
-        .map(|i| kurizon_launcher::game_shader_api::for_home(&i.home));
+        .map(|i| rustxcraft_launcher::game_shader_api::for_home(&i.home));
     let entry_json = |e: &installed::Entry| serde_json::to_value(e).unwrap_or_default();
     let line = |label: &str, f: f32| progress(label.to_string())(f);
     let from_registry = installed::Installed::load(&home)
         .entries
         .iter()
-        .any(|e| e.source == SourceId::Kurizon);
+        .any(|e| e.source == SourceId::RustxCraft);
     if from_registry {
-        if let Ok(index) = kurizon::index() {
-            for said in kurizon::turn_off_revoked(&index, &home) {
+        if let Ok(index) = rustxcraft::index() {
+            for said in rustxcraft::turn_off_revoked(&index, &home) {
                 eprintln!("{said}");
             }
         }
@@ -2454,10 +2454,10 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
                 json(list.iter().map(entry_json).collect());
             } else if list.is_empty() && github_mods::origins(&home).is_empty() {
                 println!(
-                    "Nothing installed from the browser yet: kurizon-launcher mods search <text>"
+                    "Nothing installed from the browser yet: rustxcraft-launcher mods search <text>"
                 );
             }
-            for o in kurizon_launcher::github_mods::origins(&home)
+            for o in rustxcraft_launcher::github_mods::origins(&home)
                 .iter()
                 .filter(|_| !as_json && java.is_none())
             {
@@ -2527,18 +2527,18 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
                         "id": p.id, "slug": p.slug, "title": p.title, "summary": p.summary,
                         "author": p.author, "downloads": p.downloads, "page": p.page,
                         "license": p.license, "support": support.label(), "reason": support.reason(),
-                        "about": if p.source == SourceId::Kurizon { kurizon::trust_and_capabilities(&p.id, instance.as_ref()) } else { Vec::new() },
+                        "about": if p.source == SourceId::RustxCraft { rustxcraft::trust_and_capabilities(&p.id, instance.as_ref()) } else { Vec::new() },
                     })
                 }).collect());
             } else {
                 if datapack && !found.is_empty() {
-                    println!("{}\n", kurizon_launcher::browser::datapack_support());
+                    println!("{}\n", rustxcraft_launcher::browser::datapack_support());
                 }
                 for p in &found {
                     let support = p.support();
-                    if p.source == SourceId::Kurizon {
+                    if p.source == SourceId::RustxCraft {
                         println!("{}  ({})  {}\n  {}", p.title, p.slug, p.author, p.summary);
-                        for line in kurizon::trust_and_capabilities(&p.id, instance.as_ref()) {
+                        for line in rustxcraft::trust_and_capabilities(&p.id, instance.as_ref()) {
                             println!("  {line}");
                         }
                         if let Some(why) = support.reason() {
@@ -2560,9 +2560,9 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
                         p.summary
                     );
                     if unchecked {
-                        println!("  kurizon-launcher mods check {}", p.slug);
+                        println!("  rustxcraft-launcher mods check {}", p.slug);
                     } else if datapack {
-                        println!("  kurizon-launcher mods install {} --world <world>", p.slug);
+                        println!("  rustxcraft-launcher mods install {} --world <world>", p.slug);
                     } else if let Some(why) = support.reason() {
                         println!("  {why}");
                     }
@@ -2579,7 +2579,7 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
             if p.kind != Kind::Mod {
                 return Err(format!("{} isn't a Java mod.", p.title));
             }
-            let (version, c) = kurizon_launcher::browser::java::check_project(
+            let (version, c) = rustxcraft_launcher::browser::java::check_project(
                 &home,
                 &*source,
                 &p,
@@ -2619,7 +2619,7 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
             let source = source.get()?;
             let p = source.project(&project)?;
             if let Some(world) = world {
-                let world = kurizon_launcher::worlds::find(&home, &world)?;
+                let world = rustxcraft_launcher::worlds::find(&home, &world)?;
                 let done = installed::install_datapack(
                     &*source,
                     &p,
@@ -2651,11 +2651,11 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
                     p.title
                 ));
             }
-            if p.kind == Kind::Modpack && p.source == SourceId::Kurizon {
-                let pack = kurizon::pack::install(&p.id, &line)?;
+            if p.kind == Kind::Modpack && p.source == SourceId::RustxCraft {
+                let pack = rustxcraft::pack::install(&p.id, &line)?;
                 if as_json {
                     json(
-                        serde_json::json!({"pack": pack.id, "version": pack.version, "mods": pack.mods, "home": kurizon::pack::home(&pack.work)}),
+                        serde_json::json!({"pack": pack.id, "version": pack.version, "mods": pack.mods, "home": rustxcraft::pack::home(&pack.work)}),
                     );
                 } else {
                     println!(
@@ -2664,7 +2664,7 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
                         pack.version,
                         pack.mods.join(", ")
                     );
-                    println!("Play it: kurizon-launcher modpack play {}", pack.id);
+                    println!("Play it: rustxcraft-launcher modpack play {}", pack.id);
                 }
                 return Ok(());
             }
@@ -2683,7 +2683,7 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
                     .map(|t| backend::resources(&t));
                 let pack = modpacks::import_and_port(&file, resources.as_deref(), log)?;
                 println!("{} ({})", modpacks::outcome(&pack), pack.summary());
-                println!("Play it: kurizon-launcher modpack play {}", pack.slug);
+                println!("Play it: rustxcraft-launcher modpack play {}", pack.slug);
                 return Ok(());
             }
             let done = match &java {
@@ -2717,7 +2717,7 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
                 });
             }
             for e in chosen {
-                let Some(source) = kurizon_launcher::browser::source(e.source) else {
+                let Some(source) = rustxcraft_launcher::browser::source(e.source) else {
                     println!("{}: {} isn't available here.", e.title, e.source.label());
                     continue;
                 };
@@ -2770,14 +2770,14 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
             ..
         } => {
             if java.is_some() {
-                return Err("Native mods from GitHub are for Kurizon instances.".into());
+                return Err("Native mods from GitHub are for RustxCraft instances.".into());
             }
             let mut origins = github_mods::origins(&home);
             origins.retain(|o| id.as_deref().is_none_or(|i| o.id == i));
             if origins.is_empty() {
                 return Err(match id {
                     Some(i) => format!("{i} wasn't installed from GitHub."),
-                    None => "No native mod was installed from GitHub: kurizon-launcher mods add-github <url>".into(),
+                    None => "No native mod was installed from GitHub: rustxcraft-launcher mods add-github <url>".into(),
                 });
             }
             for o in origins {
@@ -2823,13 +2823,13 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
                 .lookup(&project)
                 .cloned()
                 .ok_or_else(|| format!("{project} wasn't installed by the browser."))?;
-            let id = kurizon::mod_id(&e)
+            let id = rustxcraft::mod_id(&e)
                 .filter(|_| e.kind == Kind::Mod)
                 .ok_or_else(|| format!("{} isn't a mod: only mods turn on and off.", e.title))?;
             if on {
-                if let Some(r) = kurizon::index()
+                if let Some(r) = rustxcraft::index()
                     .ok()
-                    .filter(|_| e.source == SourceId::Kurizon)
+                    .filter(|_| e.source == SourceId::RustxCraft)
                     .and_then(|i| {
                         i.revoked(&e.project, e.checksum.trim_start_matches("SHA-256:"))
                             .cloned()
@@ -2838,7 +2838,7 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
                     return Err(format!("{} was taken down: {}", e.title, r.reason));
                 }
             }
-            kurizon_launcher::browser::java::set_enabled(&home, id, on)?;
+            rustxcraft_launcher::browser::java::set_enabled(&home, id, on)?;
             println!("{} is {}.", e.title, if on { "on" } else { "off" });
         }
     }
@@ -2846,7 +2846,7 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
 }
 /// The other launchers' instances in `folder`, else in their default folders.
 fn other_instances(folder: Option<&Path>) -> Result<Vec<other_launchers::Found>, String> {
-    use kurizon_launcher::sources::{Folders, Os};
+    use rustxcraft_launcher::sources::{Folders, Os};
     Ok(match folder {
         Some(dir) if !dir.is_dir() => return Err(format!("{} isn't a folder.", dir.display())),
         Some(dir) => other_launchers::in_folder(dir, None),
@@ -2858,7 +2858,7 @@ fn other_instances(folder: Option<&Path>) -> Result<Vec<other_launchers::Found>,
 }
 /// Where `instance others` looked when it found nothing, and what it looks for.
 fn no_other_instances(folder: Option<&Path>) -> String {
-    use kurizon_launcher::sources::{Folders, Os};
+    use rustxcraft_launcher::sources::{Folders, Os};
     match folder {
         Some(dir) => format!(
             "No other launcher's instance found in {}. Name a launcher's own folder (the \
@@ -2899,7 +2899,7 @@ fn other_json(f: &other_launchers::Found) -> serde_json::Value {
 /// Runs the instance's post-exit command in this terminal, if it has one, and waits for it.
 fn after_exit(instance: &instances::Instance, vars: &[(&'static str, std::ffi::OsString)]) {
     let Some(mut cmd) =
-        kurizon_launcher::launch::after_exit(&instance.launch, &instance.home, vars)
+        rustxcraft_launcher::launch::after_exit(&instance.launch, &instance.home, vars)
     else {
         return;
     };
@@ -2934,7 +2934,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
         serde_json::json!({
             "id": i.id, "name": i.name, "kind": format!("{:?}", i.kind).to_lowercase(),
             "home": i.home, "icon": i.icon, "group": i.group, "selected": selected,
-            "version": i.version, "version_label": i.version.as_deref().and_then(kurizon_launcher::developer_install::label), "java": i.java, "played_secs": i.played.as_secs(),
+            "version": i.version, "version_label": i.version.as_deref().and_then(rustxcraft_launcher::developer_install::label), "java": i.java, "played_secs": i.played.as_secs(),
             "last_played_ms": i.last_played.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_millis() as u64),
         })
     };
@@ -2957,7 +2957,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             },
             (None, Some(v)) => format!(
                 "  {}",
-                kurizon_launcher::developer_install::label(v).unwrap_or_else(|| v.clone())
+                rustxcraft_launcher::developer_install::label(v).unwrap_or_else(|| v.clone())
             ),
             (None, None) => String::new(),
         };
@@ -3002,7 +3002,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             loader_version,
             ..
         } => {
-            let versions = kurizon_launcher::minecraft_versions::load()?;
+            let versions = rustxcraft_launcher::minecraft_versions::load()?;
             let id = &versions.find(&version)?.id;
             // The loader first: a version it doesn't have makes no instance.
             let loader = loader
@@ -3024,7 +3024,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
         } => {
             let Some(java) = instances::find(&instance)?.java else {
                 return Err(format!(
-                    "{instance} is a Kurizon instance: mod loaders are for Java instances."
+                    "{instance} is a RustxCraft instance: mod loaders are for Java instances."
                 ));
             };
             if list {
@@ -3048,7 +3048,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             })?)
         }
         InstanceCmd::Versions { snapshots, old } => {
-            let versions = kurizon_launcher::minecraft_versions::load()?;
+            let versions = rustxcraft_launcher::minecraft_versions::load()?;
             let shown: Vec<_> = versions.of(snapshots, old).collect();
             if as_json {
                 json(serde_json::json!(shown));
@@ -3070,7 +3070,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             let window = window.as_deref().map(parse_window).transpose()?;
             if instances::find(&instance)?.java.is_none() {
                 return Err(format!(
-                    "{instance} is a Kurizon instance: Kurizon is not a Java program."
+                    "{instance} is a RustxCraft instance: RustxCraft is not a Java program."
                 ));
             }
             changed(instances::edit(&instance, |m| {
@@ -3120,7 +3120,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             dedicated_gpu,
             post_exit,
         } => {
-            use kurizon_launcher::launch;
+            use rustxcraft_launcher::launch;
             let env = env.as_deref().map(launch::parse_env).transpose()?;
             let [gamemode, mangohud, dedicated_gpu] =
                 [gamemode, mangohud, dedicated_gpu].map(|v| v.as_deref().map(on_off));
@@ -3207,7 +3207,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             }
         }
         InstanceCmd::Shortcut { instance, remove } => {
-            use kurizon_launcher::shortcut;
+            use rustxcraft_launcher::shortcut;
             let i = match instance {
                 Some(name) => instances::find(&name)?,
                 None => instances::selected(),
@@ -3257,7 +3257,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
                 [] => {
                     return Err(format!(
                         "No other launcher has an instance called {name}: \
-                         kurizon-launcher instance others"
+                         rustxcraft-launcher instance others"
                     ));
                 }
                 _ => {
@@ -3288,12 +3288,12 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             file, java: true, ..
         } => {
             let i =
-                kurizon_launcher::instances_mrpack::import(&file, &|line, _| eprintln!("{line}"))?;
+                rustxcraft_launcher::instances_mrpack::import(&file, &|line, _| eprintln!("{line}"))?;
             if as_json {
                 json(value(&i, false));
             } else {
                 println!(
-                    "Made the Java instance {} in {}: kurizon-launcher play --instance \"{}\"",
+                    "Made the Java instance {} in {}: rustxcraft-launcher play --instance \"{}\"",
                     i.name,
                     i.home.display(),
                     i.name
@@ -3301,8 +3301,8 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             }
         }
         InstanceCmd::Import { file, instance, .. } => {
-            use kurizon_launcher::import::{self, Dropped};
-            use kurizon_launcher::modpacks;
+            use rustxcraft_launcher::import::{self, Dropped};
+            use rustxcraft_launcher::modpacks;
             match import::what(&file)? {
                 Dropped::Instance => {
                     let i = import::import_instance(&file, &|line, _| eprintln!("{line}"))?;
@@ -3310,7 +3310,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
                         json(value(&i, false));
                     } else {
                         println!(
-                            "Made the instance {} in {}: kurizon-launcher instance select \"{}\"",
+                            "Made the instance {} in {}: rustxcraft-launcher instance select \"{}\"",
                             i.name,
                             i.home.display(),
                             i.name
@@ -3321,7 +3321,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
                     let pack = modpacks::import(&file, &|line: String| eprintln!("{line}"))?;
                     println!("{} ({})", modpacks::outcome(&pack), pack.summary());
                     println!(
-                        "Port and play it: kurizon-launcher modpack port {}",
+                        "Port and play it: rustxcraft-launcher modpack port {}",
                         pack.slug
                     );
                 }
@@ -3329,7 +3329,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
                 // rather than touching an instance, and takes a `--version` to
                 // say which release's game files it plays with.
                 Dropped::Build => {
-                    let tag = kurizon_launcher::build_import::import(&file, None)?;
+                    let tag = rustxcraft_launcher::build_import::import(&file, None)?;
                     if as_json {
                         json(serde_json::json!({ "version": tag }));
                     } else {
@@ -3341,15 +3341,15 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
                         Some(name) => instances::find(&name)?,
                         None => instances::selected(),
                     };
-                    let p = kurizon_launcher::packs::add(&i.home, &file)?;
+                    let p = rustxcraft_launcher::packs::add(&i.home, &file)?;
                     println!(
-                        "Added {} to {}: turn it on with kurizon-launcher packs on",
+                        "Added {} to {}: turn it on with rustxcraft-launcher packs on",
                         p.title, i.name
                     );
                 }
                 Dropped::DataPack => {
                     return Err(format!(
-                        "{} is a data pack: put it into a world with kurizon-launcher worlds \
+                        "{} is a data pack: put it into a world with rustxcraft-launcher worlds \
                          datapack-add <world> <file>",
                         file.display()
                     ));
@@ -3362,7 +3362,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             world,
             out,
         } => {
-            use kurizon_launcher::export::{self, Format};
+            use rustxcraft_launcher::export::{self, Format};
             let i = match instance {
                 Some(name) => instances::find(&name)?,
                 None => instances::selected(),
@@ -3373,7 +3373,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
             };
             let worlds = world
                 .iter()
-                .map(|w| kurizon_launcher::worlds::find(&i.home, w).map(|w| w.folder))
+                .map(|w| rustxcraft_launcher::worlds::find(&i.home, w).map(|w| w.folder))
                 .collect::<Result<Vec<_>, _>>()?;
             let linked = match format {
                 Format::Mrpack => export::linkable(&i.home, &export::from_modrinth),
@@ -3412,7 +3412,7 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
 }
 
 fn game_packs(action: PacksCmd, as_json: bool) -> Result<(), String> {
-    use kurizon_launcher::packs::{self, Kind};
+    use rustxcraft_launcher::packs::{self, Kind};
     let home = |instance: Option<String>| -> Result<PathBuf, String> {
         Ok(match instance {
             Some(name) => instances::find(&name)?.home,
@@ -3484,11 +3484,11 @@ fn game_packs(action: PacksCmd, as_json: bool) -> Result<(), String> {
 
 fn set_pack(
     home: &std::path::Path,
-    kind: kurizon_launcher::packs::Kind,
+    kind: rustxcraft_launcher::packs::Kind,
     query: &str,
     on: bool,
 ) -> Result<(), String> {
-    use kurizon_launcher::packs;
+    use rustxcraft_launcher::packs;
     let pack = packs::find(home, kind, query)?;
     packs::set_enabled(home, &pack, on)?;
     println!("{} is {}.", pack.title, if on { "on" } else { "off" });
@@ -3496,7 +3496,7 @@ fn set_pack(
 }
 
 fn screenshots(action: ScreenshotsCmd, as_json: bool) -> Result<(), String> {
-    use kurizon_launcher::screenshots;
+    use rustxcraft_launcher::screenshots;
     let home = |instance: Option<String>| -> Result<PathBuf, String> {
         Ok(match instance {
             Some(name) => instances::find(&name)?.home,
@@ -3588,8 +3588,8 @@ fn multiplayer(action: MultiplayerCmd, as_json: bool) -> Result<(), String> {
 }
 
 fn worlds(action: WorldsCmd, as_json: bool) -> Result<(), String> {
-    use kurizon_launcher::datapacks;
-    use kurizon_launcher::worlds::{self, World};
+    use rustxcraft_launcher::datapacks;
+    use rustxcraft_launcher::worlds::{self, World};
     let home = |instance: Option<String>| -> Result<PathBuf, String> {
         Ok(match instance {
             Some(name) => instances::find(&name)?.home,
@@ -3691,13 +3691,13 @@ fn worlds(action: WorldsCmd, as_json: bool) -> Result<(), String> {
 }
 
 fn modpack(action: ModpackCmd, as_json: bool) -> Result<i32, String> {
-    use kurizon_launcher::browser::kurizon;
-    use kurizon_launcher::modpacks::{self, Imported};
-    use kurizon_port_pack::report::Status;
+    use rustxcraft_launcher::browser::rustxcraft;
+    use rustxcraft_launcher::modpacks::{self, Imported};
+    use rustxcraft_port_pack::report::Status;
     let log = &|line: String| eprintln!("{line}");
     let work = |pack: &str| {
-        let registry = kurizon::pack::packs_dir().join(pack);
-        if kurizon::pack::is_pack(&registry) {
+        let registry = rustxcraft::pack::packs_dir().join(pack);
+        if rustxcraft::pack::is_pack(&registry) {
             return Ok(registry);
         }
         let work = modpacks::ports_dir().join(pack);
@@ -3738,19 +3738,19 @@ fn modpack(action: ModpackCmd, as_json: bool) -> Result<i32, String> {
     match action {
         ModpackCmd::List => {
             let packs = modpacks::list();
-            let registry = kurizon::pack::list();
+            let registry = rustxcraft::pack::list();
             if packs.is_empty() && registry.is_empty() && !as_json {
-                println!("No modpack imported yet: kurizon-launcher modpack import <pack>");
+                println!("No modpack imported yet: rustxcraft-launcher modpack import <pack>");
             }
             packs.iter().for_each(show);
             for p in &registry {
                 if as_json {
                     json(
-                        serde_json::json!({"pack": p.id, "name": p.name, "version": p.version, "source": "kurizon", "mods": p.mods}),
+                        serde_json::json!({"pack": p.id, "name": p.name, "version": p.version, "source": "rustxcraft", "mods": p.mods}),
                     );
                 } else {
                     println!(
-                        "{} {}  ({}, from Kurizon's registry)\n  {}",
+                        "{} {}  ({}, from RustxCraft's registry)\n  {}",
                         p.name,
                         p.version,
                         p.id,
@@ -3781,7 +3781,7 @@ fn modpack(action: ModpackCmd, as_json: bool) -> Result<i32, String> {
             version,
             allow_jar_downloads,
         } => {
-            let registry = kurizon::pack::packs_dir().join(&pack);
+            let registry = rustxcraft::pack::packs_dir().join(&pack);
             let work = match std::fs::symlink_metadata(&registry) {
                 Ok(_) => registry,
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
@@ -3792,10 +3792,10 @@ fn modpack(action: ModpackCmd, as_json: bool) -> Result<i32, String> {
             let tag = instances::pack_for_launch(&work)?.resolve_version(version.as_deref())?;
             let mut cmd = backend::client(&tag)?;
             modpacks::apply_profile(&mut cmd, &work)?;
-            kurizon_launcher::jars::prepare_launch(
+            rustxcraft_launcher::jars::prepare_launch(
                 &mut cmd,
                 &Default::default(),
-                kurizon_launcher::jars::Permission::headless(allow_jar_downloads),
+                rustxcraft_launcher::jars::Permission::headless(allow_jar_downloads),
             )
             .map_err(|error| error.to_string())?;
             return attached(cmd);
@@ -3829,22 +3829,22 @@ mod tests {
                     "cli::tests::attached_status_actor",
                     "--nocapture",
                 ])
-                .env("KURIZON_CLI_STATUS_ROLE", "wrapper")
-                .env("KURIZON_CLI_STATUS_CODE", code.to_string())
-                .env("KURIZON_LAUNCHER_NO_SELF_UPDATE", "1")
-                .env("KURIZON_NO_AUDIO", "1")
+                .env("RUSTXCRAFT_CLI_STATUS_ROLE", "wrapper")
+                .env("RUSTXCRAFT_CLI_STATUS_CODE", code.to_string())
+                .env("RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE", "1")
+                .env("RUSTXCRAFT_NO_AUDIO", "1")
                 .current_dir(root.path())
                 .stdin(std::process::Stdio::null())
                 .stdout(std::process::Stdio::null())
                 .stderr(std::process::Stdio::inherit());
             for (key, folder) in [
-                ("KURIZON_HOME", "logs"),
-                ("KURIZON_LAUNCHER_HOME", "launcher"),
+                ("RUSTXCRAFT_HOME", "logs"),
+                ("RUSTXCRAFT_LAUNCHER_HOME", "launcher"),
                 ("XDG_DATA_HOME", "xdg-data"),
                 ("XDG_CONFIG_HOME", "xdg-config"),
-                ("KURIZON_LAUNCHER_TRASH", "trash"),
-                ("KURIZON_LAUNCHER_CLIPBOARD", "clipboard"),
-                ("KURIZON_LAUNCHER_DESKTOP", "desktop"),
+                ("RUSTXCRAFT_LAUNCHER_TRASH", "trash"),
+                ("RUSTXCRAFT_LAUNCHER_CLIPBOARD", "clipboard"),
+                ("RUSTXCRAFT_LAUNCHER_DESKTOP", "desktop"),
             ] {
                 command.env(key, root.path().join(folder));
             }
@@ -3854,16 +3854,16 @@ mod tests {
 
     #[test]
     fn attached_status_actor() {
-        let Ok(role) = std::env::var("KURIZON_CLI_STATUS_ROLE") else {
+        let Ok(role) = std::env::var("RUSTXCRAFT_CLI_STATUS_ROLE") else {
             return;
         };
-        let code: i32 = std::env::var("KURIZON_CLI_STATUS_CODE")
+        let code: i32 = std::env::var("RUSTXCRAFT_CLI_STATUS_CODE")
             .unwrap()
             .parse()
             .unwrap();
         if role == "child" {
-            assert!(std::env::var_os(kurizon_platform::mod_package::holder::ENV).is_none());
-            assert!(std::env::var_os(kurizon_platform::mod_package::holder::ENTRY).is_none());
+            assert!(std::env::var_os(rustxcraft_platform::mod_package::holder::ENV).is_none());
+            assert!(std::env::var_os(rustxcraft_platform::mod_package::holder::ENTRY).is_none());
             use std::io::IsTerminal;
             let shape = format!(
                 "{}:{}:{}",
@@ -3871,7 +3871,7 @@ mod tests {
                 std::io::stdout().is_terminal(),
                 std::io::stderr().is_terminal()
             );
-            assert_eq!(shape, std::env::var("KURIZON_CLI_STDIO_SHAPE").unwrap());
+            assert_eq!(shape, std::env::var("RUSTXCRAFT_CLI_STDIO_SHAPE").unwrap());
             #[cfg(unix)]
             if code == 143 {
                 unsafe {
@@ -3890,10 +3890,10 @@ mod tests {
                 "cli::tests::attached_status_actor",
                 "--nocapture",
             ])
-            .env("KURIZON_CLI_STATUS_ROLE", "child");
+            .env("RUSTXCRAFT_CLI_STATUS_ROLE", "child");
         use std::io::IsTerminal;
         command.env(
-            "KURIZON_CLI_STDIO_SHAPE",
+            "RUSTXCRAFT_CLI_STDIO_SHAPE",
             format!(
                 "{}:{}:{}",
                 std::io::stdin().is_terminal(),
@@ -3915,18 +3915,18 @@ mod tests {
             clap_complete::Shell::PowerShell,
         ] {
             let shell_name = shell.to_string();
-            let args = ["kurizon-launcher", "completions", shell_name.as_str()].map(str::to_owned);
+            let args = ["rustxcraft-launcher", "completions", shell_name.as_str()].map(str::to_owned);
             let cli = Cli::try_parse_from(args).unwrap();
             assert!(matches!(cli.command, Some(Cmd::Completions { .. })));
             let mut output = Vec::new();
-            clap_complete::generate(shell, &mut command(), "kurizon-launcher", &mut output);
+            clap_complete::generate(shell, &mut command(), "rustxcraft-launcher", &mut output);
             let script = String::from_utf8(output).unwrap();
-            assert!(script.contains("kurizon-launcher"));
+            assert!(script.contains("rustxcraft-launcher"));
             assert!(script.contains("versions"));
             assert!(script.contains("multiplayer"));
         }
-        assert!(Cli::try_parse_from(["kurizon-launcher", "completions"]).is_err());
-        assert!(Cli::try_parse_from(["kurizon-launcher", "completions", "unknown"]).is_err());
+        assert!(Cli::try_parse_from(["rustxcraft-launcher", "completions"]).is_err());
+        assert!(Cli::try_parse_from(["rustxcraft-launcher", "completions", "unknown"]).is_err());
     }
 
     #[test]
@@ -3947,7 +3947,7 @@ mod tests {
 
     #[test]
     fn play_refuses_unreadable_instance_metadata_after_migration() {
-        if std::env::var_os("KURIZON_TEST_PLAY_STORE").is_none() {
+        if std::env::var_os("RUSTXCRAFT_TEST_PLAY_STORE").is_none() {
             let root = tempfile::tempdir().unwrap();
             assert!(Command::new(std::env::current_exe().unwrap())
                 .args([
@@ -3955,11 +3955,11 @@ mod tests {
                     "--exact",
                     "cli::tests::play_refuses_unreadable_instance_metadata_after_migration"
                 ])
-                .env("KURIZON_TEST_PLAY_STORE", "1")
-                .env("KURIZON_LAUNCHER_HOME", root.path().join("launcher"))
-                .env("KURIZON_HOME", root.path().join("game"))
+                .env("RUSTXCRAFT_TEST_PLAY_STORE", "1")
+                .env("RUSTXCRAFT_LAUNCHER_HOME", root.path().join("launcher"))
+                .env("RUSTXCRAFT_HOME", root.path().join("game"))
                 .env(
-                    "KURIZON_LAUNCHER_LOCATION_FILE",
+                    "RUSTXCRAFT_LAUNCHER_LOCATION_FILE",
                     root.path().join("location.json")
                 )
                 .status()
@@ -3994,8 +3994,8 @@ mod tests {
         std::fs::write(&store, b"{broken").unwrap();
         assert!(instances::absorb_held_selection().is_ok());
         for argv in [
-            vec!["kurizon-launcher", "play"],
-            vec!["kurizon-launcher", "play", "--instance", "Kurizon"],
+            vec!["rustxcraft-launcher", "play"],
+            vec!["rustxcraft-launcher", "play", "--instance", "RustxCraft"],
         ] {
             let command = Cli::try_parse_from(argv).unwrap().command.unwrap();
             assert!(execute(command, false)
@@ -4017,7 +4017,7 @@ mod tests {
 
     #[test]
     fn plain_play_refuses_a_saved_pack_that_is_no_longer_discoverable() {
-        if std::env::var_os("KURIZON_TEST_PLAY_SELECTED_PACK").is_none() {
+        if std::env::var_os("RUSTXCRAFT_TEST_PLAY_SELECTED_PACK").is_none() {
             let root = tempfile::tempdir().unwrap();
             assert!(Command::new(std::env::current_exe().unwrap())
                 .args([
@@ -4025,11 +4025,11 @@ mod tests {
                     "--exact",
                     "cli::tests::plain_play_refuses_a_saved_pack_that_is_no_longer_discoverable"
                 ])
-                .env("KURIZON_TEST_PLAY_SELECTED_PACK", "1")
-                .env("KURIZON_LAUNCHER_HOME", root.path().join("launcher"))
-                .env("KURIZON_HOME", root.path().join("game"))
+                .env("RUSTXCRAFT_TEST_PLAY_SELECTED_PACK", "1")
+                .env("RUSTXCRAFT_LAUNCHER_HOME", root.path().join("launcher"))
+                .env("RUSTXCRAFT_HOME", root.path().join("game"))
                 .env(
-                    "KURIZON_LAUNCHER_LOCATION_FILE",
+                    "RUSTXCRAFT_LAUNCHER_LOCATION_FILE",
                     root.path().join("location.json")
                 )
                 .status()
@@ -4038,7 +4038,7 @@ mod tests {
             return;
         }
         let game = backend::game_home();
-        let pack = game.join("kurizon-packs/quiet");
+        let pack = game.join("rustxcraft-packs/quiet");
         let manifest = pack.join("pack.json");
         std::fs::create_dir_all(&pack).unwrap();
         std::fs::write(
@@ -4061,7 +4061,7 @@ mod tests {
         .unwrap();
         assert_eq!(instances::for_launch(None).unwrap().id, id);
         std::fs::write(manifest, b"{broken").unwrap();
-        let command = Cli::try_parse_from(["kurizon-launcher", "play", "--world", "Family"])
+        let command = Cli::try_parse_from(["rustxcraft-launcher", "play", "--world", "Family"])
             .unwrap()
             .command
             .unwrap();
@@ -4070,7 +4070,7 @@ mod tests {
 
     #[test]
     fn play_takes_an_account_for_one_launch() {
-        let cli = Cli::try_parse_from(["kurizon-launcher", "play", "--account", "Alex"]).unwrap();
+        let cli = Cli::try_parse_from(["rustxcraft-launcher", "play", "--account", "Alex"]).unwrap();
         match cli.command {
             Some(Cmd::Play { account, .. }) => assert_eq!(account.as_deref(), Some("Alex")),
             _ => panic!("not play"),
@@ -4080,7 +4080,7 @@ mod tests {
     #[test]
     fn play_takes_extra_arguments_that_start_with_hyphens() {
         let cli = Cli::try_parse_from([
-            "kurizon-launcher",
+            "rustxcraft-launcher",
             "play",
             "--arg",
             "--server-thread",
@@ -4097,7 +4097,7 @@ mod tests {
     #[test]
     fn game_args_takes_one_line_that_starts_with_hyphens() {
         let cli = Cli::try_parse_from([
-            "kurizon-launcher",
+            "rustxcraft-launcher",
             "game-args",
             "--server-thread --render-distance 40",
         ])
@@ -4125,7 +4125,7 @@ mod tests {
     #[test]
     fn mods_commands_name_their_instance() {
         let parse = |args: &[&str]| {
-            let cli = Cli::try_parse_from([&["kurizon-launcher", "mods"], args].concat()).unwrap();
+            let cli = Cli::try_parse_from([&["rustxcraft-launcher", "mods"], args].concat()).unwrap();
             match cli.command {
                 Some(Cmd::Mods { action }) => action,
                 _ => panic!("expected mods"),
@@ -4179,7 +4179,7 @@ mod tests {
             Some(ModsCmd::Search { instance: Some(i), .. }) if i == "A"
         ));
         assert!(
-            Cli::try_parse_from(["kurizon-launcher", "mods", "check", "x", "--instance", "A"])
+            Cli::try_parse_from(["rustxcraft-launcher", "mods", "check", "x", "--instance", "A"])
                 .is_err()
         );
     }
@@ -4189,7 +4189,7 @@ mod tests {
         let parse = |args: &[&str]| {
             Cli::try_parse_from(
                 [
-                    &["kurizon-launcher", "native-build", "--sync-internals"],
+                    &["rustxcraft-launcher", "native-build", "--sync-internals"],
                     args,
                 ]
                 .concat(),
@@ -4218,7 +4218,7 @@ mod tests {
         let parse = |args: &[&str]| {
             Cli::try_parse_from(
                 [
-                    &["kurizon-launcher", "native-build", "--trust-native-code"],
+                    &["rustxcraft-launcher", "native-build", "--trust-native-code"],
                     args,
                 ]
                 .concat(),

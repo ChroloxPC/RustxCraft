@@ -5,16 +5,16 @@
 
 Vanilla's `ServerPlayer.broadcastToPlayer` never sends a spectator to a player who isn't one, so no name tag of
 a spectator ever shows to them (a client that draws invisible players' names or armour would show it, if it were
-sent invisible); a spectator still sees everyone. Two real Kurizon clients (kurizon-ctl, offscreen)
+sent invisible); a spectator still sees everyone. Two real RustxCraft clients (rustxcraft-ctl, offscreen)
 join a dedicated server: Pat stays in survival, Ops goes in and out of spectator mode from the console. Pat's
 client must know of Ops (`entities`) and show Ops's name tag (`status`'s name_tags) exactly while Ops isn't a
 spectator: right after the switch,
 after a teleport onto Pat, a death and respawn, a trip to the Nether and back, Pat joining again, and Ops joining
 again as a spectator. Ops, spectating, sees Pat's.
 
-The server and the games run in fresh folders with fresh KURIZON_HOME and XDG folders (lab.game_env), on a free
+The server and the games run in fresh folders with fresh RUSTXCRAFT_HOME and XDG folders (lab.game_env), on a free
 port. Build first:
-    cargo build --profile fast -p kurizon-game -p kurizon-client-lib --bin kurizon-client --bin kurizon-ctl
+    cargo build --profile fast -p rustxcraft-game -p rustxcraft-client-lib --bin rustxcraft-client --bin rustxcraft-ctl
 """
 import argparse
 import os
@@ -50,12 +50,12 @@ class Run:
         props = dict(PROPERTIES, **{'server-port': str(self.port)})
         (folder / 'server.properties').write_text(''.join(f'{k}={v}\n' for k, v in props.items()))
         (folder / 'eula.txt').write_text('eula=true\n')
-        command = [bins / f'kurizon-client{EXE}', '--resources', lab.RESOURCES, '--dedicated', '--nogui']
+        command = [bins / f'rustxcraft-client{EXE}', '--resources', lab.RESOURCES, '--dedicated', '--nogui']
         self.server = Server(command, folder, out / 'server.log')
         self.server.wait_for(DONE, 300)
 
     def join(self, name):
-        game = Game(name, self.bins / f'kurizon-ctl{EXE}', lab.RESOURCES)
+        game = Game(name, self.bins / f'rustxcraft-ctl{EXE}', lab.RESOURCES)
         self.games[name] = game
         game.pid = game.raw('launch', '--offscreen', '--no-pause')['pid']
         game.raw('connect', f'127.0.0.1:{self.port}', name)

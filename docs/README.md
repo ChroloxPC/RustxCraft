@@ -1,103 +1,103 @@
-# Kurizon documentation
+# RustxCraft documentation
 
-To play, use [the launcher](../launcher/README.md); the project site is [playkurizon.dev](https://playkurizon.dev). These pages are for developers. What is being done now and next, the work board and how to help: [the hub](https://playkurizon.dev/hub) ([ROADMAP.md](../ROADMAP.md), [roadmap/README.md](../roadmap/README.md) for keeping it current).
+To play, use [the launcher](../launcher/README.md); the project site is [playrustxcraft.dev](https://playrustxcraft.dev). These pages are for developers. What is being done now and next, the work board and how to help: [the hub](https://playrustxcraft.dev/hub) ([ROADMAP.md](../ROADMAP.md), [roadmap/README.md](../roadmap/README.md) for keeping it current).
 
 ## Start here and workflow
 
 - [AGENTS.md](../AGENTS.md) and [Architecture](architecture.md): where each part of the code lives, how `Game` is organised, which harness checks which area.
 - [Build from source](native-client.md#run-from-a-checkout): your own copy of the game, resource preparation, `cargo run`.
-- [How Kurizon is built](how-kurizon-is-built.md): who writes Kurizon, how changes are checked, and why it is safe to run.
-- [Layers](layers.md): the engine, platform and Kurizon dependency boundary, how Kurizon crates plug in, and how CI checks it.
-- [Forking](forking.md): the `kurizon-extras` feature that holds Kurizon's own extras (cosmetics, Friends, its settings pages…), building without them, and Microsoft sign-in rules for forks.
+- [How RustxCraft is built](how-rustxcraft-is-built.md): who writes RustxCraft, how changes are checked, and why it is safe to run.
+- [Layers](layers.md): the engine, platform and RustxCraft dependency boundary, how RustxCraft crates plug in, and how CI checks it.
+- [Forking](forking.md): the `rustxcraft-extras` feature that holds RustxCraft's own extras (cosmetics, Friends, its settings pages…), building without them, and Microsoft sign-in rules for forks.
 - [Release flow](release-flow.md): pull request checks, merging and the automatic Nightly releases that reach players.
 - [Versioning](versioning.md): how releases are numbered from 0.2 (`v0.2.x`, `launcher@0.2.x`, Nightly tags), and how installs from before 0.2 get there.
-- [Operations](operations.md): running Kurizon by hand when no agent runs and the maintainer's machines are off: merging, releases, offline runners, the mods registry, Kira, the official server, security.
-- [Security](security.md): how Kurizon protects code, CI and automatic releases against untrusted input while work is performed by AI agents.
+- [Operations](operations.md): running RustxCraft by hand when no agent runs and the maintainer's machines are off: merging, releases, offline runners, the mods registry, Kira, the official server, security.
+- [Security](security.md): how RustxCraft protects code, CI and automatic releases against untrusted input while work is performed by AI agents.
 - [Scoped source reviews](security-reviews.md): JSON records in `docs/security-reviews/` capturing what a reviewer inspected at a specific commit and file hash.
 - [Build times](build-times.md): `tools/build_times.py` measures cold and incremental builds per crate and the critical path, writes a JSON report and a table, and compares two reports; the first numbers, Windows and Linux.
 - [Known issues](known-issues.md): player-facing issues listed in each game release and removed as pull requests fix them.
 
 ## Client, graphics and features
 
-- [Native client](native-client.md): options, controls, musl Linux installation, the dedicated server, `kurizon-ctl` scripting, packaging, architecture.
+- [Native client](native-client.md): options, controls, musl Linux installation, the dedicated server, `rustxcraft-ctl` scripting, packaging, architecture.
 - [Graphics](graphics.md): the graphics settings screen (pages, search, descriptions), the graphics benchmark and what it measured.
 - [HDR and render passes](hdr-passes.md): what a pass on the world's picture (upscaling, anti-aliasing, frame generation, post effects, captures) keeps so HDR works, and how to check it.
 - [Controllers](controllers.md): playing with PlayStation, Xbox and Nintendo Switch Pro controllers, Steam Deck built-in controls, analog movement, and the input layer.
 - [Extras](extras.md): optional zoom, minimap, FPS and keystroke overlays, dynamic lights and auto-reconnect, all off by default.
 - [PvP & HUD](pvp.md): optional client settings for PvP players (custom crosshair, block outline, hit colour, HUD widgets), fair-play boundaries, and why each is off by default.
-- [Cosmetics](cosmetics.md): optional Kurizon-only cosmetics, emotes and badges: rules, service protocol and settings.
+- [Cosmetics](cosmetics.md): optional RustxCraft-only cosmetics, emotes and badges: rules, service protocol and settings.
 - [Play with Friends](play-with-friends.md): invite codes, encrypted tunnels and the relay for sharing a local world without port forwarding.
-- [Narrator](narrator.md): vanilla's text-to-speech (Ctrl+B): the voices per platform, how screens record what they narrate, `kurizon-ctl narration`, and where it still differs from vanilla.
-- [Resource packs](resource-packs.md): everything a 26.3 resource pack can change, whether Kurizon honours it, and the proof.
+- [Narrator](narrator.md): vanilla's text-to-speech (Ctrl+B): the voices per platform, how screens record what they narrate, `rustxcraft-ctl narration`, and where it still differs from vanilla.
+- [Resource packs](resource-packs.md): everything a 26.3 resource pack can change, whether RustxCraft honours it, and the proof.
 - [Reusing resource-pack overlays](reuse-pack-overlays.md): historical benchmark baseline and notes for the previous materialising overlay loader (superseded by in-place resolution in [resource-packs.md](resource-packs.md)).
 - [Realms availability](realms-availability.md): vanilla's check that this client may use Realms, the five results, how a screen reads it (one `Pending`, kept), its caching, and how to test a consumer.
 - [Translations](translations.md): language coverage across ~85 languages and human review of machine-written strings.
 
-**Menus:** every screen is vanilla's (title, world list, create world, multiplayer, options, pause), except Kurizon's graphics settings, drawn in the design system's Blocks palette. Kurizon's own settings hang off vanilla's Options the way mods add theirs, each in one place: **Video Settings...** opens Kurizon's graphics settings screen (every video option, the graphics extras and the shader packs), **Controls → Controller Settings...** the controller settings screen in the same style, **Mods...** and **Kurizon Settings...** take the last two slots of the Options grid (Kurizon Settings opens Extras, PvP & HUD, Splitscreen, Replay Studio and AI Agent, each a vanilla options list). The title screen's and pause menu's Friends buttons open Join a Friend and Play with Friends ([play-with-friends.md](play-with-friends.md)).
+**Menus:** every screen is vanilla's (title, world list, create world, multiplayer, options, pause), except RustxCraft's graphics settings, drawn in the design system's Blocks palette. RustxCraft's own settings hang off vanilla's Options the way mods add theirs, each in one place: **Video Settings...** opens RustxCraft's graphics settings screen (every video option, the graphics extras and the shader packs), **Controls → Controller Settings...** the controller settings screen in the same style, **Mods...** and **RustxCraft Settings...** take the last two slots of the Options grid (RustxCraft Settings opens Extras, PvP & HUD, Splitscreen, Replay Studio and AI Agent, each a vanilla options list). The title screen's and pause menu's Friends buttons open Join a Friend and Play with Friends ([play-with-friends.md](play-with-friends.md)).
 
 ## Dedicated server
 
-- [Host a server](hosting.md): install `kurizon-server`, prepare the game files, first run, `server.toml`, the commands, the web panel, backups, services and Docker; what works today and what doesn't yet.
+- [Host a server](hosting.md): install `rustxcraft-server`, prepare the game files, first run, `server.toml`, the commands, the web panel, backups, services and Docker; what works today and what doesn't yet.
 - [For server owners](owners.md): every `server.properties` key next to its `server.toml` field.
 - [A server's levels](server-levels.md): how the dedicated server and single player's server thread tick, save and travel between dimensions.
 - [The anticheat](anticheat.md): the dedicated server's own checks, on by default (`combat` and `ground` act, `timer` and `prediction` only log) and set in `server.toml`'s `[anticheat]`: violation levels, setback, alerts, kicks, the log, and how to write a check.
 - [The chat filter](chat-filter.md): the dedicated server refuses hate slurs in chat, message commands, signs, anvil names and book titles: the list and its normalising, mutes, temporary bans, `[chat_filter]`.
 - [Velocity forwarding](velocity-forwarding.md): the player-information exchange behind a Velocity proxy and how it was checked.
 - [Pregeneration](pregeneration.md): `/pregen`, generating, lighting and saving an area ahead of the players.
-- [Natural spawning on the parallel tick](parallel-natural-spawning.md): how `KURIZON_PARALLEL_TICK` proposes chunk spawns in parallel and commits them serially.
+- [Natural spawning on the parallel tick](parallel-natural-spawning.md): how `RUSTXCRAFT_PARALLEL_TICK` proposes chunk spawns in parallel and commits them serially.
 - [Parallel mob tick](mob-islands.md): reach and acceptance requirements for the opt-in `upstream-parallel-mobs` mob-island loop.
-- [Survival multiplayer](smp.md): the official server's `smp` native mod (economy, market, trades, games of chance, spawn, homes, teleport requests, warps, land claims) and the server hook points it needs; not part of Kurizon's own server.
-- [Hosting a server: design](server.md): `kurizon-server`, the design and the plan: install, `server.toml`, the CLI, the web panel, backups, services, Docker, and the bot benchmark against vanilla.
-- [The next server: design](server-next.md): Kurizon's dedicated server against vanilla and Pumpkin (measured), the targets, parallel ticking that keeps vanilla's order, the network front, the Kurizon fast path, the plugin API and the plan.
+- [Survival multiplayer](smp.md): the official server's `smp` native mod (economy, market, trades, games of chance, spawn, homes, teleport requests, warps, land claims) and the server hook points it needs; not part of RustxCraft's own server.
+- [Hosting a server: design](server.md): `rustxcraft-server`, the design and the plan: install, `server.toml`, the CLI, the web panel, backups, services, Docker, and the bot benchmark against vanilla.
+- [The next server: design](server-next.md): RustxCraft's dedicated server against vanilla and Pumpkin (measured), the targets, parallel ticking that keeps vanilla's order, the network front, the RustxCraft fast path, the plugin API and the plan.
 
 ## Mods, shaders and APIs
 
-- [Kurizon APIs](api/README.md): every surface other programs build on (mods, shaders, agent control, servers, the launcher, launch, content, data formats), each with its guide, generated reference, stability and changelog, and the [stability and versioning policy](api/stability.md).
-- [The modding book](modding/src/introduction.md): content mods (data), WebAssembly mods and native mods (Rust), how to make, install and publish them ([entry page](mods.md)). [Native mods](modding/src/how-to/native-mods.md): how the launcher builds them ([contract & SDK notes](native-mods.md)). [Hook counterparts](https://github.com/kurizon-rust/kurizon/tree/main/crates/kurizon-mod-vocab/src/hooks): the NeoForge and Fabric catalog conventions.
+- [RustxCraft APIs](api/README.md): every surface other programs build on (mods, shaders, agent control, servers, the launcher, launch, content, data formats), each with its guide, generated reference, stability and changelog, and the [stability and versioning policy](api/stability.md).
+- [The modding book](modding/src/introduction.md): content mods (data), WebAssembly mods and native mods (Rust), how to make, install and publish them ([entry page](mods.md)). [Native mods](modding/src/how-to/native-mods.md): how the launcher builds them ([contract & SDK notes](native-mods.md)). [Hook counterparts](https://github.com/rustxcraft-rust/rustxcraft/tree/main/crates/rustxcraft-mod-vocab/src/hooks): the NeoForge and Fabric catalog conventions.
 - [Writing the modding book](modding-book.md): Diátaxis structure, preprocessors, prose rules and wasm fixture checks for contributors to `docs/modding/`.
 - [Block pick results](native-block-clone-item.md): how `BlockPart::clone_item_stack` handles creative/middle-click pick results across local and guest paths.
 - [Exact-build native dylib probe](native-dylib-probe.md): developer probe checking exact-build dynamic linking against a prebuilt SDK.
-- [Shader packs](shaders.md): Kurizon's own WGSL shader packs, how to make and check one (`kurizon-shader`).
-- [Upgrading a 26.2 data pack](datapack-upgrade.md): `kurizon-port-pack upgrade-datapack` rewrites a 26.2 worldgen pack in 26.3's formats, and how the rewrite is checked against vanilla.
+- [Shader packs](shaders.md): RustxCraft's own WGSL shader packs, how to make and check one (`rustxcraft-shader`).
+- [Upgrading a 26.2 data pack](datapack-upgrade.md): `rustxcraft-port-pack upgrade-datapack` rewrites a 26.2 worldgen pack in 26.3's formats, and how the rewrite is checked against vanilla.
 - [Modpacks](modpacks.md): porting whole packs (ATM10 and smaller): import, inventory, carry-over, an agent per mod with a harness against the Java original, coverage, and how "10x" is measured.
-- [Agent control](agent-control.md): what AI agents can drive in the launcher and the game, and the design of the control socket, `kurizon-ctl` and MCP.
-- [kurizon-ctl commands](kurizon-ctl-commands.md): every command `kurizon-ctl` takes, its CLI arguments, and the corresponding MCP tools for driving the game.
+- [Agent control](agent-control.md): what AI agents can drive in the launcher and the game, and the design of the control socket, `rustxcraft-ctl` and MCP.
+- [rustxcraft-ctl commands](rustxcraft-ctl-commands.md): every command `rustxcraft-ctl` takes, its CLI arguments, and the corresponding MCP tools for driving the game.
 
 ## Performance and telemetry
 
-- [Benchmark](benchmark.md): Kurizon against vanilla 26.3 and vanilla with performance mods, on the same machine, world, path and settings: what is measured, how it is kept fair, how to reproduce it.
+- [Benchmark](benchmark.md): RustxCraft against vanilla 26.3 and vanilla with performance mods, on the same machine, world, path and settings: what is measured, how it is kept fair, how to reproduce it.
 - [Benchmark report format](benchmark-report.md): the versioned JSON every benchmark writes (game, launcher, `tools/perf_bench.py`) and the local log.
-- [Server against vanilla](performance/server-vs-vanilla.md): Kurizon's server, vanilla 26.3, Paper and Fabric + Lithium under the same bots at 1, 10, 25 and 50 players: tick time, CPU, memory, chunks and startup.
-- [Server against Pumpkin](performance/server-vs-pumpkin.md): Kurizon's server and Pumpkin (Rust) under the same bots at 0, 20, 60 and 100 players: tick time, CPU, memory, chunks, join; where Kurizon loses, and how to run it again.
+- [Server against vanilla](performance/server-vs-vanilla.md): RustxCraft's server, vanilla 26.3, Paper and Fabric + Lithium under the same bots at 1, 10, 25 and 50 players: tick time, CPU, memory, chunks and startup.
+- [Server against Pumpkin](performance/server-vs-pumpkin.md): RustxCraft's server and Pumpkin (Rust) under the same bots at 0, 20, 60 and 100 players: tick time, CPU, memory, chunks, join; where RustxCraft loses, and how to run it again.
 - [Hot-path performance trends](hot-path-trends.md): the dispatch-only job that counts instructions and allocations of the tick, commands, chunk saving and mod dispatch on fixed workloads, and how to compare two runs.
-- [Memory](memory.md): what holds the game's memory (`kurizon-ctl memory`, the `alloc-census` heap census and its measured cost, resident memory in benchmark reports, heap profilers on probes).
-- [Performance platform (Spec P)](perf-platform.md): design for the `.hzperf` capture format, the `kurizon-perf` dev tool and the web viewer.
+- [Memory](memory.md): what holds the game's memory (`rustxcraft-ctl memory`, the `alloc-census` heap census and its measured cost, resident memory in benchmark reports, heap profilers on probes).
+- [Performance platform (Spec P)](perf-platform.md): design for the `.hzperf` capture format, the `rustxcraft-perf` dev tool and the web viewer.
 - [JFR analysis for Java comparisons](profiling.md): profiling vanilla Java runs with Java Flight Recorder when comparing hot paths.
-- [Opt-in data collection](telemetry.md): consent switches (all off by default), what is sent when enabled, the anonymous "I'm playing" ping, *Show me as Kurizon*, and in-game bug reports.
+- [Opt-in data collection](telemetry.md): consent switches (all off by default), what is sent when enabled, the anonymous "I'm playing" ping, *Show me as RustxCraft*, and in-game bug reports.
 
 ## Launcher and platforms
 
 - [Launcher](../launcher/README.md): installs, updates and starts builds; its CLI and MCP server; releasing it.
-- [Launcher commands](launcher-commands.md): every command of `kurizon-launcher`, CLI arguments, and the tools `kurizon-launcher mcp` offers for driving launcher actions.
+- [Launcher commands](launcher-commands.md): every command of `rustxcraft-launcher`, CLI arguments, and the tools `rustxcraft-launcher mcp` offers for driving launcher actions.
 - [Moving launcher data](launcher-data-location.md): moving launcher data, worlds and build caches to another drive (including spaces and Unicode paths on Windows).
-- [The launcher's mod browser](mod-browser.md): searching Modrinth and the Kurizon registry for mods, modpacks, resource packs and shader packs, compatibility checks before install, and checksum verification.
+- [The launcher's mod browser](mod-browser.md): searching Modrinth and the RustxCraft registry for mods, modpacks, resource packs and shader packs, compatibility checks before install, and checksum verification.
 - [Launcher resource preparation](launcher-preparation.md): compiling Java exporter classes into release bundles, verifying local Minecraft assets against `research-lock.json`, and multi-lane export workflows.
 - [Microsoft account sign-in](microsoft-account.md): signing players in with their Microsoft account in the launcher, joining online-mode servers, the owner gate, and the OAuth device-code flow.
-- [Nix and NixOS](nix.md): the flake's packages: server, engine, prepare, client and launcher, and the `services.kurizon-server` NixOS module.
+- [Nix and NixOS](nix.md): the flake's packages: server, engine, prepare, client and launcher, and the `services.rustxcraft-server` NixOS module.
 - [Windows allocators](windows-allocators.md): mimalloc defaults, the optional `windows-segment-heap` Cargo feature for Win32 heap APIs, and how to validate the executable manifest.
 - [Windows ARM64](windows-arm64.md): building and running native Windows ARM64 executables for `aarch64-pc-windows-msvc`, cross-compilation, and release packaging.
 
 ## Parity
 
-- [Kurizon status](status.md): player-visible gaps open and the subsystem-by-subsystem harness score table.
+- [RustxCraft status](status.md): player-visible gaps open and the subsystem-by-subsystem harness score table.
 - [Rust rewrite status](rust-parity.md): detailed subsystem parity log and differential coverage notes.
 - [Parity workflow](parity-workflow.md): `tools/parity.py`, the gate, other machines, merging.
 - [Port ledger](port-ledger.md): `tools/port_ledger.py`, every vanilla method next to the Rust functions that port it, both ways, with the gaps where a port isn't wired like vanilla.
 - [Paper event parity](paper-parity.md): local trace comparisons, scenarios and tolerances against Paper 26.3.
-- [Paper and Bukkit porting ledger](paper-ledger.md): mapping of Paper/Bukkit plugin services to Kurizon native-mod routes and limits.
-- [Fabric API mapping ledger](fabric-ledger.md): mapping of Fabric transfer, registry and data APIs onto Kurizon's NeoForge-shaped parts and hooks.
-- [CI runners](ci-runners.md): which jobs run on GitHub's runners and which on ours (the CI VPS, playkurizon, the Mac mini), the `SELF_HOSTED_CI` switch, and where a fork's pull request may run.
-- Area notes: [block behaviours and ticking](parity/blocks.md), [section meshing](parity/meshing.md), [redstone machines tick by tick](parity/redstone-diff.md), [the same seed in vanilla and Kurizon](parity/world-compare.md).
+- [Paper and Bukkit porting ledger](paper-ledger.md): mapping of Paper/Bukkit plugin services to RustxCraft native-mod routes and limits.
+- [Fabric API mapping ledger](fabric-ledger.md): mapping of Fabric transfer, registry and data APIs onto RustxCraft's NeoForge-shaped parts and hooks.
+- [CI runners](ci-runners.md): which jobs run on GitHub's runners and which on ours (the CI VPS, playrustxcraft, the Mac mini), the `SELF_HOSTED_CI` switch, and where a fork's pull request may run.
+- Area notes: [block behaviours and ticking](parity/blocks.md), [section meshing](parity/meshing.md), [redstone machines tick by tick](parity/redstone-diff.md), [the same seed in vanilla and RustxCraft](parity/world-compare.md).
 - [GPU noise parity](gpu-noise-parity.md): the WGSL Perlin probe, the locked per-adapter FMA contract and its coverage limits.
 - [RADV divergence](radv-divergence.md): explicit-FMA tolerance, backend probes and the remaining scope.
 - [Density-program IR design](density-ir-design.md): the density-graph export subset, the CPU/GPU lowering plan and representability limits.
@@ -115,8 +115,8 @@ To play, use [the launcher](../launcher/README.md); the project site is [playkur
 
 ## Design notes
 
-- [Design system](design-system.md): shared tokens and interface rules for the launcher, website and Kurizon-only game overlays.
-- [HUD kit](ui-kit.md): the pieces Kurizon's own HUD overlays share: `Room`, which keeps the controller notice and splitscreen's join strip below the boss bars, and `Plate`, the box behind their text.
+- [Design system](design-system.md): shared tokens and interface rules for the launcher, website and RustxCraft-only game overlays.
+- [HUD kit](ui-kit.md): the pieces RustxCraft's own HUD overlays share: `Room`, which keeps the controller notice and splitscreen's join strip below the boss bars, and `Plate`, the box behind their text.
 - [Linear light for HDR and shader packs](design/hdr-linear-light.md): the proposed shader API 0.2 colour contract and frame format for HDR output.
 - [The shader API 0.2 frame](design/shader-api-frame.md): proposed: where a 0.2 pack's stages, post chain and tone curve run, who owns anti-aliasing and coverage, and room for clouds, mods, LabPBR and ray tracing.
 - [Live mod reloading](design/mod-hotload.md): loading, enabling and updating mods from inside the game without a restart.

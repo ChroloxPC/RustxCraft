@@ -1,26 +1,26 @@
 //! Repository tasks, run with `cargo run -p xtask -- TASK`.
 //!
-//! `package BINARY OUTDIR`: a playable Kurizon folder with the game binary, kurizon-ctl,
-//! kurizon-prepare and kurizon-server (built beside it: cargo build --release -p kurizon-game -p kurizon-client-lib
-//! --bins -p kurizon-prepare -p kurizon-server), the exporters kurizon-prepare compiles, its sources (the launcher compares
+//! `package BINARY OUTDIR`: a playable RustxCraft folder with the game binary, rustxcraft-ctl,
+//! rustxcraft-prepare and rustxcraft-server (built beside it: cargo build --release -p rustxcraft-game -p rustxcraft-client-lib
+//! --bins -p rustxcraft-prepare -p rustxcraft-server), the exporters rustxcraft-prepare compiles, its sources (the launcher compares
 //! them to its own), and PLAY.txt. It holds none of Minecraft's files: players prepare those
 //! from their own copy. .github/workflows/release.yml makes the release folders with it.
 //! First build the shared wasm standard library beside the programs with
-//! `cargo run --locked -p cargo-kurizon-mod -- wasm-std PROGRAM_FOLDER/kurizon-wasm-std.wasm`.
+//! `cargo run --locked -p cargo-rustxcraft-mod -- wasm-std PROGRAM_FOLDER/rustxcraft-wasm-std.wasm`.
 //! Both package routes require and copy it; preflight never silently omits it.
 //!
 //! `package-server ENGINE OUTDIR`: a server folder (docs/server.md): the server build of the game
-//! (`cargo build --release -p kurizon-game --no-default-features`, without sound or controllers)
-//! as kurizon-engine, with kurizon-prepare and kurizon-server from beside it and the same sources.
+//! (`cargo build --release -p rustxcraft-game --no-default-features`, without sound or controllers)
+//! as rustxcraft-engine, with rustxcraft-prepare and rustxcraft-server from beside it and the same sources.
 //!
-//! `tokens`: writes `crates/kurizon-theme/tokens.css`, the design tokens of `crates/kurizon-theme` as CSS
-//! custom properties (a kurizon-theme test fails when the file is out of date).
+//! `tokens`: writes `crates/rustxcraft-theme/tokens.css`, the design tokens of `crates/rustxcraft-theme` as CSS
+//! custom properties (a rustxcraft-theme test fails when the file is out of date).
 //!
 //! `icons`: renders the icon masters in `docs/media/brand` (with `rsvg-convert`, from librsvg)
-//! into every size the platforms and the website use, and packs `packaging/icons/kurizon.ico`
-//! and `kurizon.icns`. `docs/media/brand/README.md` lists what goes where.
+//! into every size the platforms and the website use, and packs `packaging/icons/rustxcraft.ico`
+//! and `rustxcraft.icns`. `docs/media/brand/README.md` lists what goes where.
 //!
-//! `mixins-tool release | patch SOURCE | identity TARGET`: the pinned kurizon-mixins tool's
+//! `mixins-tool release | patch SOURCE | identity TARGET`: the pinned rustxcraft-mixins tool's
 //! delivery contract. `release` prints its tag, pinned commit and source archive as `name=value`
 //! lines; `patch` applies the carried patch to an unpacked source with the same applier as the
 //! launcher's source build; `identity` prints the lines checked in a prebuilt's `identity.txt`.
@@ -28,10 +28,10 @@
 //! `sdk-index DIST COMMIT DATE [--nightly NAME] [--previous BUILD DIFF]`: writes `DIST/sdk.json`,
 //! the mod SDK's index, over the release assets in DIST (`tools/prebuilt_game.py index` calls it),
 //! then reads it back and checks every asset against it. `--previous` names the SDK published
-//! before this one and DIFF the `kurizon-stage surface-diff --json` of its surface against this
+//! before this one and DIFF the `rustxcraft-stage surface-diff --json` of its surface against this
 //! one's, which fill the index's surface comparison.
-//! `perf-wasm`: builds `crates/kurizon-perf` for `wasm32-unknown-unknown` with the `wasm` feature
-//! and writes `target/perf-wasm/{kurizon_perf.wasm,kurizon_perf.js}`, which kurizon-rust/kurizon-site imports into
+//! `perf-wasm`: builds `crates/rustxcraft-perf` for `wasm32-unknown-unknown` with the `wasm` feature
+//! and writes `target/perf-wasm/{rustxcraft_perf.wasm,rustxcraft_perf.js}`, which rustxcraft-rust/rustxcraft-site imports into
 //! its static assets (docs/perf-platform.md §7.1).
 
 mod mod_api;
@@ -47,18 +47,18 @@ const USAGE: &str = "usage: cargo run -p xtask -- package BINARY OUTDIR | packag
 /// both beside the program) and the MIT notice of the code released before the change.
 const ARCHIVED: [&str; 6] = [
     "tools",
-    "mods/kurizon/src/test/java",
-    "crates/kurizon-prepare",
+    "mods/rustxcraft/src/test/java",
+    "crates/rustxcraft-prepare",
     "research-lock.json",
     "LICENSE",
     "LICENSES",
 ];
 
-// The programs that sit beside the client (kurizon-ctl, the command line and MCP server that play
-// the game; kurizon-prepare, which prepares the resources from the player's own Minecraft;
-// kurizon-server, which hosts a server with the client as its engine, docs/server.md) and the
+// The programs that sit beside the client (rustxcraft-ctl, the command line and MCP server that play
+// the game; rustxcraft-prepare, which prepares the resources from the player's own Minecraft;
+// rustxcraft-server, which hosts a server with the client as its engine, docs/server.md) and the
 // wasm runtime are listed, with the checkout's exporters, in the SDK's required inputs
-// (`kurizon_mod_package::sdk::inputs`): routes `package` and `package-server`.
+// (`rustxcraft_mod_package::sdk::inputs`): routes `package` and `package-server`.
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -76,18 +76,18 @@ fn main() -> ExitCode {
         [task] if task == "tokens" => tokens(),
         [task] if task == "icons" => icons(),
         [task, what] if task == "mixins-tool" && what == "release" => {
-            use kurizon_mod_package::mixins_tool::{REV, release_tag};
+            use rustxcraft_mod_package::mixins_tool::{REV, release_tag};
             println!("tag={}\nrev={REV}", release_tag());
-            println!("source={}/{REV}", kurizon_addresses::KURIZON_MIXINS_SOURCE);
+            println!("source={}/{REV}", rustxcraft_addresses::RUSTXCRAFT_MIXINS_SOURCE);
             Ok(())
         }
         [task, what, source] if task == "mixins-tool" && what == "patch" => {
-            use kurizon_mod_package::mixins_tool::{PATCH, PATCH_NAME, apply};
+            use rustxcraft_mod_package::mixins_tool::{PATCH, PATCH_NAME, apply};
             apply(Path::new(source), PATCH)
                 .map_err(|why| format!("{PATCH_NAME} does not apply to {source}: {why}"))
         }
         [task, what, target] if task == "mixins-tool" && what == "identity" => {
-            print!("{}", kurizon_mod_package::mixins_tool::identity(target));
+            print!("{}", rustxcraft_mod_package::mixins_tool::identity(target));
             Ok(())
         }
         [task] if task == "perf-wasm" => perf_wasm(),
@@ -108,7 +108,7 @@ fn main() -> ExitCode {
 fn repo_root() -> Result<PathBuf, String> {
     let here = std::env::current_dir().map_err(|e| format!("current directory: {e}"))?;
     checkout_above(&here)
-        .ok_or_else(|| format!("{}: not inside a Kurizon checkout", here.display()))
+        .ok_or_else(|| format!("{}: not inside a RustxCraft checkout", here.display()))
 }
 
 fn checkout_above(start: &Path) -> Option<PathBuf> {
@@ -148,7 +148,7 @@ fn perf_wasm() -> Result<(), String> {
             "--release",
             "--lib",
             "-p",
-            "kurizon-perf",
+            "rustxcraft-perf",
             "--features",
             "wasm",
             "--target",
@@ -166,29 +166,29 @@ fn perf_wasm() -> Result<(), String> {
     }
     let target =
         std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| repo.join("target"), PathBuf::from);
-    let wasm = target.join("wasm32-unknown-unknown/release/kurizon_perf.wasm");
-    let script = repo.join("crates/kurizon-perf/web/kurizon_perf.js");
+    let wasm = target.join("wasm32-unknown-unknown/release/rustxcraft_perf.wasm");
+    let script = repo.join("crates/rustxcraft-perf/web/rustxcraft_perf.js");
     let out = target.join("perf-wasm");
     fs::create_dir_all(&out).map_err(|e| format!("{}: {e}", out.display()))?;
-    fs::copy(&wasm, out.join("kurizon_perf.wasm"))
+    fs::copy(&wasm, out.join("rustxcraft_perf.wasm"))
         .map_err(|e| format!("{}: {e}", wasm.display()))?;
-    fs::copy(&script, out.join("kurizon_perf.js"))
+    fs::copy(&script, out.join("rustxcraft_perf.js"))
         .map_err(|e| format!("{}: {e}", script.display()))?;
-    let size = fs::metadata(out.join("kurizon_perf.wasm"))
+    let size = fs::metadata(out.join("rustxcraft_perf.wasm"))
         .map(|m| m.len())
         .unwrap_or(0);
     println!(
-        "wrote {} ({} KiB) and kurizon_perf.js",
-        out.join("kurizon_perf.wasm").display(),
+        "wrote {} ({} KiB) and rustxcraft_perf.js",
+        out.join("rustxcraft_perf.wasm").display(),
         size / 1024
     );
     Ok(())
 }
 
 fn tokens() -> Result<(), String> {
-    let path = repo_root()?.join("crates/kurizon-theme/tokens.css");
-    fs::write(&path, kurizon_theme::css()).map_err(|e| format!("{}: {e}", path.display()))?;
-    println!("wrote crates/kurizon-theme/tokens.css");
+    let path = repo_root()?.join("crates/rustxcraft-theme/tokens.css");
+    fs::write(&path, rustxcraft_theme::css()).map_err(|e| format!("{}: {e}", path.display()))?;
+    println!("wrote crates/rustxcraft-theme/tokens.css");
     Ok(())
 }
 
@@ -278,31 +278,31 @@ fn icons() -> Result<(), String> {
     for size in HICOLOR {
         let png = render(&square, (size, size))?;
         write(
-            &packaging.join(format!("hicolor/{size}x{size}/apps/kurizon.png")),
+            &packaging.join(format!("hicolor/{size}x{size}/apps/rustxcraft.png")),
             &png,
         )?;
     }
     write(
-        &packaging.join("hicolor/scalable/apps/kurizon.svg"),
+        &packaging.join("hicolor/scalable/apps/rustxcraft.svg"),
         &fs::read(&square).map_err(|e| format!("{}: {e}", square.display()))?,
     )?;
     let images = ICO
         .iter()
         .map(|&s| render(&square, (s, s)).map(|png| (s, png)))
         .collect::<Result<Vec<_>, _>>()?;
-    write(&packaging.join("kurizon.ico"), &ico(&images))?;
+    write(&packaging.join("rustxcraft.ico"), &ico(&images))?;
     let macos = brand.join("icon-macos.svg");
     let entries = ICNS
         .iter()
         .map(|&(kind, s)| render(&macos, (s, s)).map(|png| (kind, png)))
         .collect::<Result<Vec<_>, _>>()?;
-    write(&packaging.join("kurizon.icns"), &icns(&entries))?;
+    write(&packaging.join("rustxcraft.icns"), &icns(&entries))?;
     // The window icon the game and the launcher set at run time (X11 and Windows title bars).
     write(
-        &repo.join("crates/kurizon-theme/icons/kurizon-64.png"),
+        &repo.join("crates/rustxcraft-theme/icons/rustxcraft-64.png"),
         &render(&square, (64, 64))?,
     )?;
-    // Avatars, and the website's icons (kurizon-site copies docs/media/brand/web/ into its public/).
+    // Avatars, and the website's icons (rustxcraft-site copies docs/media/brand/web/ into its public/).
     let avatar = brand.join("avatar.svg");
     for (svg, size, out) in [
         (
@@ -326,7 +326,7 @@ fn icons() -> Result<(), String> {
 }
 
 fn sdk_index(dist: &Path, commit: &str, date: &str, options: &[String]) -> Result<(), String> {
-    use kurizon_mod_package::sdk::{Build, GAME, INDEX, Index};
+    use rustxcraft_mod_package::sdk::{Build, GAME, INDEX, Index};
     let (mut nightly, mut previous) = (None, None);
     let mut rest = options;
     loop {
@@ -385,14 +385,14 @@ fn package_server(engine: &Path, out: &Path) -> Result<(), String> {
     preflight("package-server", engine)?;
     let repo = new_folder(out)?;
     copy_exporters(&repo.join("exporters"), &out.join("exporters"))?;
-    copy(engine, &out.join(program_name(engine, "kurizon-engine")))?;
+    copy(engine, &out.join(program_name(engine, "rustxcraft-engine")))?;
     copy_runtime("package-server", engine, out)
 }
 
 /// Every required input of `route` (the SDK's one list) is there before anything is emptied,
 /// built or copied; the refusal names all the missing ones.
 fn preflight(route: &str, program: &Path) -> Result<(), String> {
-    kurizon_mod_package::sdk::inputs()
+    rustxcraft_mod_package::sdk::inputs()
         .check(route, program, &repo_root()?)
         .map_err(|refusal| refusal.to_string())
 }
@@ -441,7 +441,7 @@ fn program_name(program: &Path, name: &str) -> String {
 /// Copies the files `route` needs beside `program` (its companion programs and the wasm
 /// runtime) into `out`.
 fn copy_runtime(route: &str, program: &Path, out: &Path) -> Result<(), String> {
-    let inputs = kurizon_mod_package::sdk::inputs();
+    let inputs = rustxcraft_mod_package::sdk::inputs();
     let route = inputs.route(route).map_err(|e| e.to_string())?;
     for path in route.program_files(program) {
         copy_into(&path, out)?;
@@ -627,11 +627,11 @@ mod tests {
         for checkout in [&one, &two] {
             fs::create_dir_all(checkout.join("xtask")).unwrap();
             fs::write(checkout.join("xtask/Cargo.toml"), "").unwrap();
-            fs::create_dir_all(checkout.join("crates/kurizon-client/src")).unwrap();
+            fs::create_dir_all(checkout.join("crates/rustxcraft-client/src")).unwrap();
         }
         assert_eq!(checkout_above(&one), Some(one.clone()));
         assert_eq!(
-            checkout_above(&two.join("crates/kurizon-client/src")),
+            checkout_above(&two.join("crates/rustxcraft-client/src")),
             Some(two.clone())
         );
         assert_eq!(checkout_above(&base), None);
@@ -683,19 +683,19 @@ mod tests {
         let bin = base.join("bin");
         fs::create_dir_all(&bin).unwrap();
         for name in [
-            "kurizon-client",
-            "kurizon-ctl",
-            "kurizon-prepare",
-            "kurizon-server",
+            "rustxcraft-client",
+            "rustxcraft-ctl",
+            "rustxcraft-prepare",
+            "rustxcraft-server",
         ] {
             fs::write(bin.join(name), b"").unwrap();
         }
         let out = base.join("out");
         fs::create_dir_all(&out).unwrap();
         fs::write(out.join("kept"), b"").unwrap();
-        let error = package(&bin.join("kurizon-client"), &out).unwrap_err();
-        assert!(error.contains("kurizon-wasm-std.wasm"), "{error}");
-        assert!(!error.contains("kurizon-ctl,"), "{error}");
+        let error = package(&bin.join("rustxcraft-client"), &out).unwrap_err();
+        assert!(error.contains("rustxcraft-wasm-std.wasm"), "{error}");
+        assert!(!error.contains("rustxcraft-ctl,"), "{error}");
         assert!(
             out.join("kept").is_file(),
             "the packager ran before the check"

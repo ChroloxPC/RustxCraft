@@ -29,7 +29,7 @@ research-lock.json / Mojang version_manifest_v2.json
 [4] Java 25 Runtime Resolution (Local JDK -> Store Launcher -> Mojang windows-x64/arm64 JRE)
         │
         ▼
-[5] kurizon-prepare (Schema v7, OUTPUT_VERSION 5, Java Exporters -> Rust Assets & Tables)
+[5] rustxcraft-prepare (Schema v7, OUTPUT_VERSION 5, Java Exporters -> Rust Assets & Tables)
         │
         ▼
 [6] Atomic Resource Activation (.rustxcraft-previous backup/recovery -> active resources dir)
@@ -38,7 +38,7 @@ research-lock.json / Mojang version_manifest_v2.json
 [7] Optional Cleanup (temporary JRE + raw Mojang cache if pruning enabled)
         │
         ▼
-[8] Engine Initialization (kurizon-client --resources <dir>)
+[8] Engine Initialization (rustxcraft-client --resources <dir>)
 ```
 
 ---
@@ -55,19 +55,19 @@ All downloaded files are verified against SHA-1 (and expected byte length where 
 
 ---
 
-## 3. Prepared Resource Output Contract (`kurizon-prepare`)
+## 3. Prepared Resource Output Contract (`rustxcraft-prepare`)
 
-`kurizon-prepare` produces `<output>` (default `.local/kurizon-client/<version>`):
-- `kurizon-resources.json` (`schema: 7`, `minecraft: "26.3"`)
-- `kurizon-prepare.json` (`output_version: 5`)
-- `assets/minecraft/sounds.json` + sound objects (`kurizon-prepare sounds`)
+`rustxcraft-prepare` produces `<output>` (default `.local/rustxcraft-client/<version>`):
+- `rustxcraft-resources.json` (`schema: 7`, `minecraft: "26.3"`)
+- `rustxcraft-prepare.json` (`output_version: 5`)
+- `assets/minecraft/sounds.json` + sound objects (`rustxcraft-prepare sounds`)
 - `assets/minecraft/textures/gui/title/background/panorama_{0..5}.png` + `panorama_overlay.png` (`panorama`)
 - `assets/minecraft/font/unifont.zip` (`fonts`)
 - Built-in resource packs (`packs`)
 - Bundled language files + `assets/pack.mcmeta` (`languages`)
 - Exporter-generated block, item, collision, registry, command, and worldgen data tables
 
-After `kurizon-prepare` completes and `kurizon-prepare::check` returns zero gaps, **no Java runtime is required to play RustxCraft**.
+After `rustxcraft-prepare` completes and `rustxcraft-prepare::check` returns zero gaps, **no Java runtime is required to play RustxCraft**.
 
 ---
 
@@ -76,9 +76,9 @@ After `kurizon-prepare` completes and `kurizon-prepare::check` returns zero gaps
 `rustxcraft-resources::importer` inspects incoming `.starling`, `.zip`, `.hmod`, `.hnmod`, `.mrpack`, and `.png` files without trusting filenames or extensions:
 - **Magic byte check:** PNG header -> `skins/`
 - **ZIP structure check (root or single top-level directory):**
-  - `kurizon-resources.json` or `horizon-resources.json` -> Prepared resources (`activate` atomic swap)
-  - `kurizon-native.json` or `horizon-native.json` -> `kurizon-native-mods/`
-  - `kurizon-mod.toml` or `horizon-mod.toml` -> `kurizon-mods/`
+  - `rustxcraft-resources.json` or `horizon-resources.json` -> Prepared resources (`activate` atomic swap)
+  - `rustxcraft-native.json` or `horizon-native.json` -> `rustxcraft-native-mods/`
+  - `rustxcraft-mod.toml` or `horizon-mod.toml` -> `rustxcraft-mods/`
   - `level.dat` -> `saves/` (excluding `session.lock`)
   - `pack.mcmeta` + `data/` (no `assets/`) -> `datapacks/`
   - `pack.mcmeta` + `assets/` -> `resourcepacks/`

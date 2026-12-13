@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Compare the structure starts Kurizon saves with the tags vanilla's StructureStart.createTag writes.
+"""Compare the structure starts RustxCraft saves with the tags vanilla's StructureStart.createTag writes.
 
-The oracle (VanillaStructureStartOracle with KURIZON_START_NBT) generates the start of each case's chunk with the
+The oracle (VanillaStructureStartOracle with RUSTXCRAFT_START_NBT) generates the start of each case's chunk with the
 pinned server's own classes and prints its tag; the probe (world_probe structure_start_nbt) prints the tag
-Kurizon saves for the same chunk. Both print sorted keys and typed numbers, and the lines must be identical.
+RustxCraft saves for the same chunk. Both print sorted keys and typed numbers, and the lines must be identical.
 The cases are the start chunks of one site of every structure kind (seed 12345, and a badlands mineshaft of seed
 -7777), which between them use every StructurePieceType.
 """
@@ -45,12 +45,12 @@ def main():
     report_path = build / 'report.json'
     report_path.unlink(missing_ok=True)
     lock, jars, libraries = base.verify_artifacts()
-    oracle = lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaStructureStartOracle.java'
-    probe = lab.ROOT / 'crates/kurizon-world/examples/probe/structure_start_nbt.rs'
+    oracle = lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaStructureStartOracle.java'
+    probe = lab.ROOT / 'crates/rustxcraft-world/examples/probe/structure_start_nbt.rs'
     sources = [oracle, probe, Path(__file__), lab.ROOT / 'tools/test_rust_parity.py', lab.ROOT / 'tools/lab.py',
-               lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock', lab.ROOT / 'crates/kurizon-world/Cargo.toml',
-               *sorted((lab.ROOT / 'crates/kurizon-core/src').rglob('*.rs')),
-               *sorted((lab.ROOT / 'crates/kurizon-world/src').rglob('*.rs'))]
+               lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock', lab.ROOT / 'crates/rustxcraft-world/Cargo.toml',
+               *sorted((lab.ROOT / 'crates/rustxcraft-core/src').rglob('*.rs')),
+               *sorted((lab.ROOT / 'crates/rustxcraft-world/src').rglob('*.rs'))]
     tested_sources = base.source_hashes(sources)
 
     def run(command, name, env=None):
@@ -61,30 +61,30 @@ def main():
     classes.mkdir(exist_ok=True)
     dependencies = os.pathsep.join(map(str, [jars['client'], *libraries]))
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-sourcepath',
-         lab.ROOT / 'mods/kurizon/src/test/java', '-cp', dependencies, '-d', classes, oracle], 'compile-java')
-    run(['cargo', 'build', '--profile', 'fast', '-p', 'kurizon-world', '--example', 'world_probe'], 'compile-rust')
+         lab.ROOT / 'mods/rustxcraft/src/test/java', '-cp', dependencies, '-d', classes, oracle], 'compile-java')
+    run(['cargo', 'build', '--profile', 'fast', '-p', 'rustxcraft-world', '--example', 'world_probe'], 'compile-rust')
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'],
                                                   cwd=lab.ROOT, text=True))
     binary = Path(metadata['target_directory']) / 'fast/examples' / (
         'world_probe.exe' if os.name == 'nt' else 'world_probe')
-    resources = lab.LOCAL / 'kurizon-client' / lock['minecraft']['version']
+    resources = lab.LOCAL / 'rustxcraft-client' / lock['minecraft']['version']
     groups = collections.defaultdict(list)
     for seed, dimension, cx, cz in CASES:
         groups[(seed, dimension)].append((cx, cz))
-    vanilla, kurizon = [], []
+    vanilla, rustxcraft = [], []
     for (seed, dimension), chunks in sorted(groups.items()):
         name = f'{seed}-{dimension}'
         out = build / f'client-{name}.txt'
-        env = dict(os.environ, KURIZON_START_NBT='1', KURIZON_DIMENSION=dimension,
-                   KURIZON_CHUNKS=';'.join(f'{x},{z}' for x, z in chunks))
+        env = dict(os.environ, RUSTXCRAFT_START_NBT='1', RUSTXCRAFT_DIMENSION=dimension,
+                   RUSTXCRAFT_CHUNKS=';'.join(f'{x},{z}' for x, z in chunks))
         run(['java', '-Xmx2g', '-cp', str(classes) + os.pathsep + dependencies,
-             'dev.kurizonlab.parity.VanillaStructureStartOracle', out, seed, 0, 0, 0, 0], 'client-' + name, env)
+             'dev.rustxcraftlab.parity.VanillaStructureStartOracle', out, seed, 0, 0, 0, 0], 'client-' + name, env)
         vanilla += sorted(l for l in out.read_text(encoding='utf-8').splitlines() if l.startswith('nbt '))
         probe_out = subprocess.check_output([str(binary), 'structure_start_nbt', str(resources), str(seed), dimension,
                                              *(f'{x},{z}' for x, z in chunks)], text=True)
-        kurizon += sorted(probe_out.splitlines())
+        rustxcraft += sorted(probe_out.splitlines())
     (build / 'client.txt').write_text(''.join(l + '\n' for l in vanilla), encoding='utf-8')
-    (build / 'rust.txt').write_text(''.join(l + '\n' for l in kurizon), encoding='utf-8')
+    (build / 'rust.txt').write_text(''.join(l + '\n' for l in rustxcraft), encoding='utf-8')
     if len(vanilla) != len(CASES):
         raise AssertionError(f'the oracle found {len(vanilla)} starts for {len(CASES)} cases')
     matched = base.compare(build / 'client.txt', build / 'rust.txt')

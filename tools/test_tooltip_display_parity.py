@@ -48,8 +48,8 @@ if __name__ == '__main__':
         'tooltip-display-parity', 'VanillaTooltipDisplayOracle', 'tooltip_display_fixture', cases,
         'Tooltip visibility, styled custom names and jukebox song component patches',
         sources=[
-            lab.ROOT / 'crates/kurizon-client/src/game/blocks/stations.rs',
-            lab.ROOT / 'crates/kurizon-client/src/item_tooltip.rs',
-            lab.ROOT / 'crates/kurizon-items/src/item_data.rs',
+            lab.ROOT / 'crates/rustxcraft-client/src/game/blocks/stations.rs',
+            lab.ROOT / 'crates/rustxcraft-client/src/item_tooltip.rs',
+            lab.ROOT / 'crates/rustxcraft-items/src/item_data.rs',
         ],
         expected_lines=16)

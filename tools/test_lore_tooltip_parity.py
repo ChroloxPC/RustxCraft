@@ -2,7 +2,7 @@
 """Compare item lore tooltip styles with the pinned vanilla client.
 
 Vanilla prints what ``ItemLore.addToTooltip`` adds after ``ComponentUtils.mergeStyles``
-with dark purple italic (VanillaLoreTooltipOracle). Kurizon prints what
+with dark purple italic (VanillaLoreTooltipOracle). RustxCraft prints what
 ``item_tooltip::lore_texts`` gives (examples/probe/lore_tooltip_fixture).
 """
 import json
@@ -126,9 +126,9 @@ if __name__ == '__main__':
         ' explicit and inherited, nesting four levels deep, sibling strings and objects, empty texts, ten-line lore,'
         ' non-ASCII text and the hidden_components/hide_tooltip combinations',
         sources=[
-            lab.ROOT / 'crates/kurizon-client/src/item_tooltip.rs',
-            lab.ROOT / 'crates/kurizon-items/src/item_data.rs',
-            lab.ROOT / 'crates/kurizon-client-core/src/text.rs',
-            lab.ROOT / 'crates/kurizon-client-core/src/component.rs',
+            lab.ROOT / 'crates/rustxcraft-client/src/item_tooltip.rs',
+            lab.ROOT / 'crates/rustxcraft-items/src/item_data.rs',
+            lab.ROOT / 'crates/rustxcraft-client-core/src/text.rs',
+            lab.ROOT / 'crates/rustxcraft-client-core/src/component.rs',
         ],
         expected_lines=len(corpus()))

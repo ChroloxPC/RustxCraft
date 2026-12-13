@@ -42,8 +42,8 @@ class SteppedRows(unittest.TestCase):
                    'chat Test failed']
         lines = transcript(replace={30: timeout})
         vanilla, vanilla_problems = problems_of(lines)
-        kurizon, kurizon_problems = problems_of(lines)
-        self.assertEqual(vanilla[CASE], kurizon[CASE])  # equal, so only the validation can catch it
+        rustxcraft, rustxcraft_problems = problems_of(lines)
+        self.assertEqual(vanilla[CASE], rustxcraft[CASE])  # equal, so only the validation can catch it
         self.assertEqual(len(vanilla_problems), 1)
         self.assertTrue(vanilla_problems[0].startswith('t30: '), vanilla_problems)
 

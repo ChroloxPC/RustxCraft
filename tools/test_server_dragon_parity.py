@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The dragon fight on a dedicated server, against vanilla's, seen by a vanilla client.
 
-A vanilla dedicated server and Kurizon's (`kurizon-client --dedicated --nogui`) each serve a copy of one flat
+A vanilla dedicated server and RustxCraft's (`rustxcraft-client --dedicated --nogui`) each serve a copy of one flat
 world vanilla generated first, with the same server.properties. A vanilla-codec client (VanillaProtocolClient in
 its entity mode) joins, and once its chunks are in, the console sends it to the End, over the exit portal. Nobody
 else is in the End: the fight must start from that player alone (`EnderDragonFight.tick` finds it among the
@@ -91,33 +91,33 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    oracle = lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaProtocolClient.java'
+    oracle = lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaProtocolClient.java'
     classes = build / 'classes'
     shutil.rmtree(classes, ignore_errors=True)
     classes.mkdir()
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn', '-sourcepath',
-                    lab.ROOT / 'mods/kurizon/src/test/java', '-cp', dependencies, '-d', classes, oracle],
+                    lab.ROOT / 'mods/rustxcraft/src/test/java', '-cp', dependencies, '-d', classes, oracle],
                    cwd=lab.ROOT, check=True, capture_output=True)
-    # SERVER_DRAGON_SIDES=vanilla (or kurizon) runs one side and reads the other's last transcript.
-    sides = [s for s in os.environ.get('SERVER_DRAGON_SIDES', 'vanilla,kurizon').split(',') if s]
-    if 'kurizon' in sides:
-        subprocess.run(fast_bins.command('kurizon-client'), cwd=lab.ROOT,
+    # SERVER_DRAGON_SIDES=vanilla (or rustxcraft) runs one side and reads the other's last transcript.
+    sides = [s for s in os.environ.get('SERVER_DRAGON_SIDES', 'vanilla,rustxcraft').split(',') if s]
+    if 'rustxcraft' in sides:
+        subprocess.run(fast_bins.command('rustxcraft-client'), cwd=lab.ROOT,
                        check=True, capture_output=True)
     import json
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'],
                                                   cwd=lab.ROOT, text=True))
-    binary = Path(metadata['target_directory']) / 'fast' / ('kurizon-client.exe' if os.name == 'nt' else 'kurizon-client')
+    binary = Path(metadata['target_directory']) / 'fast' / ('rustxcraft-client.exe' if os.name == 'nt' else 'rustxcraft-client')
     vanilla_server = ['java', '-Xmx2g', '-Duser.timezone=UTC', '-cp', dependencies, 'net.minecraft.server.Main', 'nogui']
-    kurizon_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
+    rustxcraft_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
     client = ['java', '-Xmx1g', '-Duser.timezone=UTC', '-cp', str(classes) + os.pathsep + dependencies,
-              'dev.kurizonlab.parity.VanillaProtocolClient']
+              'dev.rustxcraftlab.parity.VanillaProtocolClient']
 
     world = build / 'generate' / 'world'
-    if not world.exists() or set(sides) == {'vanilla', 'kurizon'}:
+    if not world.exists() or set(sides) == {'vanilla', 'rustxcraft'}:
         world = generate_world(vanilla_server, build)
     results = {}
-    for label, command in [('vanilla', vanilla_server), ('kurizon', kurizon_server)]:
+    for label, command in [('vanilla', vanilla_server), ('rustxcraft', rustxcraft_server)]:
         if label in sides:
             results[label] = run_side(label, command, client, build, world)
         else:
@@ -132,17 +132,17 @@ def main():
             problems.append(f'{label}: no dragon was tracked to the player in the End')
             continue
         summaries[label] = dragon_summary(dragons[0])
-    if not problems and summaries['vanilla'] != summaries['kurizon']:
-        problems.append(f'the dragons differ:\n  vanilla {summaries["vanilla"]}\n  kurizon {summaries["kurizon"]}')
+    if not problems and summaries['vanilla'] != summaries['rustxcraft']:
+        problems.append(f'the dragons differ:\n  vanilla {summaries["vanilla"]}\n  rustxcraft {summaries["rustxcraft"]}')
     if problems:
-        raise AssertionError(f'see {build}/vanilla.txt and kurizon.txt:\n' + '\n'.join(problems))
+        raise AssertionError(f'see {build}/vanilla.txt and rustxcraft.txt:\n' + '\n'.join(problems))
     lab.write_json(report, dict(
         schema=1, minecraft=lock['minecraft']['version'], platform=platform.platform(),
         java=subprocess.check_output(['java', '--version'], text=True).splitlines()[0],
-        dragon=summaries['kurizon'], output_sha256=lab.digest(build / 'kurizon.txt', 'sha256'),
+        dragon=summaries['rustxcraft'], output_sha256=lab.digest(build / 'rustxcraft.txt', 'sha256'),
         scope='A lone player sent to the End of a dedicated server: the fight starts from it, the dragon spawns '
               'and is tracked to its vanilla-codec client (spawn data, synched data entries, attributes).'))
-    print(f'server dragon: the fight started, dragon tracked as vanilla does ({summaries["kurizon"]})')
+    print(f'server dragon: the fight started, dragon tracked as vanilla does ({summaries["rustxcraft"]})')
 
 
 if __name__ == '__main__':

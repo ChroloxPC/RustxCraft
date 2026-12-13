@@ -1,16 +1,16 @@
 //! Resolve a published release's channel or exact installed version.
 use super::Release;
-use kurizon_release_sign::Channel;
+use rustxcraft_release_sign::Channel;
 
 /// The snapshot tagged `tag` (`snapshot-<date>-<commit>`, docs/release-flow.md "Snapshot"), looked
 /// up by its tag alone, or nothing for any other tag. No list or update ever offers a snapshot, so a
-/// developer names it (`kurizon-launcher install <tag>`); it installs as its tag, which its title
+/// developer names it (`rustxcraft-launcher install <tag>`); it installs as its tag, which its title
 /// must name and its SHA256SUMS.v2.sig must be signed for (`backend::install`).
 pub(super) fn snapshot(tag: &str) -> Result<Vec<Release>, String> {
     if Channel::of(tag) != Some(Channel::Snapshot) {
         return Ok(Vec::new());
     }
-    if !kurizon_release_sign::is_build(Channel::Snapshot, tag) {
+    if !rustxcraft_release_sign::is_build(Channel::Snapshot, tag) {
         return Err(format!(
             "{tag} is not a snapshot's snapshot-<date>-<commit>."
         ));
@@ -20,7 +20,7 @@ pub(super) fn snapshot(tag: &str) -> Result<Vec<Release>, String> {
         crate::github::API,
         super::REPO
     ))?
-    .ok_or_else(|| format!("No Kurizon snapshot is tagged {tag}."))?;
+    .ok_or_else(|| format!("No RustxCraft snapshot is tagged {tag}."))?;
     let settings = super::Settings::load();
     let assets = super::game_assets_for(
         std::env::consts::OS,
@@ -79,9 +79,9 @@ mod tests {
                 "name": "Nightly 2026-11-10 · 9f13812",
                 "published_at": "2026-11-10T17:07:46Z",
                 "prerelease": true,
-                "assets": [{"name": "kurizon-linux-x86_64.tar.gz", "size": 123}]
+                "assets": [{"name": "rustxcraft-linux-x86_64.tar.gz", "size": 123}]
             }]),
-            Some("kurizon-linux-x86_64.tar.gz"),
+            Some("rustxcraft-linux-x86_64.tar.gz"),
             None,
         )
     }
@@ -96,7 +96,7 @@ mod tests {
                 assert_eq!(release.nightly.as_deref(), Some(channel));
                 assert_eq!(
                     release.asset,
-                    Some((format!("https://github.com/kurizon-rust/kurizon/releases/download/{channel}/kurizon-linux-x86_64.tar.gz"), 123))
+                    Some((format!("https://github.com/rustxcraft-rust/rustxcraft/releases/download/{channel}/rustxcraft-linux-x86_64.tar.gz"), 123))
                 );
             }
         }
@@ -105,7 +105,7 @@ mod tests {
     #[test]
     fn a_snapshot_is_found_by_its_tag_and_installs_as_it() {
         const SNAPSHOT: &str = "snapshot-2026-11-13-bbbbbbb";
-        let (arm, x64) = ("kurizon-windows-arm64.zip", "kurizon-windows-x64.zip");
+        let (arm, x64) = ("rustxcraft-windows-arm64.zip", "rustxcraft-windows-x64.zip");
         let list = serde_json::json!([{
             "tag_name": SNAPSHOT,
             "name": "Snapshot 2026-11-13 · bbbbbbb",

@@ -1,5 +1,5 @@
 //! Explicit player consent for local unsigned game commands.
-use kurizon_launcher::{
+use rustxcraft_launcher::{
     backend, build_import, developer_install,
     i18n::{tr, trf},
 };
@@ -11,9 +11,9 @@ use std::path::{Path, PathBuf};
 /// Select this base explicitly with settings selected-version.
 #[derive(clap::Args)]
 pub(super) struct DeveloperInstall {
-    #[arg(help = tr("The trusted clean Kurizon checkout to package"))]
+    #[arg(help = tr("The trusted clean RustxCraft checkout to package"))]
     checkout: PathBuf,
-    #[arg(long, help = tr("The real kurizon-client executable built from that committed checkout"))]
+    #[arg(long, help = tr("The real rustxcraft-client executable built from that committed checkout"))]
     program: PathBuf,
     #[arg(long, required = true, help = tr("Allow executing this checkout's build code and unsigned game with your rights"))]
     trust_unsigned: bool,
@@ -37,18 +37,18 @@ pub(super) fn import(
     as_json: bool,
 ) -> Result<(), String> {
     if !trust_unsigned {
-        return Err(tr("An imported build is unsigned: Kurizon can't check where it came from. If you trust it, pass --trust-unsigned.").into());
+        return Err(tr("An imported build is unsigned: RustxCraft can't check where it came from. If you trust it, pass --trust-unsigned.").into());
     }
     let tag = build_import::import(path, version)?;
     let prepared = backend::check_prepared(&tag);
     if as_json {
         super::json(serde_json::json!({ "imported": tag, "prepared": prepared }));
-    } else if kurizon_launcher::instances::selected().java.is_some() {
+    } else if rustxcraft_launcher::instances::selected().java.is_some() {
         println!("{}", trf("Imported {version}.", &[("version", &tag)]));
     } else if prepared {
         println!("{}", trf("Imported {version} and selected it. It is prepared already, from another installed version.", &[("version", &tag)]));
     } else {
-        println!("{}", trf("Imported {version} and selected it. Prepare it next: kurizon-launcher prepare --version {version}", &[("version", &tag)]));
+        println!("{}", trf("Imported {version} and selected it. Prepare it next: rustxcraft-launcher prepare --version {version}", &[("version", &tag)]));
     }
     Ok(())
 }

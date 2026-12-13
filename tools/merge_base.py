@@ -22,7 +22,7 @@ def lines(text):
 
 def fetch_upstream_main():
     """Fetch upstream main afresh into refs/sync/upstream-main; the errors, empty when it is there."""
-    upstream_url = os.environ.get("KURIZON_UPSTREAM_URL", "https://github.com/kurizon-rust/kurizon.git")
+    upstream_url = os.environ.get("RUSTXCRAFT_UPSTREAM_URL", "https://github.com/rustxcraft-rust/rustxcraft.git")
     try:
         fetched = subprocess.run(
             ["git", "fetch", "--no-tags", "--filter=blob:none", upstream_url,

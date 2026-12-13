@@ -47,15 +47,15 @@ pub(crate) struct Cache {
     _lease: std::sync::Arc<Locked>,
 }
 
-pub(crate) use kurizon_platform::mod_package::locks::{LockMode, Locked, Release};
+pub(crate) use rustxcraft_platform::mod_package::locks::{LockMode, Locked, Release};
 
-pub(crate) use kurizon_platform::mod_package::runtime_leases::linked;
+pub(crate) use rustxcraft_platform::mod_package::runtime_leases::linked;
 pub(crate) fn checked(path: &Path, directory: bool) -> Result<Option<Metadata>, Error> {
-    kurizon_platform::mod_package::runtime_leases::checked(path, directory).map_err(Into::into)
+    rustxcraft_platform::mod_package::runtime_leases::checked(path, directory).map_err(Into::into)
 }
-impl From<kurizon_platform::mod_package::runtime_leases::Error> for Error {
-    fn from(error: kurizon_platform::mod_package::runtime_leases::Error) -> Self {
-        use kurizon_platform::mod_package::runtime_leases::Error as Shared;
+impl From<rustxcraft_platform::mod_package::runtime_leases::Error> for Error {
+    fn from(error: rustxcraft_platform::mod_package::runtime_leases::Error) -> Self {
+        use rustxcraft_platform::mod_package::runtime_leases::Error as Shared;
         match error {
             Shared::Busy => Self::Busy,
             Shared::UnsupportedFilesystem => Self::UnsupportedFilesystem(None),
@@ -142,7 +142,7 @@ fn native_root(build_dir: &Path) -> Result<(PathBuf, Dir), Error> {
 }
 
 pub(crate) fn locked(file: File, mode: LockMode) -> Result<Locked, Error> {
-    kurizon_platform::mod_package::locks::locked(file, mode).map_err(|error| match error {
+    rustxcraft_platform::mod_package::locks::locked(file, mode).map_err(|error| match error {
         fs::TryLockError::WouldBlock => Error::Busy,
         fs::TryLockError::Error(error) => Error::Io(error),
     })

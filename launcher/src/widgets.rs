@@ -74,7 +74,7 @@ pub(crate) fn hover_fade(
     layer: impl FnOnce() -> Div,
     paint: impl Fn(Div, f32) -> Div + 'static,
 ) -> AnyElement {
-    hover_ease(id, layer, paint, kurizon_theme::QUICK)
+    hover_ease(id, layer, paint, rustxcraft_theme::QUICK)
 }
 
 /// [`hover_fade`] on any motion: the spring for the site's moving parts, QUICK for colour.
@@ -82,7 +82,7 @@ pub(crate) fn hover_ease(
     id: &SharedString,
     layer: impl FnOnce() -> Div,
     paint: impl Fn(Div, f32) -> Div + 'static,
-    on: kurizon_theme::Motion,
+    on: rustxcraft_theme::Motion,
 ) -> AnyElement {
     let state = HOVER.lock().unwrap();
     // Each transition gets its own animation id, from when it started, so it plays once.
@@ -173,13 +173,13 @@ pub(crate) fn version_tag(tag: &str) -> Div {
         .line_height(px(28.))
         .font_weight(FontWeight::MEDIUM)
         .child(
-            kurizon_launcher::nightly::label(tag)
+            rustxcraft_launcher::nightly::label(tag)
                 .or_else(|| build_import::label(tag))
                 .unwrap_or_else(|| tag.trim_start_matches('v').to_string()),
         )
 }
 
-/// Kurizon's mark: two stems, their reflection below, and the kurizon across in the accent.
+/// RustxCraft's mark: two stems, their reflection below, and the rustxcraft across in the accent.
 pub(crate) fn mark(size: f32, t: &Theme) -> Div {
     let u = size / 16.;
     let stem = |x: f32, y: f32, color: Hsla| {
@@ -300,14 +300,14 @@ pub(crate) fn button(
     keyboard(track_hover(base, id), &t).active(|s| s.opacity(theme::PRESSED).top(px(1.)))
 }
 
-/// Copies to the clipboard, or into `KURIZON_LAUNCHER_CLIPBOARD` when a test run sets it
-/// (`kurizon_launcher::desktop_seams`).
+/// Copies to the clipboard, or into `RUSTXCRAFT_LAUNCHER_CLIPBOARD` when a test run sets it
+/// (`rustxcraft_launcher::desktop_seams`).
 pub(crate) fn copy_to_clipboard(cx: &mut App, item: gpui::ClipboardItem) {
     match item.text() {
         Some(text) => glass_toast::say(trf("Copied {text}", &[("text", &text)])),
         None => glass_toast::say(tr("Copied the picture")),
     }
-    if let Some(file) = kurizon_launcher::desktop_seams::clipboard_file() {
+    if let Some(file) = rustxcraft_launcher::desktop_seams::clipboard_file() {
         let bytes = match item.entries().first() {
             Some(gpui::ClipboardEntry::Image(image)) => image.bytes.clone(),
             _ => item.text().unwrap_or_default().into_bytes(),
@@ -860,7 +860,7 @@ pub(crate) fn thousands(n: u64) -> String {
 pub(crate) fn caps(s: impl AsRef<str>) -> Div {
     // The glass look writes these as the mockup's small headings (`h3`): 13 px, medium.
     if glass_ui::on() {
-        return glass_ui::text(13., FontWeight::MEDIUM, kurizon_theme::glass::ink::BODY)
+        return glass_ui::text(13., FontWeight::MEDIUM, rustxcraft_theme::glass::ink::BODY)
             .line_height(px(19.5))
             .child(s.as_ref().to_string());
     }
@@ -879,7 +879,7 @@ pub(crate) fn short(path: &std::path::Path) -> String {
 /// address and the system's error code; any other error stays as it is.
 pub(crate) fn download_error(error: &str) -> String {
     if error.starts_with("No connection") {
-        tr("Kurizon couldn't reach the internet. Check your connection, then try again.")
+        tr("RustxCraft couldn't reach the internet. Check your connection, then try again.")
             .to_string()
     } else {
         error.to_string()
@@ -920,7 +920,7 @@ pub(crate) fn progress_bar(fraction: Option<(f32, f32)>, t: &Theme) -> Div {
         .when(t.glass, |d| {
             d.h(px(4.))
                 .rounded_full()
-                .bg(glass_ui::white(kurizon_theme::glass::fill::ACTIVE))
+                .bg(glass_ui::white(rustxcraft_theme::glass::fill::ACTIVE))
         });
     match fraction {
         Some((from, to)) => {

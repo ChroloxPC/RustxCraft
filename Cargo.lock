@@ -505,21 +505,21 @@ dependencies = [
 ]
 
 [[package]]
-name = "cargo-kurizon-mod"
+name = "cargo-rustxcraft-mod"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "dunce",
- "kurizon-addresses",
- "kurizon-mod-package",
- "kurizon-mod-source",
- "kurizon-mod-surface",
- "kurizon-mod-vocab",
- "kurizon-port-pack",
- "kurizon-release-sign",
  "libc",
  "ring",
  "rustc-demangle",
+ "rustxcraft-addresses",
+ "rustxcraft-mod-package",
+ "rustxcraft-mod-source",
+ "rustxcraft-mod-surface",
+ "rustxcraft-mod-vocab",
+ "rustxcraft-port-pack",
+ "rustxcraft-release-sign",
  "serde",
  "serde_json",
  "sha2",
@@ -2139,1113 +2139,6 @@ name = "khronos_api"
 version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
-
-[[package]]
-name = "kurizon-addresses"
-version = "0.1.0"
-
-[[package]]
-name = "kurizon-anticheat"
-version = "0.1.0"
-dependencies = [
- "serde",
- "toml",
-]
-
-[[package]]
-name = "kurizon-assets"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "kurizon-core",
- "log",
- "miniz_oxide 0.8.9",
- "png",
- "serde",
- "serde_json",
- "zip",
-]
-
-[[package]]
-name = "kurizon-bench"
-version = "0.1.0"
-dependencies = [
- "kurizon-system",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "kurizon-bots"
-version = "0.1.0"
-dependencies = [
- "kurizon-protocol",
- "serde_json",
-]
-
-[[package]]
-name = "kurizon-chat-filter"
-version = "0.1.0"
-dependencies = [
- "kurizon-server-files",
- "serde",
- "serde_json",
- "toml",
-]
-
-[[package]]
-name = "kurizon-client"
-version = "0.1.0"
-dependencies = [
- "ab_glyph",
- "bytemuck",
- "cap-fs-ext",
- "cap-std",
- "chrono",
- "crc32fast",
- "flate2",
- "fs4",
- "gilrs",
- "glam",
- "kurizon-anticheat",
- "kurizon-assets",
- "kurizon-bench",
- "kurizon-chat-filter",
- "kurizon-client-core",
- "kurizon-client-gameplay",
- "kurizon-client-input",
- "kurizon-client-lib",
- "kurizon-client-render",
- "kurizon-command",
- "kurizon-core",
- "kurizon-cosmetics",
- "kurizon-dualsense",
- "kurizon-engine-slots",
- "kurizon-friends",
- "kurizon-game-discovery",
- "kurizon-gameplay",
- "kurizon-guest-stack",
- "kurizon-hooks",
- "kurizon-items",
- "kurizon-java-properties",
- "kurizon-mod-api",
- "kurizon-mod-api-gen",
- "kurizon-mod-api-macros",
- "kurizon-mod-package",
- "kurizon-mod-runtime",
- "kurizon-mod-vocab",
- "kurizon-mod-wasm",
- "kurizon-narrator",
- "kurizon-optifine",
- "kurizon-perf",
- "kurizon-perf-format",
- "kurizon-protocol",
- "kurizon-server-files",
- "kurizon-shader-api",
- "kurizon-shaders",
- "kurizon-system",
- "kurizon-telemetry",
- "kurizon-threads",
- "kurizon-world",
- "log",
- "naga",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
- "png",
- "pollster",
- "rustix 1.1.6",
- "serde",
- "serde_json",
- "sha1",
- "sha2",
- "tempfile",
- "toml",
- "ureq",
- "wat",
- "wgpu",
- "winit",
- "winresource",
- "zip",
-]
-
-[[package]]
-name = "kurizon-client-core"
-version = "0.1.0"
-dependencies = [
- "kurizon-assets",
- "kurizon-core",
- "kurizon-world",
- "serde_json",
-]
-
-[[package]]
-name = "kurizon-client-gameplay"
-version = "0.1.0"
-dependencies = [
- "glam",
- "kurizon-client-lib",
- "kurizon-core",
- "kurizon-world",
- "log",
- "serde_json",
-]
-
-[[package]]
-name = "kurizon-client-input"
-version = "0.1.0"
-dependencies = [
- "arboard",
- "kurizon-client-core",
- "kurizon-engine-slots",
- "kurizon-hooks",
- "kurizon-mod-api-macros",
- "kurizon-theme",
- "log",
- "png",
- "winit",
-]
-
-[[package]]
-name = "kurizon-client-lib"
-version = "0.1.0"
-dependencies = [
- "ab_glyph",
- "bytemuck",
- "cap-fs-ext",
- "cap-std",
- "chrono",
- "crc32fast",
- "dunce",
- "flate2",
- "fs4",
- "getrandom 0.3.4",
- "gilrs",
- "glam",
- "kurizon-anticheat",
- "kurizon-assets",
- "kurizon-bench",
- "kurizon-client-core",
- "kurizon-client-input",
- "kurizon-client-render",
- "kurizon-command",
- "kurizon-core",
- "kurizon-engine-slots",
- "kurizon-game-discovery",
- "kurizon-guest-stack",
- "kurizon-hdr",
- "kurizon-hooks",
- "kurizon-items",
- "kurizon-java-properties",
- "kurizon-mcp",
- "kurizon-mod-api",
- "kurizon-mod-api-macros",
- "kurizon-mod-package",
- "kurizon-mod-runtime",
- "kurizon-mod-vocab",
- "kurizon-mod-wasm",
- "kurizon-narrator",
- "kurizon-optifine",
- "kurizon-perf",
- "kurizon-perf-format",
- "kurizon-protocol",
- "kurizon-server-files",
- "kurizon-shader-api",
- "kurizon-shaders",
- "kurizon-telemetry",
- "kurizon-theme",
- "kurizon-threads",
- "kurizon-world",
- "log",
- "miniz_oxide 0.8.9",
- "mio",
- "naga",
- "nix",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
- "open",
- "png",
- "pollster",
- "rayon",
- "rustix 1.1.6",
- "same-file",
- "serde",
- "serde_json",
- "sha1",
- "sha2",
- "shlex",
- "smallvec",
- "tempfile",
- "unicode-bidi",
- "ureq",
- "wgpu",
- "windows-sys 0.61.2",
- "winit",
- "xxhash-rust",
- "zip",
-]
-
-[[package]]
-name = "kurizon-client-render"
-version = "0.1.0"
-dependencies = [
- "ab_glyph",
- "base64 0.22.1",
- "bytemuck",
- "chrono",
- "cpal",
- "flate2",
- "glam",
- "half",
- "image-webp",
- "kurizon-assets",
- "kurizon-client-core",
- "kurizon-client-input",
- "kurizon-command",
- "kurizon-core",
- "kurizon-engine-slots",
- "kurizon-guest-stack",
- "kurizon-hdr",
- "kurizon-hooks",
- "kurizon-items",
- "kurizon-mod-api",
- "kurizon-mod-api-macros",
- "kurizon-mod-package",
- "kurizon-mod-runtime",
- "kurizon-mod-vocab",
- "kurizon-narrator",
- "kurizon-optifine",
- "kurizon-perf",
- "kurizon-perf-format",
- "kurizon-polytone",
- "kurizon-protocol",
- "kurizon-shader-api",
- "kurizon-shaders",
- "kurizon-system",
- "kurizon-theme",
- "kurizon-threads",
- "kurizon-world",
- "log",
- "lz4_flex",
- "miniz_oxide 0.8.9",
- "naga",
- "png",
- "pollster",
- "rustix 1.1.6",
- "serde",
- "serde_json",
- "sha1",
- "sha2",
- "smallvec",
- "symphonia",
- "tempfile",
- "unicode-bidi",
- "ureq",
- "wgpu",
- "winit",
- "zip",
- "zune-jpeg",
-]
-
-[[package]]
-name = "kurizon-command"
-version = "0.1.0"
-dependencies = [
- "kurizon-client-core",
- "kurizon-core",
- "kurizon-items",
- "kurizon-protocol",
- "kurizon-world",
-]
-
-[[package]]
-name = "kurizon-core"
-version = "0.1.0"
-dependencies = [
- "libm",
- "serde",
- "serde_json",
- "unicode_names2",
-]
-
-[[package]]
-name = "kurizon-cosmetics"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "glam",
- "kurizon-addresses",
- "png",
- "serde",
- "serde_json",
- "ureq",
-]
-
-[[package]]
-name = "kurizon-discord"
-version = "0.1.0"
-dependencies = [
- "kurizon-platform",
- "log",
- "serde_json",
-]
-
-[[package]]
-name = "kurizon-dualsense"
-version = "0.1.0"
-dependencies = [
- "cpal",
- "hidapi",
- "log",
- "windows 0.62.2",
-]
-
-[[package]]
-name = "kurizon-engine-slots"
-version = "0.1.0"
-dependencies = [
- "kurizon-mod-vocab",
-]
-
-[[package]]
-name = "kurizon-friends"
-version = "0.1.0"
-dependencies = [
- "chacha20poly1305",
- "getrandom 0.3.4",
- "hkdf",
- "if-addrs",
- "kurizon-addresses",
- "kurizon-platform",
- "serde",
- "serde_json",
- "sha2",
- "socket2 0.6.5",
- "spake2",
-]
-
-[[package]]
-name = "kurizon-game"
-version = "0.1.0"
-dependencies = [
- "kurizon-client",
- "kurizon-core",
- "kurizon-guest-stack",
- "kurizon-mod-host",
- "kurizon-mod-package",
- "kurizon-protocol",
- "kurizon-theme",
- "serde_json",
- "tempfile",
- "winresource",
-]
-
-[[package]]
-name = "kurizon-game-discovery"
-version = "0.1.0"
-dependencies = [
- "kurizon-mod-source",
- "proc-macro2",
- "quote",
- "serde_json",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "kurizon-gameplay"
-version = "0.1.0"
-dependencies = [
- "kurizon-assets",
- "kurizon-client-core",
- "kurizon-client-lib",
- "kurizon-command",
- "kurizon-core",
- "kurizon-engine-slots",
- "kurizon-items",
- "kurizon-mod-package",
- "kurizon-mod-runtime",
- "kurizon-mod-vocab",
- "kurizon-protocol",
- "kurizon-threads",
- "kurizon-world",
- "log",
- "serde_json",
-]
-
-[[package]]
-name = "kurizon-guest-stack"
-version = "0.1.0"
-dependencies = [
- "libc",
-]
-
-[[package]]
-name = "kurizon-hdr"
-version = "0.1.0"
-dependencies = [
- "ash",
- "wayland-backend",
- "wayland-client",
- "wayland-protocols",
- "wgpu",
-]
-
-[[package]]
-name = "kurizon-heartbeat"
-version = "0.1.0"
-dependencies = [
- "kurizon-platform",
- "kurizon-telemetry",
- "log",
-]
-
-[[package]]
-name = "kurizon-hooks"
-version = "0.1.0"
-
-[[package]]
-name = "kurizon-hot-paths-game"
-version = "0.1.0"
-dependencies = [
- "kurizon-client",
- "kurizon-guest-stack",
- "kurizon-mod-api",
- "kurizon-mod-host",
- "kurizon-mod-package",
-]
-
-[[package]]
-name = "kurizon-internals"
-version = "0.1.0"
-
-[[package]]
-name = "kurizon-items"
-version = "0.1.0"
-dependencies = [
- "kurizon-client-core",
- "kurizon-core",
- "kurizon-mod-package",
- "kurizon-mod-vocab",
- "kurizon-world",
- "log",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "kurizon-java-properties"
-version = "0.1.0"
-
-[[package]]
-name = "kurizon-mcp"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "kurizon-mod-api"
-version = "0.1.0"
-dependencies = [
- "bytemuck",
- "glam",
- "kurizon-core",
- "kurizon-mod-api-gen",
- "kurizon-mod-api-macros",
- "kurizon-mod-runtime",
- "kurizon-mod-vocab",
- "log",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "kurizon-mod-api-gen"
-version = "0.1.0"
-dependencies = [
- "heck",
- "kurizon-game-discovery",
- "kurizon-mod-source",
- "kurizon-mod-surface",
- "prettyplease",
- "proc-macro2",
- "quote",
- "serde",
- "serde_json",
- "sha2",
- "syn 2.0.119",
- "tempfile",
- "toml",
- "wit-parser",
-]
-
-[[package]]
-name = "kurizon-mod-api-gen-tests"
-version = "0.1.0"
-dependencies = [
- "kurizon-client-core",
- "kurizon-core",
- "kurizon-mod-api-gen",
- "kurizon-mod-api-macros",
- "kurizon-mod-runtime",
- "log",
- "serde_json",
-]
-
-[[package]]
-name = "kurizon-mod-api-macros"
-version = "0.1.0"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "kurizon-mod-deps"
-version = "0.1.0"
-dependencies = [
- "gif",
- "mysql",
- "quinn",
- "redis",
- "rusqlite",
- "rusty-opus",
- "snap",
- "tungstenite",
- "yaml-rust2",
-]
-
-[[package]]
-name = "kurizon-mod-dimension-game"
-version = "0.1.0"
-dependencies = [
- "kurizon-client",
- "kurizon-mod-api",
- "kurizon-mod-host",
- "kurizon-mod-package",
- "kurizon-mod-wasm",
- "log",
- "tempfile",
- "wat",
-]
-
-[[package]]
-name = "kurizon-mod-host"
-version = "0.1.0"
-dependencies = [
- "kurizon-client",
- "kurizon-engine-slots",
- "kurizon-guest-stack",
- "kurizon-mod-api",
- "kurizon-mod-package",
- "kurizon-mod-points",
- "kurizon-mod-render",
- "kurizon-mod-wasm",
- "libloading",
- "log",
- "serde",
- "serde_json",
- "sha2",
-]
-
-[[package]]
-name = "kurizon-mod-package"
-version = "0.1.0"
-dependencies = [
- "cap-fs-ext",
- "cap-std",
- "getrandom 0.4.3",
- "kurizon-core",
- "kurizon-mod-api",
- "kurizon-mod-api-macros",
- "kurizon-mod-surface",
- "kurizon-mod-vocab",
- "kurizon-shader-api",
- "libc",
- "log",
- "minisign-verify",
- "os_pipe",
- "png",
- "rustix 1.1.6",
- "semver",
- "serde",
- "serde_json",
- "sha2",
- "socket2 0.6.5",
- "subtle",
- "tar",
- "tempfile",
- "toml",
- "wasmparser 0.261.0",
- "wat",
- "windows-sys 0.61.2",
- "xz4rust",
- "zip",
-]
-
-[[package]]
-name = "kurizon-mod-points"
-version = "0.1.0"
-
-[[package]]
-name = "kurizon-mod-render"
-version = "0.1.0"
-dependencies = [
- "bytemuck",
- "glam",
- "kurizon-client-render",
- "kurizon-engine-slots",
- "kurizon-mod-api",
- "kurizon-mod-api-gen",
- "kurizon-mod-api-macros",
- "wgpu",
-]
-
-[[package]]
-name = "kurizon-mod-runtime"
-version = "0.1.0"
-dependencies = [
- "kurizon-core",
-]
-
-[[package]]
-name = "kurizon-mod-source"
-version = "0.1.0"
-dependencies = [
- "kurizon-mod-surface",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
- "tempfile",
- "toml",
-]
-
-[[package]]
-name = "kurizon-mod-surface"
-version = "0.1.0"
-dependencies = [
- "libc",
- "proc-macro2",
- "serde",
- "serde_json",
- "sha2",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "kurizon-mod-vocab"
-version = "0.1.0"
-dependencies = [
- "bytemuck",
- "glam",
- "kurizon-core",
- "kurizon-items",
- "kurizon-mod-api",
- "kurizon-mod-api-gen",
- "kurizon-mod-api-macros",
- "kurizon-mod-runtime",
- "log",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "kurizon-mod-wasm"
-version = "0.1.0"
-dependencies = [
- "kurizon-client-core",
- "kurizon-core",
- "kurizon-guest-stack",
- "kurizon-java-properties",
- "kurizon-mod-api",
- "kurizon-mod-api-gen",
- "kurizon-mod-api-macros",
- "kurizon-mod-package",
- "kurizon-mod-runtime",
- "kurizon-threads",
- "kurizon-world",
- "libc",
- "log",
- "rustix 1.1.6",
- "serde_json",
- "sha2",
- "tempfile",
- "wasmparser 0.261.0",
- "wasmtime",
- "wat",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "kurizon-mod-wasm-wire-loopback"
-version = "0.1.0"
-dependencies = [
- "kurizon-core",
- "kurizon-game-discovery",
- "kurizon-mod-api",
- "kurizon-mod-api-gen",
- "kurizon-mod-runtime",
- "kurizon-world",
- "log",
- "serde_json",
-]
-
-[[package]]
-name = "kurizon-modding-examples"
-version = "0.0.0"
-dependencies = [
- "kurizon-mod-api",
-]
-
-[[package]]
-name = "kurizon-name-tag"
-version = "0.1.0"
-dependencies = [
- "kurizon-hooks",
- "kurizon-platform",
-]
-
-[[package]]
-name = "kurizon-narrator"
-version = "0.1.0"
-dependencies = [
- "libloading",
- "log",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
- "windows 0.62.2",
-]
-
-[[package]]
-name = "kurizon-official"
-version = "0.1.0"
-dependencies = [
- "kurizon-addresses",
- "kurizon-discord",
- "kurizon-friends",
- "kurizon-game",
- "kurizon-heartbeat",
- "kurizon-name-tag",
- "kurizon-official-servers",
- "kurizon-perf-share",
- "kurizon-platform",
- "kurizon-theme",
- "log",
- "winresource",
-]
-
-[[package]]
-name = "kurizon-official-servers"
-version = "0.1.0"
-dependencies = [
- "kurizon-addresses",
- "kurizon-platform",
- "log",
-]
-
-[[package]]
-name = "kurizon-optifine"
-version = "0.1.0"
-dependencies = [
- "kurizon-assets",
- "kurizon-core",
- "kurizon-system",
- "log",
- "regex",
- "zip",
-]
-
-[[package]]
-name = "kurizon-perf"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "kurizon-bench",
- "kurizon-perf-format",
- "kurizon-perf-share",
- "prost",
- "regex",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "kurizon-perf-format"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "prost",
- "prost-build",
- "prost-types",
- "protox",
-]
-
-[[package]]
-name = "kurizon-perf-share"
-version = "0.1.0"
-dependencies = [
- "getrandom 0.3.4",
- "kurizon-addresses",
- "kurizon-platform",
- "log",
- "open",
- "serde",
- "serde_json",
- "ureq",
- "url",
-]
-
-[[package]]
-name = "kurizon-platform"
-version = "0.1.0"
-dependencies = [
- "kurizon-bench",
- "kurizon-core",
- "kurizon-guest-stack",
- "kurizon-hooks",
- "kurizon-java-properties",
- "kurizon-mod-api-gen",
- "kurizon-mod-package",
- "kurizon-perf-format",
- "kurizon-prepare",
- "kurizon-protocol",
- "kurizon-server-files",
- "kurizon-system",
- "kurizon-world",
-]
-
-[[package]]
-name = "kurizon-polytone"
-version = "0.1.0"
-dependencies = [
- "log",
- "regex",
- "serde_json",
-]
-
-[[package]]
-name = "kurizon-port-pack"
-version = "0.1.0"
-dependencies = [
- "kurizon-mod-api",
- "kurizon-mod-api-gen",
- "kurizon-mod-package",
- "serde",
- "serde_json",
- "sha1",
- "sha2",
- "toml",
- "ureq",
- "url",
- "zip",
-]
-
-[[package]]
-name = "kurizon-port-pack-cli"
-version = "0.1.0"
-dependencies = [
- "kurizon-addresses",
- "kurizon-port-pack",
-]
-
-[[package]]
-name = "kurizon-prepare"
-version = "0.1.0"
-dependencies = [
- "crc32fast",
- "libc",
- "regex",
- "sha1",
- "sha2",
- "zip",
-]
-
-[[package]]
-name = "kurizon-protocol"
-version = "0.1.0"
-dependencies = [
- "aes",
- "flate2",
- "getrandom 0.3.4",
- "idna",
- "idna_adapter",
- "ipconfig",
- "kurizon-core",
- "kurizon-mod-runtime",
- "kurizon-threads",
- "kurizon-world",
- "log",
- "serde_json",
- "sha1",
- "sha2",
- "socket2 0.5.10",
-]
-
-[[package]]
-name = "kurizon-relay"
-version = "0.1.0"
-dependencies = [
- "getrandom 0.3.4",
- "kurizon-friends",
- "serde_json",
-]
-
-[[package]]
-name = "kurizon-release-sign"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "ring",
-]
-
-[[package]]
-name = "kurizon-server"
-version = "0.1.0"
-dependencies = [
- "ab_glyph",
- "base64 0.22.1",
- "chrono",
- "getrandom 0.3.4",
- "kurizon-anticheat",
- "kurizon-chat-filter",
- "kurizon-mcp",
- "kurizon-platform",
- "kurizon-release-sign",
- "kurizon-server-launch",
- "libc",
- "p12-keystore",
- "png",
- "rcgen",
- "rustls",
- "serde",
- "serde_json",
- "sha1",
- "sha2",
- "toml",
- "ureq",
- "windows-sys 0.61.2",
- "zip",
-]
-
-[[package]]
-name = "kurizon-server-files"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "getrandom 0.3.4",
- "kurizon-core",
- "kurizon-java-properties",
- "kurizon-protocol",
- "kurizon-world",
- "log",
- "serde",
- "ureq",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "kurizon-server-launch"
-version = "0.1.0"
-dependencies = [
- "dunce",
- "kurizon-anticheat",
- "kurizon-chat-filter",
- "kurizon-core",
- "kurizon-platform",
- "kurizon-server-files",
- "rustix 1.1.6",
- "serde",
- "toml",
- "toml_edit",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "kurizon-shader-api"
-version = "0.1.0"
-dependencies = [
- "bytemuck",
- "naga",
- "png",
- "serde",
- "serde_json",
- "sha2",
- "toml",
- "zip",
-]
-
-[[package]]
-name = "kurizon-shaders"
-version = "0.1.0"
-dependencies = [
- "half",
- "kurizon-core",
- "naga",
- "png",
- "zip",
-]
-
-[[package]]
-name = "kurizon-system"
-version = "0.1.0"
-
-[[package]]
-name = "kurizon-telemetry"
-version = "0.1.0"
-dependencies = [
- "getrandom 0.3.4",
- "kurizon-addresses",
- "kurizon-platform",
- "ruzstd",
- "serde",
- "serde_json",
- "ureq",
-]
-
-[[package]]
-name = "kurizon-theme"
-version = "0.1.0"
-
-[[package]]
-name = "kurizon-threads"
-version = "0.1.0"
-dependencies = [
- "addr2line",
- "framehop",
- "kurizon-guest-stack",
- "libc",
- "libmimalloc-sys",
- "memmap2",
- "mimalloc",
- "object 0.39.1",
- "rustc-demangle",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "kurizon-world"
-version = "0.1.0"
-dependencies = [
- "cap-fs-ext",
- "cap-std",
- "flate2",
- "indexmap",
- "kurizon-assets",
- "kurizon-core",
- "kurizon-threads",
- "libm",
- "log",
- "lz4_flex",
- "postcard",
- "rustix 1.1.6",
- "serde",
- "serde_json",
- "sha2",
- "xxhash-rust",
-]
 
 [[package]]
 name = "lazy_static"
@@ -5161,7 +4054,7 @@ version = "0.1.0"
 dependencies = [
  "chacha20poly1305",
  "getrandom 0.3.4",
- "kurizon-protocol",
+ "rustxcraft-protocol",
  "serde",
  "serde_json",
  "sha2",
@@ -5171,14 +4064,67 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustxcraft-addresses"
+version = "0.1.0"
+
+[[package]]
+name = "rustxcraft-anticheat"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "toml",
+]
+
+[[package]]
+name = "rustxcraft-assets"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "log",
+ "miniz_oxide 0.8.9",
+ "png",
+ "rustxcraft-core",
+ "serde",
+ "serde_json",
+ "zip",
+]
+
+[[package]]
+name = "rustxcraft-bench"
+version = "0.1.0"
+dependencies = [
+ "rustxcraft-system",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "rustxcraft-bots"
+version = "0.1.0"
+dependencies = [
+ "rustxcraft-protocol",
+ "serde_json",
+]
+
+[[package]]
+name = "rustxcraft-chat-filter"
+version = "0.1.0"
+dependencies = [
+ "rustxcraft-server-files",
+ "serde",
+ "serde_json",
+ "toml",
+]
+
+[[package]]
 name = "rustxcraft-cli"
 version = "0.1.0"
 dependencies = [
- "kurizon-assets",
- "kurizon-core",
- "kurizon-prepare",
- "kurizon-protocol",
  "rustxcraft-accounts",
+ "rustxcraft-assets",
+ "rustxcraft-core",
+ "rustxcraft-prepare",
+ "rustxcraft-protocol",
  "rustxcraft-resources",
  "serde_json",
  "tempfile",
@@ -5186,10 +4132,918 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustxcraft-client"
+version = "0.1.0"
+dependencies = [
+ "ab_glyph",
+ "bytemuck",
+ "cap-fs-ext",
+ "cap-std",
+ "chrono",
+ "crc32fast",
+ "flate2",
+ "fs4",
+ "gilrs",
+ "glam",
+ "log",
+ "naga",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "png",
+ "pollster",
+ "rustix 1.1.6",
+ "rustxcraft-anticheat",
+ "rustxcraft-assets",
+ "rustxcraft-bench",
+ "rustxcraft-chat-filter",
+ "rustxcraft-client-core",
+ "rustxcraft-client-gameplay",
+ "rustxcraft-client-input",
+ "rustxcraft-client-lib",
+ "rustxcraft-client-render",
+ "rustxcraft-command",
+ "rustxcraft-core",
+ "rustxcraft-cosmetics",
+ "rustxcraft-dualsense",
+ "rustxcraft-engine-slots",
+ "rustxcraft-friends",
+ "rustxcraft-game-discovery",
+ "rustxcraft-gameplay",
+ "rustxcraft-guest-stack",
+ "rustxcraft-hooks",
+ "rustxcraft-items",
+ "rustxcraft-java-properties",
+ "rustxcraft-mod-api",
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-api-macros",
+ "rustxcraft-mod-package",
+ "rustxcraft-mod-runtime",
+ "rustxcraft-mod-vocab",
+ "rustxcraft-mod-wasm",
+ "rustxcraft-narrator",
+ "rustxcraft-optifine",
+ "rustxcraft-perf",
+ "rustxcraft-perf-format",
+ "rustxcraft-protocol",
+ "rustxcraft-server-files",
+ "rustxcraft-shader-api",
+ "rustxcraft-shaders",
+ "rustxcraft-system",
+ "rustxcraft-telemetry",
+ "rustxcraft-threads",
+ "rustxcraft-world",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "tempfile",
+ "toml",
+ "ureq",
+ "wat",
+ "wgpu",
+ "winit",
+ "winresource",
+ "zip",
+]
+
+[[package]]
+name = "rustxcraft-client-core"
+version = "0.1.0"
+dependencies = [
+ "rustxcraft-assets",
+ "rustxcraft-core",
+ "rustxcraft-world",
+ "serde_json",
+]
+
+[[package]]
+name = "rustxcraft-client-gameplay"
+version = "0.1.0"
+dependencies = [
+ "glam",
+ "log",
+ "rustxcraft-client-lib",
+ "rustxcraft-core",
+ "rustxcraft-world",
+ "serde_json",
+]
+
+[[package]]
+name = "rustxcraft-client-input"
+version = "0.1.0"
+dependencies = [
+ "arboard",
+ "log",
+ "png",
+ "rustxcraft-client-core",
+ "rustxcraft-engine-slots",
+ "rustxcraft-hooks",
+ "rustxcraft-mod-api-macros",
+ "rustxcraft-theme",
+ "winit",
+]
+
+[[package]]
+name = "rustxcraft-client-lib"
+version = "0.1.0"
+dependencies = [
+ "ab_glyph",
+ "bytemuck",
+ "cap-fs-ext",
+ "cap-std",
+ "chrono",
+ "crc32fast",
+ "dunce",
+ "flate2",
+ "fs4",
+ "getrandom 0.3.4",
+ "gilrs",
+ "glam",
+ "log",
+ "miniz_oxide 0.8.9",
+ "mio",
+ "naga",
+ "nix",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "open",
+ "png",
+ "pollster",
+ "rayon",
+ "rustix 1.1.6",
+ "rustxcraft-anticheat",
+ "rustxcraft-assets",
+ "rustxcraft-bench",
+ "rustxcraft-client-core",
+ "rustxcraft-client-input",
+ "rustxcraft-client-render",
+ "rustxcraft-command",
+ "rustxcraft-core",
+ "rustxcraft-engine-slots",
+ "rustxcraft-game-discovery",
+ "rustxcraft-guest-stack",
+ "rustxcraft-hdr",
+ "rustxcraft-hooks",
+ "rustxcraft-items",
+ "rustxcraft-java-properties",
+ "rustxcraft-mcp",
+ "rustxcraft-mod-api",
+ "rustxcraft-mod-api-macros",
+ "rustxcraft-mod-package",
+ "rustxcraft-mod-runtime",
+ "rustxcraft-mod-vocab",
+ "rustxcraft-mod-wasm",
+ "rustxcraft-narrator",
+ "rustxcraft-optifine",
+ "rustxcraft-perf",
+ "rustxcraft-perf-format",
+ "rustxcraft-protocol",
+ "rustxcraft-server-files",
+ "rustxcraft-shader-api",
+ "rustxcraft-shaders",
+ "rustxcraft-telemetry",
+ "rustxcraft-theme",
+ "rustxcraft-threads",
+ "rustxcraft-world",
+ "same-file",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "shlex",
+ "smallvec",
+ "tempfile",
+ "unicode-bidi",
+ "ureq",
+ "wgpu",
+ "windows-sys 0.61.2",
+ "winit",
+ "xxhash-rust",
+ "zip",
+]
+
+[[package]]
+name = "rustxcraft-client-render"
+version = "0.1.0"
+dependencies = [
+ "ab_glyph",
+ "base64 0.22.1",
+ "bytemuck",
+ "chrono",
+ "cpal",
+ "flate2",
+ "glam",
+ "half",
+ "image-webp",
+ "log",
+ "lz4_flex",
+ "miniz_oxide 0.8.9",
+ "naga",
+ "png",
+ "pollster",
+ "rustix 1.1.6",
+ "rustxcraft-assets",
+ "rustxcraft-client-core",
+ "rustxcraft-client-input",
+ "rustxcraft-command",
+ "rustxcraft-core",
+ "rustxcraft-engine-slots",
+ "rustxcraft-guest-stack",
+ "rustxcraft-hdr",
+ "rustxcraft-hooks",
+ "rustxcraft-items",
+ "rustxcraft-mod-api",
+ "rustxcraft-mod-api-macros",
+ "rustxcraft-mod-package",
+ "rustxcraft-mod-runtime",
+ "rustxcraft-mod-vocab",
+ "rustxcraft-narrator",
+ "rustxcraft-optifine",
+ "rustxcraft-perf",
+ "rustxcraft-perf-format",
+ "rustxcraft-polytone",
+ "rustxcraft-protocol",
+ "rustxcraft-shader-api",
+ "rustxcraft-shaders",
+ "rustxcraft-system",
+ "rustxcraft-theme",
+ "rustxcraft-threads",
+ "rustxcraft-world",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "smallvec",
+ "symphonia",
+ "tempfile",
+ "unicode-bidi",
+ "ureq",
+ "wgpu",
+ "winit",
+ "zip",
+ "zune-jpeg",
+]
+
+[[package]]
+name = "rustxcraft-command"
+version = "0.1.0"
+dependencies = [
+ "rustxcraft-client-core",
+ "rustxcraft-core",
+ "rustxcraft-items",
+ "rustxcraft-protocol",
+ "rustxcraft-world",
+]
+
+[[package]]
+name = "rustxcraft-core"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "serde",
+ "serde_json",
+ "unicode_names2",
+]
+
+[[package]]
+name = "rustxcraft-cosmetics"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "glam",
+ "png",
+ "rustxcraft-addresses",
+ "serde",
+ "serde_json",
+ "ureq",
+]
+
+[[package]]
+name = "rustxcraft-discord"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "rustxcraft-platform",
+ "serde_json",
+]
+
+[[package]]
+name = "rustxcraft-dualsense"
+version = "0.1.0"
+dependencies = [
+ "cpal",
+ "hidapi",
+ "log",
+ "windows 0.62.2",
+]
+
+[[package]]
+name = "rustxcraft-engine-slots"
+version = "0.1.0"
+dependencies = [
+ "rustxcraft-mod-vocab",
+]
+
+[[package]]
+name = "rustxcraft-friends"
+version = "0.1.0"
+dependencies = [
+ "chacha20poly1305",
+ "getrandom 0.3.4",
+ "hkdf",
+ "if-addrs",
+ "rustxcraft-addresses",
+ "rustxcraft-platform",
+ "serde",
+ "serde_json",
+ "sha2",
+ "socket2 0.6.5",
+ "spake2",
+]
+
+[[package]]
+name = "rustxcraft-game"
+version = "0.1.0"
+dependencies = [
+ "rustxcraft-client",
+ "rustxcraft-core",
+ "rustxcraft-guest-stack",
+ "rustxcraft-mod-host",
+ "rustxcraft-mod-package",
+ "rustxcraft-protocol",
+ "rustxcraft-theme",
+ "serde_json",
+ "tempfile",
+ "winresource",
+]
+
+[[package]]
+name = "rustxcraft-game-discovery"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "rustxcraft-mod-source",
+ "serde_json",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "rustxcraft-gameplay"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "rustxcraft-assets",
+ "rustxcraft-client-core",
+ "rustxcraft-client-lib",
+ "rustxcraft-command",
+ "rustxcraft-core",
+ "rustxcraft-engine-slots",
+ "rustxcraft-items",
+ "rustxcraft-mod-package",
+ "rustxcraft-mod-runtime",
+ "rustxcraft-mod-vocab",
+ "rustxcraft-protocol",
+ "rustxcraft-threads",
+ "rustxcraft-world",
+ "serde_json",
+]
+
+[[package]]
+name = "rustxcraft-guest-stack"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "rustxcraft-hdr"
+version = "0.1.0"
+dependencies = [
+ "ash",
+ "wayland-backend",
+ "wayland-client",
+ "wayland-protocols",
+ "wgpu",
+]
+
+[[package]]
+name = "rustxcraft-heartbeat"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "rustxcraft-platform",
+ "rustxcraft-telemetry",
+]
+
+[[package]]
+name = "rustxcraft-hooks"
+version = "0.1.0"
+
+[[package]]
+name = "rustxcraft-hot-paths-game"
+version = "0.1.0"
+dependencies = [
+ "rustxcraft-client",
+ "rustxcraft-guest-stack",
+ "rustxcraft-mod-api",
+ "rustxcraft-mod-host",
+ "rustxcraft-mod-package",
+]
+
+[[package]]
+name = "rustxcraft-internals"
+version = "0.1.0"
+
+[[package]]
+name = "rustxcraft-items"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "rustxcraft-client-core",
+ "rustxcraft-core",
+ "rustxcraft-mod-package",
+ "rustxcraft-mod-vocab",
+ "rustxcraft-world",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "rustxcraft-java-properties"
+version = "0.1.0"
+
+[[package]]
+name = "rustxcraft-mcp"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
+name = "rustxcraft-mod-api"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "glam",
+ "log",
+ "rustxcraft-core",
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-api-macros",
+ "rustxcraft-mod-runtime",
+ "rustxcraft-mod-vocab",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "rustxcraft-mod-api-gen"
+version = "0.1.0"
+dependencies = [
+ "heck",
+ "prettyplease",
+ "proc-macro2",
+ "quote",
+ "rustxcraft-game-discovery",
+ "rustxcraft-mod-source",
+ "rustxcraft-mod-surface",
+ "serde",
+ "serde_json",
+ "sha2",
+ "syn 2.0.119",
+ "tempfile",
+ "toml",
+ "wit-parser",
+]
+
+[[package]]
+name = "rustxcraft-mod-api-gen-tests"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "rustxcraft-client-core",
+ "rustxcraft-core",
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-api-macros",
+ "rustxcraft-mod-runtime",
+ "serde_json",
+]
+
+[[package]]
+name = "rustxcraft-mod-api-macros"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "rustxcraft-mod-deps"
+version = "0.1.0"
+dependencies = [
+ "gif",
+ "mysql",
+ "quinn",
+ "redis",
+ "rusqlite",
+ "rusty-opus",
+ "snap",
+ "tungstenite",
+ "yaml-rust2",
+]
+
+[[package]]
+name = "rustxcraft-mod-dimension-game"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "rustxcraft-client",
+ "rustxcraft-mod-api",
+ "rustxcraft-mod-host",
+ "rustxcraft-mod-package",
+ "rustxcraft-mod-wasm",
+ "tempfile",
+ "wat",
+]
+
+[[package]]
+name = "rustxcraft-mod-host"
+version = "0.1.0"
+dependencies = [
+ "libloading",
+ "log",
+ "rustxcraft-client",
+ "rustxcraft-engine-slots",
+ "rustxcraft-guest-stack",
+ "rustxcraft-mod-api",
+ "rustxcraft-mod-package",
+ "rustxcraft-mod-points",
+ "rustxcraft-mod-render",
+ "rustxcraft-mod-wasm",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "rustxcraft-mod-package"
+version = "0.1.0"
+dependencies = [
+ "cap-fs-ext",
+ "cap-std",
+ "getrandom 0.4.3",
+ "libc",
+ "log",
+ "minisign-verify",
+ "os_pipe",
+ "png",
+ "rustix 1.1.6",
+ "rustxcraft-core",
+ "rustxcraft-mod-api",
+ "rustxcraft-mod-api-macros",
+ "rustxcraft-mod-surface",
+ "rustxcraft-mod-vocab",
+ "rustxcraft-shader-api",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "socket2 0.6.5",
+ "subtle",
+ "tar",
+ "tempfile",
+ "toml",
+ "wasmparser 0.261.0",
+ "wat",
+ "windows-sys 0.61.2",
+ "xz4rust",
+ "zip",
+]
+
+[[package]]
+name = "rustxcraft-mod-points"
+version = "0.1.0"
+
+[[package]]
+name = "rustxcraft-mod-render"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "glam",
+ "rustxcraft-client-render",
+ "rustxcraft-engine-slots",
+ "rustxcraft-mod-api",
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-api-macros",
+ "wgpu",
+]
+
+[[package]]
+name = "rustxcraft-mod-runtime"
+version = "0.1.0"
+dependencies = [
+ "rustxcraft-core",
+]
+
+[[package]]
+name = "rustxcraft-mod-source"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "rustxcraft-mod-surface",
+ "syn 2.0.119",
+ "tempfile",
+ "toml",
+]
+
+[[package]]
+name = "rustxcraft-mod-surface"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "proc-macro2",
+ "serde",
+ "serde_json",
+ "sha2",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "rustxcraft-mod-vocab"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "glam",
+ "log",
+ "rustxcraft-core",
+ "rustxcraft-items",
+ "rustxcraft-mod-api",
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-api-macros",
+ "rustxcraft-mod-runtime",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "rustxcraft-mod-wasm"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "log",
+ "rustix 1.1.6",
+ "rustxcraft-client-core",
+ "rustxcraft-core",
+ "rustxcraft-guest-stack",
+ "rustxcraft-java-properties",
+ "rustxcraft-mod-api",
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-api-macros",
+ "rustxcraft-mod-package",
+ "rustxcraft-mod-runtime",
+ "rustxcraft-threads",
+ "rustxcraft-world",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "wasmparser 0.261.0",
+ "wasmtime",
+ "wat",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "rustxcraft-mod-wasm-wire-loopback"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "rustxcraft-core",
+ "rustxcraft-game-discovery",
+ "rustxcraft-mod-api",
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-runtime",
+ "rustxcraft-world",
+ "serde_json",
+]
+
+[[package]]
+name = "rustxcraft-modding-examples"
+version = "0.0.0"
+dependencies = [
+ "rustxcraft-mod-api",
+]
+
+[[package]]
+name = "rustxcraft-name-tag"
+version = "0.1.0"
+dependencies = [
+ "rustxcraft-hooks",
+ "rustxcraft-platform",
+]
+
+[[package]]
+name = "rustxcraft-narrator"
+version = "0.1.0"
+dependencies = [
+ "libloading",
+ "log",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "windows 0.62.2",
+]
+
+[[package]]
+name = "rustxcraft-official"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "rustxcraft-addresses",
+ "rustxcraft-discord",
+ "rustxcraft-friends",
+ "rustxcraft-game",
+ "rustxcraft-heartbeat",
+ "rustxcraft-name-tag",
+ "rustxcraft-official-servers",
+ "rustxcraft-perf-share",
+ "rustxcraft-platform",
+ "rustxcraft-theme",
+ "winresource",
+]
+
+[[package]]
+name = "rustxcraft-official-servers"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "rustxcraft-addresses",
+ "rustxcraft-platform",
+]
+
+[[package]]
+name = "rustxcraft-optifine"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "regex",
+ "rustxcraft-assets",
+ "rustxcraft-core",
+ "rustxcraft-system",
+ "zip",
+]
+
+[[package]]
+name = "rustxcraft-perf"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "prost",
+ "regex",
+ "rustxcraft-bench",
+ "rustxcraft-perf-format",
+ "rustxcraft-perf-share",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "rustxcraft-perf-format"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "prost",
+ "prost-build",
+ "prost-types",
+ "protox",
+]
+
+[[package]]
+name = "rustxcraft-perf-share"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "log",
+ "open",
+ "rustxcraft-addresses",
+ "rustxcraft-platform",
+ "serde",
+ "serde_json",
+ "ureq",
+ "url",
+]
+
+[[package]]
+name = "rustxcraft-platform"
+version = "0.1.0"
+dependencies = [
+ "rustxcraft-bench",
+ "rustxcraft-core",
+ "rustxcraft-guest-stack",
+ "rustxcraft-hooks",
+ "rustxcraft-java-properties",
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-package",
+ "rustxcraft-perf-format",
+ "rustxcraft-prepare",
+ "rustxcraft-protocol",
+ "rustxcraft-server-files",
+ "rustxcraft-system",
+ "rustxcraft-world",
+]
+
+[[package]]
+name = "rustxcraft-polytone"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "regex",
+ "serde_json",
+]
+
+[[package]]
+name = "rustxcraft-port-pack"
+version = "0.1.0"
+dependencies = [
+ "rustxcraft-mod-api",
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-package",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "toml",
+ "ureq",
+ "url",
+ "zip",
+]
+
+[[package]]
+name = "rustxcraft-port-pack-cli"
+version = "0.1.0"
+dependencies = [
+ "rustxcraft-addresses",
+ "rustxcraft-port-pack",
+]
+
+[[package]]
+name = "rustxcraft-prepare"
+version = "0.1.0"
+dependencies = [
+ "crc32fast",
+ "libc",
+ "regex",
+ "sha1",
+ "sha2",
+ "zip",
+]
+
+[[package]]
+name = "rustxcraft-protocol"
+version = "0.1.0"
+dependencies = [
+ "aes",
+ "flate2",
+ "getrandom 0.3.4",
+ "idna",
+ "idna_adapter",
+ "ipconfig",
+ "log",
+ "rustxcraft-core",
+ "rustxcraft-mod-runtime",
+ "rustxcraft-threads",
+ "rustxcraft-world",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "socket2 0.5.10",
+]
+
+[[package]]
+name = "rustxcraft-relay"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "rustxcraft-friends",
+ "serde_json",
+]
+
+[[package]]
+name = "rustxcraft-release-sign"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "ring",
+]
+
+[[package]]
 name = "rustxcraft-resources"
 version = "0.1.0"
 dependencies = [
- "kurizon-prepare",
+ "rustxcraft-prepare",
  "serde",
  "serde_json",
  "sha1",
@@ -5197,6 +5051,152 @@ dependencies = [
  "tempfile",
  "ureq",
  "zip",
+]
+
+[[package]]
+name = "rustxcraft-server"
+version = "0.1.0"
+dependencies = [
+ "ab_glyph",
+ "base64 0.22.1",
+ "chrono",
+ "getrandom 0.3.4",
+ "libc",
+ "p12-keystore",
+ "png",
+ "rcgen",
+ "rustls",
+ "rustxcraft-anticheat",
+ "rustxcraft-chat-filter",
+ "rustxcraft-mcp",
+ "rustxcraft-platform",
+ "rustxcraft-release-sign",
+ "rustxcraft-server-launch",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "toml",
+ "ureq",
+ "windows-sys 0.61.2",
+ "zip",
+]
+
+[[package]]
+name = "rustxcraft-server-files"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "getrandom 0.3.4",
+ "log",
+ "rustxcraft-core",
+ "rustxcraft-java-properties",
+ "rustxcraft-protocol",
+ "rustxcraft-world",
+ "serde",
+ "ureq",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "rustxcraft-server-launch"
+version = "0.1.0"
+dependencies = [
+ "dunce",
+ "rustix 1.1.6",
+ "rustxcraft-anticheat",
+ "rustxcraft-chat-filter",
+ "rustxcraft-core",
+ "rustxcraft-platform",
+ "rustxcraft-server-files",
+ "serde",
+ "toml",
+ "toml_edit",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "rustxcraft-shader-api"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "naga",
+ "png",
+ "serde",
+ "serde_json",
+ "sha2",
+ "toml",
+ "zip",
+]
+
+[[package]]
+name = "rustxcraft-shaders"
+version = "0.1.0"
+dependencies = [
+ "half",
+ "naga",
+ "png",
+ "rustxcraft-core",
+ "zip",
+]
+
+[[package]]
+name = "rustxcraft-system"
+version = "0.1.0"
+
+[[package]]
+name = "rustxcraft-telemetry"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "rustxcraft-addresses",
+ "rustxcraft-platform",
+ "ruzstd",
+ "serde",
+ "serde_json",
+ "ureq",
+]
+
+[[package]]
+name = "rustxcraft-theme"
+version = "0.1.0"
+
+[[package]]
+name = "rustxcraft-threads"
+version = "0.1.0"
+dependencies = [
+ "addr2line",
+ "framehop",
+ "libc",
+ "libmimalloc-sys",
+ "memmap2",
+ "mimalloc",
+ "object 0.39.1",
+ "rustc-demangle",
+ "rustxcraft-guest-stack",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "rustxcraft-world"
+version = "0.1.0"
+dependencies = [
+ "cap-fs-ext",
+ "cap-std",
+ "flate2",
+ "indexmap",
+ "libm",
+ "log",
+ "lz4_flex",
+ "postcard",
+ "rustix 1.1.6",
+ "rustxcraft-assets",
+ "rustxcraft-core",
+ "rustxcraft-threads",
+ "serde",
+ "serde_json",
+ "sha2",
+ "xxhash-rust",
 ]
 
 [[package]]
@@ -7311,10 +7311,10 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 name = "xtask"
 version = "0.1.0"
 dependencies = [
- "kurizon-addresses",
- "kurizon-mod-api-gen",
- "kurizon-mod-package",
- "kurizon-theme",
+ "rustxcraft-addresses",
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-package",
+ "rustxcraft-theme",
 ]
 
 [[package]]

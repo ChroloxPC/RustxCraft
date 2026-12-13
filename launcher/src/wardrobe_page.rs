@@ -1,6 +1,6 @@
 //! The Wardrobe page (top bar, between Servers and Versions), in the glass look, shown when the
-//! cosmetics service has a founder set to show (`kurizon_launcher::shop`, `watch_shop`), or with
-//! `KURIZON_COSMETICS=1`: the signed-in Microsoft account's skin wearing its items in 3D
+//! cosmetics service has a founder set to show (`rustxcraft_launcher::shop`, `watch_shop`), or with
+//! `RUSTXCRAFT_COSMETICS=1`: the signed-in Microsoft account's skin wearing its items in 3D
 //! (`viewer`: drag to turn, scroll to zoom, a hovered card tries its item on), a
 //! row per slot, what the account owns for the chosen slot, the purchase history, one plain button
 //! to the Shop tab ("Get more cosmetics"; `shop.rs`: browsing, prices, the
@@ -8,18 +8,18 @@
 //! `Claim::here`, decided by the service), and three switches:
 //! Show my cosmetics (the account's, on the service), Hide
 //! other players' cosmetics and Hide other players' trails and auras (the game's
-//! `kurizon-extras.txt`, `kurizon_cosmetics::prefs`, also in its settings).
+//! `rustxcraft-extras.txt`, `rustxcraft_cosmetics::prefs`, also in its settings).
 //!
 //! It opens on the outfit kept on disk (`wardrobe::Saved`), so it shows offline and when the
 //! service fails; a change shows at once and waits on disk until the service takes it. The talking
-//! is `kurizon_launcher::wardrobe`'s, on a background thread.
+//! is `rustxcraft_launcher::wardrobe`'s, on a background thread.
 use super::*;
 use crate::glass_ui as ui;
 use gpui::RenderImage;
-use kurizon_cosmetics::prefs::{self, Others, Prefs};
-use kurizon_cosmetics::{Item, Slot, Texture};
-use kurizon_launcher::wardrobe::{Catalogue, Change, ClaimState, Error, Saved, Service, Session};
-use kurizon_theme::glass::{fill, ink, radius};
+use rustxcraft_cosmetics::prefs::{self, Others, Prefs};
+use rustxcraft_cosmetics::{Item, Slot, Texture};
+use rustxcraft_launcher::wardrobe::{Catalogue, Change, ClaimState, Error, Saved, Service, Session};
+use rustxcraft_theme::glass::{fill, ink, radius};
 use servers_page::Field;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -97,7 +97,7 @@ fn dir() -> std::path::PathBuf {
 
 /// The game language whose item names the launcher's language reads.
 fn game_language() -> &'static str {
-    match kurizon_launcher::i18n::current().code() {
+    match rustxcraft_launcher::i18n::current().code() {
         "fr" => "fr_fr",
         "de" => "de_de",
         _ => "en_us",
@@ -110,11 +110,11 @@ fn game_language() -> &'static str {
 fn skin(account: &account::Account, resources: &std::path::Path) -> Option<(Arc<Texture>, bool)> {
     let own = account.skin.as_ref().and_then(|(url, model)| {
         let cache = backend::data_dir().join("profile-heads");
-        let png = kurizon_launcher::heads::cached_skin(url, &cache)?;
+        let png = rustxcraft_launcher::heads::cached_skin(url, &cache)?;
         Some((skin_texture(&png)?, model == "slim"))
     });
     own.or_else(|| {
-        let (file, slim) = kurizon_launcher::heads::default_skin_file(resources, &account.uuid)?;
+        let (file, slim) = rustxcraft_launcher::heads::default_skin_file(resources, &account.uuid)?;
         Some((skin_texture(&std::fs::read(file).ok()?)?, slim))
     })
 }
@@ -150,7 +150,7 @@ fn plain() -> Texture {
     }
 }
 
-/// Kurizon's stand-in player, the website shop's own (`standInSkin` in kurizon-site's
+/// RustxCraft's stand-in player, the website shop's own (`standInSkin` in rustxcraft-site's
 /// `components/shop/model.ts`): original art painted from rows, not Mojang's. The Shop dresses it
 /// when the account has no skin the preview can read, so its pictures match the website's.
 fn stand_in() -> Texture {
@@ -367,7 +367,7 @@ fn tell_the_game(uuid: &str, saved: &Saved) {
     let home = backend::game_home();
     // Whether it owns a cosmetic: the game shows others' to an owner who chose nothing.
     if let Err(e) = prefs::set_owned(&home, uuid, !me.owned.is_empty()) {
-        eprintln!("Kurizon: the cosmetics ownership is not saved: {e}");
+        eprintln!("RustxCraft: the cosmetics ownership is not saved: {e}");
     }
     if saved
         .pending
@@ -377,7 +377,7 @@ fn tell_the_game(uuid: &str, saved: &Saved) {
         return;
     }
     if let Err(e) = prefs::set_confirmed(&home, uuid, me.visible) {
-        eprintln!("Kurizon: the cosmetics confirmation is not saved: {e}");
+        eprintln!("RustxCraft: the cosmetics confirmation is not saved: {e}");
     }
     let wish = Prefs::load(&home);
     if wish.mine != me.visible {
@@ -386,7 +386,7 @@ fn tell_the_game(uuid: &str, saved: &Saved) {
             ..wish
         };
         if let Err(e) = switches.save(&home) {
-            eprintln!("Kurizon: the cosmetics switches are not saved: {e}");
+            eprintln!("RustxCraft: the cosmetics switches are not saved: {e}");
         }
     }
 }
@@ -450,7 +450,7 @@ impl Launcher {
             };
             trip.result = refresh(&service, &account, &mut trip);
             if let Err(e) = trip.saved.save(&dir(), &account.uuid) {
-                eprintln!("Kurizon: the outfit is not saved: {e}");
+                eprintln!("RustxCraft: the outfit is not saved: {e}");
             }
             // The account's own skin may have reached the profile heads' cache meanwhile (its
             // first download runs at start, beside this).
@@ -480,8 +480,8 @@ impl Launcher {
             .and_then(|w| w.saved.me.as_ref())
             .map(|m| &m.claim)
             .or(self.shop_kept.as_ref());
-        kurizon_launcher::shop::in_top_bar(
-            kurizon_cosmetics::forced(),
+        rustxcraft_launcher::shop::in_top_bar(
+            rustxcraft_cosmetics::forced(),
             self.shop_status.as_ref(),
             own,
         )
@@ -603,12 +603,12 @@ impl Launcher {
                 ..Prefs::load(&home)
             };
             if let Err(e) = switches.save(&home) {
-                eprintln!("Kurizon: the cosmetics switches are not saved: {e}");
+                eprintln!("RustxCraft: the cosmetics switches are not saved: {e}");
             }
         }
         w.saved.change(change);
         if let Err(e) = w.saved.save(&dir(), &w.uuid) {
-            eprintln!("Kurizon: the outfit is not saved: {e}");
+            eprintln!("RustxCraft: the outfit is not saved: {e}");
         }
         self.restyle = true;
         let Some(w) = self.wardrobe.as_mut() else {
@@ -630,7 +630,7 @@ impl Launcher {
         let task = cx.background_executor().spawn(async move {
             let result = Service::live().sync(&session, &mut saved);
             if let Err(e) = saved.save(&dir(), &uuid) {
-                eprintln!("Kurizon: the outfit is not saved: {e}");
+                eprintln!("RustxCraft: the outfit is not saved: {e}");
             }
             Trip {
                 saved,
@@ -671,7 +671,7 @@ impl Launcher {
                 }
             }
             if let Err(e) = saved.save(&dir(), &uuid) {
-                eprintln!("Kurizon: the outfit is not saved: {e}");
+                eprintln!("RustxCraft: the outfit is not saved: {e}");
             }
             let said = match &result {
                 Ok(()) => tr("The Founder Set is yours.").to_string(),
@@ -712,14 +712,14 @@ impl Launcher {
         .detach();
     }
 
-    /// `KURIZON_LAUNCHER_PAGE=wardrobe` (or `shop`) in a development build: the page for a made-up account
-    /// that owns the items of `KURIZON_COSMETICS_LOCAL` and wears the first of each slot, for
+    /// `RUSTXCRAFT_LAUNCHER_PAGE=wardrobe` (or `shop`) in a development build: the page for a made-up account
+    /// that owns the items of `RUSTXCRAFT_COSMETICS_LOCAL` and wears the first of each slot, for
     /// screenshots. Nothing is asked of Mojang or the service, and nothing is saved.
-    /// `KURIZON_WARDROBE_STATE=offline|failed|empty|no_paddle` shows that state instead, and
-    /// `KURIZON_COSMETICS_CATALOGUE=<file>` the shop of a saved `GET /v1/catalogue`.
+    /// `RUSTXCRAFT_WARDROBE_STATE=offline|failed|empty|no_paddle` shows that state instead, and
+    /// `RUSTXCRAFT_COSMETICS_CATALOGUE=<file>` the shop of a saved `GET /v1/catalogue`.
     pub(super) fn wardrobe_preview(&mut self) {
-        use kurizon_launcher::wardrobe::{Claim, Entry, Me, Purchase};
-        let Some(dir) = std::env::var_os("KURIZON_COSMETICS_LOCAL") else {
+        use rustxcraft_launcher::wardrobe::{Claim, Entry, Me, Purchase};
+        let Some(dir) = std::env::var_os("RUSTXCRAFT_COSMETICS_LOCAL") else {
             return;
         };
         let mut items: Vec<Item> = std::fs::read_dir(dir)
@@ -730,33 +730,33 @@ impl Launcher {
             .collect();
         // The founder set's order: head, shirt, back, name tag.
         let order = |i: &Item| {
-            use kurizon_cosmetics::Slot::*;
+            use rustxcraft_cosmetics::Slot::*;
             [Head, Torso, Back, Shoulder, Companion, Trail, Aura, NameTag]
                 .iter()
                 .position(|s| *s == i.slot)
         };
         items.sort_by(|a, b| order(a).cmp(&order(b)).then(a.id.cmp(&b.id)));
         let slot = |i: &Item| match i.slot {
-            kurizon_cosmetics::Slot::Head => "head",
-            kurizon_cosmetics::Slot::Back => "back",
-            kurizon_cosmetics::Slot::Torso => "torso",
-            kurizon_cosmetics::Slot::Shoulder => "shoulder",
-            kurizon_cosmetics::Slot::NameTag => "name_tag",
-            kurizon_cosmetics::Slot::Emote => "emote",
-            kurizon_cosmetics::Slot::Companion => "companion",
-            kurizon_cosmetics::Slot::Trail => "trail",
-            kurizon_cosmetics::Slot::Aura => "aura",
+            rustxcraft_cosmetics::Slot::Head => "head",
+            rustxcraft_cosmetics::Slot::Back => "back",
+            rustxcraft_cosmetics::Slot::Torso => "torso",
+            rustxcraft_cosmetics::Slot::Shoulder => "shoulder",
+            rustxcraft_cosmetics::Slot::NameTag => "name_tag",
+            rustxcraft_cosmetics::Slot::Emote => "emote",
+            rustxcraft_cosmetics::Slot::Companion => "companion",
+            rustxcraft_cosmetics::Slot::Trail => "trail",
+            rustxcraft_cosmetics::Slot::Aura => "aura",
         };
-        let state = std::env::var("KURIZON_WARDROBE_STATE").unwrap_or_default();
+        let state = std::env::var("RUSTXCRAFT_WARDROBE_STATE").unwrap_or_default();
         let mut equipped = std::collections::BTreeMap::new();
         for i in &items {
             equipped
                 .entry(slot(i).to_owned())
                 .or_insert_with(|| i.id.clone());
         }
-        // `KURIZON_COSMETICS_CATALOGUE=<file>`: a catalogue as the service answers it (prices,
+        // `RUSTXCRAFT_COSMETICS_CATALOGUE=<file>`: a catalogue as the service answers it (prices,
         // sets, collections), the account owning only its founder set.
-        let sold: Option<Catalogue> = std::env::var_os("KURIZON_COSMETICS_CATALOGUE")
+        let sold: Option<Catalogue> = std::env::var_os("RUSTXCRAFT_COSMETICS_CATALOGUE")
             .and_then(|f| serde_json::from_slice(&std::fs::read(f).ok()?).ok());
         let mut ids: Vec<String> = items.iter().map(|i| i.id.clone()).collect();
         if let Some(c) = &sold {
@@ -843,8 +843,8 @@ impl Launcher {
             });
         }
         // A page switch reads accounts.json again, which doesn't hold this one: switch first.
-        // `KURIZON_LAUNCHER_PAGE=shop`: the Shop, the founder set tried on.
-        let shop = std::env::var("KURIZON_LAUNCHER_PAGE").as_deref() == Ok("shop");
+        // `RUSTXCRAFT_LAUNCHER_PAGE=shop`: the Shop, the founder set tried on.
+        let shop = std::env::var("RUSTXCRAFT_LAUNCHER_PAGE").as_deref() == Ok("shop");
         self.go(if shop { Page::Shop } else { Page::Wardrobe });
         if shop {
             self.shop.preview();
@@ -860,14 +860,14 @@ impl Launcher {
                 .collect(),
             session: (state != "empty")
                 .then(|| Arc::new(Session::preview(&account.uuid, &account.name))),
-            // `KURIZON_COSMETICS_SKIN=<png>`: a skin to wear.
-            skin: std::env::var_os("KURIZON_COSMETICS_SKIN")
+            // `RUSTXCRAFT_COSMETICS_SKIN=<png>`: a skin to wear.
+            skin: std::env::var_os("RUSTXCRAFT_COSMETICS_SKIN")
                 .and_then(|f| skin_texture(&std::fs::read(f).ok()?))
                 .map(|s| (s, false)),
             status: match state.as_str() {
                 "offline" => Status::Offline,
                 "failed" => {
-                    Status::Failed("cosmetics.playkurizon.dev · 503 · 2026-11-02 21:40".into())
+                    Status::Failed("cosmetics.playrustxcraft.dev · 503 · 2026-11-02 21:40".into())
                 }
                 _ => Status::Ready,
             },
@@ -935,7 +935,7 @@ impl Launcher {
             .is_some_and(|me| me.owned.is_empty());
         let header = page_header(
             "Wardrobe",
-            "What you wear in every Kurizon world and server. Changes reach other players the next \
+            "What you wear in every RustxCraft world and server. Changes reach other players the next \
              time they see you.",
             &t,
         );
@@ -1071,13 +1071,13 @@ impl Launcher {
                 .get_or_bake(id, hash, scale, || Self::wardrobe_mark(i, scale))
                 .clone()
         });
-        // As the game draws it: Kurizon's mark before the name (unless the game's "Show me as a
-        // Kurizon player" is off), the style's badge after it.
-        let kurizon = prefs::listed(&backend::game_home()).then(|| {
+        // As the game draws it: RustxCraft's mark before the name (unless the game's "Show me as a
+        // RustxCraft player" is off), the style's badge after it.
+        let rustxcraft = prefs::listed(&backend::game_home()).then(|| {
             let scale = self.scale;
             self.wardrobe_marks
-                .get_or_bake("kurizon", "mark", scale, || {
-                    art::bake(&kurizon_cosmetics::mark::texels(), 8, 8, 2., scale)
+                .get_or_bake("rustxcraft", "mark", scale, || {
+                    art::bake(&rustxcraft_cosmetics::mark::texels(), 8, 8, 2., scale)
                 })
                 .clone()
         });
@@ -1088,7 +1088,7 @@ impl Launcher {
             .px(px(8.))
             .py(px(3.))
             .bg(gpui::rgba(0x0000_0066))
-            .children(kurizon.map(|m| gpui::img(m).size(px(16.))))
+            .children(rustxcraft.map(|m| gpui::img(m).size(px(16.))))
             .child(
                 div()
                     .font_family(theme::MONO)
@@ -1318,7 +1318,7 @@ impl Launcher {
     }
 
     /// The Wardrobe's one way to the Shop tab, a plain secondary button (the Shop has the
-    /// cosmetics to try on and buy; paying happens on playkurizon.dev).
+    /// cosmetics to try on and buy; paying happens on playrustxcraft.dev).
     fn shop_link(&self, id: &'static str, cx: &mut Context<Self>) -> Stateful<Div> {
         let label = "Get more cosmetics";
         button(id, label, Kind::Secondary, &self.theme).on_click(cx.listener(
@@ -1516,7 +1516,7 @@ impl Launcher {
             let home = home.clone();
             move |_: &ClickEvent, _: &mut Window, cx: &mut App| {
                 if let Err(e) = prefs.save(&home) {
-                    eprintln!("Kurizon: the cosmetics switches are not saved: {e}");
+                    eprintln!("RustxCraft: the cosmetics switches are not saved: {e}");
                 }
                 cx.refresh_windows();
             }
@@ -1544,7 +1544,7 @@ impl Launcher {
                     "wardrobe-others",
                     hidden,
                     "Hide other players' cosmetics",
-                    "Others look like plain players to you. Also in the game's Kurizon settings.",
+                    "Others look like plain players to you. Also in the game's RustxCraft settings.",
                 )
                 .on_click(save(Prefs {
                     others: Some(if hidden {
@@ -1560,7 +1560,7 @@ impl Launcher {
                     "wardrobe-hide-fx",
                     prefs.hide_fx,
                     "Hide other players' trails and auras",
-                    "Off by default. Also in the game's Kurizon settings.",
+                    "Off by default. Also in the game's RustxCraft settings.",
                 )
                 .on_click(save(Prefs {
                     hide_fx: !prefs.hide_fx,

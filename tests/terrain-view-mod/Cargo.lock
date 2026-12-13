@@ -133,7 +133,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
-name = "kurizon-core"
+name = "rustxcraft-core"
 version = "0.1.0"
 dependencies = [
  "libm",
@@ -143,10 +143,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-game-discovery"
+name = "rustxcraft-game-discovery"
 version = "0.1.0"
 dependencies = [
- "kurizon-mod-source",
+ "rustxcraft-mod-source",
  "proc-macro2",
  "quote",
  "serde_json",
@@ -154,29 +154,29 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-mod-api"
+name = "rustxcraft-mod-api"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
  "glam",
- "kurizon-core",
- "kurizon-mod-api-gen",
- "kurizon-mod-api-macros",
- "kurizon-mod-runtime",
- "kurizon-mod-vocab",
+ "rustxcraft-core",
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-api-macros",
+ "rustxcraft-mod-runtime",
+ "rustxcraft-mod-vocab",
  "log",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "kurizon-mod-api-gen"
+name = "rustxcraft-mod-api-gen"
 version = "0.1.0"
 dependencies = [
  "heck",
- "kurizon-game-discovery",
- "kurizon-mod-source",
- "kurizon-mod-surface",
+ "rustxcraft-game-discovery",
+ "rustxcraft-mod-source",
+ "rustxcraft-mod-surface",
  "prettyplease",
  "proc-macro2",
  "quote",
@@ -189,7 +189,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-mod-api-macros"
+name = "rustxcraft-mod-api-macros"
 version = "0.1.0"
 dependencies = [
  "proc-macro2",
@@ -198,17 +198,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-mod-runtime"
+name = "rustxcraft-mod-runtime"
 version = "0.1.0"
 dependencies = [
- "kurizon-core",
+ "rustxcraft-core",
 ]
 
 [[package]]
-name = "kurizon-mod-source"
+name = "rustxcraft-mod-source"
 version = "0.1.0"
 dependencies = [
- "kurizon-mod-surface",
+ "rustxcraft-mod-surface",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -216,7 +216,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-mod-surface"
+name = "rustxcraft-mod-surface"
 version = "0.1.0"
 dependencies = [
  "libc",
@@ -228,15 +228,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "kurizon-mod-vocab"
+name = "rustxcraft-mod-vocab"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
  "glam",
- "kurizon-core",
- "kurizon-mod-api-gen",
- "kurizon-mod-api-macros",
- "kurizon-mod-runtime",
+ "rustxcraft-core",
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-api-macros",
+ "rustxcraft-mod-runtime",
  "log",
  "serde",
  "serde_json",
@@ -496,7 +496,7 @@ dependencies = [
 name = "terrain-view-fixture"
 version = "0.1.0"
 dependencies = [
- "kurizon-mod-api",
+ "rustxcraft-mod-api",
 ]
 
 [[package]]

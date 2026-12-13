@@ -8,10 +8,10 @@ pass, vanilla ignores the player's moves and actions. A bot that never sends tha
 spawn (0.5 blocks a tick): after 1.5 s the server still has it where it spawned; after 6 s its moves
 are taken. A bot that sends it moves at once.
 
-kurizon-bots stand in for the clients (`--no-loaded`). The server runs in a fresh folder with fresh
-KURIZON_HOME and XDG folders (lab.game_env), on a free port. Build first:
-    cargo build --profile fast -p kurizon-game --bin kurizon-client
-    cargo build --profile fast -p kurizon-bots
+rustxcraft-bots stand in for the clients (`--no-loaded`). The server runs in a fresh folder with fresh
+RUSTXCRAFT_HOME and XDG folders (lab.game_env), on a free port. Build first:
+    cargo build --profile fast -p rustxcraft-game --bin rustxcraft-client
+    cargo build --profile fast -p rustxcraft-bots
 """
 import argparse
 import os
@@ -24,14 +24,14 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lab  # noqa: E402
-from server_kurizon_only_e2e import Failed, server  # noqa: E402
+from server_rustxcraft_only_e2e import Failed, server  # noqa: E402
 
 EXE = '.exe' if os.name == 'nt' else ''
 
 
 def bot(bins, port, name, *extra):
     return subprocess.Popen(
-        [bins / f'kurizon-bots{EXE}', '--server', f'127.0.0.1:{port}', '--bots', '1', '--behaviour', 'idle',
+        [bins / f'rustxcraft-bots{EXE}', '--server', f'127.0.0.1:{port}', '--bots', '1', '--behaviour', 'idle',
          '--seconds', '10', '--name', name, *extra],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 

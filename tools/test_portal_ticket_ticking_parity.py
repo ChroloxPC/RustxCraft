@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What runs in the rings of chunks around a portal ticket that no player is near.
 
-Real dedicated servers, vanilla and Kurizon, on the same scene: an item goes through a Nether portal in a
+Real dedicated servers, vanilla and RustxCraft, on the same scene: an item goes through a Nether portal in a
 forceloaded Nether chunk and arrives in a flat Overworld nobody is in. The exit portal's chunk gets a `PORTAL`
 ticket of radius 3 (`Entity.placePortalTicket`, level 30), so its rings 0 and 1 are entity ticking, ring 2 block
 ticking (level 32) and ring 3 only `FULL` (33): loaded, with nothing running.
@@ -14,7 +14,7 @@ repeater is powered (scheduled block tick: `ServerLevel.isPositionTickingWithEnt
 extended (block event: `ServerLevel.runBlockEvents`, `shouldTickBlocksAt`) and the water flowed (scheduled
 fluid tick).
 
-  test_portal_ticket_ticking_parity.py [--binary KURIZON] [--out DIR]
+  test_portal_ticket_ticking_parity.py [--binary RUSTXCRAFT] [--out DIR]
 """
 import argparse
 import json
@@ -169,33 +169,33 @@ def expected(results):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--binary', type=Path, help='prebuilt Kurizon server (otherwise build fast)')
+    parser.add_argument('--binary', type=Path, help='prebuilt RustxCraft server (otherwise build fast)')
     parser.add_argument('--out', type=Path, default=lab.LOCAL / 'portal-ticket-ticking-parity')
     args = parser.parse_args()
     lock, jars, libraries = base.verify_artifacts()
     if args.binary:
         binary = args.binary.resolve(strict=True)
     else:
-        subprocess.run(fast_bins.command('kurizon-client'), cwd=lab.ROOT, check=True)
+        subprocess.run(fast_bins.command('rustxcraft-client'), cwd=lab.ROOT, check=True)
         metadata = json.loads(subprocess.check_output(
             ['cargo', 'metadata', '--no-deps', '--format-version', '1'], cwd=lab.ROOT, text=True))
         binary = Path(metadata['target_directory']) / 'fast' / (
-            'kurizon-client.exe' if os.name == 'nt' else 'kurizon-client')
+            'rustxcraft-client.exe' if os.name == 'nt' else 'rustxcraft-client')
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     cp = os.pathsep.join(map(str, [jars['server'], *libraries]))
     commands = {'vanilla': ['java', '-Xmx2g', '-cp', cp, 'net.minecraft.server.Main', 'nogui'],
-                'kurizon': [binary, '--resources', lab.RESOURCES.resolve(), '--dedicated', '--nogui']}
+                'rustxcraft': [binary, '--resources', lab.RESOURCES.resolve(), '--dedicated', '--nogui']}
     results = {label: run(command, out, label) for label, command in commands.items()}
     lab.write_json(out / 'records.json', results)
     expected(results['vanilla'])
-    failures = [{'ring': ring, 'what': key, 'vanilla': value, 'kurizon': results['kurizon'][ring][key]}
+    failures = [{'ring': ring, 'what': key, 'vanilla': value, 'rustxcraft': results['rustxcraft'][ring][key]}
                 for ring, seen in results['vanilla'].items() for key, value in seen.items()
-                if results['kurizon'][ring][key] != value]
+                if results['rustxcraft'][ring][key] != value]
     lab.write_json(out / 'report.json', {'schema': 1, 'minecraft': lock['minecraft']['version'],
                                          'results': results, 'failures': failures})
-    for ring, seen in results['kurizon'].items():
-        print(f'{ring}: kurizon {seen}', flush=True)
+    for ring, seen in results['rustxcraft'].items():
+        print(f'{ring}: rustxcraft {seen}', flush=True)
     for failure in failures:
         print(json.dumps(failure), flush=True)
     assert not failures, f'{len(failures)} observations differ; see {out}'

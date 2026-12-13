@@ -45,9 +45,9 @@ def function(source, name):
 class WorldInputCaptureTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("rustc"), "requires Rust")
     def test_capture_lifecycle(self):
-        source = "".join((ROOT / "crates/kurizon-client/src" / path).read_text(encoding="utf-8")
+        source = "".join((ROOT / "crates/rustxcraft-client/src" / path).read_text(encoding="utf-8")
                          for path in ("game.rs", "game/interface/pointer_capture.rs"))
-        mouse = (ROOT / "crates/kurizon-client-input/src/mouse.rs").read_text(encoding="utf-8")
+        mouse = (ROOT / "crates/rustxcraft-client-input/src/mouse.rs").read_text(encoding="utf-8")
         fixture = r'''
 use std::cell::Cell;
 #[derive(Clone, Copy, PartialEq)]
@@ -552,7 +552,7 @@ fn main() {
 }
 '''
         capture = method(source, "capture").replace(
-            "kurizon_client::mouse::mouse_position_after_grab_change",
+            "rustxcraft_client::mouse::mouse_position_after_grab_change",
             "mouse_position_after_grab_change")
         grab_start = source.index("struct Grab {")
         grab_helpers = source[grab_start:source.index("\n#[cfg(test)]", grab_start)]
@@ -564,7 +564,7 @@ fn main() {
                                   method(source, "internal_grab") + "\n" +
                                   method(source, "claim_window") + "\n" +
                                   method(source, "settle_after_run"))
-        with tempfile.TemporaryDirectory(prefix="kurizon-input-") as folder:
+        with tempfile.TemporaryDirectory(prefix="rustxcraft-input-") as folder:
             folder = Path(folder)
             rust = folder / "capture.rs"
             binary = folder / ("capture.exe" if os.name == "nt" else "capture")
@@ -576,7 +576,7 @@ fn main() {
 
     @unittest.skipUnless(shutil.which("rustc"), "requires Rust")
     def test_native_split_mouse_turns_only_its_owner(self):
-        source = "".join((ROOT / "crates/kurizon-client/src" / path).read_text(encoding="utf-8")
+        source = "".join((ROOT / "crates/rustxcraft-client/src" / path).read_text(encoding="utf-8")
                           for path in ("game/runtime/window_handler.rs", "game.rs"))
         fixture = r'''
 use std::time::Instant;
@@ -653,13 +653,13 @@ fn main() {
     }
 }
 '''
-        fixture = fixture.replace("MOUSE_PATH", (ROOT / "crates/kurizon-client-input/src/mouse.rs").as_posix())
+        fixture = fixture.replace("MOUSE_PATH", (ROOT / "crates/rustxcraft-client-input/src/mouse.rs").as_posix())
         fixture = fixture.replace("METHOD", method(source, "device_event"))
         self.run_fixture(fixture, "native-mouse")
 
     @unittest.skipUnless(shutil.which("rustc"), "requires Rust")
     def test_split_layout_keeps_capture_in_the_same_window(self):
-        source = (next(ROOT.glob('crates/kurizon-client/src/game/*/split/windows.rs'))).read_text(encoding="utf-8")
+        source = (next(ROOT.glob('crates/rustxcraft-client/src/game/*/split/windows.rs'))).read_text(encoding="utf-8")
         body = function(source.replace("pub(super) fn", "pub fn"), "into_window").replace("Game<'_>", "Game")
         fixture = r'''
 use std::sync::Arc;
@@ -681,7 +681,7 @@ fn main() {
         self.run_fixture(fixture, "split-window")
 
     def run_fixture(self, fixture, name):
-        with tempfile.TemporaryDirectory(prefix="kurizon-input-") as folder:
+        with tempfile.TemporaryDirectory(prefix="rustxcraft-input-") as folder:
             folder = Path(folder)
             rust = folder / f"{name}.rs"
             binary = folder / (name + (".exe" if os.name == "nt" else ""))

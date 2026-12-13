@@ -38,7 +38,7 @@ pub fn parse_uuid(text: &str) -> Option<u128> {
 
 /// The 8 by 8 face, row by row as RGBA, with the hat layer over it: what the tab list draws.
 /// The skin is read as the game reads it (`SkinTextureDownloader.processLegacySkin`,
-/// `process_legacy_skin` in kurizon-client-render): the head has no transparency, and an old
+/// `process_legacy_skin` in rustxcraft-client-render): the head has no transparency, and an old
 /// 64x32 skin whose hat layer is fully opaque has no hat.
 pub fn face(skin_png: &[u8]) -> Option<Vec<[u8; 4]>> {
     let skin = image::load_from_memory_with_format(skin_png, image::ImageFormat::Png)

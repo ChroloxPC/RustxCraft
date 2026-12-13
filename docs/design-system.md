@@ -1,14 +1,14 @@
-# Kurizon's design system
+# RustxCraft's design system
 
 One design language for the launcher, the website and the few overlays the game draws that
 vanilla has no screen for (the on-screen keyboard a controller types with). Every game screen
 and the HUD are not part of it: they are vanilla's, because parity is the point of the game, and
-Kurizon's own settings are pages built from vanilla's widgets, the way mods add theirs.
+RustxCraft's own settings are pages built from vanilla's widgets, the way mods add theirs.
 
-The tokens live in one place, `crates/kurizon-theme`. The launcher (`launcher/src/theme.rs`)
-and the game (`crates/kurizon-client/src/ui_theme.rs`) read them as Rust constants, and the
+The tokens live in one place, `crates/rustxcraft-theme`. The launcher (`launcher/src/theme.rs`)
+and the game (`crates/rustxcraft-client/src/ui_theme.rs`) read them as Rust constants, and the
 website reads them as CSS custom properties generated from the same crate
-(`cargo run -p xtask -- tokens` writes `crates/kurizon-theme/tokens.css`, which the website's build
+(`cargo run -p xtask -- tokens` writes `crates/rustxcraft-theme/tokens.css`, which the website's build
 reads from main; a test fails when the file is out of date). Change a value in the crate and all three follow.
 
 ## Where it comes from
@@ -36,9 +36,9 @@ almost nothing but type. What we take from it is its restraint rather than its c
 
 ### Colour
 
-Cool, slightly blue neutrals in two appearances with the same restraint, and Kurizon's violet.
+Cool, slightly blue neutrals in two appearances with the same restraint, and RustxCraft's violet.
 Every text colour passes WCAG AA (4.5:1) on every background it is used on; the tests in
-`kurizon-theme` check each pair in both palettes.
+`rustxcraft-theme` check each pair in both palettes.
 
 | Token        | Light     | Dark      | Use |
 |--------------|-----------|-----------|-----|
@@ -118,7 +118,7 @@ Geist (400, 500, 600) and Geist Mono (400), bundled under the SIL Open Font Lice
   written in mono beside the label, not on the track.
 - **Segmented control / tabs**: a `plate_soft` pill; the selected segment is an `ink` pill with
   `page` text that slides over `move`.
-- **Navigation**: text only. Launcher: a top bar with the mark and "Kurizon" on the left and
+- **Navigation**: text only. Launcher: a top bar with the mark and "RustxCraft" on the left and
   the pages on the right, `label` size, `muted`, the current one `ink` on a soft pill. Game
   menus keep their sidebar layout (it suits a controller), but as a plain column of text items
   under the mark, with no panel tint and no border: the current one `ink` on a soft pill that
@@ -141,22 +141,22 @@ Geist (400, 500, 600) and Geist Mono (400), bundled under the SIL Open Font Lice
   landscape banner with the hero, the version picker and Play; Mods holds the mod, resource pack
   and modpack tabs; Versions and Patch notes are lists of panels; Settings is
   grouped panels of rows. Dark by default, Light or System in Settings (Appearance).
-- **Website** (kurizon-rust/kurizon-site): the Blocks look below. The same page structure as before (what it
+- **Website** (rustxcraft-rust/rustxcraft-site): the Blocks look below. The same page structure as before (what it
   is, screenshots, parity, launcher, patch notes, community), headings in Pixelify Sans, lists as
-  stacks of panels, the stone texture behind the page and Kurizon's pixel landscape (a dawn or a
+  stacks of panels, the stone texture behind the page and RustxCraft's pixel landscape (a dawn or a
   sunset) behind the hero. Light and dark follow the system, with a toggle. A giant wordmark in
   pixels sits in the footer.
 - **Game**: vanilla's screens. The on-screen keyboard is a rounded plate of keys in the page
-  colour, the focused key in the accent. Kurizon's graphics, controller, Extras and Shaders
+  colour, the focused key in the accent. RustxCraft's graphics, controller, Extras and Shaders
   settings screens take the Blocks palette below in a lighter form (`graphics_style.rs`, through
   the shared `settings_shell.rs`); with no style given, they draw on vanilla's own surfaces
   ([docs/ui-kit.md](ui-kit.md#its-look)).
 
 ## Blocks
 
-A blocky, Minecraft-like look in Kurizon's purple, for the website, the redesigned launcher and
+A blocky, Minecraft-like look in RustxCraft's purple, for the website, the redesigned launcher and
 the game's graphics, controller, Extras and Shaders settings screens:
-Minecraft's inventory rather than a document. Its colours are `kurizon_theme::Blocks`
+Minecraft's inventory rather than a document. Its colours are `rustxcraft_theme::Blocks`
 (`BLOCKS_LIGHT`, `BLOCKS_DARK`), which `tokens.css` carries under the same names as before plus
 `--panel`, `--raised`, `--button`, `--well`, `--bevel`, `--lip`, `--outline` and the `--face`
 of the main action. The game's other menus keep `LIGHT` and `DARK`.
@@ -178,11 +178,11 @@ than Pixelify. Hover and focus are vanilla's white edge.
 - **Inventory tabs** switch the kinds in Mods: the open tab joins the panel under it.
 - **Slots** hold pictures: a mod's or pack's own icon and gallery images from its source,
   downloaded when first shown and kept on disk (`launcher/src/browser/images.rs`); the launcher
-  ships no third-party pictures. Plain Minecraft shows Kurizon's own grass block
-  (`tools/launcher_grass_block.py`), Kurizon the brand icon (`docs/media/brand/icon.svg`). Sources are named in text ("from Modrinth"): Modrinth's logo is
+  ships no third-party pictures. Plain Minecraft shows RustxCraft's own grass block
+  (`tools/launcher_grass_block.py`), RustxCraft the brand icon (`docs/media/brand/icon.svg`). Sources are named in text ("from Modrinth"): Modrinth's logo is
   all rights reserved, so it is not shown.
 - **Partner banner**: the one exception to shipping no third-party pictures. Sculk, a server host,
-  sponsors Kurizon: its banner (`launcher/assets/sculk-banner.webp`, `launcher/src/partner.rs`) sits
+  sponsors RustxCraft: its banner (`launcher/assets/sculk-banner.webp`, `launcher/src/partner.rs`) sits
   under a muted mono "Partner" label at the end of the Servers page and opens Sculk's page in the
   browser. The sidebar of the other pages shows a card made for its width instead: Sculk's characters
   and logo cropped from the same banner, and the text drawn by the launcher in its language, so it
@@ -196,15 +196,15 @@ than Pixelify. Hover and focus are vanilla's white edge.
   the mark, hills and square trees (a sunset in dark, a dawn in light). The launcher bakes them in
   `launcher/scenery/src/art.rs` at the window's scale so each texel covers whole device pixels; the website
   draws them in its `scripts/art.mjs`.
-- **Icons**: Pixelarticons (MIT), 24 unit pixel SVGs in `crates/kurizon-theme/icons/pixel/`, tinted
+- **Icons**: Pixelarticons (MIT), 24 unit pixel SVGs in `crates/rustxcraft-theme/icons/pixel/`, tinted
   with the text colour.
 - **Contrast**: every text colour meets WCAG AA (4.5:1) on the panels, the page and the lightest
   stone shade in both palettes (`blocks_text_meets_wcag_aa_in_both_appearances`).
 
 ## Night
 
-The launcher's look from 0.3: a pixel night sky that turns to a sunset at the kurizon, with the
-content on top. Its tokens are `kurizon_theme::night` (`NIGHT`, and `DAWN` for players who pick
+The launcher's look from 0.3: a pixel night sky that turns to a sunset at the rustxcraft, with the
+content on top. Its tokens are `rustxcraft_theme::night` (`NIGHT`, and `DAWN` for players who pick
 Light); `tokens.css` carries them as `--night-*`. The game's menus don't use it.
 
 - **The sky is the brand, the content is the UI.** The sky, the stepped sun, the banded clouds and
@@ -239,7 +239,7 @@ Light); `tokens.css` carries them as `--night-*`. The game's menus don't use it.
 
 | Token       | Night     | Dawn      | Use |
 |-------------|-----------|-----------|-----|
-| `sky-0…5`   | `#07061a` `#140f38` `#2a1656` `#5b2a78` `#b0477d` `#f08a5d` | `#c9d3f2` `#dcd8f3` `#ead5ec` `#f5d3d8` `#f9d6bd` `#fbe4c6` | the sky, top to kurizon |
+| `sky-0…5`   | `#07061a` `#140f38` `#2a1656` `#5b2a78` `#b0477d` `#f08a5d` | `#c9d3f2` `#dcd8f3` `#ead5ec` `#f5d3d8` `#f9d6bd` `#fbe4c6` | the sky, top to rustxcraft |
 | `card`      | `#15112e` at 84 % | `#fdfcff` at 86 % | plates |
 | `card-hi`   | `#231c4a` at 90 % | `#ffffff` at 94 % | a selected or raised plate |
 | `stroke`, `rule` | `#b9acff` at 12 %, 10 % | `#3b2f78` at 12 %, 10 % | a plate's inner stroke, rules between rows |
@@ -254,9 +254,9 @@ Light); `tokens.css` carries them as `--night-*`. The game's menus don't use it.
   unfocused; the interface moves only to show cause and effect (a row arrives where it was added,
   progress fills). Reduced motion: nothing moves. The launcher's sky (`launcher/scenery/src/sky.rs`) moves
   in whole texels on a half-second beat, so it asks for two frames a second at most;
-  `KURIZON_LAUNCHER_MOTION=off` stills it, `always` keeps it moving unfocused (for recordings).
+  `RUSTXCRAFT_LAUNCHER_MOTION=off` stills it, `always` keeps it moving unfocused (for recordings).
 - **Copy says what happens** ("Downloads 26.3 and Java 21, about 600 MB"), never praises.
-- The specimen (`KURIZON_LAUNCHER_PAGE=specimen kurizon-launcher`) draws the type and colours in the
+- The specimen (`RUSTXCRAFT_LAUNCHER_PAGE=specimen rustxcraft-launcher`) draws the type and colours in the
   launcher itself.
 - **The frame** (`launcher/src/shell.rs`): the sidebar is one plate from the window's top to its
   bottom (the wordmark, instances by group, servers, the launcher's version); the top bar over the
@@ -266,32 +266,32 @@ Light); `tokens.css` carries them as `--night-*`. The game's menus don't use it.
 - **Home** (`launcher/src/home.rs`): the selected instance's name in the display cut over the bare
   sky, a caption above it naming what it plays and its state (the same square), and when it was
   played below. Play is the main action (`night::PLAY` tall, cut in one step); the version picker
-  is a raised control of the same height; Mods and Folder are quiet buttons. A Kurizon instance
+  is a raised control of the same height; Mods and Folder are quiet buttons. A RustxCraft instance
   gets a plate on the right: a release's notes in one line (not a Nightly's) and Join a friend.
   While it gets ready, Play names it ("Getting ready… 34%") beside Cancel, and below sit the
   bar, what is happening with the time left, and the steps (game files, Java, sounds, prepare,
   play), the current one lit, those done ticked: steps, never the log
-  (`KURIZON_LAUNCHER_PAGE=getting-ready` shows it for screenshots, nothing runs).
+  (`RUSTXCRAFT_LAUNCHER_PAGE=getting-ready` shows it for screenshots, nothing runs).
 - **Instance icons** (`launcher/src/instance_icons.rs`): the sidebar's rows, Home's hero (beside
   the name) and the instance dialog show the same icon. Its own picture first (`icon.png` in its
   game folder: one the player chose with Choose image…, scaled to 128 pixels, or its modpack's
   icon from where it was installed), else the block or colour chosen in the dialog, else its
   mark: the loader's logo (Fabric, Quilt, Forge, NeoForge), the grass block for plain Minecraft,
-  Kurizon's for Kurizon. The letter tile is the last resort. The New instance dialog's loader
+  RustxCraft's for RustxCraft. The letter tile is the last resort. The New instance dialog's loader
   cards show the same logos. Pixel-art logos are scaled by whole
   pixels; each is decoded once per size.
 - **The instance's tabs** (`launcher/src/home_tabs.rs`): under Home's hero, one tab at a time
   instead of one long page: Overview (what Play needs: the instance, the game or its resources,
   the account), Worlds, Multiplayer, Packs, then Screenshots and Console once they have something.
   A tab names how many it holds ("Worlds 3"); its own buttons (Add server, Open folder) sit at the
-  strip's end, where a list's header would put them (`KURIZON_LAUNCHER_PAGE=worlds`, `packs`...
+  strip's end, where a list's header would put them (`RUSTXCRAFT_LAUNCHER_PAGE=worlds`, `packs`...
   opens one for screenshots).
 - **The Mods tab** (`launcher/src/instance_mods.rs`): the instance's mods on one nearly opaque
-  card, its loader in the header ("Fabric mods", "Kurizon mods") beside a filter. A row is the
+  card, its loader in the header ("Fabric mods", "RustxCraft mods") beside a filter. A row is the
   mod's own icon (Modrinth's, else its jar's, else a glyph), its name and version, where it comes from (Modrinth,
   "needed by another mod", or a local file by name), an update as an amber pill when the browser
   found one, and a switch (a Java jar turned off is renamed `.disabled`). Update all and Add mods
-  sit at the strip's end (`KURIZON_LAUNCHER_PAGE=instance-mods`).
+  sit at the strip's end (`RUSTXCRAFT_LAUNCHER_PAGE=instance-mods`).
 - **Sign in with Microsoft** (`launcher/src/microsoft.rs`): every button that signs in is
   Microsoft's own, drawn as Microsoft publishes it: 41 pixels tall, its four-square symbol, the text
   semibold at 15 pixels, `#2F2F2F` with white text at night, white with `#5E5E5E` text and a
@@ -300,27 +300,27 @@ Light); `tokens.css` carries them as `--night-*`. The game's menus don't use it.
 - **The sign-in sheet** (`launcher/src/owner_page.rs`, the owner gate): an opaque plate over the
   dimmed launcher, never instead of it. It says why (the account that owns Java Edition, no install
   needed), the code in mono on a raised box with Copy, and Open link as the main action; the window
-  goes on by itself once Microsoft answers (`KURIZON_LAUNCHER_PAGE=sign-in` shows it with a made-up
+  goes on by itself once Microsoft answers (`RUSTXCRAFT_LAUNCHER_PAGE=sign-in` shows it with a made-up
   code for screenshots).
 - **New instance** (`launcher/src/new_instance.rs`): an opaque plate over the dimmed launcher,
-  tabs for the kind (Kurizon, Vanilla, Modded). A Java kind lists Mojang's versions (search,
+  tabs for the kind (RustxCraft, Vanilla, Modded). A Java kind lists Mojang's versions (search,
   Snapshots, Old; the newest release chosen), Modded adds the loader (Fabric, Quilt, Forge or NeoForge, with its logo, at its newest
   stable version), and the name follows the choice ("Fabric 1.21.4") until the player types one.
   Create is the main action.
 
 ## Glass
 
-The launcher's next look, designed by Anthony S. (dezer-x) as a web mockup: playkurizon.dev/launcher,
-source in kurizon-site `app/launcher/` and `components/launcher/`. The launcher ports it one to one,
+The launcher's next look, designed by Anthony S. (dezer-x) as a web mockup: playrustxcraft.dev/launcher,
+source in rustxcraft-site `app/launcher/` and `components/launcher/`. The launcher ports it one to one,
 screen by screen, replacing Night where they differ; the mockup is the reference for every size,
-colour, state and motion. Its tokens are `kurizon_theme::glass`; `tokens.css` carries the colours
+colour, state and motion. Its tokens are `rustxcraft_theme::glass`; `tokens.css` carries the colours
 as `--glass-*`.
 
 - **The scene is the background**: a pixel sunset over three ridges with trees, clouds, stars, a
   meteor now and then and fireflies (`launcher/scenery/src/scene.rs`), a port of the website's
-  `KurizonScene` with its seeds and sums, so a window shows the picture the mockup shows at the
+  `RustxCraftScene` with its seeds and sums, so a window shows the picture the mockup shows at the
   same size. It eases with the pointer and stops 10 s after the window loses focus;
-  `KURIZON_LAUNCHER_MOTION` works as for Night. Dark appearance only so far; Light keeps the dawn.
+  `RUSTXCRAFT_LAUNCHER_MOTION` works as for Night. Dark appearance only so far; Light keeps the dawn.
 - **Frosted plates, round corners, no borders.** A plate is the scene behind it blurred 24 px and
   saturated 140 %, under white at 6 % and the accent's dark violet (`base`) at 22 %. Menus and
   popovers take the same glass with a shadow (the mockup's darker `hzl-float` read as another
@@ -346,12 +346,12 @@ as `--glass-*`.
 - **Proxy field** (Settings → Network): the address uses the full padded width of the
   field and scrolls horizontally to keep the caret visible.
 - **Icons**: Hugeicons' free set (MIT), the ones the mockup uses, stroked 1.6 in the text colour
-  (`crates/kurizon-theme/icons/glass/`, served as `icons/glass/<name>.svg`).
+  (`crates/rustxcraft-theme/icons/glass/`, served as `icons/glass/<name>.svg`).
 
 ## The mark
 
-**Kurizon line.** A sun half set below a kurizon, drawn as three horizontal bars of 4, 8 and
-10 units over a 12 unit line, on a 16 unit grid. The bars are the sun cut by the kurizon into
+**RustxCraft line.** A sun half set below a rustxcraft, drawn as three horizontal bars of 4, 8 and
+10 units over a 12 unit line, on a 16 unit grid. The bars are the sun cut by the rustxcraft into
 slices, which also reads as layers of terrain and as a nod to voxels without drawing a block. It
 is built on whole units of the 16 px grid so it stays sharp at 16 px, and it scales without
 detail to 1024 px.

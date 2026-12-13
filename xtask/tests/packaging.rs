@@ -22,8 +22,8 @@ fn client_and_server_layouts_require_and_ship_std() {
     for name in [
         "xtask/Cargo.toml",
         "tools/fixture",
-        "mods/kurizon/src/test/java/fixture",
-        "crates/kurizon-prepare/fixture",
+        "mods/rustxcraft/src/test/java/fixture",
+        "crates/rustxcraft-prepare/fixture",
         "research-lock.json",
         "LICENSE",
         "LICENSES/GPL-3.0.txt",
@@ -66,10 +66,10 @@ fn client_and_server_layouts_require_and_ship_std() {
             ""
         };
         for name in [
-            "kurizon-client",
-            "kurizon-ctl",
-            "kurizon-prepare",
-            "kurizon-server",
+            "rustxcraft-client",
+            "rustxcraft-ctl",
+            "rustxcraft-prepare",
+            "rustxcraft-server",
         ] {
             fs::write(source.join(format!("{name}{suffix}")), b"program").unwrap();
         }
@@ -78,7 +78,7 @@ fn client_and_server_layouts_require_and_ship_std() {
             let run = || {
                 Command::new(env!("CARGO_BIN_EXE_xtask"))
                     .arg(task)
-                    .arg(source.join(format!("kurizon-client{suffix}")))
+                    .arg(source.join(format!("rustxcraft-client{suffix}")))
                     .arg(&out)
                     .current_dir(&root)
                     .output()
@@ -86,8 +86,8 @@ fn client_and_server_layouts_require_and_ship_std() {
             };
             let missing = run();
             assert!(!missing.status.success());
-            assert!(String::from_utf8_lossy(&missing.stderr).contains("kurizon-wasm-std.wasm"));
-            fs::write(source.join("kurizon-wasm-std.wasm"), b"wasm-member").unwrap();
+            assert!(String::from_utf8_lossy(&missing.stderr).contains("rustxcraft-wasm-std.wasm"));
+            fs::write(source.join("rustxcraft-wasm-std.wasm"), b"wasm-member").unwrap();
             let packed = run();
             assert!(
                 packed.status.success(),
@@ -95,21 +95,21 @@ fn client_and_server_layouts_require_and_ship_std() {
                 String::from_utf8_lossy(&packed.stderr)
             );
             assert_eq!(
-                fs::read(out.join("kurizon-wasm-std.wasm")).unwrap(),
+                fs::read(out.join("rustxcraft-wasm-std.wasm")).unwrap(),
                 b"wasm-member"
             );
             assert!(out.join("LICENSES/GPL-3.0.txt").is_file());
             let engine = if task == "package" {
-                "kurizon-client"
+                "rustxcraft-client"
             } else {
-                "kurizon-engine"
+                "rustxcraft-engine"
             };
             assert_eq!(
                 fs::read(out.join(format!("{engine}{suffix}"))).unwrap(),
                 b"program"
             );
             assert!(out.join("exporters/manifest.json").is_file());
-            fs::remove_file(source.join("kurizon-wasm-std.wasm")).unwrap();
+            fs::remove_file(source.join("rustxcraft-wasm-std.wasm")).unwrap();
         }
     }
     fs::remove_dir_all(root).unwrap();

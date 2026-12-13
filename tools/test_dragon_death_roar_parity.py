@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """The ender dragon's death roar, and a silent dragon's lack of one, against vanilla's dedicated server.
 
-A vanilla dedicated server and Kurizon's each serve a fresh flat world; a vanilla-codec client
+A vanilla dedicated server and RustxCraft's each serve a fresh flat world; a vanilla-codec client
 (VanillaProtocolClient, level-events mode: LevelEventTranscript) joins. With the ticks frozen the console summons a
 dead dragon (Health 0, NoAI, in the overworld: no fight; EnderDragon.kill would remove it with no death, and
-/damage on a dragon is a gap of Kurizon's) and steps 210 ticks, through its death (LivingEntity.baseTick runs
+/damage on a dragon is a gap of RustxCraft's) and steps 210 ticks, through its death (LivingEntity.baseTick runs
 tickDeath while isDeadOrDying) and removal: at the death's first tick EnderDragon.tickDeath sends the global level event 1028 (the roar heard everywhere) unless the
 dragon is silent (`dragonDeathTime == 1 && !isSilent()`). Once with a loud dragon, then with a `Silent:1b` one.
 Each side's 1028 events (phase, position, data, global) must match vanilla's: one for the loud dragon, none for
@@ -120,40 +120,40 @@ def run_side(label, command, client_command, out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--binary', type=Path, help='prebuilt Kurizon game (otherwise build fast)')
+    parser.add_argument('--binary', type=Path, help='prebuilt RustxCraft game (otherwise build fast)')
     parser.add_argument('--out', type=Path, default=lab.LOCAL / 'dragon-death-roar-parity')
     args = parser.parse_args()
     lock, jars, libraries = base.verify_artifacts()
     if args.binary:
         binary = args.binary.resolve(strict=True)
     else:
-        subprocess.run(fast_bins.command('kurizon-client'), cwd=lab.ROOT, check=True)
+        subprocess.run(fast_bins.command('rustxcraft-client'), cwd=lab.ROOT, check=True)
         metadata = json.loads(subprocess.check_output(
             ['cargo', 'metadata', '--no-deps', '--format-version', '1'], cwd=lab.ROOT, text=True))
         binary = Path(metadata['target_directory']) / 'fast' / (
-            'kurizon-client.exe' if os.name == 'nt' else 'kurizon-client')
+            'rustxcraft-client.exe' if os.name == 'nt' else 'rustxcraft-client')
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     classes = out / 'classes'
     classes.mkdir(exist_ok=True)
-    source = lab.ROOT / 'mods/kurizon/src/test/java'
+    source = lab.ROOT / 'mods/rustxcraft/src/test/java'
     cp = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none',
                     '-sourcepath', source, '-cp', cp, '-d', classes,
-                    source / 'dev/kurizonlab/parity/VanillaProtocolClient.java'], check=True)
+                    source / 'dev/rustxcraftlab/parity/VanillaProtocolClient.java'], check=True)
     client = ['java', '-Xmx1g', '-cp', str(classes) + os.pathsep + cp,
-              'dev.kurizonlab.parity.VanillaProtocolClient']
+              'dev.rustxcraftlab.parity.VanillaProtocolClient']
     commands = {'vanilla': ['java', '-Xmx2g', '-cp', cp, 'net.minecraft.server.Main', 'nogui'],
-                'kurizon': [binary, '--resources', lab.RESOURCES.resolve(),
+                'rustxcraft': [binary, '--resources', lab.RESOURCES.resolve(),
                             '--dedicated', '--nogui']}
     results = {label: run_side(label, command, client, out) for label, command in commands.items()}
     lab.write_json(out / 'records.json', results)
-    vanilla, kurizon = results['vanilla']['roars'], results['kurizon']['roars']
+    vanilla, rustxcraft = results['vanilla']['roars'], results['rustxcraft']['roars']
     print(f'vanilla roars: {vanilla}', flush=True)
-    print(f'kurizon roars: {kurizon}', flush=True)
+    print(f'rustxcraft roars: {rustxcraft}', flush=True)
     # The spec as read from EnderDragon.tickDeath: one global roar for the loud dragon, none for the silent one.
     assert [e['phase'] for e in vanilla] == ['loud'] and vanilla[0]['global'], vanilla
-    assert kurizon == vanilla, f'death roars differ from vanilla; see {out}'
+    assert rustxcraft == vanilla, f'death roars differ from vanilla; see {out}'
     print('dragon death roar: matches vanilla', flush=True)
 
 

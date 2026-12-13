@@ -6,8 +6,8 @@
 use super::*;
 use crate::glass_ui::{self as ui, white};
 use gpui::{deferred, ExternalPaths};
-use kurizon_launcher::worlds::World;
-use kurizon_theme::glass::{fill, ink, radius};
+use rustxcraft_launcher::worlds::World;
+use rustxcraft_theme::glass::{fill, ink, radius};
 use std::path::Path;
 use worlds_page::Action;
 
@@ -158,7 +158,7 @@ impl Launcher {
                 .child(ui::icon("arrow-right-01", 15., white(ink::FULL)))
         } else {
             ui::text(13., FontWeight::NORMAL, ink::QUIET)
-                .child(kurizon_launcher::storage::format_bytes(w.size))
+                .child(rustxcraft_launcher::storage::format_bytes(w.size))
         };
         let more = ui::icon_button(
             SharedString::from(format!("{key}-more")),
@@ -353,7 +353,7 @@ impl Launcher {
     fn glass_server_row(
         &mut self,
         i: usize,
-        server: kurizon_launcher::server_list::Server,
+        server: rustxcraft_launcher::server_list::Server,
         icon: Option<std::sync::Arc<gpui::Image>>,
         pictures: bool,
         cx: &mut Context<Self>,
@@ -399,8 +399,8 @@ impl Launcher {
         );
         // Signed out, Join signs in first, as Play does; otherwise a dimmed Join says why.
         let signed_out = self.owner == Some(false)
-            && !kurizon_launcher::developer_offline::selected()
-            && kurizon_launcher::offline_profiles::active_offline_name().is_none();
+            && !rustxcraft_launcher::developer_offline::selected()
+            && rustxcraft_launcher::offline_profiles::active_offline_name().is_none();
         let join = if signed_out && !offline {
             join.tooltip(ui::tip(tr("Sign in to join")))
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -539,7 +539,7 @@ pub(super) fn danger_button(id: SharedString, label: SharedString) -> Stateful<D
         .cursor_pointer()
         .child(ui::back_tint(
             radius::CONTROL,
-            gpui::rgba(kurizon_theme::glass::DANGER_HOVER << 8 | 0x1f).into(),
+            gpui::rgba(rustxcraft_theme::glass::DANGER_HOVER << 8 | 0x1f).into(),
         ))
         .child(
             ui::text(13., FontWeight::MEDIUM, ink::FULL)

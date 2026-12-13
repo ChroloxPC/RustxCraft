@@ -1,4 +1,4 @@
-//! An in-game check of `PlayerRef::set_view_center` (kurizon-rust/kurizon#19219), as a camera mod
+//! An in-game check of `PlayerRef::set_view_center` (rustxcraft-rust/rustxcraft#19219), as a camera mod
 //! uses it. Chat `view <chunk x> <chunk z>`: the server streams the chunks around that chunk to
 //! you, and your camera looks down on it from above, while you stay where you are. `view off`
 //! puts both back on you. Works in single player, for a LAN host and for a LAN guest
@@ -45,7 +45,7 @@ fn read_reply(line: &str) -> Option<Option<(i32, i32)>> {
     parse(&format!("view {}", line.strip_prefix(ACCEPTED)?))
 }
 
-#[mod_api::kurizon_mod]
+#[mod_api::rustxcraft_mod]
 impl Hooks for Fixture {
     fn server_chat(&self, host: &mut dyn ServerHost, event: &mut ServerChatEvent<'_>) -> Flow {
         let Some(view) = parse(event.raw_text) else {

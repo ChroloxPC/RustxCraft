@@ -1,15 +1,15 @@
 [package]
-name = "kurizon-launcher"
+name = "rustxcraft-launcher"
 version = "0.2.0"
 edition = "2021"
 license = "LGPL-3.0-or-later"
-authors = ["chrolo", "Kurizon contributors"]
-description = "RustxCraft launcher (by chrolo): downloads, prepares and starts RustxCraft/Kurizon builds"
+authors = ["chrolo", "RustxCraft contributors"]
+description = "RustxCraft launcher (by chrolo): downloads, prepares and starts RustxCraft/RustxCraft builds"
 
 [workspace]
 
 [dependencies]
-kurizon-addresses = { path = "../crates/kurizon-addresses" }
+rustxcraft-addresses = { path = "../crates/rustxcraft-addresses" }
 # Reads the object members out of the mods' rlibs for the API route's C link (`native_mods/api_route.rs`).
 object = { version = "0.39", default-features = false, features = ["read_core", "archive", "pe", "std"] }
 # The catalog and mod-owned trait injections share their generation rules.
@@ -47,27 +47,27 @@ dirs = "5"
 sys-locale = "0.3"
 clap = { version = "4", features = ["derive"] }
 clap_complete = "4"
-kurizon-server-launch = { path = "../crates/kurizon-server-launch" }
-kurizon-theme = { path = "../crates/kurizon-theme" }
+rustxcraft-server-launch = { path = "../crates/rustxcraft-server-launch" }
+rustxcraft-theme = { path = "../crates/rustxcraft-theme" }
 # The sunset scene, painted skies, rain and frosted glass (`scenery/`).
-kurizon-launcher-scenery = { path = "scenery" }
+rustxcraft-launcher-scenery = { path = "scenery" }
 # The engine, through the platform's public API (docs/layers.md): the pinned version, No AI, the preparer,
 # level.dat and servers.dat (the worlds and server lists of instances), and the official server's SRV record.
-kurizon-platform = { path = "../crates/kurizon-platform", features = ["prepare", "protocol", "world", "mod-build", "mod-index", "mod-prebuilt", "mod-runtime-process"] }
-kurizon-cosmetics = { path = "../crates/kurizon-cosmetics" }
+rustxcraft-platform = { path = "../crates/rustxcraft-platform", features = ["prepare", "protocol", "world", "mod-build", "mod-index", "mod-prebuilt", "mod-runtime-process"] }
+rustxcraft-cosmetics = { path = "../crates/rustxcraft-cosmetics" }
 glam = "0.30"
-# `kurizon-launcher mcp`: the Model Context Protocol, shared with kurizon-ctl and kurizon-server.
-kurizon-mcp = { path = "../crates/kurizon-mcp" }
+# `rustxcraft-launcher mcp`: the Model Context Protocol, shared with rustxcraft-ctl and rustxcraft-server.
+rustxcraft-mcp = { path = "../crates/rustxcraft-mcp" }
 # Join a friend: invite codes (the game does the joining).
-kurizon-friends = { path = "../crates/kurizon-friends" }
+rustxcraft-friends = { path = "../crates/rustxcraft-friends" }
 # Import modpack: the porting pipeline, run on the player's own files (docs/modpacks.md).
-kurizon-port-pack = { path = "../crates/kurizon-port-pack" }
+rustxcraft-port-pack = { path = "../crates/rustxcraft-port-pack" }
 # Use the game's manifest validation for native shader identities.
-kurizon-shader-api = { path = "../crates/kurizon-shader-api" }
+rustxcraft-shader-api = { path = "../crates/rustxcraft-shader-api" }
 # Signed updates: archives are checked against the release's signed checksums (docs/security.md).
-kurizon-release-sign = { path = "../crates/kurizon-release-sign" }
+rustxcraft-release-sign = { path = "../crates/rustxcraft-release-sign" }
 # Opt-in data collection: the consent, the outbox and its upload (docs/telemetry.md).
-kurizon-telemetry = { path = "../crates/kurizon-telemetry" }
+rustxcraft-telemetry = { path = "../crates/rustxcraft-telemetry" }
 rustxcraft-resources = { path = "../crates/rustxcraft-resources" }
 rustxcraft-accounts = { path = "../crates/rustxcraft-accounts" }
 # Deleting a world moves it to the system's trash
@@ -123,8 +123,8 @@ winresource = "0.1"
 
 [dev-dependencies]
 # The mod inventory's `Side` in tests (`mod_api::Side`, which the launcher does not depend on).
-kurizon-mod-vocab = { path = "../crates/kurizon-mod-vocab" }
-kurizon-mod-api-gen = { path = "../crates/kurizon-mod-api-gen" }
+rustxcraft-mod-vocab = { path = "../crates/rustxcraft-mod-vocab" }
+rustxcraft-mod-api-gen = { path = "../crates/rustxcraft-mod-api-gen" }
 libc = "0.2"
 # Tokenize source strings for the translation completeness test, including multiline calls.
 syn = "2"
@@ -137,5 +137,5 @@ strip = true
 
 # The scenery's pixel loops (blurring a sky, baking the frosted plates) are optimised in debug
 # builds too: unoptimised, one Blur step took 0.7-1 s and one Glass step 70 ms.
-[profile.dev.package.kurizon-launcher-scenery]
+[profile.dev.package.rustxcraft-launcher-scenery]
 opt-level = 3

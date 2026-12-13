@@ -2,7 +2,7 @@
 
 **Project:** RustxCraft  
 **Creator / Developer:** chrolo  
-**License:** GNU LGPL-3.0-or-later (new RustxCraft crates & Kurizon engine/launcher base; MIT & Apache-2.0 notices preserved per `LICENSE_PROVENANCE.md`)
+**License:** GNU LGPL-3.0-or-later (new RustxCraft crates & RustxCraft engine/launcher base; MIT & Apache-2.0 notices preserved per `LICENSE_PROVENANCE.md`)
 
 ---
 
@@ -37,7 +37,7 @@
                |                                             |
                v                                             |
 +-----------------------------+                              |
-|    crates/kurizon-prepare   |                              |
+|    crates/rustxcraft-prepare   |                              |
 |   - Java 25 exporters       |                              |
 |   - Schema v7 resources     |                              |
 |   - Sounds/Fonts/Packs/Lang |                              |
@@ -46,11 +46,11 @@
                +----------------------+----------------------+
                                       |
              Stable Launch Contract   |  --resources <dir>
-             (kurizon-client CLI)     |  --session-file <path> (MSA)
+             (rustxcraft-client CLI)     |  --session-file <path> (MSA)
                                       |  OR --name <user> (Offline)
                                       v
 +-----------------------------------------------------------------------+
-|               Kurizon Rust Engine (crates/kurizon-client)             |
+|               RustxCraft Rust Engine (crates/rustxcraft-client)             |
 |   - Rendering (wgpu: DX12 / Vulkan / OpenGL, Shader Packs)            |
 |   - World Loading/Saving & Terrain Generation                         |
 |   - Multiplayer Protocol (net.rs: online auth iff should_authenticate)|
@@ -62,11 +62,11 @@
 
 ## 2. Stable Launcher–Engine Contract
 
-1. **Resources Handoff:** `--resources <prepared-dir>` (validated via `kurizon-prepare::check` and `rustxcraft-resources::activation`).
+1. **Resources Handoff:** `--resources <prepared-dir>` (validated via `rustxcraft-prepare::check` and `rustxcraft-resources::activation`).
 2. **Authenticated Session Handoff (Microsoft Owners Only):**
    - Launcher verifies `entitlements/mcstore` (`game_minecraft` or `product_minecraft`), writes a single-use, age-bounded (`<= 120s`), owner-readable `session-*.json` (`{"name", "uuid", "access_token", "user_type": "msa", "xuid"}`), and passes `--session-file <path>`.
-   - Engine (`kurizon-client-render::auth::AuthSession::load`) reads and immediately deletes the file, enabling online-mode `joinServer` authentication.
+   - Engine (`rustxcraft-client-render::auth::AuthSession::load`) reads and immediately deletes the file, enabling online-mode `joinServer` authentication.
 3. **Offline Profile Handoff (Single-player, LAN, & `online-mode=false` Servers):**
    - Launcher passes `--name <offline_username>` (validated `1..=16` `[A-Za-z0-9_]`) and **no** `--session-file` and **no** `--developer-single-player`.
-   - Engine sets `AuthSession` to `None`, derives deterministic offline UUID (`kurizon_protocol::crypto::offline_uuid`), allows LAN and offline-mode servers (`LoginHello.should_authenticate == false`), and refuses online-mode servers (`should_authenticate == true`) with `kurizon.multiplayer.not_signed_in`.
+   - Engine sets `AuthSession` to `None`, derives deterministic offline UUID (`rustxcraft_protocol::crypto::offline_uuid`), allows LAN and offline-mode servers (`LoginHello.should_authenticate == false`), and refuses online-mode servers (`should_authenticate == true`) with `rustxcraft.multiplayer.not_signed_in`.
 4. **Developer Single-Player Guard:** `--developer-single-player` remains intact as an explicit lockdown flag when requested, independent of normal offline profiles.

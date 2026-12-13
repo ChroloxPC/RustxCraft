@@ -5,7 +5,7 @@ pub fn bump() -> usize {
     STATE.fetch_add(1, Ordering::SeqCst)
 }
 pub fn identity() -> usize {
-    std::hint::black_box(kurizon_mod_host::main_with as *const ());
+    std::hint::black_box(rustxcraft_mod_host::main_with as *const ());
     &STATE as *const _ as usize
 }
 pub fn exchange(value: Vec<u8>) -> Vec<u8> {

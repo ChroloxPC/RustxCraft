@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Pins the SHA-256 of every release published before signing began (docs/security.md, "Signed updates").
 
-    python3 tools/ci/legacy_releases.py           # rewrite crates/kurizon-release-sign/legacy-releases.txt
+    python3 tools/ci/legacy_releases.py           # rewrite crates/rustxcraft-release-sign/legacy-releases.txt
     python3 tools/ci/legacy_releases.py --check   # exit 1 if the file is out of date
 
-Releases from before signing carry no SHA256SUMS.sig, so the launcher and `kurizon-server update` can't check them
-against Kurizon's key. Their archives' SHA-256s, as GitHub computed them at upload, are built into the binaries
+Releases from before signing carry no SHA256SUMS.sig, so the launcher and `rustxcraft-server update` can't check them
+against RustxCraft's key. Their archives' SHA-256s, as GitHub computed them at upload, are built into the binaries
 instead, so a rollback to one stays possible and nobody can swap its files later. Every release with a
 SHA256SUMS.sig is left out: its signature is what counts. Run it once, just before the launcher starts refusing
 unsigned releases, when every release since the first signed one is signed; after that the file never changes.
@@ -19,11 +19,11 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "crates" / "kurizon-release-sign" / "legacy-releases.txt"
-REPO = "kurizon-rust/kurizon"
+OUT = ROOT / "crates" / "rustxcraft-release-sign" / "legacy-releases.txt"
+REPO = "rustxcraft-rust/rustxcraft"
 HEADER = """\
 # Releases published before signing began, with their archives' SHA-256 as GitHub computed them at upload:
-# `<tag> <asset> <sha256>` per line, written by tools/ci/legacy_releases.py. The launcher and kurizon-server
+# `<tag> <asset> <sha256>` per line, written by tools/ci/legacy_releases.py. The launcher and rustxcraft-server
 # install these releases only with exactly these files (docs/security.md, "Signed updates"); every later release
 # is checked against its signed SHA256SUMS instead. Changing this file needs Ludovic's review (.github/CODEOWNERS).
 """

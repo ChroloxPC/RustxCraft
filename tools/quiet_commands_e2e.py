@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Mods' quiet commands on Kurizon's dedicated server, end to end (kurizon_protocol::quiet).
+"""Mods' quiet commands on RustxCraft's dedicated server, end to end (rustxcraft_protocol::quiet).
 
-Kurizon's dedicated server (a flat world) and Kurizon's headless client (`KURIZON_NET_REPORT`, the net
-harness), which joins, then sends a batch of quiet commands as a mod would (`KURIZON_NET_QUIET`):
+RustxCraft's dedicated server (a flat world) and RustxCraft's headless client (`RUSTXCRAFT_NET_REPORT`, the net
+harness), which joins, then sends a batch of quiet commands as a mod would (`RUSTXCRAFT_NET_QUIET`):
 
 - as a player who isn't an operator: `setblock` is refused (the block stays air), as it would be typed;
 - as an operator: `setblock` runs, a `fill` that changes nothing fails, and `say` is refused (a chat
@@ -12,7 +12,7 @@ harness), which joins, then sends a batch of quiet commands as a mod would (`KUR
 
     python3 tools/quiet_commands_e2e.py --bin-dir target/fast
 
-The client runs with fresh KURIZON_HOME, launcher and XDG folders and without audio; the logs go to --out.
+The client runs with fresh RUSTXCRAFT_HOME, launcher and XDG folders and without audio; the logs go to --out.
 """
 import argparse
 import json
@@ -53,7 +53,7 @@ def join(binary, port, out, label, lines):
     home = Path(tempfile.mkdtemp(prefix=f'quiet-{label}-'))
     report = out / f'{label}-report.json'
     # run_game gives the game fresh home, launcher and XDG folders.
-    env = dict(KURIZON_NET_REPORT=str(report), KURIZON_NET_QUIET=';'.join(lines))
+    env = dict(RUSTXCRAFT_NET_REPORT=str(report), RUSTXCRAFT_NET_QUIET=';'.join(lines))
     with (out / f'{label}-client.log').open('w') as log:
         run_game([str(binary), '--resources', str(lab.RESOURCES), '--render-distance', '2',
                   '--server', f'127.0.0.1:{port}', '--name', PLAYER],
@@ -65,18 +65,18 @@ def join(binary, port, out, label, lines):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--bin-dir', help='a prebuilt kurizon-client (default: build it with the fast profile)')
+    parser.add_argument('--bin-dir', help='a prebuilt rustxcraft-client (default: build it with the fast profile)')
     parser.add_argument('--out', default=str(ROOT / '.local/quiet-commands-e2e'), help='logs go here')
     args = parser.parse_args()
     out = Path(args.out)
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
     if args.bin_dir:
-        binary = lab.binary(Path(args.bin_dir), 'kurizon-client')
+        binary = lab.binary(Path(args.bin_dir), 'rustxcraft-client')
     else:
-        subprocess.run(fast_bins.command('kurizon-client'),
+        subprocess.run(fast_bins.command('rustxcraft-client'),
                        cwd=ROOT, check=True)
-        binary = lab.binary(Path(lab.cargo_target()) / 'fast', 'kurizon-client')
+        binary = lab.binary(Path(lab.cargo_target()) / 'fast', 'rustxcraft-client')
     port = lab.free_port()
     directory = out / 'server'
     directory.mkdir()

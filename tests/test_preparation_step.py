@@ -55,8 +55,8 @@ class PreparationStepTests(unittest.TestCase):
                                   (".local/minecraft/secret", "unavailable-or-invalid"),
                                   ("", "unavailable-or-invalid")]:
                 result = self.invoke(root, "import sys; print('Permission denied'); sys.exit(2)",
-                                     KURIZON_DIAGNOSTIC_EXPECTED_KEY=key,
-                                     KURIZON_DIAGNOSTIC_CACHE_STATE="missing-entry-list")
+                                     RUSTXCRAFT_DIAGNOSTIC_EXPECTED_KEY=key,
+                                     RUSTXCRAFT_DIAGNOSTIC_CACHE_STATE="missing-entry-list")
                 self.assertEqual(result.returncode, 2)
                 self.assertTrue(result.stdout.endswith("\nPermission denied\n"))
                 data = json.loads((root / "private.diagnostic.json").read_text())
@@ -98,11 +98,11 @@ class PreparationStepTests(unittest.TestCase):
             cargo.write_text('#!/bin/sh\nexit 0\n')
             cargo.chmod(0o755)
             (root / "target/release").mkdir(parents=True)
-            prepare = root / "target/release/kurizon-prepare"
+            prepare = root / "target/release/rustxcraft-prepare"
             prepare.write_text('#!/bin/sh\nmkdir .local/scratch\necho "SECRET No space left on device"\nexit 23\n')
             prepare.chmod(0o755)
-            env = dict(os.environ, KURIZON_PERSISTENT_CACHE="true", KURIZON_PREPARED_CACHE=str(root / "cache"),
-                       KURIZON_SHARED_SOURCE=str(root / "source"), KURIZON_PREPARE_KEY="0123456789abcdef",
+            env = dict(os.environ, RUSTXCRAFT_PERSISTENT_CACHE="true", RUSTXCRAFT_PREPARED_CACHE=str(root / "cache"),
+                       RUSTXCRAFT_SHARED_SOURCE=str(root / "source"), RUSTXCRAFT_PREPARE_KEY="0123456789abcdef",
                        RUNNER_TEMP=str(root), CARGO_TARGET_DIR=str(root / "target"),
                        PATH=str(root / "bin") + os.pathsep + os.environ["PATH"])
             result = subprocess.run(["bash", "tools/ci/vanilla-data.sh"], cwd=root, env=env,
@@ -119,7 +119,7 @@ class PreparationStepTests(unittest.TestCase):
             again = subprocess.run(["bash", "tools/ci/vanilla-data.sh"], cwd=root, env=env,
                                    capture_output=True, text=True)
             self.assertEqual(again.returncode, 23, again.stderr)
-            self.assertIn('cache_state=missing-kurizon-client', again.stdout)
+            self.assertIn('cache_state=missing-rustxcraft-client', again.stdout)
             self.assertNotIn('SECRET', again.stdout + again.stderr)
             self.assertTrue((root / 'source/minecraft/26.3/prepared.json').exists())
 
@@ -137,22 +137,22 @@ class PreparationStepTests(unittest.TestCase):
             cargo.write_text(f'#!/bin/sh\ntouch "{(root / "cargo-ran").as_posix()}"\nexit 1\n')
             cargo.chmod(0o755)
             (root / "built").mkdir()
-            given = root / "built/kurizon-prepare"
+            given = root / "built/rustxcraft-prepare"
             given.write_text('#!/bin/sh\necho "the given preparer"\nexit 23\n')
             given.chmod(0o755)
-            env = dict(os.environ, KURIZON_PERSISTENT_CACHE="true", KURIZON_PREPARED_CACHE=str(root / "cache"),
-                       KURIZON_SHARED_SOURCE=str(root / "source"), KURIZON_PREPARE_KEY="0123456789abcdef",
+            env = dict(os.environ, RUSTXCRAFT_PERSISTENT_CACHE="true", RUSTXCRAFT_PREPARED_CACHE=str(root / "cache"),
+                       RUSTXCRAFT_SHARED_SOURCE=str(root / "source"), RUSTXCRAFT_PREPARE_KEY="0123456789abcdef",
                        RUNNER_TEMP=str(root), CARGO_TARGET_DIR=str(root / "target"),
-                       KURIZON_PREPARE_BINARY=str(given), PATH=str(root / "bin") + os.pathsep + os.environ["PATH"])
+                       RUSTXCRAFT_PREPARE_BINARY=str(given), PATH=str(root / "bin") + os.pathsep + os.environ["PATH"])
             result = subprocess.run(["bash", "tools/ci/vanilla-data.sh"], cwd=root, env=env,
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 23, (result.stdout, result.stderr))
             self.assertIn("step=resource-export exit=23", result.stdout)
             self.assertFalse((root / "cargo-ran").exists())
             missing = subprocess.run(["bash", "tools/ci/vanilla-data.sh"], cwd=root, capture_output=True, text=True,
-                                     env=dict(env, KURIZON_PREPARE_BINARY=str(root / "built/none")))
+                                     env=dict(env, RUSTXCRAFT_PREPARE_BINARY=str(root / "built/none")))
             self.assertEqual(missing.returncode, 1, missing.stderr)
-            self.assertIn("KURIZON_PREPARE_BINARY is not a program", missing.stdout)
+            self.assertIn("RUSTXCRAFT_PREPARE_BINARY is not a program", missing.stdout)
             self.assertFalse((root / "cargo-ran").exists())
 
     def test_a_kept_preparation_is_reused_only_unchanged_and_each_job_gets_its_own_copy(self):
@@ -165,18 +165,18 @@ class PreparationStepTests(unittest.TestCase):
             (root / "research-lock.json").write_text('{"version": "26.3"}\n')
             (root / "source/minecraft/26.3").mkdir(parents=True)
             (root / "source/minecraft/26.3/prepared.json").write_text('{}')
-            (root / "source/kurizon-client/26.3").mkdir(parents=True)
+            (root / "source/rustxcraft-client/26.3").mkdir(parents=True)
             (root / "bin").mkdir()
             cargo = root / "bin/cargo"
             cargo.write_text('#!/bin/sh\nexit 0\n')
             cargo.chmod(0o755)
             (root / "target/release").mkdir(parents=True)
-            prepare = root / "target/release/kurizon-prepare"
-            prepare.write_text('#!/bin/sh\nmkdir -p .local/kurizon-client/26.3\necho one > .local/kurizon-client/26.3/a\n'
+            prepare = root / "target/release/rustxcraft-prepare"
+            prepare.write_text('#!/bin/sh\nmkdir -p .local/rustxcraft-client/26.3\necho one > .local/rustxcraft-client/26.3/a\n'
                                'echo "prepared" >> "$PREPARED_RUNS"\n')
             prepare.chmod(0o755)
-            env = dict(os.environ, KURIZON_PERSISTENT_CACHE="true", KURIZON_PREPARED_CACHE=str(root / "cache"),
-                       KURIZON_SHARED_SOURCE=str(root / "source"), KURIZON_PREPARE_KEY="0123456789abcdef",
+            env = dict(os.environ, RUSTXCRAFT_PERSISTENT_CACHE="true", RUSTXCRAFT_PREPARED_CACHE=str(root / "cache"),
+                       RUSTXCRAFT_SHARED_SOURCE=str(root / "source"), RUSTXCRAFT_PREPARE_KEY="0123456789abcdef",
                        RUNNER_TEMP=str(root), CARGO_TARGET_DIR=str(root / "target"),
                        PREPARED_RUNS=str(root / "runs"), PATH=str(root / "bin") + os.pathsep + os.environ["PATH"])
 
@@ -190,19 +190,19 @@ class PreparationStepTests(unittest.TestCase):
             run()
             self.assertEqual((root / "runs").read_text().count("prepared"), 1)
             # The job reads its own copy, never the kept tree.
-            self.assertEqual((root / ".local/kurizon-client").resolve(), (root / "cache/job/kurizon-client").resolve())
-            (root / ".local/kurizon-client/26.3/written-by-a-test").write_text("x")
-            self.assertFalse((kept / "kurizon-client/26.3/written-by-a-test").exists())
+            self.assertEqual((root / ".local/rustxcraft-client").resolve(), (root / "cache/job/rustxcraft-client").resolve())
+            (root / ".local/rustxcraft-client/26.3/written-by-a-test").write_text("x")
+            self.assertFalse((kept / "rustxcraft-client/26.3/written-by-a-test").exists())
             self.assertIn("fresh", run())
             self.assertEqual((root / "runs").read_text().count("prepared"), 1)
-            self.assertFalse((root / ".local/kurizon-client/26.3/written-by-a-test").exists())
+            self.assertFalse((root / ".local/rustxcraft-client/26.3/written-by-a-test").exists())
             # A kept tree changed behind the script's back (or kept from before manifests) is prepared again.
-            (kept / "kurizon-client/26.3/extra").write_text("x")
+            (kept / "rustxcraft-client/26.3/extra").write_text("x")
             again = run()
             self.assertIn("does not match its manifest", again)
             self.assertIn("files added 1, removed 0, changed 0", again)
             self.assertEqual((root / "runs").read_text().count("prepared"), 2)
-            self.assertFalse((kept / "kurizon-client/26.3/extra").exists())
+            self.assertFalse((kept / "rustxcraft-client/26.3/extra").exists())
             (kept / ".manifest").unlink()
             (kept / ".manifest-files").unlink()
             self.assertIn("expected none", run())

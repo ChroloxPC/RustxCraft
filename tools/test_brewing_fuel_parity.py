@@ -36,15 +36,15 @@ def main():
     inputs.write_text("".join(json.dumps(case) + "\n" for case in fixtures), encoding="utf-8")
     classes = build / "classes"
     classes.mkdir(exist_ok=True)
-    sources = lab.ROOT / "mods/kurizon/src/test/java/dev/kurizonlab/parity"
+    sources = lab.ROOT / "mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity"
     tested_paths = [Path(__file__), sources / "ParityData.java", sources / "VanillaBrewingFuelOracle.java",
-                    lab.ROOT / "crates/kurizon-client-render/examples/brewing_fuel_probe.rs",
-                    lab.ROOT / "crates/kurizon-client-render/src/brewing.rs",
-                    lab.ROOT / "crates/kurizon-client-render/src/providers.rs",
-                    lab.ROOT / "crates/kurizon-items/src/items.rs",
-                    lab.ROOT / "crates/kurizon-client/src/menu.rs",
-                    lab.ROOT / "crates/kurizon-client/src/game/blocks/machines/mod.rs",
-                    lab.ROOT / "crates/kurizon-items/src/item_data.rs", lab.ROOT / "Cargo.lock"]
+                    lab.ROOT / "crates/rustxcraft-client-render/examples/brewing_fuel_probe.rs",
+                    lab.ROOT / "crates/rustxcraft-client-render/src/brewing.rs",
+                    lab.ROOT / "crates/rustxcraft-client-render/src/providers.rs",
+                    lab.ROOT / "crates/rustxcraft-items/src/items.rs",
+                    lab.ROOT / "crates/rustxcraft-client/src/menu.rs",
+                    lab.ROOT / "crates/rustxcraft-client/src/game/blocks/machines/mod.rs",
+                    lab.ROOT / "crates/rustxcraft-items/src/item_data.rs", lab.ROOT / "Cargo.lock"]
     tested_sources = base.source_hashes(tested_paths)
     tested_fixtures = base.source_hashes([inputs])
     dependency_path = os.pathsep.join(map(str, libraries))
@@ -56,7 +56,7 @@ def main():
     run(["javac", "--release", lock["minecraft"]["java_major"], "-proc:none", "-cp",
          str(jars["server"]) + os.pathsep + dependency_path, "-d", classes,
          sources / "ParityData.java", sources / "VanillaBrewingFuelOracle.java"], "compile-java")
-    run(["cargo", "build", "--profile", args.profile, "-p", "kurizon-client-render",
+    run(["cargo", "build", "--profile", args.profile, "-p", "rustxcraft-client-render",
          "--example", "brewing_fuel_probe"], "compile-rust")
     target = lab.cargo_target() / ("debug" if args.profile == "dev" else "fast")
     binary = target / "examples" / ("brewing_fuel_probe.exe" if os.name == "nt" else "brewing_fuel_probe")
@@ -65,7 +65,7 @@ def main():
     for side, jar in jars.items():
         reference = build / (side + ".txt")
         run(["java", "-Xmx512M", "-cp", os.pathsep.join([str(classes), str(jar), dependency_path]),
-             "dev.kurizonlab.parity.VanillaBrewingFuelOracle", inputs, reference], side)
+             "dev.rustxcraftlab.parity.VanillaBrewingFuelOracle", inputs, reference], side)
         matched = base.compare(reference, build / "rust.txt")
         references.append({"side": side, "jar_sha256": lab.digest(jar, "sha256"), "matched_lines": matched})
         print(f"{side}: {matched} brewing-fuel output lines match Rust", flush=True)

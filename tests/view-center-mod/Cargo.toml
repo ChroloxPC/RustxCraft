@@ -8,6 +8,6 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-kurizon-mod-api = { path = "../../crates/kurizon-mod-api" }
+rustxcraft-mod-api = { path = "../../crates/rustxcraft-mod-api" }
 
 [workspace]

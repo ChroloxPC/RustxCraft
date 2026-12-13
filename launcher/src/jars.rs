@@ -1,8 +1,8 @@
 //! Resolve a mod set's passive Java jars before a launcher-managed launch.
 mod launch;
 use crate::i18n::{tr, trf};
-use kurizon_platform::mod_package::manifest::{JarRef, JarRequirement, MissingJar};
-use kurizon_port_pack::{fetch, modrinth};
+use rustxcraft_platform::mod_package::manifest::{JarRef, JarRequirement, MissingJar};
+use rustxcraft_port_pack::{fetch, modrinth};
 pub use launch::{prepare_launch, LaunchError};
 use std::{
     collections::BTreeMap,

@@ -5,7 +5,7 @@ use std::time::Duration;
 
 fn scratch(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!(
-        "kurizon-launcher-import-{name}-{}",
+        "rustxcraft-launcher-import-{name}-{}",
         std::process::id()
     ));
     let _ = fs::remove_dir_all(&root);
@@ -59,7 +59,7 @@ fn maker(root: &Path) -> impl Fn(&str) -> Result<Instance, String> + '_ {
 const NONE: &dyn Fn(&str, f32) = &|_, _| {};
 
 /// Bytes `build_import::is_game` accepts as a game build: this platform's
-/// executable magic followed by the mod API mark every Kurizon program
+/// executable magic followed by the mod API mark every RustxCraft program
 /// carries. Not a real program -- `what` only has to recognise one.
 fn fake_program() -> Vec<u8> {
     let magic: &[u8] = if cfg!(windows) {
@@ -70,7 +70,7 @@ fn fake_program() -> Vec<u8> {
         b"ELF"
     };
     let mut bytes = magic.to_vec();
-    bytes.extend_from_slice(&kurizon_platform::mod_package::game_identity::MARK);
+    bytes.extend_from_slice(&rustxcraft_platform::mod_package::game_identity::MARK);
     bytes
 }
 
@@ -137,7 +137,7 @@ fn says_what_a_dropped_file_is() {
         },
         {
             let p = dir.join("glow.hshader");
-            zip_file(&p, &[("kurizon-shaders.toml", b"")]);
+            zip_file(&p, &[("rustxcraft-shaders.toml", b"")]);
             (p, Ok(Dropped::Pack(packs::Kind::Shader)))
         },
         {
@@ -152,20 +152,20 @@ fn says_what_a_dropped_file_is() {
         // being read, so `build_import` is the one to say why a file is not a
         // game for this computer.
         {
-            let p = dir.join("kurizon-client.exe");
+            let p = dir.join("rustxcraft-client.exe");
             put(&p, b"not read");
             (p, Ok(Dropped::Build))
         },
         // A browser's second copy keeps the extension, so it is a build too.
         {
-            let p = dir.join("kurizon-client (1).exe");
+            let p = dir.join("rustxcraft-client (1).exe");
             put(&p, b"not read");
             (p, Ok(Dropped::Build))
         },
         // A build for Linux or macOS has no extension: read, and recognised
         // by its magic and the mod API mark.
         {
-            let p = dir.join("kurizon-client");
+            let p = dir.join("rustxcraft-client");
             put(&p, &fake_program());
             (p, Ok(Dropped::Build))
         },
@@ -174,13 +174,13 @@ fn says_what_a_dropped_file_is() {
         {
             let p = dir.join("artifact.zip");
             // Named as the game is on this platform: from_zip looks for that
-            // entry, which is kurizon-client.exe on Windows.
+            // entry, which is rustxcraft-client.exe on Windows.
             zip_file(&p, &[(crate::backend::CLIENT, fake_program().as_slice())]);
             (p, Ok(Dropped::Build))
         },
         // Named as the game but holding nothing like it: not a build.
         {
-            let p = dir.join("kurizon-client-notes");
+            let p = dir.join("rustxcraft-client-notes");
             put(&p, b"just notes");
             (p, Err(()))
         },
@@ -250,7 +250,7 @@ fn an_export_comes_back_as_an_instance_and_nothing_escapes_its_folder() {
     put(&home.join("options.txt"), b"lang:fr_ch\n");
     put(&home.join("resourcepacks/Glass.zip"), b"glass");
     put(
-        &home.join("kurizon-mods/coords/kurizon-mod.toml"),
+        &home.join("rustxcraft-mods/coords/rustxcraft-mod.toml"),
         b"id = \"coords\"\n",
     );
     put(&home.join("saves/Base/region/r.0.0.mca"), b"region");
@@ -263,7 +263,7 @@ fn an_export_comes_back_as_an_instance_and_nothing_escapes_its_folder() {
         for f in [
             "options.txt",
             "resourcepacks/Glass.zip",
-            "kurizon-mods/coords/kurizon-mod.toml",
+            "rustxcraft-mods/coords/rustxcraft-mod.toml",
             "saves/Base/region/r.0.0.mca",
         ] {
             assert_eq!(

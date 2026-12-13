@@ -1,7 +1,7 @@
 //! Home's Mods tab (docs/design-system.md, "Night"; plan R0, screens 5 and 6): every mod of the
 //! selected instance, the browser's and those put in its folder by hand, with its version, where
 //! it comes from, an update when the browser found one, and a switch. A Java instance turns a mod
-//! off by renaming its jar (`.disabled`, as `java_instance` does); a Kurizon instance's mods are
+//! off by renaming its jar (`.disabled`, as `java_instance` does); a RustxCraft instance's mods are
 //! the registry's, switched as the game's Options > Mods does. Adding mods is the Mods page's.
 //!
 //! Each row shows the mod's own icon: Modrinth's for what the browser installed from it (the URLs
@@ -11,8 +11,8 @@ use super::*;
 use crate::plate::alpha;
 use crate::shell::{c, Action};
 use build_mode::ModKind;
-use kurizon_launcher::browser::{
-    kurizon, images, installed, java, modrinth, Kind as PackKind, SourceId,
+use rustxcraft_launcher::browser::{
+    rustxcraft, images, installed, java, modrinth, Kind as PackKind, SourceId,
 };
 use servers_page::Field;
 use std::collections::{HashMap, HashSet};
@@ -41,7 +41,7 @@ pub(super) struct ModRow {
     pub(super) missing: bool,
     pub(super) native: Option<native_status::Installed>,
     pub(super) internals: Vec<String>,
-    /// What the package is and its mod id, for a Kurizon mod; None for a Java jar.
+    /// What the package is and its mod id, for a RustxCraft mod; None for a Java jar.
     pub(super) kind: Option<(ModKind, String)>,
 }
 
@@ -53,7 +53,7 @@ impl ModRow {
     }
 
     /// Its mod id when it is a native mod: one that builds, needs the native permission and has
-    /// a build log. A hand-copied `.hmod` in `kurizon-mods/` is not one.
+    /// a build log. A hand-copied `.hmod` in `rustxcraft-mods/` is not one.
     pub(super) fn native_id(&self) -> Option<&str> {
         match (&self.kind, &self.native) {
             (Some((ModKind::Native, id)), _) => Some(id.as_str()),
@@ -148,7 +148,7 @@ impl InstanceMods {
     }
 }
 
-/// The mods of the instance at `home`: a Java one's jars in `mods/` (on or off), a Kurizon one's
+/// The mods of the instance at `home`: a Java one's jars in `mods/` (on or off), a RustxCraft one's
 /// registry mods. Each jar names itself (`fabric.mod.json`, `quilt.mod.json`...), else its file.
 fn read_reporting(home: &Path, java_instance: bool, mut found: impl FnMut(&str)) -> Vec<ModRow> {
     let entries: Vec<installed::Entry> = installed::Installed::load(home)
@@ -170,7 +170,7 @@ fn read_reporting(home: &Path, java_instance: bool, mut found: impl FnMut(&str))
                     let entry = entries.iter().find(|e| e.file == file).cloned();
                     let (name, version) = match &entry {
                         Some(e) => (e.title.clone(), e.number.clone()),
-                        None => kurizon_port_pack::jar::read(&f.path())
+                        None => rustxcraft_port_pack::jar::read(&f.path())
                             .map(|j| (j.name, j.version))
                             .unwrap_or_else(|_| {
                                 (jar.trim_end_matches(".jar").into(), String::new())
@@ -201,7 +201,7 @@ fn read_reporting(home: &Path, java_instance: bool, mut found: impl FnMut(&str))
             .map(|e| {
                 let missing = installed::file_missing(home, &e);
                 let package =
-                    kurizon_platform::mod_package::manifest::Package::read(&home.join(&e.file));
+                    rustxcraft_platform::mod_package::manifest::Package::read(&home.join(&e.file));
                 let icon = mod_icons::load(package.as_ref().map(|p| p.icon.as_ref()));
                 // An old-format native mod says what it needs, not the package reader's refusal.
                 let error = icon.error.map(|error| {
@@ -214,7 +214,7 @@ fn read_reporting(home: &Path, java_instance: bool, mut found: impl FnMut(&str))
                     file: e.file.clone(),
                     name: e.title.clone(),
                     version: e.number.clone(),
-                    on: kurizon::mod_id(&e).is_some_and(|id| java::is_enabled(home, id)),
+                    on: rustxcraft::mod_id(&e).is_some_and(|id| java::is_enabled(home, id)),
                     entry: Some(e),
                     icon: icon.image,
                     error: error.filter(|_| !missing),
@@ -237,11 +237,11 @@ fn read_reporting(home: &Path, java_instance: bool, mut found: impl FnMut(&str))
         let untracked = native_status::untracked_reporting(home, found);
         rows.extend(untracked.into_iter().map(|native| {
             let icon = mod_icons::load(native.icon.as_ref().map(|i| i.as_deref()));
-            // A hand-copied `.hmod` in `kurizon-mods/` is wasm or content: its manifest says which.
+            // A hand-copied `.hmod` in `rustxcraft-mods/` is wasm or content: its manifest says which.
             let kind = if native.native() {
                 Some(ModKind::Native)
             } else {
-                kurizon_platform::mod_package::manifest::Package::read(&home.join(&native.file))
+                rustxcraft_platform::mod_package::manifest::Package::read(&home.join(&native.file))
                     .ok()
                     .map(|p| ModKind::of(&p.manifest))
             };
@@ -307,7 +307,7 @@ impl Launcher {
         self.instance_mods.cull.reset();
     }
 
-    /// Whether the selected instance has mods to show: Kurizon's always, a Java one with a loader.
+    /// Whether the selected instance has mods to show: RustxCraft's always, a Java one with a loader.
     pub(super) fn has_mods_tab(&self) -> bool {
         self.selected_instance()
             .is_some_and(|i| i.java.as_ref().is_none_or(|j| j.loader.is_some()))
@@ -475,7 +475,7 @@ impl Launcher {
         let Some(home) = self.instance_mods.home.clone() else {
             return;
         };
-        let Some(_lock) = kurizon_launcher::browser::try_lock_home(&home) else {
+        let Some(_lock) = rustxcraft_launcher::browser::try_lock_home(&home) else {
             self.mods.message = Some(Err(tr("Wait for the current operation to finish.").into()));
             return;
         };
@@ -560,7 +560,7 @@ impl Launcher {
             .map(|j| j.loader.as_ref().map(|l| l.kind.name()));
         let title = match loader {
             Some(Some(loader)) => trf("{loader} mods", &[("loader", loader)]),
-            _ => tr("Kurizon mods").to_string(),
+            _ => tr("RustxCraft mods").to_string(),
         };
         let filter = self
             .servers
@@ -870,17 +870,17 @@ mod tests {
             );
             if code {
                 manifest +=
-                    &format!("[native]\ngame = '26.3'\nkurizon = '{pin}'\nmixins = '{pin}'\n");
+                    &format!("[native]\ngame = '26.3'\nrustxcraft = '{pin}'\nmixins = '{pin}'\n");
                 if id == "tracked_code" || id == "local_code" {
                     manifest = manifest.replace("[native]", &format!(
-                        "internals = [{{path = 'kurizon_client::game::Game', hash = '{}'}}]\n[native]",
+                        "internals = [{{path = 'rustxcraft_client::game::Game', hash = '{}'}}]\n[native]",
                         "b".repeat(64)
                     ));
                 }
             }
             let mut zip = zip::ZipWriter::new(std::fs::File::create(home.join(&file)).unwrap());
             let options = zip::write::SimpleFileOptions::default();
-            zip.start_file("kurizon-mod.toml", options).unwrap();
+            zip.start_file("rustxcraft-mod.toml", options).unwrap();
             zip.write_all(manifest.as_bytes()).unwrap();
             if code {
                 zip.start_file("Cargo.toml", options).unwrap();
@@ -895,7 +895,7 @@ mod tests {
             }
             zip.finish().unwrap();
             if tracked {
-                entries.push(serde_json::from_value(serde_json::json!({"source":"kurizon","project":id,"slug":id,"title":id,"kind":"mod","version":"1","number":"1","file":file,"checksum":"","page":""})).unwrap());
+                entries.push(serde_json::from_value(serde_json::json!({"source":"rustxcraft","project":id,"slug":id,"title":id,"kind":"mod","version":"1","number":"1","file":file,"checksum":"","page":""})).unwrap());
             }
         }
         installed::Installed { entries }.save(home).unwrap();
@@ -908,7 +908,7 @@ mod tests {
             let expected: &[&str] = if id == "content" {
                 &[]
             } else {
-                &["kurizon_client::game::Game"]
+                &["rustxcraft_client::game::Game"]
             };
             assert_eq!(row.internals, expected);
         }
@@ -953,9 +953,9 @@ mod tests {
             .map(|i| {
                 let id = format!("mod{i:02}");
                 serde_json::from_value(serde_json::json!({
-                    "source": "kurizon", "project": id, "slug": id, "title": id,
+                    "source": "rustxcraft", "project": id, "slug": id, "title": id,
                     "kind": "mod", "version": "1", "number": "1", "checksum": "", "page": "",
-                    "file": format!("kurizon-native-mods/{id}.hmod")
+                    "file": format!("rustxcraft-native-mods/{id}.hmod")
                 }))
                 .unwrap()
             })
@@ -1009,8 +1009,8 @@ mod tests {
         }
         let final_files: Vec<_> = mods.list.iter().map(|row| row.file.as_str()).collect();
         let final_listing_is_fresh = mods.fresh
-            && final_files.contains(&"kurizon-native-mods/first.hmod")
-            && final_files.contains(&"kurizon-native-mods/second.hmod");
+            && final_files.contains(&"rustxcraft-native-mods/first.hmod")
+            && final_files.contains(&"rustxcraft-native-mods/second.hmod");
         assert!(
             another_read_needed && final_listing_is_fresh,
             "a native change during a read must leave another read needed and deliver both files; another_read_needed={another_read_needed}, fresh={}, files={final_files:?}",
@@ -1019,7 +1019,7 @@ mod tests {
     }
 
     #[test]
-    fn kurizon_mods_include_local_native_files_without_duplicating_registry_rows() {
+    fn rustxcraft_mods_include_local_native_files_without_duplicating_registry_rows() {
         let home =
             std::env::temp_dir().join(format!("instance-native-mods-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&home);
@@ -1031,7 +1031,7 @@ mod tests {
             )
             .unwrap();
         }
-        let entry: installed::Entry = serde_json::from_value(serde_json::json!({"source":"kurizon","project":"registry","slug":"registry","title":"Registry mod","kind":"mod","version":"1","number":"1","file":"kurizon-native-mods/registry.hmod","checksum":"","page":""})).unwrap();
+        let entry: installed::Entry = serde_json::from_value(serde_json::json!({"source":"rustxcraft","project":"registry","slug":"registry","title":"Registry mod","kind":"mod","version":"1","number":"1","file":"rustxcraft-native-mods/registry.hmod","checksum":"","page":""})).unwrap();
         installed::Installed {
             entries: vec![entry],
         }
@@ -1056,15 +1056,15 @@ mod tests {
     }
 
     fn entry(project: &str, file: &str) -> installed::Entry {
-        serde_json::from_value(serde_json::json!({"source":"kurizon","project":project,"slug":project,"title":project,"kind":"mod","version":"1","number":"1","file":file,"checksum":"","page":""})).unwrap()
+        serde_json::from_value(serde_json::json!({"source":"rustxcraft","project":project,"slug":project,"title":project,"kind":"mod","version":"1","number":"1","file":file,"checksum":"","page":""})).unwrap()
     }
 
     /// A name the system refuses with an error other than "not found".
     fn unreadable_name() -> String {
         if cfg!(windows) {
-            "kurizon-mods/bad?name.hmod".into()
+            "rustxcraft-mods/bad?name.hmod".into()
         } else {
-            format!("kurizon-mods/{}.hmod", "n".repeat(300))
+            format!("rustxcraft-mods/{}.hmod", "n".repeat(300))
         }
     }
 
@@ -1072,10 +1072,10 @@ mod tests {
     fn a_row_whose_file_is_not_found_is_missing_and_any_other_error_fails() {
         let scratch = TestHome::new();
         let home = &scratch.0;
-        std::fs::create_dir_all(home.join("kurizon-mods")).unwrap();
+        std::fs::create_dir_all(home.join("rustxcraft-mods")).unwrap();
         installed::Installed {
             entries: vec![
-                entry("gone", "kurizon-mods/gone.hmod"),
+                entry("gone", "rustxcraft-mods/gone.hmod"),
                 entry("refused", &unreadable_name()),
             ],
         }
@@ -1119,21 +1119,21 @@ mod tests {
     fn remove_missing_drops_only_missing_entries_and_touches_no_mod_file() {
         let scratch = TestHome::new();
         let home = &scratch.0;
-        let mods = home.join("kurizon-mods");
+        let mods = home.join("rustxcraft-mods");
         std::fs::create_dir_all(&mods).unwrap();
         std::fs::write(mods.join("kept.hmod"), b"kept").unwrap();
         std::fs::write(mods.join("stray.hmod"), b"stray").unwrap();
         std::fs::write(
-            home.join("kurizon-mods.txt"),
+            home.join("rustxcraft-mods.txt"),
             "mod.gone:true
 ",
         )
         .unwrap();
-        let kept = entry("kept", "kurizon-mods/kept.hmod");
+        let kept = entry("kept", "rustxcraft-mods/kept.hmod");
         let refused = entry("refused", &unreadable_name());
         installed::Installed {
             entries: vec![
-                entry("gone", "kurizon-mods/gone.hmod"),
+                entry("gone", "rustxcraft-mods/gone.hmod"),
                 kept.clone(),
                 refused.clone(),
             ],
@@ -1171,9 +1171,9 @@ mod tests {
     fn a_missing_row_whose_file_comes_back_keeps_the_file_and_its_entry() {
         let scratch = TestHome::new();
         let home = &scratch.0;
-        let mods = home.join("kurizon-mods");
+        let mods = home.join("rustxcraft-mods");
         std::fs::create_dir_all(&mods).unwrap();
-        let back = entry("back", "kurizon-mods/back.hmod");
+        let back = entry("back", "rustxcraft-mods/back.hmod");
         installed::Installed {
             entries: vec![back.clone()],
         }
@@ -1194,11 +1194,11 @@ mod tests {
     }
 
     #[test]
-    fn a_hmod_copied_by_hand_into_kurizon_mods_is_listed_with_its_switch() {
+    fn a_hmod_copied_by_hand_into_rustxcraft_mods_is_listed_with_its_switch() {
         use std::io::Write;
         let scratch = TestHome::new();
         let home = &scratch.0;
-        let folder = home.join(kurizon_platform::mod_package::mod_list::DIR);
+        let folder = home.join(rustxcraft_platform::mod_package::mod_list::DIR);
         std::fs::create_dir_all(&folder).unwrap();
         // The file name isn't the id: the on/off list is keyed by the manifest's. A copy with a
         // tracked mod's id and two copies with one id switch nothing; the unreadable native
@@ -1214,7 +1214,7 @@ mod tests {
             let mut zip = zip::ZipWriter::new(
                 std::fs::File::create(folder.join(format!("{file}.hmod"))).unwrap(),
             );
-            zip.start_file("kurizon-mod.toml", zip::write::SimpleFileOptions::default())
+            zip.start_file("rustxcraft-mod.toml", zip::write::SimpleFileOptions::default())
                 .unwrap();
             let manifest = format!(
                 "id = '{id}'\nname = '{id}'\nversion = '1.4'\napi = '0.2'\ncapabilities = ['registries']\n"
@@ -1222,7 +1222,7 @@ mod tests {
             zip.write_all(manifest.as_bytes()).unwrap();
             zip.finish().unwrap();
         }
-        let entry: installed::Entry = serde_json::from_value(serde_json::json!({"source":"kurizon","project":"tracked","slug":"tracked","title":"Tracked mod","kind":"mod","version":"1","number":"1.4","file":"kurizon-mods/tracked.hmod","checksum":"","page":""})).unwrap();
+        let entry: installed::Entry = serde_json::from_value(serde_json::json!({"source":"rustxcraft","project":"tracked","slug":"tracked","title":"Tracked mod","kind":"mod","version":"1","number":"1.4","file":"rustxcraft-mods/tracked.hmod","checksum":"","page":""})).unwrap();
         installed::Installed {
             entries: vec![entry],
         }
@@ -1232,7 +1232,7 @@ mod tests {
         let native = home.join(native_mods::INSTALLED);
         std::fs::create_dir_all(&native).unwrap();
         std::fs::write(native.join("ruby.hmod"), b"unreadable").unwrap();
-        std::fs::write(home.join("kurizon-mods.txt"), "mod.handmade:true\n").unwrap();
+        std::fs::write(home.join("rustxcraft-mods.txt"), "mod.handmade:true\n").unwrap();
         let rows = read(home, false);
         let seen: Vec<_> = rows
             .iter()
@@ -1250,49 +1250,49 @@ mod tests {
             seen,
             [
                 (
-                    "kurizon-mods/my-build.hmod",
+                    "rustxcraft-mods/my-build.hmod",
                     true,
                     Some(ModKind::Content),
                     None,
                     true
                 ),
                 (
-                    "kurizon-native-mods/ruby.hmod",
+                    "rustxcraft-native-mods/ruby.hmod",
                     false,
                     Some(ModKind::Native),
                     Some("ruby"),
                     false
                 ),
                 (
-                    "kurizon-mods/valid-ruby.hmod",
+                    "rustxcraft-mods/valid-ruby.hmod",
                     false,
                     Some(ModKind::Content),
                     None,
                     true
                 ),
                 (
-                    "kurizon-mods/copy-of-tracked.hmod",
+                    "rustxcraft-mods/copy-of-tracked.hmod",
                     false,
                     Some(ModKind::Content),
                     None,
                     false
                 ),
                 (
-                    "kurizon-mods/tracked.hmod",
+                    "rustxcraft-mods/tracked.hmod",
                     false,
                     Some(ModKind::Content),
                     None,
                     true
                 ),
                 (
-                    "kurizon-mods/twin-a.hmod",
+                    "rustxcraft-mods/twin-a.hmod",
                     false,
                     Some(ModKind::Content),
                     None,
                     false
                 ),
                 (
-                    "kurizon-mods/twin-b.hmod",
+                    "rustxcraft-mods/twin-b.hmod",
                     false,
                     Some(ModKind::Content),
                     None,

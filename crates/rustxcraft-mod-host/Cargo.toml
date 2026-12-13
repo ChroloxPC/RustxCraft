@@ -1,0 +1,46 @@
+[package]
+name = "rustxcraft-mod-host"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+description = "The mod host above the engine: loading, Host implementations, registries and hook dispatch (arismoko/rustxcraft#2534)"
+
+[dependencies]
+mod-render = { package = "rustxcraft-mod-render", path = "../rustxcraft-mod-render" }
+rustxcraft-engine-slots = { path = "../rustxcraft-engine-slots" }
+# Empty since #19576. Both SDK routes build this crate, so the dependency is what still builds and
+# ships `mod_points`, which launchers released before then link into every native mod.
+mod-points = { package = "rustxcraft-mod-points", path = "../rustxcraft-mod-points" }
+rustxcraft-guest-stack = { path = "../rustxcraft-guest-stack" }
+rustxcraft-client = { path = "../rustxcraft-client", default-features = false }
+
+rustxcraft-mod-package = { path = "../rustxcraft-mod-package", default-features = false, features = ["index"] }
+rustxcraft-mod-wasm = { path = "../rustxcraft-mod-wasm" }
+mod-api = { package = "rustxcraft-mod-api", path = "../rustxcraft-mod-api" }
+
+log = "0.4"
+libloading = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[lints]
+workspace = true
+
+[features]
+default = ["audio", "controllers", "rustxcraft-extras"]
+audio = ["rustxcraft-client/audio"]
+controllers = ["rustxcraft-client/controllers"]
+rustxcraft-extras = ["rustxcraft-client/rustxcraft-extras"]
+testing = ["rustxcraft-client/testing"]
+friends = ["rustxcraft-client/friends"]
+rng-trace = ["rustxcraft-client/rng-trace"]
+system-allocator = ["rustxcraft-client/system-allocator"]
+alloc-census = ["rustxcraft-client/alloc-census"]
+windows-mimalloc = ["rustxcraft-client/windows-mimalloc"]
+windows-segment-heap = ["rustxcraft-client/windows-segment-heap"]
+
+[dev-dependencies]
+serde_json = "1"

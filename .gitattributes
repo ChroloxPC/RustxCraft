@@ -1,17 +1,17 @@
 # Generated files that tests compare byte for byte with what they generate: LF on every OS, also
 # where Git for Windows' core.autocrlf would check them out with CRLF.
 docs/launcher-commands.md text eol=lf
-docs/kurizon-ctl-commands.md text eol=lf
-crates/kurizon-theme/tokens.css text eol=lf
+docs/rustxcraft-ctl-commands.md text eol=lf
+crates/rustxcraft-theme/tokens.css text eol=lf
 docs/api/*-reference.md text eol=lf
-crates/kurizon-mod-api-gen/crossing-foreign.json text eol=lf
+crates/rustxcraft-mod-api-gen/crossing-foreign.json text eol=lf
 # The package layout's one number, read by Rust, Python and shell alike.
-crates/kurizon-mod-package/src/sdk/package-format text eol=lf
+crates/rustxcraft-mod-package/src/sdk/package-format text eol=lf
 
-launcher/lang/*.json merge=kurizon-lang
-crates/kurizon-client/assets/kurizon/lang/*.json merge=kurizon-lang
+launcher/lang/*.json merge=rustxcraft-lang
+crates/rustxcraft-client/assets/rustxcraft/lang/*.json merge=rustxcraft-lang
 
-# The carried kurizon-mixins patch is hashed into its tool's release tag: the same bytes on every OS.
+# The carried rustxcraft-mixins patch is hashed into its tool's release tag: the same bytes on every OS.
 tools/mixins/*.patch text eol=lf
 
 # Append-only inventory/ledger tables: independent rows merge without false conflicts (CI still checks syntax and duplicates).
@@ -19,7 +19,7 @@ tools/ci/ignored-tests/*.txt merge=union
 docs/paper-ledger.md merge=union
 
 # Test fixtures compared by byte length must stay LF / binary on Windows runners.
-crates/kurizon-mod-package/tests/** text eol=lf
+crates/rustxcraft-mod-package/tests/** text eol=lf
 launcher/tests/** text eol=lf
 *.hmod binary
 *.hnmod binary

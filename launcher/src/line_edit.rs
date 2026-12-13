@@ -472,7 +472,7 @@ pub(super) const ALTGR_IS_CTRL_ALT: bool = cfg!(windows);
 
 /// Whether a key press is AltGr typing a character where AltGr is Ctrl plus Alt: `@`, `{` or `€`
 /// on a German layout, `ą` or `ł` on a Polish one. It is text, not a Ctrl shortcut; the game's
-/// text fields read it the same way (`types_text` in kurizon-client-input). Ctrl+Alt on a key
+/// text fields read it the same way (`types_text` in rustxcraft-client-input). Ctrl+Alt on a key
 /// that gives no character (an English layout) stays a shortcut.
 pub(super) fn altgr_text(
     modifiers: &gpui::Modifiers,
@@ -568,7 +568,7 @@ pub(super) fn content_with(
     if edit.text.is_empty() && !focused {
         // The glass look's placeholders are white at 40 % (`.hzl input::placeholder`).
         let color = if t.glass {
-            crate::glass_ui::white(kurizon_theme::glass::ink::PLACEHOLDER)
+            crate::glass_ui::white(rustxcraft_theme::glass::ink::PLACEHOLDER)
         } else {
             t.muted
         };
@@ -576,7 +576,7 @@ pub(super) fn content_with(
     }
     // A focused empty glass field keeps its placeholder after the caret, as a browser's does.
     if edit.text.is_empty() && t.glass {
-        let color = crate::glass_ui::white(kurizon_theme::glass::ink::PLACEHOLDER);
+        let color = crate::glass_ui::white(rustxcraft_theme::glass::ink::PLACEHOLDER);
         return div()
             .flex()
             .items_center()

@@ -1,24 +1,24 @@
 #!/bin/bash
-# Daily on the Mac mini, from launchd (tools/ci/dev.kurizon.version-port.plist; docs/version-ports.md, "Detect"):
-# when Mojang releases a Minecraft version Kurizon doesn't pin, port it as far as the report: prepare, diff,
+# Daily on the Mac mini, from launchd (tools/ci/dev.rustxcraft.version-port.plist; docs/version-ports.md, "Detect"):
+# when Mojang releases a Minecraft version RustxCraft doesn't pin, port it as far as the report: prepare, diff,
 # regen (ports/NEW on the local branch port/NEW), every harness against it, the report, and publish's dry run.
 # It never publishes (version_port.py publish --yes stays a person's call) and never pushes.
 #
 # It runs from a copy taken from main, never from a checkout (it updates its own worktree of origin/main):
-#   curl -fsSL https://raw.githubusercontent.com/kurizon-rust/kurizon/main/tools/ci/version-port-daily.sh \
-#     -o ~/code/kurizon-parity/version-port-daily.sh
+#   curl -fsSL https://raw.githubusercontent.com/rustxcraft-rust/rustxcraft/main/tools/ci/version-port-daily.sh \
+#     -o ~/code/rustxcraft-parity/version-port-daily.sh
 #
-# KURIZON_REPO       the clone to make the worktree from (default ~/code/kurizon)
-# KURIZON_PORT_MAIN  the worktree of origin/main it works in (default ~/code/kurizon-parity/port-main)
-# KURIZON_PORT_REF   what that worktree checks out (default origin/main)
-# KURIZON_PORT_VERSION=V  port release V now, without asking Mojang what is new (by hand, or to replay one)
-# KURIZON_PORT_SNAPSHOTS=1  snapshots too: prepared, diffed and reported only (no regen, no harnesses)
-# KURIZON_PORT_KIRA_CARD=N  post a note on Kira card N when a port report is ready
+# RUSTXCRAFT_REPO       the clone to make the worktree from (default ~/code/rustxcraft)
+# RUSTXCRAFT_PORT_MAIN  the worktree of origin/main it works in (default ~/code/rustxcraft-parity/port-main)
+# RUSTXCRAFT_PORT_REF   what that worktree checks out (default origin/main)
+# RUSTXCRAFT_PORT_VERSION=V  port release V now, without asking Mojang what is new (by hand, or to replay one)
+# RUSTXCRAFT_PORT_SNAPSHOTS=1  snapshots too: prepared, diffed and reported only (no regen, no harnesses)
+# RUSTXCRAFT_PORT_KIRA_CARD=N  post a note on Kira card N when a port report is ready
 set -euo pipefail
-repo=${KURIZON_REPO:-$HOME/code/kurizon}
-root=${KURIZON_PORT_MAIN:-$HOME/code/kurizon-parity/port-main}
-ref=${KURIZON_PORT_REF:-origin/main}
-shared=$HOME/code/kurizon-parity/shared-local
+repo=${RUSTXCRAFT_REPO:-$HOME/code/rustxcraft}
+root=${RUSTXCRAFT_PORT_MAIN:-$HOME/code/rustxcraft-parity/port-main}
+ref=${RUSTXCRAFT_PORT_REF:-origin/main}
+shared=$HOME/code/rustxcraft-parity/shared-local
 log() { echo "$(date -u +%FT%TZ) $*"; }
 
 if [ ! -e "$root/.git" ]; then
@@ -30,18 +30,18 @@ git fetch -q origin
 git checkout -q --detach "$ref"
 if [ ! -d .local ]; then
   mkdir .local
-  for d in minecraft kurizon-client tools datagen; do ln -s "$shared/$d" ".local/$d"; done
+  for d in minecraft rustxcraft-client tools datagen; do ln -s "$shared/$d" ".local/$d"; done
 fi
 # shellcheck disable=SC1091
-source "$HOME/code/kurizon-parity/env.sh"
+source "$HOME/code/rustxcraft-parity/env.sh"
 
 # --dry-run: what is new is remembered (versions/detect-state.json) only once its port went through, so a port
 # that fails is tried again the next day.
-if [ -n "${KURIZON_PORT_VERSION:-}" ]; then
-  kind=release new=$KURIZON_PORT_VERSION
+if [ -n "${RUSTXCRAFT_PORT_VERSION:-}" ]; then
+  kind=release new=$RUSTXCRAFT_PORT_VERSION
 else
   set +e
-  python3 tools/version_port.py detect --dry-run ${KURIZON_PORT_SNAPSHOTS:+--snapshots} > "$root/.local/detect.txt"
+  python3 tools/version_port.py detect --dry-run ${RUSTXCRAFT_PORT_SNAPSHOTS:+--snapshots} > "$root/.local/detect.txt"
   found=$?
   set -e
   cat "$root/.local/detect.txt"
@@ -54,7 +54,7 @@ else
   new=$(sed -n "s/^New $kind: \([^ ]*\) .*/\1/p" "$root/.local/detect.txt" | head -1)
 fi
 old=$(python3 -c 'import json; print(json.load(open("research-lock.json"))["minecraft"]["version"])')
-log "Minecraft $new ($kind) is out; Kurizon pins $old"
+log "Minecraft $new ($kind) is out; RustxCraft pins $old"
 
 if [ "$kind" = snapshot ]; then
   python3 tools/version_port.py port "$new" --no-regen
@@ -66,12 +66,12 @@ else
   python3 tools/version_port.py report "$old" "$new" --lines 30
   python3 tools/version_port.py publish "$old" "$new" --check-github --show 0
 fi
-[ -n "${KURIZON_PORT_VERSION:-}" ] || python3 tools/version_port.py detect ${KURIZON_PORT_SNAPSHOTS:+--snapshots} > /dev/null || true
-report=${KURIZON_VERSIONS:-$HOME/code/kurizon-parity/versions}/diff-$old-$new/report.md
+[ -n "${RUSTXCRAFT_PORT_VERSION:-}" ] || python3 tools/version_port.py detect ${RUSTXCRAFT_PORT_SNAPSHOTS:+--snapshots} > /dev/null || true
+report=${RUSTXCRAFT_VERSIONS:-$HOME/code/rustxcraft-parity/versions}/diff-$old-$new/report.md
 log "Port report: $report"
-if [ -n "${KURIZON_PORT_KIRA_CARD:-}" ]; then
+if [ -n "${RUSTXCRAFT_PORT_KIRA_CARD:-}" ]; then
   text="Minecraft $new ($kind) is out. Port report ready on the Mac mini ($report); publish's dry run is in the log."
-  node "$HOME/code/kurizon-parity/tools/kira.mjs" card_note \
+  node "$HOME/code/rustxcraft-parity/tools/kira.mjs" card_note \
     "$(python3 -c 'import json,sys; print(json.dumps({"ref": "card " + sys.argv[1], "text": sys.argv[2]}))' \
-      "$KURIZON_PORT_KIRA_CARD" "$text")" > /dev/null || true
+      "$RUSTXCRAFT_PORT_KIRA_CARD" "$text")" > /dev/null || true
 fi

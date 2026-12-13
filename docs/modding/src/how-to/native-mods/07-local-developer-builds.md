@@ -6,42 +6,42 @@ code with your rights and requires `--trust-unsigned`.
 
 Commit tracked changes, build the game and companion programs, generate the wasm standard library
 beside the game, and prepare compatible exporters from your own Minecraft installation before
-installing. The packager copies `kurizon-wasm-std.wasm` from the game's folder for every developer
+installing. The packager copies `rustxcraft-wasm-std.wasm` from the game's folder for every developer
 base, whether the mods you build are native or wasm; the command names it if it is missing:
 
 ```sh
-cargo run --locked -p cargo-kurizon-mod -- wasm-std CHECKOUT/target/debug/kurizon-wasm-std.wasm
-kurizon-launcher developer-install CHECKOUT --program CHECKOUT/target/debug/kurizon-client --trust-unsigned
+cargo run --locked -p cargo-rustxcraft-mod -- wasm-std CHECKOUT/target/debug/rustxcraft-wasm-std.wasm
+rustxcraft-launcher developer-install CHECKOUT --program CHECKOUT/target/debug/rustxcraft-client --trust-unsigned
 ```
 
 The install needs these files. The checkout's packager (`cargo run -p xtask -- package`, and
 `package-server` for a server folder) checks them all before it writes anything, and names every
 missing one in one message with the command that makes it. Its list is
-`crates/kurizon-mod-package/src/sdk/inputs.json`; a test keeps this table equal to it. In the
+`crates/rustxcraft-mod-package/src/sdk/inputs.json`; a test keeps this table equal to it. In the
 commands, `PROFILE` is the cargo flag of the profile the game program was built with (`--release`
 for `target/release`, nothing for `target/debug`), `PROGRAM_FOLDER` its folder, and on Windows the
 programs end in `.exe`:
 
-<!-- required inputs: crates/kurizon-mod-package/src/sdk/inputs.json, checked by a test -->
+<!-- required inputs: crates/rustxcraft-mod-package/src/sdk/inputs.json, checked by a test -->
 | File | Where | Needed by | How to make it |
 |---|---|---|---|
-| `kurizon-ctl` | beside the game program | `package` | cargo build PROFILE -p kurizon-client-lib --bin kurizon-ctl |
-| `kurizon-prepare` | beside the game program | `package`, `package-server` | cargo build PROFILE -p kurizon-prepare |
-| `kurizon-server` | beside the game program | `package`, `package-server` | cargo build PROFILE -p kurizon-server |
-| `kurizon-wasm-std.wasm` | beside the game program | `package`, `package-server` | cargo run --locked -p cargo-kurizon-mod -- wasm-std PROGRAM_FOLDER/kurizon-wasm-std.wasm |
-| `exporters/manifest.json` | in the checkout | `package`, `package-server` | kurizon-prepare compile-exporters --root CHECKOUT, then copy its server, client and manifest.json into CHECKOUT/exporters/ |
+| `rustxcraft-ctl` | beside the game program | `package` | cargo build PROFILE -p rustxcraft-client-lib --bin rustxcraft-ctl |
+| `rustxcraft-prepare` | beside the game program | `package`, `package-server` | cargo build PROFILE -p rustxcraft-prepare |
+| `rustxcraft-server` | beside the game program | `package`, `package-server` | cargo build PROFILE -p rustxcraft-server |
+| `rustxcraft-wasm-std.wasm` | beside the game program | `package`, `package-server` | cargo run --locked -p cargo-rustxcraft-mod -- wasm-std PROGRAM_FOLDER/rustxcraft-wasm-std.wasm |
+| `exporters/manifest.json` | in the checkout | `package`, `package-server` | rustxcraft-prepare compile-exporters --root CHECKOUT, then copy its server, client and manifest.json into CHECKOUT/exporters/ |
 <!-- end of required inputs -->
 
 The command returns a `developer-…` tag. Select that exact tag, prepare its resources, and pin an
 instance to it. Automatic updates do not replace a local unsigned base. Remove it with
-`kurizon-launcher remove DEVELOPER_TAG` when no instance needs it.
+`rustxcraft-launcher remove DEVELOPER_TAG` when no instance needs it.
 
 A native mod build needs the prebuilt [SDK](../../reference/sdk.md) of the base's exact commit. For a commit without a
 published SDK, build it from the same checkout and name its folder; one folder holds one side:
 
 ```sh
 python3 tools/prebuilt_game.py build SDK_FOLDER            # add --server for a dedicated server
-KURIZON_LAUNCHER_DEVELOPER_SDK=SDK_FOLDER kurizon-launcher native-build MODS --version DEVELOPER_TAG --trust-native-code
+RUSTXCRAFT_LAUNCHER_DEVELOPER_SDK=SDK_FOLDER rustxcraft-launcher native-build MODS --version DEVELOPER_TAG --trust-native-code
 ```
 
 The variable is read for developer bases only, and the folder is used where it is. It must be

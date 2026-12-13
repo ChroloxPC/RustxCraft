@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare native client arrow ticks with Kurizon's production client arrow simulation."""
+"""Compare native client arrow ticks with RustxCraft's production client arrow simulation."""
 import os
 from pathlib import Path
 import json
@@ -53,15 +53,15 @@ def main():
     sources = [Path(__file__), lab.ROOT / 'tools/lab.py', lab.ROOT / 'tools/oracle_harness.py',
                lab.ROOT / 'tools/test_rust_parity.py', lab.ROOT / 'tools/integration_env.py',
                lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock',
-               lab.ROOT / 'crates/kurizon-client/src/arrows.rs',
-               lab.ROOT / 'crates/kurizon-client/src/arrows_client_tests.rs',
-               lab.ROOT / 'crates/kurizon-client/src/game/network/remote_projectiles.rs',
-               lab.ROOT / 'crates/kurizon-client/src/motion/fluids.rs',
-               lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaClientArrowOracle.java',
-               lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaArrowOracle.java',
-               lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaRegistryCollisionScanOracle.java',
-               lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaSceneCollisionOracle.java',
-               lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/ParityData.java']
+               lab.ROOT / 'crates/rustxcraft-client/src/arrows.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/arrows_client_tests.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/game/network/remote_projectiles.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/motion/fluids.rs',
+               lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaClientArrowOracle.java',
+               lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaArrowOracle.java',
+               lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaRegistryCollisionScanOracle.java',
+               lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaSceneCollisionOracle.java',
+               lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/ParityData.java']
     hashes = base.source_hashes(sources)
     rows = list(cases())
     inputs = build / 'inputs.txt'
@@ -71,10 +71,10 @@ def main():
                                                      {'client': client}, libraries, lock['minecraft']['java_major'])
     harness.java_run(build, classes, dependencies, 'VanillaClientArrowOracle',
                      [inputs, build / 'client.txt'], 'client')
-    with tempfile.TemporaryDirectory(prefix='kurizon-client-arrow-parity-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='rustxcraft-client-arrow-parity-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(KURIZON_CLIENT_ARROW_INPUT=str(inputs), KURIZON_CLIENT_ARROW_OUTPUT=str(build / 'rust.txt'))
-        harness.run_logged(['cargo', 'test', '--locked', '-p', 'kurizon-client-lib', '--lib',
+        env.update(RUSTXCRAFT_CLIENT_ARROW_INPUT=str(inputs), RUSTXCRAFT_CLIENT_ARROW_OUTPUT=str(build / 'rust.txt'))
+        harness.run_logged(['cargo', 'test', '--locked', '-p', 'rustxcraft-client-lib', '--lib',
                             'arrows::client_tests::client_arrow_parity_fixture',
                             '--', '--exact', '--ignored'], build, 'rust', env=env)
     matched = harness.compare(build / 'client.txt', build / 'rust.txt', len(rows))

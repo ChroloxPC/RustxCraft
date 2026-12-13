@@ -4,7 +4,7 @@ use crate::{
     i18n::trf,
     launch::{self, Launch},
 };
-use kurizon_platform::mod_package::{
+use rustxcraft_platform::mod_package::{
     manifest::{jar_requirements_for, JarConflict},
     mod_list::ModList,
     packages,

@@ -1,16 +1,16 @@
 //! Modpacks: import a Java modpack (a Modrinth `.mrpack`, a CurseForge zip, an instance folder),
-//! show what Kurizon runs of it, port that on this computer from the player's own downloads, and
+//! show what RustxCraft runs of it, port that on this computer from the player's own downloads, and
 //! play it as a profile of its own (docs/modpacks.md).
 //!
-//! Each pack lives in `ports/<slug>/` in the game's home: the work folder `kurizon-port-pack`
+//! Each pack lives in `ports/<slug>/` in the game's home: the work folder `rustxcraft-port-pack`
 //! writes (pack.json, inventory, the jars, the carried-over mods, the coverage report) and
 //! `home/`, the profile's own saves and options. Nothing is uploaded or shared: mod jars are
 //! often All Rights Reserved, so the ports stay on the player's machine.
 use crate::backend;
-use crate::browser::kurizon::pack as kurizon_pack;
+use crate::browser::rustxcraft::pack as rustxcraft_pack;
 use crate::other_launchers::{self, Found};
 use crate::sources::{Folders, Os};
-use kurizon_port_pack::{
+use rustxcraft_port_pack::{
     datapacks,
     fetch::{Fetched, How},
     import::Pack,
@@ -30,7 +30,7 @@ pub fn ports_dir() -> PathBuf {
 /// Stage downloads in the system temp folder so relocation never copies them.
 pub fn downloads() -> Result<tempfile::TempDir, String> {
     tempfile::Builder::new()
-        .prefix("kurizon-modpack-download-")
+        .prefix("rustxcraft-modpack-download-")
         .tempdir()
         .map_err(|e| e.to_string())
 }
@@ -107,7 +107,7 @@ impl Imported {
         parts.join("  ·  ")
     }
     /// The plain headline above the numbers, in the launcher's language: how much of the pack
-    /// comes over and what does not. The same lines as `kurizon_port_pack::report::Summary::lines`
+    /// comes over and what does not. The same lines as `rustxcraft_port_pack::report::Summary::lines`
     /// (a test keeps the English equal); none for a pack with no mod to port.
     pub fn headline(&self) -> Vec<String> {
         use crate::i18n::{tr, trf};
@@ -125,7 +125,7 @@ impl Imported {
         if s.ready + s.blocked + s.later > 0 {
             lines.push(trf(
                 "Not yet: {ready} are content mods Port can carry over, {blocked} need mod support \
-                 Kurizon does not have yet (machines, menus, behaviour, mobs, dimensions, client \
+                 RustxCraft does not have yet (machines, menus, behaviour, mobs, dimensions, client \
                  features), {later} are not sorted yet (not identified, or waiting on other mods or \
                  other work).",
                 &[
@@ -179,9 +179,9 @@ impl Imported {
 pub fn row_plain(row: &Row) -> String {
     use crate::i18n::{tr, trf};
     let plain = match row.plain.as_str() {
-        "Its blocks and items came over and passed Kurizon's checks; the mod's own code is not run." => {
+        "Its blocks and items came over and passed RustxCraft's checks; the mod's own code is not run." => {
             tr(
-                "Its blocks and items came over and passed Kurizon's checks; the mod's own code is not run.",
+                "Its blocks and items came over and passed RustxCraft's checks; the mod's own code is not run.",
             )
         }
         "Part of it came over, but something is left out, differs from the original or has not been checked yet; the technical detail says what." => {
@@ -190,12 +190,12 @@ pub fn row_plain(row: &Row) -> String {
             )
         }
         "It does not come over yet." => tr("It does not come over yet."),
-        "Nothing to port: Kurizon has it built in or does not need it." => {
-            tr("Nothing to port: Kurizon has it built in or does not need it.")
+        "Nothing to port: RustxCraft has it built in or does not need it." => {
+            tr("Nothing to port: RustxCraft has it built in or does not need it.")
         }
-        "Kurizon cannot tell yet what this mod does (it needs its jar or a reviewed entry), so it cannot say whether it will come over." => {
+        "RustxCraft cannot tell yet what this mod does (it needs its jar or a reviewed entry), so it cannot say whether it will come over." => {
             tr(
-                "Kurizon cannot tell yet what this mod does (it needs its jar or a reviewed entry), so it cannot say whether it will come over.",
+                "RustxCraft cannot tell yet what this mod does (it needs its jar or a reviewed entry), so it cannot say whether it will come over.",
             )
         }
         "It joins other mods together, so it waits until those are ported." => {
@@ -209,19 +209,19 @@ pub fn row_plain(row: &Row) -> String {
         "Content only (blocks, items, structures). It can come over once its jar is here." => {
             tr("Content only (blocks, items, structures). It can come over once its jar is here.")
         }
-        "Needs what blocks and items do when used, placed, broken or ticked, which Kurizon's mod API cannot run from a mod yet, so it does not come over." => {
+        "Needs what blocks and items do when used, placed, broken or ticked, which RustxCraft's mod API cannot run from a mod yet, so it does not come over." => {
             tr(
-                "Needs what blocks and items do when used, placed, broken or ticked, which Kurizon's mod API cannot run from a mod yet, so it does not come over.",
+                "Needs what blocks and items do when used, placed, broken or ticked, which RustxCraft's mod API cannot run from a mod yet, so it does not come over.",
             )
         }
-        "Needs machine-style features (block entities, menus, item, fluid and energy handling, networking) that Kurizon's mod API does not have yet, so it does not come over." => {
+        "Needs machine-style features (block entities, menus, item, fluid and energy handling, networking) that RustxCraft's mod API does not have yet, so it does not come over." => {
             tr(
-                "Needs machine-style features (block entities, menus, item, fluid and energy handling, networking) that Kurizon's mod API does not have yet, so it does not come over.",
+                "Needs machine-style features (block entities, menus, item, fluid and energy handling, networking) that RustxCraft's mod API does not have yet, so it does not come over.",
             )
         }
-        "Needs mobs, custom rendering and models, dimensions or new game hooks that Kurizon's mod API does not have yet, so it does not come over." => {
+        "Needs mobs, custom rendering and models, dimensions or new game hooks that RustxCraft's mod API does not have yet, so it does not come over." => {
             tr(
-                "Needs mobs, custom rendering and models, dimensions or new game hooks that Kurizon's mod API does not have yet, so it does not come over.",
+                "Needs mobs, custom rendering and models, dimensions or new game hooks that RustxCraft's mod API does not have yet, so it does not come over.",
             )
         }
         "Needs the game's client interfaces (keys, targeting, inventory reading, interface, rendering), so it does not come over yet." => {
@@ -229,40 +229,40 @@ pub fn row_plain(row: &Row) -> String {
                 "Needs the game's client interfaces (keys, targeting, inventory reading, interface, rendering), so it does not come over yet.",
             )
         }
-        "Kurizon has not worked out what this mod needs yet." => {
-            tr("Kurizon has not worked out what this mod needs yet.")
+        "RustxCraft has not worked out what this mod needs yet." => {
+            tr("RustxCraft has not worked out what this mod needs yet.")
         }
-        "A library other mods build on. Kurizon's mod API and SDK take its place, so there is nothing to port." => {
+        "A library other mods build on. RustxCraft's mod API and SDK take its place, so there is nothing to port." => {
             tr(
-                "A library other mods build on. Kurizon's mod API and SDK take its place, so there is nothing to port.",
+                "A library other mods build on. RustxCraft's mod API and SDK take its place, so there is nothing to port.",
             )
         }
-        "It makes the game faster. Kurizon's own engine does that, so there is nothing to port." => {
+        "It makes the game faster. RustxCraft's own engine does that, so there is nothing to port." => {
             tr(
-                "It makes the game faster. Kurizon's own engine does that, so there is nothing to port.",
+                "It makes the game faster. RustxCraft's own engine does that, so there is nothing to port.",
             )
         }
-        "Pack tooling or a game feature that Kurizon already has, so there is nothing to port." => {
+        "Pack tooling or a game feature that RustxCraft already has, so there is nothing to port." => {
             tr(
-                "Pack tooling or a game feature that Kurizon already has, so there is nothing to port.",
+                "Pack tooling or a game feature that RustxCraft already has, so there is nothing to port.",
             )
         }
-        "Built into Kurizon already, so there is nothing to port." => {
-            tr("Built into Kurizon already, so there is nothing to port.")
+        "Built into RustxCraft already, so there is nothing to port." => {
+            tr("Built into RustxCraft already, so there is nothing to port.")
         }
         "Nothing to port." => tr("Nothing to port."),
-        "Made for Minecraft 1.20 or older: Kurizon ports mods made for 1.21 and later." => {
-            tr("Made for Minecraft 1.20 or older: Kurizon ports mods made for 1.21 and later.")
+        "Made for Minecraft 1.20 or older: RustxCraft ports mods made for 1.21 and later." => {
+            tr("Made for Minecraft 1.20 or older: RustxCraft ports mods made for 1.21 and later.")
         }
         "Shader packs are not converted yet." => tr("Shader packs are not converted yet."),
-        "Copied as a resource pack; Kurizon has not checked how it renders. Turn it on in the game's Resource Packs screen." => {
+        "Copied as a resource pack; RustxCraft has not checked how it renders. Turn it on in the game's Resource Packs screen." => {
             tr(
-                "Copied as a resource pack; Kurizon has not checked how it renders. Turn it on in the game's Resource Packs screen.",
+                "Copied as a resource pack; RustxCraft has not checked how it renders. Turn it on in the game's Resource Packs screen.",
             )
         }
         "Not downloaded yet; Port gets it." => tr("Not downloaded yet; Port gets it."),
-        "Kurizon could not use this resource pack yet; the technical detail says why." => {
-            tr("Kurizon could not use this resource pack yet; the technical detail says why.")
+        "RustxCraft could not use this resource pack yet; the technical detail says why." => {
+            tr("RustxCraft could not use this resource pack yet; the technical detail says why.")
         }
         other => other,
     };
@@ -283,7 +283,7 @@ pub fn load(work: &Path) -> Result<Imported, String> {
     tests::LOADS.with(|loads| loads.set(loads.get() + 1));
     let pack: Pack = pipeline::read_json(&work.join("pack.json"))?;
     let rows: Vec<Row> = pipeline::read_json(&work.join("coverage.json")).unwrap_or_default();
-    let records: Vec<kurizon_port_pack::inventory::Record> =
+    let records: Vec<rustxcraft_port_pack::inventory::Record> =
         pipeline::read_json(&work.join("inventory.json")).unwrap_or_default();
     let (mods, mut left_off) = pipeline::loadable(&carried(work));
     let fetched = Fetched::load(work);
@@ -437,7 +437,7 @@ pub fn carried(work: &Path) -> Vec<PathBuf> {
         .flatten()
         .flatten()
         .map(|e| e.path().join("carry"))
-        .filter(|c| c.join("kurizon-mod.toml").is_file())
+        .filter(|c| c.join("rustxcraft-mod.toml").is_file())
         .collect();
     mods.sort();
     mods
@@ -447,7 +447,7 @@ pub fn carried(work: &Path) -> Vec<PathBuf> {
 /// metadata (Modrinth answers by file hash; nothing is downloaded yet). Importing the same pack
 /// again keeps the jars and ports it already has.
 pub fn import(path: &Path, log: Log) -> Result<Imported, String> {
-    let pack = kurizon_port_pack::import::import(path)?;
+    let pack = rustxcraft_port_pack::import::import(path)?;
     let name = if pack.name.is_empty() || pack.name == "modlist" {
         path.file_stem()
             .map(|s| s.to_string_lossy().into_owned())
@@ -476,7 +476,7 @@ pub fn port(
         work,
         resources,
         from,
-        kurizon_addresses::MODPACK_DOWNLOAD_HOSTS,
+        rustxcraft_addresses::MODPACK_DOWNLOAD_HOSTS,
         log,
     )?;
     prepare_resourcepacks(work);
@@ -528,8 +528,8 @@ pub fn outcome(pack: &Imported) -> String {
 
 /// Removes an imported pack: its jars, ports and the profile's saves.
 pub fn remove(work: &Path) -> Result<(), String> {
-    if kurizon_pack::is_pack(work) {
-        return kurizon_pack::remove(work);
+    if rustxcraft_pack::is_pack(work) {
+        return rustxcraft_pack::remove(work);
     }
     if work.parent() != Some(ports_dir().as_path()) {
         return Err(format!("{} is not an imported pack", work.display()));
@@ -544,13 +544,13 @@ pub fn profile_home(work: &Path) -> PathBuf {
 
 /// Turns the game's command into this pack's profile: its own home (the player's options.txt
 /// copied in the first time, so keys and video settings carry over) and its carried-over mods.
-/// A modpack from Kurizon's registry (`kurizon-packs/<id>/`) plays its own profile the same way.
+/// A modpack from RustxCraft's registry (`rustxcraft-packs/<id>/`) plays its own profile the same way.
 pub fn apply_profile(cmd: &mut Command, work: &Path) -> Result<(), String> {
     let parent = work.parent();
     if parent == Some(ports_dir().as_path()) {
         read_listed(work.to_owned())?;
-    } else if parent == Some(kurizon_pack::packs_dir().as_path()) || kurizon_pack::is_pack(work) {
-        return kurizon_pack::apply(cmd, work);
+    } else if parent == Some(rustxcraft_pack::packs_dir().as_path()) || rustxcraft_pack::is_pack(work) {
+        return rustxcraft_pack::apply(cmd, work);
     }
     // Only mods that load together: the game would refuse the later of two sharing a namespace.
     let (mods, _) = pipeline::loadable(&carried(work));
@@ -571,7 +571,7 @@ pub fn apply_profile(cmd: &mut Command, work: &Path) -> Result<(), String> {
     if !options.exists() && own.is_file() {
         let _ = fs::copy(own, &options);
     }
-    cmd.current_dir(&home).env("KURIZON_HOME", &home);
+    cmd.current_dir(&home).env("RUSTXCRAFT_HOME", &home);
     for m in mods {
         cmd.arg("--dev-mod").arg(m);
     }
@@ -637,7 +637,7 @@ pub(crate) mod tests {
 
     #[test]
     fn found_packs_are_other_launchers_instances_with_mods() {
-        let root = std::env::temp_dir().join(format!("kurizon-found-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("rustxcraft-found-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let write = |path: &Path, text: &str| {
             fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -685,7 +685,7 @@ pub(crate) mod tests {
         assert_eq!(found_slug(&found[1]), "all-the-mods-10");
         // The slug is the one importing it gives.
         for f in &found {
-            let pack = kurizon_port_pack::import::import(&found_folder(f)).unwrap();
+            let pack = rustxcraft_port_pack::import::import(&found_folder(f)).unwrap();
             assert_eq!(found_slug(f), slug(&pack.name));
         }
         assert_eq!(
@@ -741,8 +741,8 @@ pub(crate) mod tests {
 
     #[test]
     fn jars_only_curseforge_serves_are_left_off_as_coming_soon() {
-        use kurizon_port_pack::fetch::Outcome;
-        let work = std::env::temp_dir().join(format!("kurizon-launcher-cf-{}", std::process::id()));
+        use rustxcraft_port_pack::fetch::Outcome;
+        let work = std::env::temp_dir().join(format!("rustxcraft-launcher-cf-{}", std::process::id()));
         let _ = fs::remove_dir_all(&work);
         fs::create_dir_all(&work).unwrap();
         pipeline::write_json(&work.join("pack.json"), &Pack::default()).unwrap();
@@ -770,7 +770,7 @@ pub(crate) mod tests {
     #[test]
     fn a_profile_has_its_own_home_and_mods() {
         let root =
-            std::env::temp_dir().join(format!("kurizon-launcher-pack-{}", std::process::id()));
+            std::env::temp_dir().join(format!("rustxcraft-launcher-pack-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let work = root.join("ports/small");
         let mut cmd = Command::new("true");
@@ -779,7 +779,7 @@ pub(crate) mod tests {
             let carry = work.join("mods").join(id).join("carry");
             fs::create_dir_all(&carry).unwrap();
             fs::write(
-                carry.join("kurizon-mod.toml"),
+                carry.join("rustxcraft-mod.toml"),
                 format!(
                     "id = \"{id}\"\nname = \"{id}\"\nversion = \"1\"\napi = \"0.2\"\n\
                      capabilities = [\"registries\"]\nnamespaces = [{namespaces}]\n"
@@ -810,7 +810,7 @@ pub(crate) mod tests {
     #[test]
     fn resource_only_profile_can_play_without_enabling_or_overwriting_packs() {
         let root = std::env::temp_dir().join(format!(
-            "kurizon-launcher-resource-profile-{}",
+            "rustxcraft-launcher-resource-profile-{}",
             std::process::id()
         ));
         let work = root.join("ports/looks");
@@ -828,7 +828,7 @@ pub(crate) mod tests {
         assert_eq!(cmd.get_current_dir(), Some(home.as_path()));
         assert!(cmd
             .get_envs()
-            .any(|(k, v)| k == "KURIZON_HOME" && v == Some(home.as_os_str())));
+            .any(|(k, v)| k == "RUSTXCRAFT_HOME" && v == Some(home.as_os_str())));
         assert!(home.join("resourcepacks/Look/pack.mcmeta").is_file());
         assert_eq!(
             fs::read(home.join("resourcepacks/look.zip")).unwrap(),
@@ -854,7 +854,7 @@ pub(crate) mod tests {
     #[test]
     fn a_profile_with_only_data_packs_plays_and_its_game_folder_holds_them() {
         let root = std::env::temp_dir().join(format!(
-            "kurizon-launcher-datapack-profile-{}",
+            "rustxcraft-launcher-datapack-profile-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&root);
@@ -882,12 +882,12 @@ pub(crate) mod tests {
     #[test]
     fn resource_downloads_enable_port_even_when_no_mods_are_portable() {
         let root = std::env::temp_dir().join(format!(
-            "kurizon-launcher-resource-index-{}",
+            "rustxcraft-launcher-resource-index-{}",
             std::process::id()
         ));
         fs::create_dir_all(&root).unwrap();
         let pack = Pack {
-            files: vec![kurizon_port_pack::import::PackFile {
+            files: vec![rustxcraft_port_pack::import::PackFile {
                 path: "resourcepacks/look.zip".into(),
                 ..Default::default()
             }],
@@ -907,12 +907,12 @@ pub(crate) mod tests {
     #[test]
     fn mods_made_for_1_20_are_not_portable() {
         let root = std::env::temp_dir().join(format!(
-            "kurizon-launcher-old-layout-{}",
+            "rustxcraft-launcher-old-layout-{}",
             std::process::id()
         ));
         fs::create_dir_all(&root).unwrap();
         pipeline::write_json(&root.join("pack.json"), &Pack::default()).unwrap();
-        let record = |key: &str| kurizon_port_pack::inventory::Record {
+        let record = |key: &str| rustxcraft_port_pack::inventory::Record {
             key: key.into(),
             class: "content".into(),
             tier: "data".into(),

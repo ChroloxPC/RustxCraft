@@ -128,7 +128,7 @@ impl Launcher {
             )
     }
 
-    /// The sidebar, from the top of the window: the wordmark, Kurizon and the imported modpacks,
+    /// The sidebar, from the top of the window: the wordmark, RustxCraft and the imported modpacks,
     /// the player's servers, then the launcher's own update, the community links and its version.
     pub(crate) fn sidebar(&mut self, window: &Window, cx: &mut Context<Self>) -> Stateful<Div> {
         let t = self.theme;
@@ -478,7 +478,7 @@ impl Launcher {
                     this.menu_closed_at = Some(event.position);
                     cx.notify();
                 }));
-            let follows = kurizon_launcher::nightly::latest_for(
+            let follows = rustxcraft_launcher::nightly::latest_for(
                 instance.channel,
                 &self.installed,
                 self.settings.selected.as_deref(),

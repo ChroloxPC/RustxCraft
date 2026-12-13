@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Kurizon.app's Info.plist; package.sh fills in @VERSION@ from launcher/Cargo.toml. -->
+<!-- RustxCraft.app's Info.plist; package.sh fills in @VERSION@ from launcher/Cargo.toml. -->
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Kurizon</string>
+	<string>RustxCraft</string>
 	<key>CFBundleExecutable</key>
-	<string>kurizon-launcher</string>
+	<string>rustxcraft-launcher</string>
 	<key>CFBundleIconFile</key>
-	<string>kurizon</string>
+	<string>rustxcraft</string>
 	<key>CFBundleIdentifier</key>
-	<string>dev.kurizon.launcher</string>
+	<string>dev.rustxcraft.launcher</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Kurizon</string>
+	<string>RustxCraft</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -30,6 +30,6 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>Kurizon is licensed under the GNU Lesser General Public License, version 3 or later. Not an official Minecraft product; not approved by or associated with Mojang or Microsoft.</string>
+	<string>RustxCraft is licensed under the GNU Lesser General Public License, version 3 or later. Not an official Minecraft product; not approved by or associated with Mojang or Microsoft.</string>
 </dict>
 </plist>

@@ -1,12 +1,12 @@
 # Survival multiplayer (SMP): the official server's mod
 
-The official Kurizon server (play.playkurizon.dev) wants an organised survival game: a currency players earn in
+The official RustxCraft server (play.playrustxcraft.dev) wants an organised survival game: a currency players earn in
 game, a server market, safe player-to-player trades, small games of chance with that currency, and spawn, homes,
 teleport requests, warps, land claims and rules.
 
-**None of it is in Kurizon.** The server people download stays a plain server, like vanilla's server jar: no SMP
+**None of it is in RustxCraft.** The server people download stays a plain server, like vanilla's server jar: no SMP
 command, no SMP setting in `server.toml`, nothing in the release build. The SMP is a **native mod**, `smp`, that
-only the official server builds into its engine. What Kurizon gains are general **server hook points** any native
+only the official server builds into its engine. What RustxCraft gains are general **server hook points** any native
 mod can use (commands, players, messages, inventories, the world folder, then interactions, damage, menus): the
 mod API grows, and a server owner who wants their own SMP, shop or claims mod can write it on the same points.
 
@@ -14,26 +14,26 @@ Status: design (this page); built in phases below.
 
 ## Players install nothing
 
-Everything works with a stock Kurizon client: no mod, no resource pack, nothing on the player's side. The SMP speaks
-only what vanilla's protocol already carries and the Kurizon client already renders:
+Everything works with a stock RustxCraft client: no mod, no resource pack, nothing on the player's side. The SMP speaks
+only what vanilla's protocol already carries and the RustxCraft client already renders:
 
 - chat commands with completions (the server's command tree), and chat lines;
 - menus the server opens with vanilla menu types (a 6-row chest, `generic_9x6`) and fills with ordinary items as
   buttons and displays; the server rules every click, the client only shows them;
 - vanilla sounds, titles, the action bar, boss bars and the scoreboard sidebar for what a player should notice.
 
-Only the Kurizon client may join the official server; that gate is anticheat-1's work, not the SMP's. The SMP may rely
+Only the RustxCraft client may join the official server; that gate is anticheat-1's work, not the SMP's. The SMP may rely
 on what the stock client renders, never on a client mod.
 
 ## Architecture
 
 | Part | Where | What |
 |---|---|---|
-| Server hook points | this repository, `crates/kurizon-client/src/game/native_hooks/` ([modding/src/how-to/native-mods.md](modding/src/how-to/native-mods.md)) | compiled against the installed game's exact source revision, empty when no mod hooks them |
-| The `smp` mod | [kurizon-rust/kurizon-mods](https://github.com/kurizon-rust/kurizon-mods), `native/smp/` | a kurizon-mixins bundle: `smp_store.rs`, `smp_economy.rs`, `smp_market.rs`... hold the rules and data (also the mod's own crate, with its tests, no game types), `glue.rs` and small helpers hook the points |
-| The official server's engine | built from a Kurizon release's commit with the bundle applied | `kurizon-server`'s `[engine] path` points at it; the rest of the server is unchanged |
+| Server hook points | this repository, `crates/rustxcraft-client/src/game/native_hooks/` ([modding/src/how-to/native-mods.md](modding/src/how-to/native-mods.md)) | compiled against the installed game's exact source revision, empty when no mod hooks them |
+| The `smp` mod | [rustxcraft-rust/rustxcraft-mods](https://github.com/rustxcraft-rust/rustxcraft-mods), `native/smp/` | a rustxcraft-mixins bundle: `smp_store.rs`, `smp_economy.rs`, `smp_market.rs`... hold the rules and data (also the mod's own crate, with its tests, no game types), `glue.rs` and small helpers hook the points |
+| The official server's engine | built from a RustxCraft release's commit with the bundle applied | `rustxcraft-server`'s `[engine] path` points at it; the rest of the server is unchanged |
 
-Why a native mod: it is the mod system Kurizon has now, it runs on the server
+Why a native mod: it is the mod system RustxCraft has now, it runs on the server
 that simulates the world, and it keeps the SMP out of everyone else's game. Why hook points rather than reaching into
 the game's private code: hook points give mods a named contract at the intended action. The official server rebuilds
 its mod against the exact source revision of the game it runs, updating the mod when that contract changes.
@@ -45,7 +45,7 @@ claim.
 
 Each is added in its own pull request, documented in [modding/src/how-to/native-mods.md](modding/src/how-to/native-mods.md), and free when no mod hooks it
 (an empty function). Where a contributor's pull request already adds one (block breaking and placing, item use:
-kurizon-rust/kurizon#4483, kurizon-rust/kurizon#4302), the SMP uses theirs.
+rustxcraft-rust/rustxcraft#4483, rustxcraft-rust/rustxcraft#4302), the SMP uses theirs.
 
 | Phase | Hook points and helpers |
 |---|---|
@@ -53,8 +53,8 @@ kurizon-rust/kurizon#4483, kurizon-rust/kurizon#4302), the SMP uses theirs.
 | 1. Market | the acting player's items: held, count, carried, take, room, give (plain stacks only, nothing dropped) |
 | 2. Trading | a vanilla chest menu the server opens and fills for a player, display only: its clicks and its closing go to the mod; an atomic exchange of two players' items; a player left or died |
 | 3. Gambling | nothing new |
-| 4. Organisation | a right click on a block that a mod can refuse (beside kurizon-rust/kurizon#4302's item use and kurizon-rust/kurizon#4483's block breaking), the acting player, a command run as the server (teleports across levels with `execute in … run tp`), a player's health (a teleport's warmup stops when it drops) |
-| 4. Claims | the world kept out of claims: fluid and fire spreading, pistons, explosions' blocks, buckets, a player's blow on an entity (frames, armor stands, animals); right-clicking an entity is kurizon-rust/kurizon#4648's |
+| 4. Organisation | a right click on a block that a mod can refuse (beside rustxcraft-rust/rustxcraft#4302's item use and rustxcraft-rust/rustxcraft#4483's block breaking), the acting player, a command run as the server (teleports across levels with `execute in … run tp`), a player's health (a teleport's warmup stops when it drops) |
+| 4. Claims | the world kept out of claims: fluid and fire spreading, pistons, explosions' blocks, buckets, a player's blow on an entity (frames, armor stands, animals); right-clicking an entity is rustxcraft-rust/rustxcraft#4648's |
 | 5. Public server polish | a sidebar and Tab list lines for one player (the richest players, the server's TPS), the server's tick times, AFK players out of the sleep count, where players look |
 
 ## Mojang's rules
@@ -115,7 +115,7 @@ claim from outside.
 
 ## Configuration and data
 
-Everything is in the world's folder, `world/kurizon-smp/`, so a backup of the world carries it, and a world without
+Everything is in the world's folder, `world/rustxcraft-smp/`, so a backup of the world carries it, and a world without
 that folder is untouched: the mod creates it the first time it runs.
 
 | File | Holds |
@@ -152,8 +152,8 @@ with. The coin is a fresh random key from the system, never the world's random.
 ## Building the official server's engine
 
 A native mod is built into the game it runs in ([modding/src/how-to/native-mods.md](modding/src/how-to/native-mods.md)). For the server: the source of the
-release the server runs, `kurizon-mixins apply` with the `smp` bundle, then the server build
-(`cargo build --release --no-default-features -p kurizon-game`), and `kurizon-server`'s `[engine] path` set to
+release the server runs, `rustxcraft-mixins apply` with the `smp` bundle, then the server build
+(`cargo build --release --no-default-features -p rustxcraft-game`), and `rustxcraft-server`'s `[engine] path` set to
 the result. When to deploy it on the official server is the owners' decision; the mod's README holds the exact
 commands.
 
@@ -166,8 +166,8 @@ made only when a player acts on a block. Each phase measures a server tick with 
 ## Phases
 
 Each is pull requests under ~500 lines, each tested: the hook points here (unit tests, a game test that hooks
-them), the mod in kurizon-mods (its crate's tests, and a proof: a dedicated server built with the bundle and real
-clients driven by `kurizon-ctl`, in fresh folders).
+them), the mod in rustxcraft-mods (its crate's tests, and a proof: a dedicated server built with the bundle and real
+clients driven by `rustxcraft-ctl`, in fresh folders).
 
 1. **Economy**: command and player hook points; the mod's ledger, data files and audit log, `/balance`, `/pay`,
    `/baltop`, `/eco`; then the items helpers and the market (`/sell`, `/buy`, `/worth`).

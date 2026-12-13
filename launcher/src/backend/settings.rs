@@ -1,4 +1,4 @@
-//! The launcher's settings (`settings.json`): what the Settings page and `kurizon-launcher settings` change.
+//! The launcher's settings (`settings.json`): what the Settings page and `rustxcraft-launcher settings` change.
 use super::*;
 
 /// The launcher's appearance, as older launchers saved it: a theme is one look now, and a saved
@@ -72,7 +72,7 @@ pub struct Settings {
     /// Game asset architecture. Auto preserves the launcher's process-architecture behavior.
     #[serde(default)]
     pub game_architecture: GameArchitecture,
-    /// The instance Play starts (`instances`), by id. Unset means Kurizon, the game's home.
+    /// The instance Play starts (`instances`), by id. Unset means RustxCraft, the game's home.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub instance: Option<String>,
     pub minecraft_dir: Option<PathBuf>,
@@ -113,7 +113,7 @@ pub struct Settings {
     #[serde(default)]
     pub ping_notice_seen: bool,
     /// The player turned the anonymous "I'm playing" ping off (`telemetry::PING`): the game is
-    /// started with `KURIZON_NO_HEARTBEAT`. On by default, as upstream sends it.
+    /// started with `RUSTXCRAFT_NO_HEARTBEAT`. On by default, as upstream sends it.
     #[serde(default)]
     pub ping_off: bool,
     /// The look's flourishes, each on or off (`effects`): glow, gradients, the hover shine.
@@ -136,7 +136,7 @@ pub struct Settings {
     /// What the window does while the game runs. Stays by default.
     #[serde(default)]
     pub while_playing: WhilePlaying,
-    /// The accent colour on top of the appearance (`themes::Accent`). Kurizon's violet by default.
+    /// The accent colour on top of the appearance (`themes::Accent`). RustxCraft's violet by default.
     #[serde(default)]
     pub accent: crate::themes::Accent,
     /// How much white the glass look's plates take, in percent (the mockup's Glass, 0 to 16).
@@ -148,7 +148,7 @@ pub struct Settings {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub blur: Option<f32>,
     /// The launcher theme (`themes::theme`): its sky behind the light appearance. Unset is
-    /// Kurizon's own.
+    /// RustxCraft's own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub theme: Option<String>,
     /// The cheaper scene for older computers (a lower-resolution sky, a box blur, the scene
@@ -156,14 +156,14 @@ pub struct Settings {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub performance: Option<bool>,
     /// Home's background: a picture the player picked, kept in the data folder under this name
-    /// (`themes::keep_background`). Unset shows Kurizon's landscape.
+    /// (`themes::keep_background`). Unset shows RustxCraft's landscape.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub background: Option<String>,
     /// The window's language. Unset follows the system's (`i18n::Language::system`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub language: Option<crate::i18n::Language>,
-    /// Whether what the browser installed from Kurizon's registry updates by itself, at start
-    /// and before Play (`browser::kurizon::auto`). Unset is on.
+    /// Whether what the browser installed from RustxCraft's registry updates by itself, at start
+    /// and before Play (`browser::rustxcraft::auto`). Unset is on.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mods_auto_update: Option<bool>,
     /// First-use native code permission for this launcher install, Unix seconds.
@@ -172,7 +172,7 @@ pub struct Settings {
     /// Managed cache limit in GiB (unset: 25; zero: no automatic cleanup). Player data isn't cache.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cache_limit_gib: Option<u64>,
-    /// The accent picked under each launcher theme, by its id (`themes::KURIZON` for Kurizon's
+    /// The accent picked under each launcher theme, by its id (`themes::RUSTXCRAFT` for RustxCraft's
     /// own), so going back to a theme brings back its colour. A launcher older than this map
     /// drops it when it saves: the themes then only start from their own accents again.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
@@ -377,7 +377,7 @@ impl Settings {
     pub fn language(&self) -> crate::i18n::Language {
         self.language.unwrap_or_else(crate::i18n::Language::system)
     }
-    /// Whether new Kurizon versions are installed automatically.
+    /// Whether new RustxCraft versions are installed automatically.
     pub fn auto_install(&self) -> bool {
         self.install_new_versions.unwrap_or(true)
     }
@@ -389,13 +389,13 @@ impl Settings {
     pub fn glass_tint(&self) -> f32 {
         self.glass
             .filter(|v| v.is_finite())
-            .map_or(kurizon_theme::glass::TINT, |v| v.clamp(0., 16.) / 100.)
+            .map_or(rustxcraft_theme::glass::TINT, |v| v.clamp(0., 16.) / 100.)
     }
     /// The plates' blur in px (0 to 48).
     pub fn glass_blur(&self) -> f32 {
         self.blur
             .filter(|v| v.is_finite())
-            .map_or(kurizon_theme::glass::BLUR, |v| v.clamp(0., 48.))
+            .map_or(rustxcraft_theme::glass::BLUR, |v| v.clamp(0., 48.))
     }
     /// Whether the cheaper scene is on ([`performance`](Self::performance)).
     pub fn performance(&self) -> bool {

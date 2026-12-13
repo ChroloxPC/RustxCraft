@@ -3,9 +3,9 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VARIABLE = 'KURIZON_DATAFIX_ROOT'
-# The read-only shared copy of the vanilla data (tools/ci/vanilla-data.sh's KURIZON_SHARED_SOURCE).
-READ_ONLY = Path(os.environ.get('KURIZON_SHARED_SOURCE') or Path.home() / 'code/kurizon-parity/shared-local')
+VARIABLE = 'RUSTXCRAFT_DATAFIX_ROOT'
+# The read-only shared copy of the vanilla data (tools/ci/vanilla-data.sh's RUSTXCRAFT_SHARED_SOURCE).
+READ_ONLY = Path(os.environ.get('RUSTXCRAFT_SHARED_SOURCE') or Path.home() / 'code/rustxcraft-parity/shared-local')
 
 
 def writable_root():

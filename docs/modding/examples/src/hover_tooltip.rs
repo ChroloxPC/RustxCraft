@@ -10,7 +10,7 @@ use mod_api::{ClientHost, ComponentHoverEvent, Flow, Hooks, Text};
 #[derive(Default)]
 pub struct HoverTooltip;
 
-#[mod_api::kurizon_mod]
+#[mod_api::rustxcraft_mod]
 impl Hooks for HoverTooltip {
     fn component_hover(&self, _: &dyn ClientHost, event: &mut ComponentHoverEvent<'_>) -> Flow {
         let TextHover::Item { id, count, .. } = event.hover else {

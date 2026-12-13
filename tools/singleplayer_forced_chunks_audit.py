@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check #1527: per-dimension /forceload add/remove across normal restarts.
 
-Build kurizon-client and kurizon-ctl with the fast profile first, then run:
+Build rustxcraft-client and rustxcraft-ctl with the fast profile first, then run:
   python3 tools/singleplayer_forced_chunks_audit.py --case force-save
 Runs singleplayer on its server thread, using scratch homes.
 """
@@ -46,13 +46,13 @@ def run(bin_dir, resources):
         for stage in range(3):
             # Every process gets fresh homes; copy only this fixture's saved world.
             env = lab.game_env({k: v for k, v in os.environ.items() if k not in (
-                'KURIZON_HOME', 'KURIZON_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')})
-            home = Path(env['KURIZON_HOME'])
+                'RUSTXCRAFT_HOME', 'RUSTXCRAFT_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')})
+            home = Path(env['RUSTXCRAFT_HOME'])
             if previous is not None:
                 shutil.copytree(previous, home / 'saves')
             socket = work / f'{stage}.sock'
-            cli = Cli(lab.binary(bin_dir, 'kurizon-ctl'), socket, home, env)
-            args = [str(lab.binary(bin_dir, 'kurizon-client')), '--resources', str(resources),
+            cli = Cli(lab.binary(bin_dir, 'rustxcraft-ctl'), socket, home, env)
+            args = [str(lab.binary(bin_dir, 'rustxcraft-client')), '--resources', str(resources),
                     '--world', 'forced', '--creative', '--seed', '4242', '--offscreen',
                     '--render-distance', '4', '--control', '--control-socket', str(socket)]
             with (work / f'{stage}.log').open('w') as log:

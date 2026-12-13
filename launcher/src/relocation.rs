@@ -108,7 +108,7 @@ fn ensure_idle(source: &Roots) -> Result<(), String> {
         .map_err(|e| format!("Couldn't check for background servers: {e}"))?;
     if !services.is_empty() {
         return Err(format!(
-            "Turn off running in the background on the Servers page, or run `kurizon-server --dir <server folder> service uninstall` (add --system for a system service), before moving data: {}",
+            "Turn off running in the background on the Servers page, or run `rustxcraft-server --dir <server folder> service uninstall` (add --system for a system service), before moving data: {}",
             services.join(", ")
         ));
     }
@@ -164,11 +164,11 @@ fn ensure_idle(source: &Roots) -> Result<(), String> {
         let managed = roots.iter().any(|root| command.contains(root));
         if matches!(
             name,
-            "kurizon-client" | "kurizon-server" | "kurizon-prepare"
+            "rustxcraft-client" | "rustxcraft-server" | "rustxcraft-prepare"
         ) || (managed
             && matches!(
                 name,
-                "java" | "javaw" | "cargo" | "rustc" | "kurizon-mixins"
+                "java" | "javaw" | "cargo" | "rustc" | "rustxcraft-mixins"
             ))
         {
             return Err(format!(
@@ -251,7 +251,7 @@ fn say(line: impl std::fmt::Display) {
     let _ = writeln!(std::io::stderr(), "{line}");
 }
 
-/// `kurizon-launcher --relocate-data <target> [--restart]`, which the launcher's Move runs after
+/// `rustxcraft-launcher --relocate-data <target> [--restart]`, which the launcher's Move runs after
 /// its window has closed.
 pub struct Worker {
     target: Option<PathBuf>,
@@ -359,18 +359,18 @@ impl Worker {
         if self.restart {
             let mut command = process::command(backend::exe_path());
             command
-                .env_remove("KURIZON_RELOCATION_ERROR")
-                .env_remove("KURIZON_RELOCATION_BACKUP")
-                .env_remove("KURIZON_RELOCATION_KEPT");
+                .env_remove("RUSTXCRAFT_RELOCATION_ERROR")
+                .env_remove("RUSTXCRAFT_RELOCATION_BACKUP")
+                .env_remove("RUSTXCRAFT_RELOCATION_KEPT");
             match result {
                 Ok(backup) => {
-                    command.env("KURIZON_RELOCATION_BACKUP", backup);
+                    command.env("RUSTXCRAFT_RELOCATION_BACKUP", backup);
                     if let Some(kept) = &kept {
-                        command.env("KURIZON_RELOCATION_KEPT", kept);
+                        command.env("RUSTXCRAFT_RELOCATION_KEPT", kept);
                     }
                 }
                 Err(error) => {
-                    command.env("KURIZON_RELOCATION_ERROR", error);
+                    command.env("RUSTXCRAFT_RELOCATION_ERROR", error);
                 }
             }
             if let Err(e) = command.spawn() {

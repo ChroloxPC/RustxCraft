@@ -12,7 +12,7 @@ permissions:
 
 env:
   RUSTFLAGS: -C target-feature=+crt-static
-  KURIZON_TELEMETRY_URL: "off"
+  RUSTXCRAFT_TELEMETRY_URL: "off"
 
 jobs:
   checks-and-bootstrap:
@@ -41,10 +41,10 @@ jobs:
         run: cargo clippy --no-deps -p rustxcraft-resources -p rustxcraft-accounts -p rustxcraft-cli --all-targets -- -D warnings
 
       - name: Test RustxCraft & Prepare crates
-        run: cargo test -p rustxcraft-resources -p rustxcraft-accounts -p rustxcraft-cli -p kurizon-prepare
+        run: cargo test -p rustxcraft-resources -p rustxcraft-accounts -p rustxcraft-cli -p rustxcraft-prepare
 
       - name: Build CLI & Prepare binaries (Windows release)
-        run: cargo build --release -p rustxcraft-cli -p kurizon-prepare
+        run: cargo build --release -p rustxcraft-cli -p rustxcraft-prepare
 
       - name: Live Mojang Bootstrap, JDK 25 Prepare & Smoke Validation
         shell: bash
@@ -59,19 +59,19 @@ jobs:
           ./target/release/rustxcraft.exe account add-offline ChroloCI
           ./target/release/rustxcraft.exe diagnostics --repo-root .
           ./target/release/rustxcraft.exe diagnostics --repo-root . --export-zip "$RUNNER_TEMP/diag-ci.zip"
-          ./target/release/rustxcraft.exe launch --repo-root . --client-bin ./target/release/kurizon-prepare.exe --server 127.0.0.1:25565 --dry-run
+          ./target/release/rustxcraft.exe launch --repo-root . --client-bin ./target/release/rustxcraft-prepare.exe --server 127.0.0.1:25565 --dry-run
 
       - uses: actions/upload-artifact@v4
         with:
           name: win-cli-prepare
           path: |
             target/release/rustxcraft.exe
-            target/release/kurizon-prepare.exe
+            target/release/rustxcraft-prepare.exe
           if-no-files-found: error
           retention-days: 7
 
   build-client:
-    name: Build kurizon-client.exe (Windows x64)
+    name: Build rustxcraft-client.exe (Windows x64)
     runs-on: windows-latest
     timeout-minutes: 70
     steps:
@@ -84,26 +84,26 @@ jobs:
           workspaces: .
           shared-key: rxc-win-client
 
-      - name: Build kurizon-client.exe (kurizon-game)
-        run: cargo build --release -p kurizon-game
+      - name: Build rustxcraft-client.exe (rustxcraft-game)
+        run: cargo build --release -p rustxcraft-game
 
       - name: Verify PE architecture & system DLL imports
         shell: bash
         run: |
           set -euo pipefail
-          python tools/check_pe_arch.py x64 target/release/kurizon-client.exe
-          python tools/check_imports.py target/release/kurizon-client.exe
-          ./target/release/kurizon-client.exe --help || true
+          python tools/check_pe_arch.py x64 target/release/rustxcraft-client.exe
+          python tools/check_imports.py target/release/rustxcraft-client.exe
+          ./target/release/rustxcraft-client.exe --help || true
 
       - uses: actions/upload-artifact@v4
         with:
           name: win-client
-          path: target/release/kurizon-client.exe
+          path: target/release/rustxcraft-client.exe
           if-no-files-found: error
           retention-days: 7
 
   build-and-test-launcher:
-    name: Build & Test kurizon-launcher.exe (Windows x64)
+    name: Build & Test rustxcraft-launcher.exe (Windows x64)
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
@@ -119,21 +119,21 @@ jobs:
           shared-key: rxc-win-launcher
           save-if: true
 
-      - name: Build kurizon-launcher.exe (release)
-        run: cargo build --release --manifest-path launcher/Cargo.toml --bin kurizon-launcher
+      - name: Build rustxcraft-launcher.exe (release)
+        run: cargo build --release --manifest-path launcher/Cargo.toml --bin rustxcraft-launcher
 
       - name: Verify PE architecture, system imports & CLI version
         shell: bash
         run: |
           set -euo pipefail
-          python tools/check_pe_arch.py x64 launcher/target/release/kurizon-launcher.exe
-          python tools/check_imports.py launcher/target/release/kurizon-launcher.exe
-          ./launcher/target/release/kurizon-launcher.exe --version
+          python tools/check_pe_arch.py x64 launcher/target/release/rustxcraft-launcher.exe
+          python tools/check_imports.py launcher/target/release/rustxcraft-launcher.exe
+          ./launcher/target/release/rustxcraft-launcher.exe --version
 
       - uses: actions/upload-artifact@v4
         with:
           name: win-launcher
-          path: launcher/target/release/kurizon-launcher.exe
+          path: launcher/target/release/rustxcraft-launcher.exe
           if-no-files-found: error
           retention-days: 7
 
@@ -143,16 +143,16 @@ jobs:
           set -euo pipefail
           scratch=$(python -c 'import tempfile, os; base=os.environ.get("ProgramData","C:/ProgramData"); print(tempfile.mkdtemp(prefix="rxc-ltest-", dir=base).replace("\\","/"))')
           trap 'rm -rf "$scratch"' EXIT
-          export KURIZON_LAUNCHER_HOME="$scratch/launcher"
-          export KURIZON_HOME="$scratch/game"
-          export KURIZON_LAUNCHER_LOCATION_FILE="$scratch/location.json"
-          export KURIZON_LAUNCHER_TRASH="$scratch/trash"
-          export KURIZON_LAUNCHER_CLIPBOARD="$scratch/clipboard"
-          export KURIZON_LAUNCHER_DESKTOP="$scratch/desktop"
-          export KURIZON_LAUNCHER_NO_SELF_UPDATE=1
-          export KURIZON_NO_AUDIO=1
-          export KURIZON_NO_KEYCHAIN=1
-          export KURIZON_MSA_CLIENT_ID="test-client"
+          export RUSTXCRAFT_LAUNCHER_HOME="$scratch/launcher"
+          export RUSTXCRAFT_HOME="$scratch/game"
+          export RUSTXCRAFT_LAUNCHER_LOCATION_FILE="$scratch/location.json"
+          export RUSTXCRAFT_LAUNCHER_TRASH="$scratch/trash"
+          export RUSTXCRAFT_LAUNCHER_CLIPBOARD="$scratch/clipboard"
+          export RUSTXCRAFT_LAUNCHER_DESKTOP="$scratch/desktop"
+          export RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE=1
+          export RUSTXCRAFT_NO_AUDIO=1
+          export RUSTXCRAFT_NO_KEYCHAIN=1
+          export RUSTXCRAFT_MSA_CLIENT_ID="test-client"
           timeout 35m cargo test --release --manifest-path launcher/Cargo.toml --lib -- --test-threads=2
           timeout 20m cargo test --release --manifest-path launcher/Cargo.toml --test owner_gate --test logs --test storage_consent --test modpack_headline --test desktop -- --test-threads=2
 
@@ -197,7 +197,7 @@ jobs:
           mkdir -p "$SP_DIR" "$MP_SRV" "$MP_CLI"
 
           echo "=== 1. Real Offscreen Single-Player World Launch ==="
-          KURIZON_NO_AUDIO=1 ./bin/kurizon-client.exe \
+          RUSTXCRAFT_NO_AUDIO=1 ./bin/rustxcraft-client.exe \
             --offscreen \
             --resources "$RES" \
             --game-dir "$SP_DIR" \
@@ -221,7 +221,7 @@ jobs:
           echo "=== 2. Real Offscreen Offline-Mode Vanilla Multiplayer ==="
           echo "eula=true" > "$MP_SRV/eula.txt"
           printf "online-mode=false\nwhite-list=false\nserver-port=25575\nlevel-name=world\nview-distance=2\n" > "$MP_SRV/server.properties"
-          ./bin/kurizon-client.exe \
+          ./bin/rustxcraft-client.exe \
             --resources "$RES" \
             --game-dir "$MP_SRV" \
             --dedicated --nogui --port 25575 \
@@ -241,7 +241,7 @@ jobs:
           raise SystemExit("Timed out waiting for dedicated server port 25575")
           PY
 
-          KURIZON_NO_AUDIO=1 ./bin/kurizon-client.exe \
+          RUSTXCRAFT_NO_AUDIO=1 ./bin/rustxcraft-client.exe \
             --offscreen \
             --resources "$RES" \
             --game-dir "$MP_CLI" \
@@ -290,7 +290,7 @@ jobs:
           set -euo pipefail
           cp research-lock.json dist/rustxcraft-windows-x64/
           ls -lh dist/rustxcraft-windows-x64/
-          for exe in rustxcraft.exe kurizon-prepare.exe kurizon-client.exe kurizon-launcher.exe; do
+          for exe in rustxcraft.exe rustxcraft-prepare.exe rustxcraft-client.exe rustxcraft-launcher.exe; do
             test -f "dist/rustxcraft-windows-x64/$exe"
           done
       - uses: actions/upload-artifact@v4

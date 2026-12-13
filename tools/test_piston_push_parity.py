@@ -117,15 +117,15 @@ def main():
     if args.prepare:
         lab.prepare()
     lock, jars, libraries = base.verify_artifacts()
-    oracle = lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaPistonPushOracle.java'
+    oracle = lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaPistonPushOracle.java'
     helpers = [oracle.with_name(name + '.java')
                for name in ['VanillaCollisionOracle', 'VanillaBlockStateCodecOracle', 'VanillaFaceSupportOracle']]
     sources = [oracle, *helpers, Path(__file__), lab.ROOT / 'tools/test_rust_parity.py', lab.ROOT / 'tools/lab.py',
                lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock',
-               lab.ROOT / 'crates/kurizon-core/Cargo.toml', lab.ROOT / 'crates/kurizon-world/Cargo.toml',
-               *sorted((lab.ROOT / 'crates/kurizon-core/src').rglob('*.rs')),
-               *sorted((lab.ROOT / 'crates/kurizon-world/src').rglob('*.rs')),
-               lab.ROOT / 'crates/kurizon-world/examples/probe/piston_push_fixture.rs']
+               lab.ROOT / 'crates/rustxcraft-core/Cargo.toml', lab.ROOT / 'crates/rustxcraft-world/Cargo.toml',
+               *sorted((lab.ROOT / 'crates/rustxcraft-core/src').rglob('*.rs')),
+               *sorted((lab.ROOT / 'crates/rustxcraft-world/src').rglob('*.rs')),
+               lab.ROOT / 'crates/rustxcraft-world/examples/probe/piston_push_fixture.rs']
     tested_sources = base.source_hashes(sources)
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
@@ -136,20 +136,20 @@ def main():
 
     dependency_path = os.pathsep.join(map(str, libraries))
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none',
-         '-sourcepath', str(lab.ROOT / 'mods/kurizon/src/test/java'),
+         '-sourcepath', str(lab.ROOT / 'mods/rustxcraft/src/test/java'),
          '-cp', str(jars['server']) + os.pathsep + dependency_path,
          '-d', classes, oracle, *helpers], 'compile-java')
 
     def java(side, mode, path):
         run(['java', '-Xmx512M', '-cp', os.pathsep.join([str(classes), str(jars[side]), dependency_path]),
-             'dev.kurizonlab.parity.VanillaPistonPushOracle', mode, path], side + '-' + mode)
+             'dev.rustxcraftlab.parity.VanillaPistonPushOracle', mode, path], side + '-' + mode)
 
     fixtures = list(corpus())
     inputs = build / 'inputs.txt'
     inputs.write_text(''.join(json.dumps(value, separators=(',', ':')) + '\n' for value in fixtures), encoding='utf-8')
     fixture_paths = [inputs]
     tested_fixtures = base.source_hashes(fixture_paths)
-    run(['cargo', 'build', '--profile', 'fast', '-p', 'kurizon-world', '--example', 'world_probe'], 'compile-rust')
+    run(['cargo', 'build', '--profile', 'fast', '-p', 'rustxcraft-world', '--example', 'world_probe'], 'compile-rust')
     metadata = json.loads(subprocess.check_output(
         ['cargo', 'metadata', '--no-deps', '--format-version', '1'], cwd=lab.ROOT, text=True))
     binary = Path(metadata['target_directory']) / 'fast/examples' / ('world_probe.exe' if os.name == 'nt' else 'world_probe')

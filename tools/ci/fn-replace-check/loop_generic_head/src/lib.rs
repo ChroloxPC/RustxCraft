@@ -3,7 +3,7 @@
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::kurizon_mod]
+#[mod_api::rustxcraft_mod]
 impl mod_api::Hooks for Mod {}
 
 /// Called by a helper: a helper may use its mod's crate.

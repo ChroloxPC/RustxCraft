@@ -1,7 +1,7 @@
-//! The Instance row's desktop shortcut (`kurizon_launcher::shortcut`): make one that plays the
+//! The Instance row's desktop shortcut (`rustxcraft_launcher::shortcut`): make one that plays the
 //! selected instance, or take it away.
 use super::*;
-use kurizon_launcher::shortcut;
+use rustxcraft_launcher::shortcut;
 
 #[derive(Default)]
 pub(super) struct Shortcuts {

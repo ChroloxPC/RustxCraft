@@ -3,7 +3,7 @@
 
 The Java cow runs through real travel/movement, stopping before inside-block effects.
 Its fluid query is fixed to dry air; active effects are controlled and NoAI is real.
-Kurizon runs its complete production mob tick in an empty resource-backed world.
+RustxCraft runs its complete production mob tick in an empty resource-backed world.
 Gravity is disabled. No effect, Levitation and Slow Falling are compared for both
 NoAI states and zero/upward/downward movement. Positions, damage and landing are
 outside this scoped comparison.
@@ -21,7 +21,7 @@ except ImportError:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--resources', type=Path,
-                        default=Path(os.environ.get('KURIZON_TEST_RESOURCES', lab.RESOURCES)))
+                        default=Path(os.environ.get('RUSTXCRAFT_TEST_RESOURCES', lab.RESOURCES)))
     args = parser.parse_args()
     resources = args.resources.resolve()
     if not (resources / 'entity-types.json').is_file():
@@ -31,17 +31,17 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    java_root = lab.ROOT / 'mods/kurizon/src/test/java'
-    oracle = java_root / 'dev/kurizonlab/parity/VanillaMobFallResetOracle.java'
+    java_root = lab.ROOT / 'mods/rustxcraft/src/test/java'
+    oracle = java_root / 'dev/rustxcraftlab/parity/VanillaMobFallResetOracle.java'
     sources = [Path(__file__), oracle, lab.ROOT / 'tools/lab.py',
                lab.ROOT / 'tools/oracle_harness.py', lab.ROOT / 'tools/test_rust_parity.py',
                lab.ROOT / 'tools/integration_env.py', lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock',
-               lab.ROOT / 'crates/kurizon-client/src/mobs.rs',
-               lab.ROOT / 'crates/kurizon-client/src/mobs/ai.rs',
-               lab.ROOT / 'crates/kurizon-client/src/mobs/living.rs',
-               lab.ROOT / 'crates/kurizon-client/src/mobs/world.rs',
-               java_root / 'dev/kurizonlab/parity/ParityData.java',
-               java_root / 'dev/kurizonlab/parity/VanillaBlockUpdateOracle.java']
+               lab.ROOT / 'crates/rustxcraft-client/src/mobs.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/mobs/ai.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/mobs/living.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/mobs/world.rs',
+               java_root / 'dev/rustxcraftlab/parity/ParityData.java',
+               java_root / 'dev/rustxcraftlab/parity/VanillaBlockUpdateOracle.java']
     hashes = base.source_hashes(sources)
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
@@ -51,15 +51,15 @@ def main():
                        build, 'compile-java')
     harness.run_logged(['java', '-Xmx512M', '-Djava.awt.headless=true', '-cp',
                         str(classes) + os.pathsep + dependencies,
-                        'dev.kurizonlab.parity.VanillaMobFallResetOracle', build / 'server.txt'],
+                        'dev.rustxcraftlab.parity.VanillaMobFallResetOracle', build / 'server.txt'],
                        build, 'server')
-    with tempfile.TemporaryDirectory(prefix='kurizon-mob-fall-reset-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='rustxcraft-mob-fall-reset-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(KURIZON_TEST_RESOURCES=str(resources),
-                   KURIZON_MOB_FALL_RESET_OUTPUT=str(build / 'rust.txt'))
+        env.update(RUSTXCRAFT_TEST_RESOURCES=str(resources),
+                   RUSTXCRAFT_MOB_FALL_RESET_OUTPUT=str(build / 'rust.txt'))
         env.setdefault('CARGO_BUILD_JOBS', '1')
         env.setdefault('RUST_TEST_THREADS', '2')
-        harness.run_logged(['cargo', 'test', '--locked', '-p', 'kurizon-client-lib', '--lib',
+        harness.run_logged(['cargo', 'test', '--locked', '-p', 'rustxcraft-client-lib', '--lib',
                             'mobs::ai::flight_effect_fall_tests::flight_effects_reset_accumulated_fall_distance_even_without_ai',
                             '--', '--exact', '--ignored'], build, 'rust', env=env)
     matched = harness.compare(build / 'server.txt', build / 'rust.txt', 18)

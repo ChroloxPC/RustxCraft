@@ -49,7 +49,7 @@ pub(super) fn classify(folder: &Path, base: Option<&str>) -> Result<Routes, Fail
     if projects.is_empty() {
         return Ok(result);
     }
-    let base = base.ok_or_else(|| tr("Install Kurizon first.").to_string())?;
+    let base = base.ok_or_else(|| tr("Install RustxCraft first.").to_string())?;
     let built_on = checked_about(base)?;
     let origin = built_on.as_ref().map_or(base, |about| about.base.as_str());
     let revision = build_revision(base, built_on.as_ref())?;
@@ -61,7 +61,7 @@ pub(super) fn classify(folder: &Path, base: Option<&str>) -> Result<Routes, Fail
         return Ok(result);
     }
     let sdk_base = sdk_cache::Base::from_env();
-    let keys = kurizon_release_sign::sdk_keys_for(backend::REPO);
+    let keys = rustxcraft_release_sign::sdk_keys_for(backend::REPO);
     let sdk = match sdk_cache::index(&sdk_base, &revision, &keys) {
         Ok(sdk) => sdk,
         Err(refusal) => {
@@ -98,7 +98,7 @@ pub(super) fn classify(folder: &Path, base: Option<&str>) -> Result<Routes, Fail
         Err(refusal) => {
             for project in &projects {
                 let id = &project.bundle.manifest.id;
-                if project.bundle.native().kurizon != revision {
+                if project.bundle.native().rustxcraft != revision {
                     said(
                         id.as_str(),
                         Route::Invalid {
@@ -151,7 +151,7 @@ pub fn update_check(home: &Path, to: &str) -> Result<UpdateCheck, Failed> {
         .collect();
     let revision = build_revision(to, None)?;
     let sdk_base = sdk_cache::Base::from_env();
-    let keys = kurizon_release_sign::sdk_keys_for(backend::REPO);
+    let keys = rustxcraft_release_sign::sdk_keys_for(backend::REPO);
     let sdk = sdk_cache::index(&sdk_base, &revision, &keys).map_err(|r| r.to_string())?;
     let verdicts = judge_all(&projects, &sdk, &sdk_base).map_err(|r| r.to_string())?;
     let shown = sdk.shown();
@@ -168,7 +168,7 @@ pub fn update_check(home: &Path, to: &str) -> Result<UpdateCheck, Failed> {
         .map(|bundle| {
             dependencies::from_manifest(
                 &bundle.manifest.dependencies,
-                kurizon_platform::mod_package::manifest::Side::Both,
+                rustxcraft_platform::mod_package::manifest::Side::Both,
             )
         })
         .collect();

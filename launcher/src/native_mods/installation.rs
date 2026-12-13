@@ -31,7 +31,7 @@ pub(super) fn install(
         package::copy(
             bundle,
             &partial
-                .join(kurizon_platform::mod_package::mod_list::NATIVE_DIR)
+                .join(rustxcraft_platform::mod_package::mod_list::NATIVE_DIR)
                 .join(&bundle.manifest.id),
         )?;
     }

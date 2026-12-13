@@ -257,7 +257,7 @@ fn modrinth_search_asks_for_what_runs() {
 fn java_mods_are_checked_for_1_21_and_later() {
     assert_eq!(
         support(Kind::Mod, &v(&["1.20.1"]), &v(&["forge"])),
-        Support::No("Made for 1.20.1: Kurizon ports mods made for 1.21 and later.".into())
+        Support::No("Made for 1.20.1: RustxCraft ports mods made for 1.21 and later.".into())
     );
     assert!(!support(Kind::Mod, &v(&[GAME]), &v(&["rift"])).installable());
     assert!(matches!(
@@ -439,7 +439,7 @@ fn curseforge_answers() {
 }
 
 fn scratch(name: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("kurizon-browser-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("rustxcraft-browser-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     dir
 }
@@ -549,7 +549,7 @@ fn live_modrinth_search_pick_and_download() {
 #[test]
 fn curseforge_is_coming_soon_and_never_searched() {
     let ids: Vec<SourceId> = sources().iter().map(|s| s.id()).collect();
-    assert_eq!(ids, [SourceId::Modrinth, SourceId::Kurizon]);
+    assert_eq!(ids, [SourceId::Modrinth, SourceId::RustxCraft]);
     assert!(source(SourceId::CurseForge).is_none());
 }
 

@@ -15,7 +15,7 @@ on:
   push:
     branches: [main]
     paths:
-      - crates/kurizon-client/assets/kurizon/lang/en_us.json
+      - crates/rustxcraft-client/assets/rustxcraft/lang/en_us.json
       - crowdin.yml
       - .github/crowdin-approved.yml
       - tools/crowdin_import.py
@@ -76,7 +76,7 @@ jobs:
           # The staged copies live in their own folder: `-t` names it here rather than in a second
           # config file, because the action adds `--config` to the command itself and two of those
           # would be a coin toss. The download below writes into the folder crowdin.yml names.
-          upload_translations_args: -s crates/kurizon-client/assets/kurizon/lang/en_us.json -t l10n/game-staged/%locale_with_underscore%.json
+          upload_translations_args: -s crates/rustxcraft-client/assets/rustxcraft/lang/en_us.json -t l10n/game-staged/%locale_with_underscore%.json
           download_translations: false
         env:
           CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
@@ -125,7 +125,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.CROWDIN_PAT || github.token }}
         run: |
-          changed="crates/kurizon-client/assets/kurizon/lang tools/lang_review/game tools/lang_review/crowdin"
+          changed="crates/rustxcraft-client/assets/rustxcraft/lang tools/lang_review/game tools/lang_review/crowdin"
           git add $changed
           # Staged, because a record file the import newly wrote is untracked and `git diff` skips it.
           if git diff --cached --quiet; then
@@ -137,7 +137,7 @@ jobs:
           git checkout -B l10n/crowdin
           git commit -m "tooling: translations from Crowdin"
           git push --force origin l10n/crowdin
-          body="Translations from [Crowdin](https://crowdin.com/project/kurizon-client), written by
+          body="Translations from [Crowdin](https://crowdin.com/project/rustxcraft-client), written by
           \`tools/crowdin_import.py\` in \`.github/workflows/crowdin.yml\` from run
           ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. The text comes from
           the project; the reviewed marks are its proofreading (docs/translations.md, \"Crowdin\").

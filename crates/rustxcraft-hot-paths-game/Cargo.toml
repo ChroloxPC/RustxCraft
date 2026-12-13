@@ -1,0 +1,17 @@
+[package]
+name = "rustxcraft-hot-paths-game"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "The game as tools/hot_paths.py measures it: rustxcraft-game's entry, and on request one native mod that listens to the hooks the benchmark fires"
+
+[dependencies]
+rustxcraft-client = { path = "../rustxcraft-client", default-features = false }
+rustxcraft-guest-stack = { path = "../rustxcraft-guest-stack" }
+rustxcraft-mod-api = { path = "../rustxcraft-mod-api" }
+rustxcraft-mod-host = { path = "../rustxcraft-mod-host", default-features = false }
+rustxcraft-mod-package = { path = "../rustxcraft-mod-package", default-features = false, features = ["index"] }
+
+[lints]
+workspace = true

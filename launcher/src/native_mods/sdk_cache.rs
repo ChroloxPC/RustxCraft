@@ -4,7 +4,7 @@
 //! check; and the small files the fit test and planning read (`surface.json`, `build-data`).
 //!
 //! Where it comes from: `<base>/sdk-<build id>/<file>`, the base being this repository's release
-//! downloads, or `KURIZON_SDK_BASE` ([`BASE_VAR`]): a URL (a mirror) or a folder (a copy for
+//! downloads, or `RUSTXCRAFT_SDK_BASE` ([`BASE_VAR`]): a URL (a mirror) or a folder (a copy for
 //! offline use). Every base is checked the same way: `SHA256SUMS` signed by a release key for the
 //! tag `sdk-<build id>`, `sdk.json`'s SHA-256 in it, then each file's size and SHA-256 in
 //! `sdk.json`. A game release carries a copy of its SDK's `sdk.json` under the same signature
@@ -22,9 +22,9 @@ use super::prebuilt::{Package, Route};
 use super::Target;
 use crate::i18n::{tr, trf};
 use crate::rust_toolchain;
-use kurizon_platform::mod_package::mod_surface;
-use kurizon_platform::mod_package::sdk::{self, Asset, Index, Kind, Side, INDEX};
-use kurizon_release_sign::{PublicKey, SIGNATURE, SIGNATURE_V2, SUMS};
+use rustxcraft_platform::mod_package::mod_surface;
+use rustxcraft_platform::mod_package::sdk::{self, Asset, Index, Kind, Side, INDEX};
+use rustxcraft_release_sign::{PublicKey, SIGNATURE, SIGNATURE_V2, SUMS};
 use std::collections::BTreeMap;
 use std::fs;
 use std::io::Read;
@@ -32,9 +32,9 @@ use std::path::{Path, PathBuf};
 
 /// Replaces the base SDK releases are read from: a URL, or a folder holding `sdk-<build id>/`
 /// folders (and game releases' folders, for their build ids).
-pub const BASE_VAR: &str = "KURIZON_SDK_BASE";
+pub const BASE_VAR: &str = "RUSTXCRAFT_SDK_BASE";
 /// Where SDK releases are read from by default.
-const DEFAULT_BASE: &str = kurizon_addresses::SDK_RELEASES;
+const DEFAULT_BASE: &str = rustxcraft_addresses::SDK_RELEASES;
 /// The most an index, checksum list or signature file is read to, in bytes.
 const SMALL: u64 = 1 << 20;
 /// The most a slice or the build data unpacks to: a corrupt or hostile archive stops there.
@@ -71,7 +71,7 @@ pub enum Refusal {
 pub enum WayOn {
     /// Play another game build (instance settings, Installation).
     OtherBuild,
-    /// The problem is Kurizon's: report it.
+    /// The problem is RustxCraft's: report it.
     Report,
     /// Nothing is wrong but the connection: build again once it is back.
     Retry,
@@ -132,7 +132,7 @@ impl std::fmt::Display for Refusal {
                 &[("build", build)],
             ),
             Self::Unsigned { build, .. } => trf(
-                "The mod tools for {build} didn't pass Kurizon's safety check, so nothing was installed and your game is untouched. Try again later; if it keeps happening, please report it.",
+                "The mod tools for {build} didn't pass RustxCraft's safety check, so nothing was installed and your game is untouched. Try again later; if it keeps happening, please report it.",
                 &[("build", build)],
             ),
             Self::UpdateLauncher { build, what } => trf(
@@ -148,7 +148,7 @@ impl std::fmt::Display for Refusal {
                 &[("build", build), ("why", why)],
             ),
             Self::Host => {
-                tr("Native mods can't be built on this computer: Kurizon has no game package for its system yet.").into()
+                tr("Native mods can't be built on this computer: RustxCraft has no game package for its system yet.").into()
             }
             Self::Cache(why) => trf(
                 "Could not keep the mod tools: {why}",
@@ -169,14 +169,14 @@ fn megabytes(bytes: u64) -> String {
 }
 
 /// A build as people read it: as the Versions page names its Nightly ("the Nov 13 update"),
-/// found from an installed version when the index has no name, else "your Kurizon version"
+/// found from an installed version when the index has no name, else "your RustxCraft version"
 /// (an imported build or a snapshot), never a commit. Anything but a build id (a mod's manifest
 /// may say anything) is shown as it is, cut where a character ends.
 pub fn shown(commit: &str, nightly: Option<&str>) -> String {
     let name = |name: &str| crate::nightly::update_name(name).unwrap_or_else(|| name.to_owned());
     match nightly.map(str::to_owned).or_else(|| nightly_of(commit)) {
         Some(nightly) => name(&nightly),
-        None if super::is_revision(commit) => crate::i18n::tr("your Kurizon version").to_string(),
+        None if super::is_revision(commit) => crate::i18n::tr("your RustxCraft version").to_string(),
         None => commit.get(..7).unwrap_or(commit).to_owned(),
     }
 }
@@ -228,13 +228,13 @@ pub fn name_of(commit: &str) -> Option<String> {
     nightly_of(commit).map(|name| shown(commit, Some(&name)))
 }
 
-/// Build `commit` as players read it, for a mod's fit: [`name_of`], else "another Kurizon
+/// Build `commit` as players read it, for a mod's fit: [`name_of`], else "another RustxCraft
 /// version", never a commit.
 pub fn known_name(commit: &str) -> String {
     match name_of(commit) {
         Some(name) => name,
         None if super::is_revision(commit) => {
-            crate::i18n::tr("another Kurizon version").to_string()
+            crate::i18n::tr("another RustxCraft version").to_string()
         }
         None => commit.get(..7).unwrap_or(commit).to_owned(),
     }
@@ -364,7 +364,7 @@ fn write_whole(path: &Path, bytes: &[u8]) -> Result<(), Refusal> {
 }
 
 fn sha256(bytes: &[u8]) -> String {
-    kurizon_release_sign::sha256_hex(bytes)
+    rustxcraft_release_sign::sha256_hex(bytes)
 }
 
 /// One build's verified index.
@@ -437,7 +437,7 @@ fn index_in(root: &Path, base: &Base, commit: &str, keys: &[PublicKey]) -> Resul
     };
     // Signed for exactly `sdk-<build id>`: neither a game release's sums nor another build's SDK
     // pass for it.
-    let signed = kurizon_release_sign::sdk_digest(
+    let signed = rustxcraft_release_sign::sdk_digest(
         commit,
         INDEX,
         sums.as_deref(),
@@ -445,7 +445,7 @@ fn index_in(root: &Path, base: &Base, commit: &str, keys: &[PublicKey]) -> Resul
         keys,
     )
     .map_err(unsigned)?;
-    kurizon_release_sign::check(INDEX, &signed, &sha256(&bytes)).map_err(unsigned)?;
+    rustxcraft_release_sign::check(INDEX, &signed, &sha256(&bytes)).map_err(unsigned)?;
     let sdk = checked(&bytes, commit, dir)?;
     write_whole(&kept, &bytes)?;
     Ok(sdk)
@@ -916,17 +916,17 @@ fn build_of_in(
     }
     // A build of a channel (a Nightly, or a snapshot installed by its tag) is read from its
     // channel only: the version's own prefix, checked whole, names it, never a release's title.
-    let channel = kurizon_release_sign::Channel::of(version)
-        .filter(|channel| kurizon_release_sign::is_build(*channel, version));
+    let channel = rustxcraft_release_sign::Channel::of(version)
+        .filter(|channel| rustxcraft_release_sign::is_build(*channel, version));
     // The Nightly being served is published as `nightly` and renamed `nightly-<date>` when the
     // next one goes out: the current tag is tried first. Its v2 signature binds the exact
     // version, so whichever tag serves it, only that version's index is accepted. A snapshot is
     // served under its version alone. When rotation replaces an earlier Nightly of the same
     // date, its three signed metadata files stay under a tag named for that exact version.
     let archive = format!("mod-index-{version}");
-    let tags: Vec<String> = match (channel, kurizon_release_sign::nightly_date(version)) {
-        (Some(kurizon_release_sign::Channel::Nightly), Some(date)) => vec![
-            kurizon_release_sign::NIGHTLY.to_owned(),
+    let tags: Vec<String> = match (channel, rustxcraft_release_sign::nightly_date(version)) {
+        (Some(rustxcraft_release_sign::Channel::Nightly), Some(date)) => vec![
+            rustxcraft_release_sign::NIGHTLY.to_owned(),
             format!("nightly-{date}"),
             archive.clone(),
         ],
@@ -978,7 +978,7 @@ fn signed_game_index(
     base: &Base,
     tag: &str,
     version: &str,
-    channel: Option<kurizon_release_sign::Channel>,
+    channel: Option<rustxcraft_release_sign::Channel>,
     keys: &[PublicKey],
 ) -> Result<Vec<u8>, Refusal> {
     let read = |name: &str| {
@@ -1003,7 +1003,7 @@ fn signed_game_index(
     };
     let signed = if let Some(channel) = channel {
         let signature = read(SIGNATURE_V2)?.map(|b| String::from_utf8_lossy(&b).into_owned());
-        kurizon_release_sign::build_digest(
+        rustxcraft_release_sign::build_digest(
             channel,
             version,
             INDEX,
@@ -1013,10 +1013,10 @@ fn signed_game_index(
         )
     } else {
         let signature = read(SIGNATURE)?.map(|b| String::from_utf8_lossy(&b).into_owned());
-        kurizon_release_sign::signed_digest(tag, INDEX, sums.as_deref(), signature.as_deref(), keys)
+        rustxcraft_release_sign::signed_digest(tag, INDEX, sums.as_deref(), signature.as_deref(), keys)
     }
     .map_err(unsigned)?;
-    kurizon_release_sign::check(INDEX, &signed, &sha256(&bytes)).map_err(unsigned)?;
+    rustxcraft_release_sign::check(INDEX, &signed, &sha256(&bytes)).map_err(unsigned)?;
     Ok(bytes)
 }
 

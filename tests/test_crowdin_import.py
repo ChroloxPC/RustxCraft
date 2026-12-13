@@ -9,9 +9,9 @@ from pathlib import Path
 from tools import crowdin_import, lang_coverage
 
 ENGLISH = {
-    "kurizon.a": "Apple",
-    "kurizon.b": "Banana %s",
-    "kurizon.c": "Cherry",
+    "rustxcraft.a": "Apple",
+    "rustxcraft.b": "Banana %s",
+    "rustxcraft.c": "Cherry",
 }
 
 
@@ -47,7 +47,7 @@ class TableTests(unittest.TestCase):
             write(folder, "en_us.json", ENGLISH)
             for code in crowdin_import.LOCALES | crowdin_import.NOT_IN_CROWDIN:
                 write(folder, f"{code}.json", {})
-            write(folder, "xx_yy.json", {"kurizon.a": "Manzana"})
+            write(folder, "xx_yy.json", {"rustxcraft.a": "Manzana"})
             problems = crowdin_import.check(folder)
         self.assertEqual(len(problems), 1)
         self.assertIn("xx_yy", problems[0])
@@ -79,19 +79,19 @@ class TableTests(unittest.TestCase):
 
 class MergeTests(unittest.TestCase):
     def test_the_file_keeps_its_order_and_gains_new_keys_in_english_order(self):
-        existing = {"kurizon.c": "Cereza", "kurizon.a": "Manzana"}
-        incoming = {"kurizon.a": "Manzana", "kurizon.c": "Cereza", "kurizon.b": "Plátano %s"}
+        existing = {"rustxcraft.c": "Cereza", "rustxcraft.a": "Manzana"}
+        incoming = {"rustxcraft.a": "Manzana", "rustxcraft.c": "Cereza", "rustxcraft.b": "Plátano %s"}
         merged, added, changed = crowdin_import.merge(existing, incoming, list(ENGLISH))
-        self.assertEqual(list(merged), ["kurizon.c", "kurizon.a", "kurizon.b"])
-        self.assertEqual(added, ["kurizon.b"])
+        self.assertEqual(list(merged), ["rustxcraft.c", "rustxcraft.a", "rustxcraft.b"])
+        self.assertEqual(added, ["rustxcraft.b"])
         self.assertEqual(changed, 0)
 
     def test_a_key_english_dropped_keeps_its_text_and_a_changed_one_counts(self):
-        existing = {"kurizon.a": "Manzana", "kurizon.gone": "Vieja"}
+        existing = {"rustxcraft.a": "Manzana", "rustxcraft.gone": "Vieja"}
         merged, added, changed = crowdin_import.merge(
-            existing, {"kurizon.a": "Pera"}, list(ENGLISH))
-        self.assertEqual(merged["kurizon.gone"], "Vieja")
-        self.assertEqual(merged["kurizon.a"], "Pera")
+            existing, {"rustxcraft.a": "Pera"}, list(ENGLISH))
+        self.assertEqual(merged["rustxcraft.gone"], "Vieja")
+        self.assertEqual(merged["rustxcraft.a"], "Pera")
         self.assertEqual(changed, 1)
         self.assertEqual(added, [])
 
@@ -101,91 +101,91 @@ class SyncTests(unittest.TestCase):
         root = Path(tmp)
         lang, review = root / "lang", root / "review"
         write(lang, "en_us.json", ENGLISH)
-        write(lang, "es_es.json", {"kurizon.a": "Manzana", "kurizon.b": "Plátano %s",
-                                   "kurizon.c": "Cereza"})
+        write(lang, "es_es.json", {"rustxcraft.a": "Manzana", "rustxcraft.b": "Plátano %s",
+                                   "rustxcraft.c": "Cereza"})
         return root, lang, review, root / "export"
 
     def test_an_approval_is_recorded_with_the_text_the_file_has(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, lang, review, export = self.fixture(tmp)
-            write(export, "es-ES.json", {"kurizon.a": "Manzana", "kurizon.b": "Plátano %s",
-                                         "kurizon.c": "Picota"})
-            approved = write(root / "approved", "es-ES.json", {"kurizon.c": "Picota"})
+            write(export, "es-ES.json", {"rustxcraft.a": "Manzana", "rustxcraft.b": "Plátano %s",
+                                         "rustxcraft.c": "Picota"})
+            approved = write(root / "approved", "es-ES.json", {"rustxcraft.c": "Picota"})
             code, out, _ = run("--translations", export, "--approved", approved.parent,
                                "--lang", lang, "--review", review)
             self.assertEqual(code, 0, out)
-            self.assertEqual(json.loads((lang / "es_es.json").read_text(encoding="utf-8"))["kurizon.c"],
+            self.assertEqual(json.loads((lang / "es_es.json").read_text(encoding="utf-8"))["rustxcraft.c"],
                              "Picota")
             self.assertEqual(json.loads((review / "es_es.json").read_text(encoding="utf-8")),
-                             {"kurizon.c": "Picota"})
+                             {"rustxcraft.c": "Picota"})
             self.assertIn("1 recorded as reviewed", out)
 
     def test_a_later_edit_without_a_proofread_takes_the_mark_off(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, lang, review, export = self.fixture(tmp)
-            write(review, "es_es.json", {"kurizon.c": "Picota"})
-            write(export, "es-ES.json", {"kurizon.c": "Guinda"})
+            write(review, "es_es.json", {"rustxcraft.c": "Picota"})
+            write(export, "es-ES.json", {"rustxcraft.c": "Guinda"})
             (root / "approved").mkdir()
             run("--translations", export, "--approved", root / "approved", "--lang", lang,
                 "--review", review)
             rows = lang_coverage.game_rows(lang, set(), review)[1]
             row = next(row for row in rows if row["code"] == "es_es")
-            self.assertIn("kurizon.c", row["unreviewed"])
+            self.assertIn("rustxcraft.c", row["unreviewed"])
 
     def test_a_translation_that_changes_a_placeholder_is_dropped_and_reported(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, lang, review, export = self.fixture(tmp)
-            write(export, "es-ES.json", {"kurizon.b": "Plátano %d"})
+            write(export, "es-ES.json", {"rustxcraft.b": "Plátano %d"})
             code, _, err = run("--translations", export, "--approved", root / "approved",
                                "--lang", lang, "--review", review)
             self.assertEqual(code, 0)
             entries = json.loads((lang / "es_es.json").read_text(encoding="utf-8"))
-            self.assertEqual(entries["kurizon.b"], "Plátano %s")
-            self.assertIn("kurizon.b", err)
+            self.assertEqual(entries["rustxcraft.b"], "Plátano %s")
+            self.assertIn("rustxcraft.b", err)
 
     def test_a_translation_the_game_cannot_format_or_with_a_control_character_is_dropped(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, lang, review, export = self.fixture(tmp)
-            write(export, "es-ES.json", {"kurizon.a": "Manzana\x1b[0m", "kurizon.b": "%s %q",
-                                         "kurizon.c": "Cereza \u202eazerec"})
+            write(export, "es-ES.json", {"rustxcraft.a": "Manzana\x1b[0m", "rustxcraft.b": "%s %q",
+                                         "rustxcraft.c": "Cereza \u202eazerec"})
             code, _, err = run("--translations", export, "--approved", root / "approved",
                                "--lang", lang, "--review", review)
             self.assertEqual(code, 0)
             entries = json.loads((lang / "es_es.json").read_text(encoding="utf-8"))
-            self.assertEqual(entries, {"kurizon.a": "Manzana", "kurizon.b": "Plátano %s",
-                                       "kurizon.c": "Cereza"})
+            self.assertEqual(entries, {"rustxcraft.a": "Manzana", "rustxcraft.b": "Plátano %s",
+                                       "rustxcraft.c": "Cereza"})
             self.assertIn("3 translations", err)
 
     def test_a_translation_with_codes_breaks_or_length_english_lacks_is_dropped(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, lang, review, export = self.fixture(tmp)
-            write(export, "es-ES.json", {"kurizon.a": "§kManzana", "kurizon.b": "Plátano\n%s",
-                                         "kurizon.c": "Cereza " * 20})
+            write(export, "es-ES.json", {"rustxcraft.a": "§kManzana", "rustxcraft.b": "Plátano\n%s",
+                                         "rustxcraft.c": "Cereza " * 20})
             code, _, err = run("--translations", export, "--approved", root / "approved",
                                "--lang", lang, "--review", review)
             self.assertEqual(code, 0)
             entries = json.loads((lang / "es_es.json").read_text(encoding="utf-8"))
-            self.assertEqual(entries, {"kurizon.a": "Manzana", "kurizon.b": "Plátano %s",
-                                       "kurizon.c": "Cereza"})
+            self.assertEqual(entries, {"rustxcraft.a": "Manzana", "rustxcraft.b": "Plátano %s",
+                                       "rustxcraft.c": "Cereza"})
             self.assertIn("3 translations", err)
 
     def test_a_broken_export_fails_the_run_naming_its_language_and_writes_nothing(self):
         bounds = {"MAX_EXPORT_BYTES": 64, "MAX_TEXT_CHARS": 8}
-        good = json.dumps({"kurizon.a": "Manzana"}).encode()
+        good = json.dumps({"rustxcraft.a": "Manzana"}).encode()
         cases = {  # (translations export, approved export, what the message says)
             "not a map": (b'["Manzana"]', None, "export/es-ES.json): not a flat map"),
-            "a repeated key": (b'{"kurizon.a": "Manzana", "kurizon.a": "Pera"}', None, "repeats"),
-            "a broken approved export": (good, b'{"kurizon.a": ', "approved/es-ES.json): not JSON"),
-            "a lone surrogate": (b'{"kurizon.a": "\\ud800"}', None, "lone surrogate"),
+            "a repeated key": (b'{"rustxcraft.a": "Manzana", "rustxcraft.a": "Pera"}', None, "repeats"),
+            "a broken approved export": (good, b'{"rustxcraft.a": ', "approved/es-ES.json): not JSON"),
+            "a lone surrogate": (b'{"rustxcraft.a": "\\ud800"}', None, "lone surrogate"),
             # Not UTF-8 either: the size is refused before the file is read.
             "larger than the bound": (b"\xff" * 65, None, "more than the 64"),
-            "a string longer than the bound": (json.dumps({"kurizon.a": "M" * 9}).encode(), None,
+            "a string longer than the bound": (json.dumps({"rustxcraft.a": "M" * 9}).encode(), None,
                                                "more than the 8"),
         }
         for name, (body, approved, message) in cases.items():
             with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
                 root, lang, review, export = self.fixture(tmp)
-                write(export, "de-DE.json", {"kurizon.a": "Apfel"})  # read first, never written
+                write(export, "de-DE.json", {"rustxcraft.a": "Apfel"})  # read first, never written
                 (export / "es-ES.json").write_bytes(body)
                 (root / "approved").mkdir()
                 if approved is not None:
@@ -203,9 +203,9 @@ class SyncTests(unittest.TestCase):
     def test_a_broken_proofread_export_without_translations_fails_before_anything_is_written(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, lang, review, export = self.fixture(tmp)
-            write(export, "de-DE.json", {"kurizon.a": "Apfel"})
+            write(export, "de-DE.json", {"rustxcraft.a": "Apfel"})
             (root / "approved").mkdir()
-            (root / "approved/es-ES.json").write_bytes(b'{"kurizon.a": ')
+            (root / "approved/es-ES.json").write_bytes(b'{"rustxcraft.a": ')
             code, _, err = run("--translations", export, "--approved", root / "approved",
                                "--lang", lang, "--review", review)
             self.assertEqual(code, 1)
@@ -232,14 +232,14 @@ class SyncTests(unittest.TestCase):
         # translation would measure 2 and refuse it.
         with tempfile.TemporaryDirectory() as tmp:
             root, lang, review, export = self.fixture(tmp)
-            write(export, "es-ES.json", {"kurizon.a": "Manzana [1]", "kurizon.b": "Plátano %s",
-                                         "kurizon.c": "Cereza"})
+            write(export, "es-ES.json", {"rustxcraft.a": "Manzana [1]", "rustxcraft.b": "Plátano %s",
+                                         "rustxcraft.c": "Cereza"})
             with mock.patch.object(crowdin_import, "MAX_NESTING", 1):
                 code, _, err = run("--translations", export, "--approved", root / "approved",
                                    "--lang", lang, "--review", review)
             self.assertEqual(code, 0, err)
             entries = json.loads((lang / "es_es.json").read_text(encoding="utf-8"))
-            self.assertEqual(entries["kurizon.a"], "Manzana [1]")
+            self.assertEqual(entries["rustxcraft.a"], "Manzana [1]")
 
     def test_an_unknown_or_doubled_language_in_either_folder_fails_before_anything_is_written(self):
         cases = {  # file name, folder, what the message says
@@ -250,10 +250,10 @@ class SyncTests(unittest.TestCase):
         for name, (stray, folder, message) in cases.items():
             with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
                 root, lang, review, export = self.fixture(tmp)
-                write(export, "de-DE.json", {"kurizon.a": "Apfel"})  # mapped, never written
-                write(export, "es-ES.json", {"kurizon.c": "Picota"})
-                write(root / "approved", "es-ES.json", {"kurizon.c": "Picota"})
-                write(root / folder, stray, {"kurizon.c": "Guinda"})
+                write(export, "de-DE.json", {"rustxcraft.a": "Apfel"})  # mapped, never written
+                write(export, "es-ES.json", {"rustxcraft.c": "Picota"})
+                write(root / "approved", "es-ES.json", {"rustxcraft.c": "Picota"})
+                write(root / folder, stray, {"rustxcraft.c": "Guinda"})
                 before = {path.name: path.read_bytes() for path in lang.iterdir()}
                 code, _, err = run("--translations", export, "--approved", root / "approved",
                                    "--lang", lang, "--review", review)
@@ -280,8 +280,8 @@ class SyncTests(unittest.TestCase):
     def test_a_language_the_table_does_not_name_fails_the_run(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, lang, review, export = self.fixture(tmp)
-            write(export, "es-ES.json", {"kurizon.a": "Manzana"})
-            write(export, "klingon.json", {"kurizon.a": "…"})
+            write(export, "es-ES.json", {"rustxcraft.a": "Manzana"})
+            write(export, "klingon.json", {"rustxcraft.a": "…"})
             before = (lang / "es_es.json").read_text(encoding="utf-8")
             code, _, err = run("--translations", export, "--approved", root / "approved",
                                "--lang", lang, "--review", review)
@@ -292,7 +292,7 @@ class SyncTests(unittest.TestCase):
     def test_a_dry_run_writes_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, lang, review, export = self.fixture(tmp)
-            write(export, "es-ES.json", {"kurizon.c": "Picota"})
+            write(export, "es-ES.json", {"rustxcraft.c": "Picota"})
             before = (lang / "es_es.json").read_text(encoding="utf-8")
             code, out, _ = run("--dry-run", "--translations", export, "--approved",
                                root / "approved", "--lang", lang, "--review", review)
@@ -304,65 +304,65 @@ class SyncTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root, lang, review, export = self.fixture(tmp)
             (lang / "es_es.json").write_bytes(
-                '{\r\n  "kurizon.a": "Manzana"\r\n}\r\n'.encode("utf-8"))
-            write(export, "es-ES.json", {"kurizon.a": "Manzana"})
+                '{\r\n  "rustxcraft.a": "Manzana"\r\n}\r\n'.encode("utf-8"))
+            write(export, "es-ES.json", {"rustxcraft.a": "Manzana"})
             run("--translations", export, "--approved", root / "approved", "--lang", lang,
                 "--review", review)
             raw = (lang / "es_es.json").read_bytes()
             self.assertIn(b"\r\n", raw)
             self.assertEqual(lang_coverage.LangFile(lang / "es_es.json").problem, "")
             entries = json.loads(raw.decode("utf-8"))
-            self.assertEqual(list(entries), ["kurizon.a"])
+            self.assertEqual(list(entries), ["rustxcraft.a"])
 
     def test_a_string_crowdin_left_untranslated_does_not_replace_a_translation(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, lang, review, export = self.fixture(tmp)
             # Crowdin's default export writes the English sentence into an untranslated string.
-            write(export, "es-ES.json", {"kurizon.a": "Manzana", "kurizon.b": "Banana %s"})
+            write(export, "es-ES.json", {"rustxcraft.a": "Manzana", "rustxcraft.b": "Banana %s"})
             code, _, err = run("--translations", export, "--approved", root / "approved",
                                "--lang", lang, "--review", review)
             self.assertEqual(code, 0, err)
             entries = json.loads((lang / "es_es.json").read_text(encoding="utf-8"))
-            self.assertEqual(entries["kurizon.b"], "Plátano %s")
-            self.assertIn("kurizon.b", err)
+            self.assertEqual(entries["rustxcraft.b"], "Plátano %s")
+            self.assertIn("rustxcraft.b", err)
 
     def test_english_is_kept_where_the_language_really_writes_the_english_word(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, lang, review, export = self.fixture(tmp)
             (lang / "es_es.json").write_bytes(
-                json.dumps({"kurizon.a": "Apple"}, ensure_ascii=False, indent=2).encode("utf-8"))
-            write(export, "es-ES.json", {"kurizon.a": "Apple"})
+                json.dumps({"rustxcraft.a": "Apple"}, ensure_ascii=False, indent=2).encode("utf-8"))
+            write(export, "es-ES.json", {"rustxcraft.a": "Apple"})
             run("--translations", export, "--approved", root / "approved", "--lang", lang,
                 "--review", review)
             entries = json.loads((lang / "es_es.json").read_text(encoding="utf-8"))
-            self.assertEqual(entries["kurizon.a"], "Apple")
+            self.assertEqual(entries["rustxcraft.a"], "Apple")
 
     def test_a_withdrawn_approval_takes_its_mark_back(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, lang, review, export = self.fixture(tmp)
             approved = root / "approved"
-            write(export, "es-ES.json", {"kurizon.a": "Manzana", "kurizon.c": "Picota"})
-            write(approved, "es-ES.json", {"kurizon.a": "Manzana", "kurizon.c": "Picota"})
+            write(export, "es-ES.json", {"rustxcraft.a": "Manzana", "rustxcraft.c": "Picota"})
+            write(approved, "es-ES.json", {"rustxcraft.a": "Manzana", "rustxcraft.c": "Picota"})
             run("--translations", export, "--approved", approved, "--lang", lang, "--review", review)
             record = json.loads((review / "es_es.json").read_text(encoding="utf-8"))
-            self.assertEqual(record, {"kurizon.a": "Manzana", "kurizon.c": "Picota"})
+            self.assertEqual(record, {"rustxcraft.a": "Manzana", "rustxcraft.c": "Picota"})
 
             # one proofread is withdrawn in Crowdin, the text stays what it was
-            write(approved, "es-ES.json", {"kurizon.a": "Manzana"})
+            write(approved, "es-ES.json", {"rustxcraft.a": "Manzana"})
             run("--translations", export, "--approved", approved, "--lang", lang, "--review", review)
             record = json.loads((review / "es_es.json").read_text(encoding="utf-8"))
-            self.assertEqual(record, {"kurizon.a": "Manzana"})
+            self.assertEqual(record, {"rustxcraft.a": "Manzana"})
             rows = lang_coverage.game_rows(lang, set(), review)[1]
             row = next(row for row in rows if row["code"] == "es_es")
-            self.assertIn("kurizon.c", row["unreviewed"])
+            self.assertIn("rustxcraft.c", row["unreviewed"])
 
     def test_a_last_approval_withdrawn_takes_its_mark_back(self):
         for body in (None, b"", b"{}"):
             with self.subTest(body), tempfile.TemporaryDirectory() as tmp:
                 root, lang, review, export = self.fixture(tmp)
                 approved = root / "approved"
-                write(export, "es-ES.json", {"kurizon.c": "Picota"})
-                write(approved, "es-ES.json", {"kurizon.c": "Picota"})
+                write(export, "es-ES.json", {"rustxcraft.c": "Picota"})
+                write(approved, "es-ES.json", {"rustxcraft.c": "Picota"})
                 run("--translations", export, "--approved", approved, "--lang", lang,
                     "--review", review)
                 if body is None:
@@ -375,7 +375,7 @@ class SyncTests(unittest.TestCase):
                 self.assertFalse((review / "es_es.json").exists())
 
     def test_more_withdrawals_than_one_run_may_fail_unless_allowed(self):
-        english = {f"kurizon.k{n}": f"Key {n}" for n in range(40)}
+        english = {f"rustxcraft.k{n}": f"Key {n}" for n in range(40)}
         spanish = {name: f"Clave {name[-2:]}" for name in english}
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -406,17 +406,17 @@ class SyncTests(unittest.TestCase):
     def test_a_persons_own_entry_survives_the_sync(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, lang, review, export = self.fixture(tmp)
-            write(review, "es_es.json", {"kurizon.a": "Manzana"})  # marked by hand, from a report
-            write(export, "es-ES.json", {"kurizon.c": "Picota"})
+            write(review, "es_es.json", {"rustxcraft.a": "Manzana"})  # marked by hand, from a report
+            write(export, "es-ES.json", {"rustxcraft.c": "Picota"})
             run("--translations", export, "--approved", root / "approved", "--lang", lang,
                 "--review", review)
             record = json.loads((review / "es_es.json").read_text(encoding="utf-8"))
-            self.assertEqual(record, {"kurizon.a": "Manzana"})
+            self.assertEqual(record, {"rustxcraft.a": "Manzana"})
 
     def test_staging_writes_the_names_crowdin_reads_and_leaves_the_hand_kept_languages(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, lang, review, export = self.fixture(tmp)
-            write(lang, "lmo.json", {"kurizon.a": "Poma"})
+            write(lang, "lmo.json", {"rustxcraft.a": "Poma"})
             folder = root / "stage"
             rows, hand_kept = crowdin_import.stage(lang, folder)
             self.assertEqual({row["code"] for row in rows}, {"es_es"})

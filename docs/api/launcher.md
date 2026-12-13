@@ -1,6 +1,6 @@
 # Launcher API
 
-What a player's agent, a script or a pack maker can do with `kurizon-launcher`: install and run versions, manage
+What a player's agent, a script or a pack maker can do with `rustxcraft-launcher`: install and run versions, manage
 accounts, settings, mods, modpacks and hosted servers, from a terminal or over MCP. The launcher itself:
 [launcher/README.md](../../launcher/README.md).
 
@@ -18,10 +18,10 @@ the MCP server is off.
 
 ## Guide
 
-1. `kurizon-launcher versions`, `kurizon-launcher install latest`, `kurizon-launcher play`.
-2. Modpacks: `kurizon-launcher modpack import <file>`, then `modpack port` and `modpack play`
+1. `rustxcraft-launcher versions`, `rustxcraft-launcher install latest`, `rustxcraft-launcher play`.
+2. Modpacks: `rustxcraft-launcher modpack import <file>`, then `modpack port` and `modpack play`
    ([modpacks.md](../modpacks.md)).
-3. For an agent: `kurizon-launcher agent-config` prints how to connect a client to `kurizon-launcher mcp`.
+3. For an agent: `rustxcraft-launcher agent-config` prints how to connect a client to `rustxcraft-launcher mcp`.
 
 ## Reference
 
@@ -31,9 +31,9 @@ and its MCP tool.
 ## Examples
 
 ```sh
-kurizon-launcher versions --installed --json
-kurizon-launcher mods search minimap --kind mod --json
-kurizon-launcher servers create --name "Weekend" --player Alex --json
+rustxcraft-launcher versions --installed --json
+rustxcraft-launcher mods search minimap --kind mod --json
+rustxcraft-launcher servers create --name "Weekend" --player Alex --json
 ```
 
 ## Stability
@@ -43,10 +43,10 @@ output shapes are not yet described in the reference.
 
 ## Not there yet
 
-- **A Kurizon modpack manifest.** A pack made for Kurizon (not a port of a Java pack) needs its own file: the pack's
-  id, name and version; the Kurizon API lines and the release line it needs; its `.hmod` mods (id, version, SHA-256,
+- **A RustxCraft modpack manifest.** A pack made for RustxCraft (not a port of a Java pack) needs its own file: the pack's
+  id, name and version; the RustxCraft API lines and the release line it needs; its `.hmod` mods (id, version, SHA-256,
   where to download it, client, server or both); resource packs; default settings; and whether it has a server side.
-  One manifest serves the launcher, `kurizon-server` (a server installs the server side of the same pack) and the mod
+  One manifest serves the launcher, `rustxcraft-server` (a server installs the server side of the same pack) and the mod
   browser. Designed from what a pack maker does, versioned per [stability.md](stability.md), with a schema test.
 - **JSON output schemas** for every command, in the generated reference, so MCP tools declare their output.
 - **A version** in MCP `serverInfo` and `--json` output, as for agent control.

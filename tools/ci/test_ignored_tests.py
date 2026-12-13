@@ -15,15 +15,15 @@ class IgnoredTestsHomeTest(unittest.TestCase):
 
         def execute(command, **kwargs):
             env = kwargs["env"]
-            home = Path(env["KURIZON_HOME"])
+            home = Path(env["RUSTXCRAFT_HOME"])
             self.assertTrue(home.is_dir())
             self.assertFalse((home / "fixture-state").exists())
             (home / "fixture-state").touch()
-            self.assertEqual(env["KURIZON_TEST_RESOURCES"], "prepared-fixture")
-            for key in ("KURIZON_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
+            self.assertEqual(env["RUSTXCRAFT_TEST_RESOURCES"], "prepared-fixture")
+            for key in ("RUSTXCRAFT_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
                 self.assertTrue(Path(env[key]).is_dir())
                 self.assertEqual(Path(env[key]).parent, home.parent)
-            for key in ("KURIZON_LAUNCHER_TRASH", "KURIZON_LAUNCHER_CLIPBOARD", "KURIZON_LAUNCHER_DESKTOP"):
+            for key in ("RUSTXCRAFT_LAUNCHER_TRASH", "RUSTXCRAFT_LAUNCHER_CLIPBOARD", "RUSTXCRAFT_LAUNCHER_DESKTOP"):
                 self.assertEqual(Path(env[key]).parent, home.parent)
             homes.append(home)
             return SimpleNamespace(
@@ -36,12 +36,12 @@ class IgnoredTestsHomeTest(unittest.TestCase):
                 ),
             )
 
-        with patch.dict(os.environ, KURIZON_HOME="parent-home", KURIZON_TEST_RESOURCES="prepared-fixture"):
+        with patch.dict(os.environ, RUSTXCRAFT_HOME="parent-home", RUSTXCRAFT_TEST_RESOURCES="prepared-fixture"):
             with patch.object(ignored_tests.lab, "game_env", wraps=lab.game_env) as sandbox:
                 with patch.object(ignored_tests.subprocess, "run", side_effect=execute):
                     for _ in range(2):
-                        self.assertEqual(ignored_tests.run("kurizon-client", []), {"fixture": True})
-                        self.assertEqual(os.environ["KURIZON_HOME"], "parent-home")
+                        self.assertEqual(ignored_tests.run("rustxcraft-client", []), {"fixture": True})
+                        self.assertEqual(os.environ["RUSTXCRAFT_HOME"], "parent-home")
                 self.assertEqual(sandbox.call_count, 2)
             self.assertNotEqual(homes[0], homes[1])
             self.assertTrue(all(not home.parent.exists() for home in homes))

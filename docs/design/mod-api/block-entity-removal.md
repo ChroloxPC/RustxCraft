@@ -115,6 +115,6 @@ invented generic chest rule.
   retained capability references revalidate after removal, replacement and abort.
 - Make lifecycle effects, drops, menu closure and client notifications atomic with root commit;
   specify their order against other writes and prove it with the tests above.
-- Coordinate container viewers and limits in [arismoko/kurizon#975](https://github.com/arismoko/kurizon/issues/975)
-  and lock and replacement writes in [arismoko/kurizon#977](https://github.com/arismoko/kurizon/issues/977) with
+- Coordinate container viewers and limits in [arismoko/rustxcraft#975](https://github.com/arismoko/rustxcraft/issues/975)
+  and lock and replacement writes in [arismoko/rustxcraft#977](https://github.com/arismoko/rustxcraft/issues/977) with
   these existence, rollback and replacement rules; neither may introduce a second storage route.

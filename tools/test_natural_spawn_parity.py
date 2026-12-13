@@ -5,7 +5,7 @@ Java (VanillaNaturalSpawnOracle) runs vanilla's NaturalSpawner on a stand-in
 ServerLevel built from each case: boxes of blocks, light and biomes, structure
 starts with their pieces, existing mobs, players, the world spawn point and
 unloaded chunks. Rust (natural_spawn_fixture) runs
-kurizon_client::mobs::spawn_selection on the same world. Modes:
+rustxcraft_client::mobs::spawn_selection on the same world. Modes:
 
 - chunk: createState over the case's mobs (category counts, spawn potential
   charges, local caps), getFilteredSpawningCategories under the global caps,
@@ -558,11 +558,11 @@ def main():
         lab.prepare()
     lock, jars, libraries = base.verify_artifacts()
     resources = lab.RESOURCES
-    oracle = lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaNaturalSpawnOracle.java'
-    sources = [oracle, Path(__file__), lab.ROOT / 'crates/kurizon-client/examples/probe/natural_spawn_fixture.rs',
-               lab.ROOT / 'crates/kurizon-client/src/mobs/spawn_selection.rs',
-               lab.ROOT / 'crates/kurizon-client-render/src/biome.rs',
-               lab.ROOT / 'crates/kurizon-client/src/mobs/spawn_rules.rs']
+    oracle = lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaNaturalSpawnOracle.java'
+    sources = [oracle, Path(__file__), lab.ROOT / 'crates/rustxcraft-client/examples/probe/natural_spawn_fixture.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/mobs/spawn_selection.rs',
+               lab.ROOT / 'crates/rustxcraft-client-render/src/biome.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/mobs/spawn_rules.rs']
     tested = base.source_hashes(sources)
     inputs = build / 'inputs.txt'
     cases = corpus()
@@ -574,11 +574,11 @@ def main():
     def run(command, name):
         with (build / (name + '.log')).open('w', encoding='utf-8') as log:
             base.run(list(map(str, command)), stdout=log, stderr=subprocess.STDOUT)
-    run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-sourcepath', str(lab.ROOT / 'mods/kurizon/src/test/java'),
+    run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-sourcepath', str(lab.ROOT / 'mods/rustxcraft/src/test/java'),
          '-cp', str(jars['server']) + os.pathsep + deps, '-d', classes, oracle], 'compile-java')
     run(['java', '-Xmx3G', '-cp', os.pathsep.join([str(classes), str(jars['server']), deps]),
-         'dev.kurizonlab.parity.VanillaNaturalSpawnOracle', inputs, build / 'server.txt'], 'server')
-    run(['cargo', 'build', '--profile', 'fast', '-p', 'kurizon-client-lib', '--example', 'client_probe'], 'compile-rust')
+         'dev.rustxcraftlab.parity.VanillaNaturalSpawnOracle', inputs, build / 'server.txt'], 'server')
+    run(['cargo', 'build', '--profile', 'fast', '-p', 'rustxcraft-client-lib', '--example', 'client_probe'], 'compile-rust')
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'], cwd=lab.ROOT, text=True))
     binary = Path(metadata['target_directory']) / 'fast/examples/client_probe'
     run([binary, 'natural_spawn_fixture', resources, inputs, build / 'rust.txt'], 'rust')

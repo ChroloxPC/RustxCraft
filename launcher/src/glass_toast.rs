@@ -7,7 +7,7 @@
 
 use super::*;
 use crate::glass_ui::{self as ui, white};
-use kurizon_theme::glass::ink;
+use rustxcraft_theme::glass::ink;
 use std::path::Path;
 use std::sync::Mutex;
 

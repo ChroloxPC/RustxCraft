@@ -40,9 +40,9 @@ def pinned_version():
 
 VERSION = pinned_version()
 # The pinned version's imported jars, libraries and sources (tools/lab.py prepare), and the resources
-# kurizon-prepare made from them.
+# rustxcraft-prepare made from them.
 GAME = LOCAL / "minecraft" / VERSION
-RESOURCES = LOCAL / "kurizon-client" / VERSION
+RESOURCES = LOCAL / "rustxcraft-client" / VERSION
 
 
 def version_info(client_jar=None):
@@ -102,20 +102,20 @@ def _remove_scratch_dirs():
 
 
 def game_env(base=None, **extra):
-    """The environment for every run of the game, the launcher or kurizon-ctl from a tool or a harness: no audio,
+    """The environment for every run of the game, the launcher or rustxcraft-ctl from a tool or a harness: no audio,
     fresh scratch folders for the game's home (logs, saves, options), the launcher's home and the XDG folders,
-    so a run never writes into a real player's folders (the game falls back to them when KURIZON_HOME is unset).
+    so a run never writes into a real player's folders (the game falls back to them when RUSTXCRAFT_HOME is unset).
     A folder the caller already has in `base` (default os.environ) or passes in `extra` is kept. The scratch folders
     are removed when this process exits."""
     env = dict(os.environ if base is None else base)
     env.update({key: str(value) for key, value in extra.items()})
-    env["KURIZON_NO_AUDIO"] = "1"
-    env["KURIZON_LAUNCHER_NO_SELF_UPDATE"] = "1"
+    env["RUSTXCRAFT_NO_AUDIO"] = "1"
+    env["RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE"] = "1"
     # Local fixtures use real TCP, but need no inbound access from other machines.
-    # Network/discovery suites can explicitly set KURIZON_TEST_LOOPBACK=0.
-    env.setdefault("KURIZON_TEST_LOOPBACK", "1")
-    for key, prefix in (("KURIZON_HOME", "kurizon-home-"), ("KURIZON_LAUNCHER_HOME", "kurizon-launcher-home-"),
-                        ("XDG_DATA_HOME", "kurizon-xdg-data-"), ("XDG_CONFIG_HOME", "kurizon-xdg-config-")):
+    # Network/discovery suites can explicitly set RUSTXCRAFT_TEST_LOOPBACK=0.
+    env.setdefault("RUSTXCRAFT_TEST_LOOPBACK", "1")
+    for key, prefix in (("RUSTXCRAFT_HOME", "rustxcraft-home-"), ("RUSTXCRAFT_LAUNCHER_HOME", "rustxcraft-launcher-home-"),
+                        ("XDG_DATA_HOME", "rustxcraft-xdg-data-"), ("XDG_CONFIG_HOME", "rustxcraft-xdg-config-")):
         if not env.get(key):
             env[key] = _scratch_dir(prefix)
     return env
@@ -159,7 +159,7 @@ def free_port():
             s.bind(("127.0.0.1", 0))
             return s.getsockname()[1]
     import fcntl
-    locks = Path(tempfile.gettempdir()) / f"kurizon-harness-ports-{os.getuid()}"
+    locks = Path(tempfile.gettempdir()) / f"rustxcraft-harness-ports-{os.getuid()}"
     locks.mkdir(exist_ok=True)
     for _ in range(100):
         with socket.socket() as s:
@@ -239,7 +239,7 @@ def download(url, destination, checksum, algorithm="sha1"):
     try:
         with tempfile.NamedTemporaryFile(dir=destination.parent, delete=False) as stream:
             temporary = Path(stream.name)
-            request = urllib.request.Request(url, headers={"User-Agent": "kurizon/0.1"})
+            request = urllib.request.Request(url, headers={"User-Agent": "rustxcraft/0.1"})
             with urllib.request.urlopen(request, timeout=120) as response:
                 shutil.copyfileobj(response, stream)
         actual = digest(temporary, algorithm)
@@ -252,18 +252,18 @@ def download(url, destination, checksum, algorithm="sha1"):
     return destination
 
 
-LAUNCHER_HINT = ("Kurizon does not download the game: install Minecraft Java Edition with the official "
+LAUNCHER_HINT = ("RustxCraft does not download the game: install Minecraft Java Edition with the official "
                  "launcher, play {version} once, then rerun. If the launcher uses another game directory, "
-                 "pass --minecraft-dir or set KURIZON_MINECRAFT_DIR.")
-SERVER_HINT = ("Kurizon does not download the game: download the {version} server jar yourself (minecraft.net/download/server "
+                 "pass --minecraft-dir or set RUSTXCRAFT_MINECRAFT_DIR.")
+SERVER_HINT = ("RustxCraft does not download the game: download the {version} server jar yourself (minecraft.net/download/server "
                "while {version} is the current release, otherwise the downloads.server.url in your launcher's "
-               "versions/{version}/{version}.json), then pass --server-jar PATH or set KURIZON_SERVER_JAR.")
+               "versions/{version}/{version}.json), then pass --server-jar PATH or set RUSTXCRAFT_SERVER_JAR.")
 
 
 def minecraft_dir(override=None):
     """The official launcher's game directory, which holds the user's own copy of the game."""
-    if override or os.environ.get("KURIZON_MINECRAFT_DIR"):
-        return Path(override or os.environ["KURIZON_MINECRAFT_DIR"]).expanduser()
+    if override or os.environ.get("RUSTXCRAFT_MINECRAFT_DIR"):
+        return Path(override or os.environ["RUSTXCRAFT_MINECRAFT_DIR"]).expanduser()
     if sys.platform == "darwin":
         return Path.home() / "Library" / "Application Support" / "minecraft"
     if sys.platform == "win32":
@@ -315,8 +315,8 @@ def import_manifest(lock, directory, minecraft=None):
             raise ValueError(f"{source} does not describe the pinned {version} release")
         checksum = digest(source, "sha1")
         if not manifest_accepted(lock, checksum):
-            raise ValueError(f"{source} is a {version} version file Kurizon does not know yet (sha1 {checksum}); "
-                             f"Mojang may have republished it. Update Kurizon, or report it if this is the latest release.")
+            raise ValueError(f"{source} is a {version} version file RustxCraft does not know yet (sha1 {checksum}); "
+                             f"Mojang may have republished it. Update RustxCraft, or report it if this is the latest release.")
         if not (destination.exists() and digest(destination, "sha1") == checksum):
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, destination)
@@ -343,7 +343,7 @@ def import_server(lock, directory, server_jar=None):
     version = lock["minecraft"]["version"]
     destination = directory / "jars" / "server.jar"
     checksum = lock["minecraft"]["server_sha1"]
-    source = server_jar or os.environ.get("KURIZON_SERVER_JAR")
+    source = server_jar or os.environ.get("RUSTXCRAFT_SERVER_JAR")
     hint = SERVER_HINT.format(version=version)
     if source is None:
         if destination.exists() and digest(destination, "sha1") == checksum:
@@ -438,7 +438,7 @@ def launcher_assets(manifest, minecraft=None):
     known = json.loads(LOCK.read_text(encoding="utf-8"))["minecraft"].get("accepted_asset_index_sha1", [])
     if checksum != info["sha1"] and checksum not in known:
         # Mojang republishes an index under the same id (#1076); each object is still verified.
-        print(f"{index} is an asset index Kurizon does not know yet (sha1 {checksum}); "
+        print(f"{index} is an asset index RustxCraft does not know yet (sha1 {checksum}); "
               "using it, every file is still checked against its own SHA-1", file=sys.stderr)
     return assets, index
 

@@ -1,8 +1,8 @@
 //! Data collection in the window: the question asked once (and again when what is collected
-//! changes), and its section in Settings. Everything goes through `kurizon_launcher::telemetry`.
+//! changes), and its section in Settings. Everything goes through `rustxcraft_launcher::telemetry`.
 use super::*;
-use kurizon_launcher::telemetry;
-use kurizon_telemetry::{Choices, Consent, Kind as DataKind};
+use rustxcraft_launcher::telemetry;
+use rustxcraft_telemetry::{Choices, Consent, Kind as DataKind};
 
 /// What the window keeps about data collection.
 pub(crate) struct Collection {
@@ -240,10 +240,10 @@ impl Launcher {
             .child(
                 text(theme::HEADING)
                     .text_color(t.ink)
-                    .child(tr("Help make Kurizon faster and steadier?")),
+                    .child(tr("Help make RustxCraft faster and steadier?")),
             )
             .child(text(theme::UI).text_color(t.muted).child(trf(
-                "Kurizon can send a few things to its developers. {opening} Settings can change any of it at any time.",
+                "RustxCraft can send a few things to its developers. {opening} Settings can change any of it at any time.",
                 &[("opening", tr(telemetry::OPENING))],
             )))
             .child(
@@ -364,7 +364,7 @@ impl Launcher {
             Some(self.ping_switch("data-ping", cx).into_any_element()),
             &t,
         ));
-        let waiting = kurizon_telemetry::outbox::pending(&telemetry::home()).len();
+        let waiting = rustxcraft_telemetry::outbox::pending(&telemetry::home()).len();
         let id = match consent.install_id.as_str() {
             "" => tr("No install ID: nothing has been collected").to_string(),
             id => trf(
@@ -372,13 +372,13 @@ impl Launcher {
                 &[("prefix", &id[..4]), ("suffix", &id[id.len() - 4..])],
             ),
         };
-        let server = if kurizon_telemetry::endpoint().is_some() {
+        let server = if rustxcraft_telemetry::endpoint().is_some() {
             trf(
                 "{count} waiting to be sent",
                 &[("count", &waiting.to_string())],
             )
         } else {
-            tr("Sending is turned off here (KURIZON_TELEMETRY_URL=off)").into()
+            tr("Sending is turned off here (RUSTXCRAFT_TELEMETRY_URL=off)").into()
         };
         let confirm = self.collection.confirm_delete;
         let actions = div()
@@ -456,7 +456,7 @@ impl Launcher {
                     .max_w(px(600.))
                     .text_color(t.muted)
                     .child(trf(
-                        "{opening} What each one sends is below it; the privacy page on playkurizon.dev says how long it is kept.",
+                        "{opening} What each one sends is below it; the privacy page on playrustxcraft.dev says how long it is kept.",
                         &[("opening", tr(telemetry::OPENING))],
                     )),
             )

@@ -1,2 +1,2 @@
-# Supply both the locally compiled fixture and KURIZON_WASM_STD explicitly; no adopted workflow builds them.
-kurizon-client game::stats::stat_award_tests::wasm_real_break_and_jump_rewrite_awards KURIZON_WASM_FIXTURE needs
+# Supply both the locally compiled fixture and RUSTXCRAFT_WASM_STD explicitly; no adopted workflow builds them.
+rustxcraft-client game::stats::stat_award_tests::wasm_real_break_and_jump_rewrite_awards RUSTXCRAFT_WASM_FIXTURE needs

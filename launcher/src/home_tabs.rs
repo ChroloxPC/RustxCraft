@@ -18,10 +18,10 @@ pub(super) enum HomeTab {
 }
 
 impl HomeTab {
-    /// `KURIZON_LAUNCHER_PAGE=worlds` (or `instance-mods`, `multiplayer`, `packs`, `screenshots`,
+    /// `RUSTXCRAFT_LAUNCHER_PAGE=worlds` (or `instance-mods`, `multiplayer`, `packs`, `screenshots`,
     /// `console`) opens Home on that tab, for screenshots.
     pub(super) fn from_env() -> Self {
-        match std::env::var("KURIZON_LAUNCHER_PAGE").as_deref() {
+        match std::env::var("RUSTXCRAFT_LAUNCHER_PAGE").as_deref() {
             Ok("instance-mods") => HomeTab::Mods,
             Ok(page) if page.starts_with("mod-") => HomeTab::Mods,
             Ok("worlds") => HomeTab::Worlds,

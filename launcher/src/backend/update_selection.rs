@@ -17,8 +17,8 @@ pub fn select_after_update(selected: Option<&str>, installed_before: &[String]) 
         Some(s)
             if crate::build_import::is_imported(s)
                 || crate::developer_install::uses_developer(s)
-                || kurizon_release_sign::Channel::of(s)
-                    == Some(kurizon_release_sign::Channel::Snapshot) =>
+                || rustxcraft_release_sign::Channel::of(s)
+                    == Some(rustxcraft_release_sign::Channel::Snapshot) =>
         {
             false
         }

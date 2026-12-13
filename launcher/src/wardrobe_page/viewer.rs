@@ -1,7 +1,7 @@
 //! The Wardrobe's player in 3D: the account's skin wearing its items (or the one a card's hover
-//! tries on), drawn on the CPU by `kurizon_cosmetics::preview` into an image, again only when
-//! `kurizon_cosmetics::viewer::Stage` says so. Dragging turns it, the wheel zooms, items
-//! animate while the window is in front (not under reduced motion; `KURIZON_LAUNCHER_MOTION=always`
+//! tries on), drawn on the CPU by `rustxcraft_cosmetics::preview` into an image, again only when
+//! `rustxcraft_cosmetics::viewer::Stage` says so. Dragging turns it, the wheel zooms, items
+//! animate while the window is in front (not under reduced motion; `RUSTXCRAFT_LAUNCHER_MOTION=always`
 //! keeps them moving behind other windows), and an emote plays once
 //! (`Viewer::play`).
 //!
@@ -15,9 +15,9 @@ use gpui::{
     MouseMoveEvent, MouseUpEvent, Pixels, Point, RenderImage, ScrollDelta, ScrollEvent, Stateful,
     Subscription, Window,
 };
-use kurizon_cosmetics::preview::{self, Camera};
-use kurizon_cosmetics::viewer::{BodyMotion, Shot, Stage};
-use kurizon_cosmetics::{Item, Part, Texture};
+use rustxcraft_cosmetics::preview::{self, Camera};
+use rustxcraft_cosmetics::viewer::{BodyMotion, Shot, Stage};
+use rustxcraft_cosmetics::{Item, Part, Texture};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -206,7 +206,7 @@ impl Render for Viewer {
         if let Some(m) = self.again.as_ref().filter(|_| !self.stage.playing()) {
             self.stage.play(m.clone(), Instant::now());
         }
-        // As the sky: `KURIZON_LAUNCHER_MOTION=always` keeps it moving in the background.
+        // As the sky: `RUSTXCRAFT_LAUNCHER_MOTION=always` keeps it moving in the background.
         let front = window.is_window_active() || crate::sky::motion() == crate::sky::Motion::Always;
         let frame = self.stage.frame(Instant::now(), scale, front);
         if let Some(shot) = &frame.shot {

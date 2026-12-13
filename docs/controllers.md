@@ -1,6 +1,6 @@
 # Controllers
 
-Kurizon plays with PlayStation (DualShock 4, DualSense), Xbox (360, One,
+RustxCraft plays with PlayStation (DualShock 4, DualSense), Xbox (360, One,
 Series) and Nintendo Switch Pro controllers, and on the Steam Deck with its
 built-in controls. Keyboard and mouse keep working exactly as before: with no
 controller connected, or with controllers turned off, nothing changes.
@@ -11,7 +11,7 @@ Nothing. Minecraft Java 26.3 never calls GLFW's gamepad or joystick API, has
 no controller options and ships no button glyphs. Its only non-mouse UI input
 is keyboard focus navigation (`InputType.KEYBOARD_ARROW` / `KEYBOARD_TAB`:
 arrows and Tab move a focus ring between widgets). So controller support is
-Kurizon's own feature. Its default buttons are Kurizon's own; analog walking and toggle sneak follow
+RustxCraft's own feature. Its default buttons are RustxCraft's own; analog walking and toggle sneak follow
 Bedrock Edition on consoles.
 
 ## Input layer
@@ -20,14 +20,14 @@ Bedrock Edition on consoles.
 libudev for hot-plugging), IOKit on macOS, Windows.Gaming.Input on Windows.
 Its SDL mapping database normalizes every pad to one positional layout
 (South/East/West/North face buttons, bumpers, triggers, sticks, D-pad,
-Select/Start). Kurizon also injects a few SDL rows gilrs' bundled DB still
+Select/Start). RustxCraft also injects a few SDL rows gilrs' bundled DB still
 misses (notably the 8BitDo Ultimate 2 on Linux/Bluetooth, whose right stick
 is on ABS_Z/ABS_RX without that row), and corrects that pad by vendor/product
 when no SDL row matched. No second windowing or event stack: gilrs is polled
 once per loop iteration next to winit's events.
 
 - The pure logic (mapping table, deadzones and curves, button edges, the
-  settings file, glyph choice) lives in `crates/kurizon-client-input/src/gamepad.rs`
+  settings file, glyph choice) lives in `crates/rustxcraft-client-input/src/gamepad.rs`
   and is unit-tested. The game owns a thin gilrs backend and applies actions.
 - Controller actions go through the same path a keyboard key takes after
   rebinding: an action names a vanilla key mapping (`key.jump`, `key.attack`,
@@ -43,7 +43,7 @@ once per loop iteration next to winit's events.
   speed, as the server only hears the keys: an anticheat predicting from them
   pulls back a player moving at the stick's own angle and speed.
 - The pad last touched is the active one. Several pads are not merged.
-- `kurizon-ctl pad ...` injects a virtual pad (buttons, sticks, triggers) into
+- `rustxcraft-ctl pad ...` injects a virtual pad (buttons, sticks, triggers) into
   a running game, for tests without hardware.
 
 ## Default mapping
@@ -56,7 +56,7 @@ once per loop iteration next to winit's events.
 | Drop item | D-pad down | D-pad down | `key.drop` |
 | Swap offhand | X | □ | `key.swapOffhand` |
 | Inventory | Y | △ | `key.inventory` |
-| Hotbar left / right | LB / RB | L1 / R1 | Kurizon `pad.hotbarPrevious/Next` |
+| Hotbar left / right | LB / RB | L1 / R1 | RustxCraft `pad.hotbarPrevious/Next` |
 | Use / place | LT | L2 | `key.use` |
 | Attack / break | RT | R2 | `key.attack` |
 | Sprint | Left stick click | L3 | `key.sprint` |
@@ -64,7 +64,7 @@ once per loop iteration next to winit's events.
 | Change camera | View | Create / Share | `key.togglePerspective` |
 | Pick block | D-pad left | D-pad left | `key.pickItem` |
 | Chat | D-pad up | D-pad up | `key.chat` |
-| Radial menu (hold) | D-pad right | D-pad right | Kurizon `pad.radial` |
+| Radial menu (hold) | D-pad right | D-pad right | RustxCraft `pad.radial` |
 | Pause / back | Menu | Options | Escape (fixed) |
 
 Advancements has no button of its own: it is on the radial menu's first page,
@@ -106,7 +106,7 @@ same slot.
 
 Two settings in Controller Settings > General, under Radial Menu, change how it
 is held and aimed, saved as `radialMode` and `radialStick` in
-`kurizon-controller.txt`:
+`rustxcraft-controller.txt`:
 
 - Radial Menu: Hold (the default) or Toggle (`radialMode:hold|toggle`). In
   Toggle a press opens it, shown at once, and it stays open with the opener up:
@@ -222,11 +222,11 @@ Camera has Screenshot (up), Hide HUD (right) and Cinematic Camera (down). The
 rest start empty. Slots hold actions from a fixed list
 (`radial::RadialAction`), those that do everything on their press (Fullscreen,
 Quick Actions and the F3 debug screen besides those of the default pages), each shown
-by a short caption (`kurizon.radial.action.*`). Its rules are in
-`kurizon-client-input/src/radial.rs`, the overlay in
-`kurizon-client-render/src/radial_overlay.rs`.
+by a short caption (`rustxcraft.radial.action.*`). Its rules are in
+`rustxcraft-client-input/src/radial.rs`, the overlay in
+`rustxcraft-client-render/src/radial_overlay.rs`.
 
-Pages live in `kurizon-controller.txt`, written once they differ from the
+Pages live in `rustxcraft-controller.txt`, written once they differ from the
 defaults, so each splitscreen profile has its own, after `radialLayout:1` (the
 version of the default page list they were written against). A page the player
 hasn't changed is written as its preset, `radial_<page>_preset:general` or
@@ -236,14 +236,14 @@ what it already is changes nothing, and a page edited back to its default (or
 read from its slots as that) is its preset again; an edited page drops a preset
 id this game doesn't know, which would otherwise replace it. A page of the player's own is
 `radial_<page>_slots` (eight ids, by commas) and its name as
-`radial_<page>_name` (a name Kurizon gave it, by language key) or
+`radial_<page>_name` (a name RustxCraft gave it, by language key) or
 `radial_<page>_label` (the player's own text, kept as typed);
 `radial_<page>_kind:hotbar` is read and kept for a hotbar page, which this
 version shows with empty slots. Slot ids are vanilla key mappings by name
-(`key.chat`) and Kurizon's own in its namespace (`kurizon:emote`,
-`kurizon:hotbar_next`, `kurizon:hotbar_previous`); the ids they had before
+(`key.chat`) and RustxCraft's own in its namespace (`rustxcraft:emote`,
+`rustxcraft:hotbar_next`, `rustxcraft:hotbar_previous`); the ids they had before
 (`key.emote`, `pad.hotbarNext`, `pad.hotbarPrevious`) read through an alias
-table. An id this game doesn't know (a newer Kurizon's, a mod's) stays in its
+table. An id this game doesn't know (a newer RustxCraft's, a mod's) stays in its
 slot, drawn as Missing and dimmed, and never runs, so a slot can't run a
 command. Fields and kinds it doesn't read stay too. A file can hold up to 16
 pages (`PARSE_MAX`), and the lines of any past them are kept; the menu and the
@@ -251,7 +251,7 @@ editor show the first six, and a page deleted there brings the next forward.
 Removing an action empties its slot and moves no other.
 
 Controller Settings > Bindings > Radial Menu edits them, on the settings shell
-(`kurizon-client-render/src/radial_editor.rs`): the page list is the pages, by
+(`rustxcraft-client-render/src/radial_editor.rs`): the page list is the pages, by
 name, and each page has its eight slots by direction (A or a click opens the list
 of every action and Empty for that slot, which names the slot, marks what it holds
 and opens on it; Right steps a slot to the next action, Empty between the last and
@@ -275,7 +275,7 @@ player's resolved glyph style, so nothing that draws a glyph handles it
 ([ui-kit.md](ui-kit.md)). Splitscreen's join and lost-controller prompts, which
 a controller nobody holds yet answers, stay by places. Controller Settings > Device > Nintendo Buttons picks one: By
 Position or By Letter, saved as `nintendoLetters:true|false` in
-`kurizon-controller.txt`. By position unless changed (a build for the Switch
+`rustxcraft-controller.txt`. By position unless changed (a build for the Switch
 itself goes by letters). The row is always there, like the DualSense rows
 beside it, and changes nothing until a Nintendo controller is the one
 playing (the glyph choice alone doesn't turn it on). Bindings name the part, so a rebinding means the same on
@@ -316,7 +316,7 @@ Don't declare a button Escape deliberately ignores: Optimize World's and a conne
 no pad button, only A on them, and show in `undeclared` for that reason.
 
 A focused text field shows A at its right end. `game/interface/pad_actions.rs` holds this table. A screen that declares nothing keeps
-B as Escape. `kurizon-ctl pad status` lists `undeclared`: a button labelled
+B as Escape. `rustxcraft-ctl pad status` lists `undeclared`: a button labelled
 Done, Back or Cancel on the current screen that didn't declare its job.
 `tools/pad_menu_e2e.py` fails on one in the settings screens. `glyphs` lists what is drawn: each
 button, its `sprite` (null when it is the label on a key) and the `rect` it covers.
@@ -324,7 +324,7 @@ button, its `sprite` (null when it is the label on a key) and the `rect` it cove
 A label wider than its button slides inside it, as vanilla's do
 (`AbstractWidget.extractScrollingStringOverContents`); one under a glyph slides beside it.
 
-Vanilla's screens are all mouse-driven, and Kurizon draws them 1:1. A pad
+Vanilla's screens are all mouse-driven, and RustxCraft draws them 1:1. A pad
 drives them two ways, each on the screens it suits:
 
 - **Focus**, in menus: a console-style highlight that the D-pad and the left
@@ -456,7 +456,7 @@ most for the narrator: the focused widget is the narration's focused one.
 It looks as vanilla's keyboard focus does: the focused widget draws its
 highlighted sprite, and rows and fields the white outline (as above). As
 for the pad, the screens draw their highlight from the pointer, so the focus
-puts Kurizon's pointer (not the OS one, which stays where the mouse left it
+puts RustxCraft's pointer (not the OS one, which stays where the mouse left it
 and stays visible) on the focused widget, and Enter is a click there. Moving
 the mouse hands the pointer back; a click or a scroll first puts it back
 where the mouse is.
@@ -464,7 +464,7 @@ where the mouse is.
 Approximations:
 
 - **Tab order** is reading order (top to bottom, then left to right), not
-  vanilla's add order (`children()` by `getTabOrderGroup`). Kurizon has no
+  vanilla's add order (`children()` by `getTabOrderGroup`). RustxCraft has no
   widget tree, and a screen's buttons and other targets are registered
   separately, so their draw order isn't one sequence; vanilla's layouts add
   widgets row by row, which reading order follows.
@@ -483,7 +483,7 @@ Approximations:
 - Left stick moves the crosshair with acceleration. Let go and it glides
   onto the nearest slot or control; a short flick toward a neighbouring slot
   lands on that slot rather than back where it started. The rules and their
-  numbers live in one place (`kurizon_client_input::snap`).
+  numbers live in one place (`rustxcraft_client_input::snap`).
 - D-pad hops to the nearest target that way (a slot, a button). Held, it stops
   at the edge of the slots it is on; a fresh press crosses.
 - A = left click, X = right click, Y = quick move, B = back; View and the left
@@ -566,7 +566,7 @@ menu, and nothing it presses reaches the game or the screen behind:
 ### Text fields
 
 A on a focused text field (A in pointer mode clicks into it) opens the
-**on-screen keyboard**: a QWERTY grid and a symbols grid in Kurizon's design
+**on-screen keyboard**: a QWERTY grid and a symbols grid in RustxCraft's design
 language, at the bottom of the screen (at the top when the field is in the
 lower half, as chat is). D-pad or stick to move, A types, X deletes, Y is a
 space, LT is Shift (twice: caps lock), RB switches to symbols and accents,
@@ -595,7 +595,7 @@ Done (Menu, or the keyboard's Done key) closes the keyboard, and on the way:
 
 On a Steam Deck under Steam (`SteamDeck=1`), A asks Steam for its own
 keyboard instead (`steam://open/keyboard`), which types like a real keyboard;
-Steam + X opens it at any time. "On-Screen Keyboard: Auto / Kurizon / Steam"
+Steam + X opens it at any time. "On-Screen Keyboard: Auto / RustxCraft / Steam"
 (`keyboard:`) picks one.
 
 ### Screens covered
@@ -603,7 +603,7 @@ Steam + X opens it at any time. "On-Screen Keyboard: Auto / Kurizon / Steam"
 Both modes send the same pointer events, but neither reaches everything. Focus mode
 registers targets on: the title menus (main, world list and its search, create
 and edit world, delete, multiplayer list and its edit screens), every options
-page (vanilla's and Kurizon Settings with the pages it opens, key and
+page (vanilla's and RustxCraft Settings with the pages it opens, key and
 controller binds, language list), pause and Play with Friends, death, chat, signs and books (their buttons), the
 survival and creative inventories, every container and station (chests,
 furnaces, brewing, crafter, crafting table with its recipe book, anvil,
@@ -615,7 +615,7 @@ book's page text), the pad drives the pointer instead.
 
 ## Glyphs
 
-A button is drawn as Kurizon's own art where its family has a picture, and otherwise as the label
+A button is drawn as RustxCraft's own art where its family has a picture, and otherwise as the label
 printed on the pad, in its colour, on a dark key (`pad_glyph.rs`; no Mojang assets, nothing from the
 player's jar). Gameplay and menu prompts go through that module by what the button does, so a
 rebinding or a pad's letters reach every prompt. A mod can also use it to show a specific physical
@@ -637,11 +637,11 @@ were measured from the hand-made art and typed in, so the set matches.
 
  the sprite.
 
-The art is in `crates/kurizon-client/assets/kurizon/textures/gui/controller/`, built into the binary, one
+The art is in `crates/rustxcraft-client/assets/rustxcraft/textures/gui/controller/`, built into the binary, one
 line of `pad_glyph::ART` per picture: a button with no line is text, and adding one is that line and its
 file. A resource pack replaces a picture by bringing the same path,
-`assets/kurizon/textures/gui/controller/<file>.png`: the atlas packs other namespaces' `textures/gui/` as
-`kurizon:gui/controller/<file>` and adds Kurizon's own only when that sprite is missing (`HudAtlas`). A
+`assets/rustxcraft/textures/gui/controller/<file>.png`: the atlas packs other namespaces' `textures/gui/` as
+`rustxcraft:gui/controller/<file>` and adds RustxCraft's own only when that sprite is missing (`HudAtlas`). A
 pack's picture of another size is drawn in the same place, and a pack can't add a picture for a button
 with no line. An atlas without the sprite falls back to text.
 
@@ -664,8 +664,8 @@ and everything else are Xbox.
 
 ## Options and remapping
 
-Controller settings are Kurizon's own: **Options → Controls → Controller
-Settings...** (or **Options → Kurizon Settings... → Controller Settings...**),
+Controller settings are RustxCraft's own: **Options → Controls → Controller
+Settings...** (or **Options → RustxCraft Settings... → Controller Settings...**),
 a screen on the settings shell (`controller_ui.rs` on `settings_shell.rs`, [ui-kit.md](ui-kit.md)), like
 Extras and Graphics, with a search field and General, Bindings and Device pages. The strip under the list
 describes the pointed or focused row, and what a choice's value does. Left and Right step a choice both
@@ -686,7 +686,7 @@ product ids, the detected glyph family and the override, as lines the focus reac
 what each one is. Changes apply at once; **Undo** (X) is there only while something differs from when the
 screen opened, a binding included, and puts back every value and binding as they were. **Done** (B)
 leaves. They live in
-`kurizon-controller.txt` next to `options.txt`, like `kurizon-graphics.txt`: `options.txt` stays
+`rustxcraft-controller.txt` next to `options.txt`, like `rustxcraft-graphics.txt`: `options.txt` stays
 exactly vanilla's, so a vanilla client can share the game folder.
 
 ```
@@ -779,7 +779,7 @@ macOS gilrs has no force feedback, so it is silently skipped there.
 ## DualSense output
 
 Gilrs only reads the pads. A DualSense (054c:0ce6, the Edge 054c:0df2) is also
-written to directly, over HID: the `kurizon-dualsense` crate builds its output
+written to directly, over HID: the `rustxcraft-dualsense` crate builds its output
 report and [hidapi](https://crates.io/crates/hidapi) (MIT, bundling the C
 hidapi under its BSD option) sends it: hidraw on Linux, IOKit on macOS (opened
 shared, so gilrs keeps reading the same pad), the HID API on Windows.
@@ -813,7 +813,7 @@ shared, so gilrs keeps reading the same pad), the HID API on Windows.
   0x01 instead and would stop seeing the pad (SDL's
   `SDL_HINT_JOYSTICK_ENHANCED_REPORTS`: "break Windows DirectInput for other
   applications"), so there a pad on Bluetooth gets no output unless
-  `KURIZON_DUALSENSE_BT=1`. Doing it for everyone means reading the pad's
+  `RUSTXCRAFT_DUALSENSE_BT=1`. Doing it for everyone means reading the pad's
   input ourselves over HID, as SDL does (a later PR). A pad on both cables is
   written over USB.
 - **Writer thread.** Writes block (a Bluetooth write can take milliseconds),
@@ -834,14 +834,14 @@ shared, so gilrs keeps reading the same pad), the HID API on Windows.
   install it):
 
   ```
-  # /etc/udev/rules.d/70-kurizon-dualsense.rules
+  # /etc/udev/rules.d/70-rustxcraft-dualsense.rules
   KERNEL=="hidraw*", ATTRS{idVendor}=="054c", ATTRS{idProduct}=="0ce6|0df2", TAG+="uaccess"
   KERNEL=="hidraw*", KERNELS=="*054C:0CE6*|*054C:0DF2*", TAG+="uaccess"
   ```
 
   The kernel's own `hid-playstation` driver keeps working alongside: its
   reports set only the parts their flags name.
-- **Trying it without the game:** `cargo run -p kurizon-dualsense --example
+- **Trying it without the game:** `cargo run -p rustxcraft-dualsense --example
   dualsense -- all` plays each output on a connected pad and reads back what
   the pad reports: the triggers' active effect, and the accelerometer's
   shake while the motors run (`watch` logs the shake while the game drives
@@ -865,7 +865,7 @@ rebinding moves the feel along: with the default mapping that is L2 for
 | That shield disabled by an axe | use | feedback from zone 1, strength 8 | the trigger locks until the shield recovers |
 | Mining (survival) | attack | vibration from zone 1: amplitude 2 (dirt) to 5 (obsidian) of 8, 40 Hz on sand and dirt, 30 on stone, 20 on wood, deepslate and ores, 10 on obsidian | a grit that gets heavier and slower on harder blocks; none on blocks that break at once |
 
-The press zone is where Kurizon presses the trigger's action: the trigger
+The press zone is where RustxCraft presses the trigger's action: the trigger
 threshold (0.4 by default) times ten, kept between 3 and 8, so with the
 defaults a crossbow catches from zone 2 and breaks at zone 4, as its bolt
 leaves. This assumes the ten zones split the travel evenly, as dualsensectl
@@ -877,7 +877,7 @@ triggers free; quitting frees them too. `pad status` shows the effects in
 use.
 
 Why these values, from what shipped games do and what the community
-documents (none of it measured on Kurizon's pad yet):
+documents (none of it measured on RustxCraft's pad yet):
 
 - **Only the official modes.** Off 0x05, feedback 0x21, weapon 0x25 and
   vibration 0x26 are the modes Nielk1's notes call official and expected in
@@ -896,12 +896,12 @@ documents (none of it measured on Kurizon's pad yet):
   describes a bazooka whose resistance "will cause the trigger to catch at the
   input position just before the bullet is fired, and as you continue to pull
   the trigger, the bullet will fire and release the tension": the weapon
-  effect does exactly that, and Kurizon moves its breaking point onto the
+  effect does exactly that, and RustxCraft moves its breaking point onto the
   threshold so the click is the shot. DSX community presets use the same
   shape (DSX++'s example `Weapon {2, 6, 8}`; dualsensectl's
   `weapon 2 3 8` "resists strongly and lets go almost immediately").
   Returnal and Ratchet & Clank: Rift Apart use a half-press stop to split two
-  actions on one trigger; Minecraft has one action per trigger, so Kurizon
+  actions on one trigger; Minecraft has one action per trigger, so RustxCraft
   doesn't.
 - **Boosts click lighter.** A rocket or a pig's carrot fires on the pull, so
   it gets a catch that gives way rather than a wall that never does (strength
@@ -939,7 +939,7 @@ channels 1 and 2 silent), the same shapes come out crisp. Per OS:
 |---|---|---|
 | macOS | the pad lists as a 4-channel CoreAudio output ("DualSense Wireless Controller", seen on the Mac mini by dualsense-1); cpal opens it by name | no audio device |
 | Linux | snd-usb-audio exposes the card "Controller" with 4 channels; cpal opens it through ALSA (`plughw:CARD=Controller`), which fails while PipeWire or PulseAudio holds the card, as desktops do: then the motors' emulation stays | no audio device |
-| Windows | a WASAPI endpoint named "Wireless Controller" (or "DualSense Wireless Controller"), stereo until its speaker setup is set to Quadraphonic in the Sound control panel (`mmsys.cpl`, Configure); until then Kurizon finds no 4-channel output and keeps the motors | no audio device |
+| Windows | a WASAPI endpoint named "Wireless Controller" (or "DualSense Wireless Controller"), stereo until its speaker setup is set to Quadraphonic in the Sound control panel (`mmsys.cpl`, Configure); until then RustxCraft finds no 4-channel output and keeps the motors | no audio device |
 
 The audio haptics play only while the pad is out of its rumble emulation:
 any report with the rumble flags (flags 0, bits 0 and 1) silences them until
@@ -947,7 +947,7 @@ a report without them (SDL: "Leaving emulated rumble bits off will restore
 audio haptics"; nondebug/dualsense and
 [dse-haptics](https://github.com/iranran666/dse-haptics) arm them with an
 all-zero report 0x02). While HD haptics are open the motors stay at zero, so
-every report Kurizon sends, starting with the one at opening, keeps them
+every report RustxCraft sends, starting with the one at opening, keeps them
 armed; that first report also clears the attenuation a PS5 may have left.
 The frame layout `[0, 0, left, right]` at 48 kHz is the one
 [KytyPS5 #843](https://github.com/KytyPS5/KytyPS5/pull/843) plays on
@@ -959,8 +959,8 @@ report 0x32, reverse-engineered by
 and [dualsense-bt-haptics](https://github.com/awalol/dualsense-bt-haptics);
 it needs Bluetooth output, which only Linux gets (see above), and isn't
 done: there the motors' emulation is used. HD haptics are opt-in for now
-(`KURIZON_DUALSENSE_HAPTICS=1`) until they are confirmed on a real pad;
-games started for tests (`KURIZON_NO_AUDIO`) never open them, and the pad's
+(`RUSTXCRAFT_DUALSENSE_HAPTICS=1`) until they are confirmed on a real pad;
+games started for tests (`RUSTXCRAFT_NO_AUDIO`) never open them, and the pad's
 audio device is only ever opened by name, never the system's default output.
 
 ### Lightbar and player LEDs
@@ -973,10 +973,10 @@ across the top half, and a healthy pad's light read olive instead of green,
 plainly so on a DualShock 4's bar. Dimension is blue in the Overworld, orange
 in the Nether, violet in the End. Both at half brightness (the pad's full light
 is glaring); menus keep the last colour. The player LEDs show player 1 (the
-middle LED). Off leaves both to the pad. When Kurizon lets go of the pad, a
+middle LED). Off leaves both to the pad. When RustxCraft lets go of the pad, a
 lightbar or LEDs it changed go back to a host's defaults: blue (0, 0, 128)
 and the middle LED, as Linux's driver gives a first pad (neither SDL nor
-the kernel resets anything when it lets go; Kurizon does, so the pad never
+the kernel resets anything when it lets go; RustxCraft does, so the pad never
 keeps a game's colour or a stiff trigger). The microphone's mute LED is
 never touched (flags 1, bit 0 stays clear): whatever the system set
 stays. Over Bluetooth the colour waits for the pad's connection
@@ -1006,7 +1006,7 @@ Bluetooth.
 
 Gilrs only reads the pads, and its force feedback has no trigger motors. A pad
 in use is also written to directly: Microsoft's Xbox One and Series pads
-(045e; the ids in `kurizon-dualsense`'s `xbox::XBOX_ONE`) over hidapi, Sony's
+(045e; the ids in `rustxcraft-dualsense`'s `xbox::XBOX_ONE`) over hidapi, Sony's
 DualShock 4 (054c:05c4 and 054c:09cc) through the same link, and, on
 Windows, any Xbox-style pad Windows.Gaming.Input lists (a GameSir G7, an
 8BitDo in Xbox mode) through WGI, whose four motors don't need Microsoft's
@@ -1059,7 +1059,7 @@ ids.
   (usage page 1, usage 5) is tried first: a DualShock 4 also lists a
   vendor-specific interface, and a report written to that one goes nowhere.
 - **DualShock 4.** Sony's 054c:05c4 and 054c:09cc have two motors and no
-  trigger motors, and until now Kurizon handed them to Windows.Gaming.Input on
+  trigger motors, and until now RustxCraft handed them to Windows.Gaming.Input on
   Windows, which lists no DualShock 4: the link asked WGI for a pad it never
   had, so it never opened and the pad stayed silent. That is why a player's
   DS4 never buzzed on a broken block while an Xbox pad did. The link now knows
@@ -1073,7 +1073,7 @@ ids.
   0x01 for the handles, 0x03 once a lightbar colour is known, and the colour
   rides the same effect block (red, green and blue after the handles, flash
   delays zero): the same "Lightbar" setting as the DualSense, at the same
-  half-brightness, with menus keeping the last colour. Kurizon keeps the colour
+  half-brightness, with menus keeping the last colour. RustxCraft keeps the colour
   and sends it again with every report and when the pad comes back; Off drops
   it, so later reports leave the lightbar to the pad. Windows, Linux and macOS
   all take these reports; unit tests pin them to SDL's `SDL_hidapi_ps4.c`.
@@ -1087,7 +1087,7 @@ ids.
   (`hidapi`'s `send_output_report`), falling back to the interrupt-out write
   where the stack refuses it; DS4Windows sends its own Bluetooth output the
   same way. The other pads keep the interrupt-out pipe, which is the path SDL
-  takes. If the pad still ignores reports, `KURIZON_CONTROLLER_LOG` now logs the
+  takes. If the pad still ignores reports, `RUSTXCRAFT_CONTROLLER_LOG` now logs the
   collection the writer opened (vendor and product ids, usage page, usage,
   interface) beside each report.
 - **Splitscreen.** Each player's pad keeps its own four motors. P1's game owns
@@ -1133,7 +1133,7 @@ ids.
   waiting, which closed the link on the first vibration over Bluetooth. A
   handle the launcher holds makes the HID open fail, and the writer then tries
   WGI, which isn't exclusive.
-- **Seeing what is sent.** `KURIZON_CONTROLLER_LOG=1` logs, at info level,
+- **Seeing what is sent.** `RUSTXCRAFT_CONTROLLER_LOG=1` logs, at info level,
   every rumble the game plays (its name, the path it took and the four levels
   after the strengths split them) and, once per pad, what the link opened
   (frame and transport) or that it found none. It is how a "vibration does
@@ -1152,7 +1152,7 @@ them (Chromium's writer is BSD):
 | Windows [`Gamepad.SetVibration`](https://learn.microsoft.com/uwp/api/windows.gaming.input.gamepad.setvibration) | 2026-11 | `GamepadVibration`'s four motor fields and their 0..1 range |
 
 Verified against the references and a player's pads: `cargo run -p
-kurizon-dualsense --example xbox -- handles`, `-- triggers` and `-- link` each
+rustxcraft-dualsense --example xbox -- handles`, `-- triggers` and `-- link` each
 played physically over Bluetooth (the four motors and the link's stop). In the
 game on the player's wired 1708 pad, all four motors buzz on a broken block
 after the tick's level was raised (the grips did not answer 35% for 100 ms),
@@ -1167,13 +1167,13 @@ control pipe (§ above). Both changes need the retest. The
 flat hit step, a splitscreen guest's triggers, the split's tick and a GameSir G7
 still need a physical check.
 
-`cargo run -p kurizon-dualsense --example xbox -- all` plays each motor on a
+`cargo run -p rustxcraft-dualsense --example xbox -- all` plays each motor on a
 real pad, which is how to check a change without the game.
 
 ## Steam Deck
 
 - In Game Mode, or any game launched through Steam, Steam Input presents the
-  Deck's controls as a virtual Xbox pad: Kurizon sees it like any Xbox pad
+  Deck's controls as a virtual Xbox pad: RustxCraft sees it like any Xbox pad
   and uses Xbox-letter glyphs (the Deck's face buttons are A B X Y). Steam's
   default "Gamepad" layout works with no setup; the trackpads stay mouse.
 - Started outside Steam on the Deck, the kernel's `hid-steam` driver exposes

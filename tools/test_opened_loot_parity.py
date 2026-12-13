@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare native chest opening/save/reload with Kurizon's chunk persistence."""
+"""Compare native chest opening/save/reload with RustxCraft's chunk persistence."""
 import os
 from pathlib import Path
 import random
@@ -34,13 +34,13 @@ def main():
     sources = [Path(__file__), lab.ROOT / 'tools/lab.py', lab.ROOT / 'tools/oracle_harness.py',
                lab.ROOT / 'tools/test_rust_parity.py', lab.ROOT / 'tools/integration_env.py',
                lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock',
-               lab.ROOT / 'crates/kurizon-client/src/game/administration/commands/mod.rs',
-               lab.ROOT / 'crates/kurizon-client/src/save.rs',
-               lab.ROOT / 'crates/kurizon-client/src/save/loot_tests.rs',
-               lab.ROOT / 'crates/kurizon-client-render/src/chunk.rs',
-               lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaOpenedLootOracle.java',
-               lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaBlockUpdateOracle.java',
-               lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/ParityData.java']
+               lab.ROOT / 'crates/rustxcraft-client/src/game/administration/commands/mod.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/save.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/save/loot_tests.rs',
+               lab.ROOT / 'crates/rustxcraft-client-render/src/chunk.rs',
+               lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaOpenedLootOracle.java',
+               lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaBlockUpdateOracle.java',
+               lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/ParityData.java']
     hashes = base.source_hashes(sources)
     rows = list(cases())
     inputs = build / 'inputs.txt'
@@ -50,10 +50,10 @@ def main():
                                                      {'client': client}, libraries, lock['minecraft']['java_major'])
     harness.java_run(build, classes, dependencies, 'VanillaOpenedLootOracle',
                      [inputs, build / 'client.txt'], 'client')
-    with tempfile.TemporaryDirectory(prefix='kurizon-opened-loot-parity-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='rustxcraft-opened-loot-parity-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(KURIZON_OPENED_LOOT_INPUT=str(inputs), KURIZON_OPENED_LOOT_OUTPUT=str(build / 'rust.txt'))
-        harness.run_logged(['cargo', 'test', '--locked', '-p', 'kurizon-client-lib', '--lib',
+        env.update(RUSTXCRAFT_OPENED_LOOT_INPUT=str(inputs), RUSTXCRAFT_OPENED_LOOT_OUTPUT=str(build / 'rust.txt'))
+        harness.run_logged(['cargo', 'test', '--locked', '-p', 'rustxcraft-client-lib', '--lib',
                             'save::loot_tests::opened_loot_parity_fixture',
                             '--', '--exact', '--ignored'], build, 'rust', env=env)
     matched = harness.compare(build / 'client.txt', build / 'rust.txt', len(rows))
@@ -63,9 +63,9 @@ def main():
     lab.write_json(report, dict(schema=1, minecraft=lock['minecraft']['version'], sources_sha256=hashes,
         client_jar_sha256=lab.digest(client, 'sha256'), input_sha256=input_hash,
         matched_output_lines=matched, output_sha256=lab.digest(build / 'rust.txt', 'sha256'),
-        scope='Native chest unpackLootTable, save and reload on a recording level versus Kurizon opening bookkeeping, '
+        scope='Native chest unpackLootTable, save and reload on a recording level versus RustxCraft opening bookkeeping, '
               'chunk encoding, binary NBT roundtrip and chunk decoding. Compares loot table/seed retention and opened inventory counts. '
-              'Unopened inventory contents are intentionally not compared: Kurizon eagerly rolls while vanilla defers. '
+              'Unopened inventory contents are intentionally not compared: RustxCraft eagerly rolls while vanilla defers. '
               'Three real native chest tables,64 seeds,unopened/emptied/replaced contents. Native dirty notifications suppressed; '
               'Rust begins with an original synthetic eager-roll inventory. No loot-output/RNG comparison,full world/UI run or region-file I/O.'))
     print(f'{matched} opened-loot save/reload cases match the pinned client: {report}', flush=True)

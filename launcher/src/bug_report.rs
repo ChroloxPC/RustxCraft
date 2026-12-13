@@ -3,8 +3,8 @@
 //! the file and attaches it to the issue by hand (docs/telemetry.md).
 use crate::account::Accounts;
 use crate::backend;
-use kurizon_platform::system::Machine;
-use kurizon_telemetry::scrub::Scrubber;
+use rustxcraft_platform::system::Machine;
+use rustxcraft_telemetry::scrub::Scrubber;
 use std::path::PathBuf;
 
 /// The newest log lines kept in a report.
@@ -33,7 +33,7 @@ pub fn write(text: &str, with_log: bool) -> Result<PathBuf, String> {
     let scrubber = scrubber();
     let machine = Machine::detect_in(Some(&home));
     let mut report = format!(
-        "{}\n\nKurizon launcher {}\n{} {} on {}, {} ({} cores, {} threads, {} GB)\n",
+        "{}\n\nRustxCraft launcher {}\n{} {} on {}, {} ({} cores, {} threads, {} GB)\n",
         scrubber.scrub(text.trim()),
         backend::VERSION,
         machine.os,

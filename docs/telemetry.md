@@ -1,15 +1,15 @@
 # Opt-in data collection
 
-Kurizon collects nothing unless the player says yes. The launcher asks once, with four separate switches that are all off until the player turns one on, and the same switches stay in Settings. The game and the launcher obey the same answer. The code is in `crates/kurizon-telemetry`.
+RustxCraft collects nothing unless the player says yes. The launcher asks once, with four separate switches that are all off until the player turns one on, and the same switches stay in Settings. The game and the launcher obey the same answer. The code is in `crates/rustxcraft-telemetry`.
 
 Two exceptions:
 
 - The anonymous ["I'm playing" ping](#the-im-playing-ping) behind the launcher's "N playing now": it holds nothing about the player, and the launcher says so next to the switches.
-- The cosmetics service's *Show me as Kurizon* (Extras › Cosmetics, on by default): a signed-in account tells the cosmetics service, at start and then every hour, that it plays Kurizon, so other Kurizon players see the Kurizon mark beside its name. The service reports it for 3 hours, and anyone can ask it whether an account played Kurizon in that window. Turning the setting off makes the service forget the account at once. It is not part of telemetry and the switches above don't cover it: see [cosmetics.md](cosmetics.md).
+- The cosmetics service's *Show me as RustxCraft* (Extras › Cosmetics, on by default): a signed-in account tells the cosmetics service, at start and then every hour, that it plays RustxCraft, so other RustxCraft players see the RustxCraft mark beside its name. The service reports it for 3 hours, and anyone can ask it whether an account played RustxCraft in that window. Turning the setting off makes the service forget the account at once. It is not part of telemetry and the switches above don't cover it: see [cosmetics.md](cosmetics.md).
 
 ## Consent
 
-`telemetry/consent.json` in the game folder (`KURIZON_HOME`, else `kurizon` in the platform data folder):
+`telemetry/consent.json` in the game folder (`RUSTXCRAFT_HOME`, else `rustxcraft` in the platform data folder):
 
 ```json
 { "version": 2, "answered": 1792060800, "choices": { "performance": true, "crashes": true, "bugs": false, "benchmarks": false }, "install_id": "3f2c…" }
@@ -52,11 +52,11 @@ Every item has `day` (days since 1970, UTC: no finer time), `source` (`launcher`
 | `display` | the screen the window opened on: `width`, `height` (physical pixels), `refresh_hz`, `scale` | 2560, 1440, 165, 1.0 |
 | `power`, `form` | on mains or battery (`ac`, `battery`), `laptop` or `desktop` | `ac`, `desktop` |
 
-The launcher's own items (bug reports sent from it) have no GPU or screen: only the game knows them. The memory given to the game is not a setting in Kurizon (no Java heap): `peak_ram_mb` is what it used. Benchmark reports carry the same facts in their `hardware` (`docs/benchmark-report.md`).
+The launcher's own items (bug reports sent from it) have no GPU or screen: only the game knows them. The memory given to the game is not a setting in RustxCraft (no Java heap): `peak_ram_mb` is what it used. Benchmark reports carry the same facts in their `hardware` (`docs/benchmark-report.md`).
 
-`power` is the machine as it was when the game started, and it stays that for the whole session: a laptop that unplugs keeps `ac`, because the field says what the session started on, not what it runs on now. The live state is the game's own channel (`kurizon_system::power`), which reads the OS at 1 Hz on a thread of its own and never in the frame loop: the client's log line for each change and the graphics page's warning ([graphics.md](graphics.md)) read it, and nothing is collected or sent from it.
+`power` is the machine as it was when the game started, and it stays that for the whole session: a laptop that unplugs keeps `ac`, because the field says what the session started on, not what it runs on now. The live state is the game's own channel (`rustxcraft_system::power`), which reads the OS at 1 Hz on a thread of its own and never in the frame loop: the client's log line for each change and the graphics page's warning ([graphics.md](graphics.md)) read it, and nothing is collected or sent from it.
 
-No serial number, host name, user name, MAC address or path is read. Settings → Data collection → "View what would be sent" and `kurizon-launcher data show` print every field as it would leave this machine.
+No serial number, host name, user name, MAC address or path is read. Settings → Data collection → "View what would be sent" and `rustxcraft-launcher data show` print every field as it would leave this machine.
 
 A summary (`frames`, `ticks`) is the count, the 50th, 95th and 99th percentile and the maximum in milliseconds (to the tenth), and 14 bucket counts: under 4 ms, 4–6, 6–8, 8–10, 10–12, 12–14, 14–16.7, 16.7–20, 20–25, 25–33.3, 33.3–50, 50–100, 100–250, and 250 ms and more. Raw frame times never leave: `Timings` records them in tenths of a millisecond (20 KB however long the session) and only its summary is kept. A perf item is under 1 KiB.
 
@@ -69,15 +69,15 @@ Never sent: account names or UUIDs, world names, server or LAN addresses, chat, 
 - `telemetry/outbox/` holds one JSON file per item, `<day>-<kind>-<random>.json`. It never holds more than 200 items or 2 MiB, and the oldest go first. `kept.json` counts today's items per kind against the caps above.
 - The launcher sends the outbox when it starts and when it closes. Items go as one JSON batch (`{"schema":1,"install_id":…,"items":[…]}`, up to 64 items and 1 MiB), compressed with zstd: `POST /v1/batch` with `Content-Encoding: zstd`. A day's perf summaries are under 2 KB on the wire.
 - After a failure the launcher waits a minute, doubling up to a day, and sends at most 8 batches a day. A batch the server refuses with a 4xx (not 429) is dropped.
-- The server is `https://telemetry.playkurizon.dev` (`DEFAULT_ENDPOINT`), on Ludovic's home server in Switzerland, behind Cloudflare. `KURIZON_TELEMETRY_URL` names another one (a local server); `KURIZON_TELEMETRY_URL=off` sends nothing at all, no ping either. Tests, CI and the benchmark and test harnesses set `off`.
+- The server is `https://telemetry.playrustxcraft.dev` (`DEFAULT_ENDPOINT`), on Ludovic's home server in Switzerland, behind Cloudflare. `RUSTXCRAFT_TELEMETRY_URL` names another one (a local server); `RUSTXCRAFT_TELEMETRY_URL=off` sends nothing at all, no ping either. Tests, CI and the benchmark and test harnesses set `off`.
 - What is sent still depends on the switches: with every switch off nothing but the ping leaves, and the outbox stays empty.
 - `SCHEMA` versions the format. New optional fields keep it. A field that changes meaning or goes bumps it, and the server keeps reading the older ones.
 
 ## The "I'm playing" ping
 
-Ludovic decided on 2026-10-22 to count every player, with or without consent, and to tell them. The launcher's first-run question and Settings → Data collection show it as an "Always on" row next to the switches. Players who answered the question before the ping existed see the same text once on the Play page. The privacy page on playkurizon.dev says the same.
+Ludovic decided on 2026-10-22 to count every player, with or without consent, and to tell them. The launcher's first-run question and Settings → Data collection show it as an "Always on" row next to the switches. Players who answered the question before the ping existed see the same text once on the Play page. The privacy page on playrustxcraft.dev says the same.
 
-While the game runs (not a dedicated server, a benchmark or a run that quits by itself), a thread of its own (`crates/kurizon-heartbeat`, which the official executable plugs into the game) sends `POST /v1/live` once a minute. It also sends one at once when a world is opened to or closed from LAN or friends:
+While the game runs (not a dedicated server, a benchmark or a run that quits by itself), a thread of its own (`crates/rustxcraft-heartbeat`, which the official executable plugs into the game) sends `POST /v1/live` once a minute. It also sends one at once when a world is opened to or closed from LAN or friends:
 
 ```json
 { "session": "9b1c…", "version": "v2026.10.22", "platform": "macos", "lan": false }
@@ -93,7 +93,7 @@ The server keeps sessions in memory only, never on disk, and never with the send
 { "playing": 1243, "lan": 87, "versions": { "v2026.10.22": 1102, "other": 141 }, "platforms": { "linux": 301, "macos": 238, "windows": 704 } }
 ```
 
-Once a minute the server writes down only those totals (playing, LAN, per platform; no session, version or address) for the history at [playkurizon.dev/stats](https://playkurizon.dev/stats): every minute for 7 days, then per hour (average and peak) for 90 days, then per day (average and peak) for good. `GET /v1/live/history?range=24h|7d|30d|all` serves it (`&series=official`: the official server's count instead, below):
+Once a minute the server writes down only those totals (playing, LAN, per platform; no session, version or address) for the history at [playrustxcraft.dev/stats](https://playrustxcraft.dev/stats): every minute for 7 days, then per hour (average and peak) for 90 days, then per day (average and peak) for good. `GET /v1/live/history?range=24h|7d|30d|all` serves it (`&series=official`: the official server's count instead, below):
 
 ```json
 { "source": "players", "range": "24h", "step": 300, "from": 1793404800, "to": 1793491260,
@@ -105,20 +105,20 @@ Once a minute the server writes down only those totals (playing, LAN, per platfo
 
 `series` holds `[start, average, peak]` per point (5 minutes for 24h, an hour for 7d, 3 hours for 30d, a day for all; UTC Unix seconds), `peak` the range's highest minute, `all_time` the highest ever, `latest` the newest minute, `platforms` the range's average per platform.
 
-The server also asks the official server (`kurizon_telemetry::server_status::OFFICIAL_STATUS_ADDRESS`, its address with the port its SRV record gives, or `KURIZON_TELEMETRY_OFFICIAL_SERVER`) for its player count every minute, with the server-list status ping every client sends to show a server in its Multiplayer list, and keeps it the same way (`series=official`, playing only; a minute it didn't answer stays empty). Its TPS and MSPT come later, once its admin API is reachable from outside the machine.
+The server also asks the official server (`rustxcraft_telemetry::server_status::OFFICIAL_STATUS_ADDRESS`, its address with the port its SRV record gives, or `RUSTXCRAFT_TELEMETRY_OFFICIAL_SERVER`) for its player count every minute, with the server-list status ping every client sends to show a server in its Multiplayer list, and keeps it the same way (`series=official`, playing only; a minute it didn't answer stays empty). Its TPS and MSPT come later, once its admin API is reachable from outside the machine.
 
-The launcher reads the count when it opens and every minute after, and shows "N playing now" on the Play page, exact, with thousands separators; clicking it opens playkurizon.dev/stats. Beside it, "M on the official SMP" is the official server's own count, from the same status ping the launcher sends once a minute (3-second timeout, nothing shown when it doesn't answer); clicking it opens the Servers page. It shows nothing when the server can't be reached. `KURIZON_TELEMETRY_URL=off` turns both off; `KURIZON_NO_HEARTBEAT=1` keeps a single automated run out of the count.
+The launcher reads the count when it opens and every minute after, and shows "N playing now" on the Play page, exact, with thousands separators; clicking it opens playrustxcraft.dev/stats. Beside it, "M on the official SMP" is the official server's own count, from the same status ping the launcher sends once a minute (3-second timeout, nothing shown when it doesn't answer); clicking it opens the Servers page. It shows nothing when the server can't be reached. `RUSTXCRAFT_TELEMETRY_URL=off` turns both off; `RUSTXCRAFT_NO_HEARTBEAT=1` keeps a single automated run out of the count.
 
 ## Bug reports from the game
 
-The pause menu's Report Bugs opens Kurizon's report screen instead of Mojang's bug tracker (the screen comes in a
+The pause menu's Report Bugs opens RustxCraft's report screen instead of Mojang's bug tracker (the screen comes in a
 later pull request; this is the server's side). It is not data collection: nothing is kept on the machine or sent
 in the background, and no switch above covers it. The player picks "Something works wrong" or "Performance",
 writes a sentence, sees the whole issue as it will be posted, and clicking Send is the consent for that one report.
 
 The game fills in the technical part itself, scrubbed as the rest of this page says (`scrub::Scrubber`): no
 account, UUID, install ID, server address, world name or coordinates. `POST /v1/report` on the telemetry server
-takes it and opens a public issue in kurizon-rust/kurizon:
+takes it and opens a public issue in rustxcraft-rust/rustxcraft:
 
 | Field | Needed | What |
 |---|---|---|
@@ -135,13 +135,13 @@ takes it and opens a public issue in kurizon-rust/kurizon:
 | `context` | no | up to 30 lines: what happened in the last seconds |
 | `measurement` | for performance (10 to 6000) | the measurement's summary, as text |
 | `likely` | no | up to 10 lines: what most likely explains it |
-| `capture` | no | the measurement's link on `playkurizon.dev/perf/c/` |
+| `capture` | no | the measurement's link on `playrustxcraft.dev/perf/c/` |
 | `log` | no | the end of the log, up to 40,000 characters, without chat |
 
 The issue gets `from-game`, plus `bug` and the area, or `perf`. Each piece of the player's text is made inert as
 the website's reports are (no mentions, cross-references or HTML); the log and the measurement sit in code
 blocks, and the log's start goes when the issue would pass GitHub's size limit. The server takes 20 a day from
-everyone (`KURIZON_TELEMETRY_GAME_REPORTS_PER_DAY`), apart from the website's 30, at most 20 an hour from one
+everyone (`RUSTXCRAFT_TELEMETRY_GAME_REPORTS_PER_DAY`), apart from the website's 30, at most 20 an hour from one
 address, and the same report twice in a day gets the first one's issue. It keeps the report's text for 90 days and
 never the sender's address. The answer is the issue's link, which the game shows; the player gets no GitHub
 notifications.
@@ -151,13 +151,13 @@ notifications.
 - `POST /v1/batch`
 - `DELETE /v1/installs/<install_id>`: deletes everything sent under that ID.
 - `GET /v1/aggregate`: the anonymous totals the website's results page reads. Its `breakdowns` split the play sessions of the period by hardware class (below), each class with its installs, sessions, hours and mean p50 and p99 frame times. Its `slow_frames` list what froze, per release and step: the slow frames, the sessions and installs that had one, and the longest frame and step, for steps at least as many installs had as the groups need.
-- `GET /v1/benchmarks/summary`: players' benchmark uploads grouped by GPU, CPU, render distance and game for playkurizon.dev/benchmarks. A group shows only with at least 3 different installs, and only its medians and counts: no install ID, day, OS version, driver, exact memory or screen. Uploads are never published one by one. Each group's `breakdowns` count its installs per hardware class.
+- `GET /v1/benchmarks/summary`: players' benchmark uploads grouped by GPU, CPU, render distance and game for playrustxcraft.dev/benchmarks. A group shows only with at least 3 different installs, and only its medians and counts: no install ID, day, OS version, driver, exact memory or screen. Uploads are never published one by one. Each group's `breakdowns` count its installs per hardware class.
 - `GET /v1/export/benchmarks` and `GET /v1/export/hardware`: for the maintainers' performance work only, behind a bearer token the public cannot use (404 while the server has none). The raw benchmark reports and the play sessions per machine description, including CPU threads and physical cores, with no minimum group size. Nothing identifying: no install ID, and only what a player already agreed to send (this page's lists).
 - `POST /v1/live` and `GET /v1/live`: the "I'm playing" ping and the live count.
 - `GET /v1/live/history?range=24h|7d|30d|all&series=players|official`: the live count, or the official server's, over time (above).
 - `POST /v1/report`: a bug report from the game, opened as a GitHub issue ([above](#bug-reports-from-the-game)).
 
-Public output never holds a raw hardware value, only these classes (`src/classes.rs`, the same in the website's `scripts/benchmarks.mjs`, kurizon-rust/kurizon-site), and a class is published only with at least 3 different installs:
+Public output never holds a raw hardware value, only these classes (`src/classes.rs`, the same in the website's `scripts/benchmarks.mjs`, rustxcraft-rust/rustxcraft-site), and a class is published only with at least 3 different installs:
 
 | Breakdown | Classes |
 |---|---|
@@ -169,4 +169,4 @@ Public output never holds a raw hardware value, only these classes (`src/classes
 
 The driver, OS version, clocks, screen and power are kept raw for the 180 days of retention, to explain a slow group, and never published.
 
-`crates/kurizon-telemetry-server` is the server, at `https://telemetry.playkurizon.dev` on Ludovic's home server (one SQLite file on its disk, in Switzerland). Its [README](../crates/kurizon-telemetry-server/README.md) covers storage (about 190 bytes per play session), retention (180 days of raw rows, anonymous daily totals kept), rate limits and hosting.
+`crates/rustxcraft-telemetry-server` is the server, at `https://telemetry.playrustxcraft.dev` on Ludovic's home server (one SQLite file on its disk, in Switzerland). Its [README](../crates/rustxcraft-telemetry-server/README.md) covers storage (about 190 bytes per play session), retention (180 days of raw rows, anonymous daily totals kept), rate limits and hosting.

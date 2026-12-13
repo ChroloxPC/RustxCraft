@@ -20,16 +20,16 @@ def check(binary):
     imports = {name.lower() for name in pe_imports(binary.read_bytes())}
     if not imports.intersection(("version.dll", "winmm.dll")):
         raise RuntimeError("launcher imports neither bait DLL; update the DLL loading fixture")
-    with tempfile.TemporaryDirectory(prefix="kurizon-dll-search-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="rustxcraft-dll-search-") as scratch:
         root = Path(scratch)
         exe_dir, cwd = root / "bin", root / "cwd"
         exe_dir.mkdir()
         cwd.mkdir()
         homes = {key: root / key for key in (
-            "KURIZON_HOME", "KURIZON_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME",
-            "KURIZON_LAUNCHER_TRASH", "KURIZON_LAUNCHER_CLIPBOARD", "KURIZON_LAUNCHER_DESKTOP",
+            "RUSTXCRAFT_HOME", "RUSTXCRAFT_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME",
+            "RUSTXCRAFT_LAUNCHER_TRASH", "RUSTXCRAFT_LAUNCHER_CLIPBOARD", "RUSTXCRAFT_LAUNCHER_DESKTOP",
         )}
-        env = lab.game_env(**homes, KURIZON_TELEMETRY_URL="off")
+        env = lab.game_env(**homes, RUSTXCRAFT_TELEMETRY_URL="off")
 
         def version(exe):
             result = subprocess.run([str(exe), "--version"], cwd=cwd, env=env,

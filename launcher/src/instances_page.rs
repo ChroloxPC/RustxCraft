@@ -1,9 +1,9 @@
-//! Instances in the window (`kurizon_launcher::instances`): the sidebar's list, by group, and the
+//! Instances in the window (`rustxcraft_launcher::instances`): the sidebar's list, by group, and the
 //! dialog that makes one (empty, or a copy of the selected one) or changes its name, group and
 //! icon.
 use super::*;
 use gpui::RenderImage;
-use kurizon_launcher::instances::{self, Icon, Instance, Kind as InstanceKind};
+use rustxcraft_launcher::instances::{self, Icon, Instance, Kind as InstanceKind};
 use servers_page::Field;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -37,7 +37,7 @@ pub(super) const TEXTURES: [&str; 24] = [
     "book",
 ];
 
-/// Colours offered as icons: Kurizon's accent and a few that sit beside it in both themes.
+/// Colours offered as icons: RustxCraft's accent and a few that sit beside it in both themes.
 const COLOURS: [&str; 8] = [
     "#5b3fd6", "#3f7fd6", "#2f9e8f", "#4f9e2f", "#c9a227", "#d9732f", "#c4405a", "#7d7591",
 ];
@@ -53,9 +53,9 @@ pub(super) struct InstanceDialog {
     pub(super) picture: Option<Option<instance_icons::Chosen>>,
     pub(super) error: Option<String>,
     pub(super) busy: bool,
-    /// Kurizon, or the Java game it plays.
+    /// RustxCraft, or the Java game it plays.
     pub(super) java: new_instance::JavaChoice,
-    /// The Kurizon version it keeps (`Instance::version`); None follows the launcher's.
+    /// The RustxCraft version it keeps (`Instance::version`); None follows the launcher's.
     pub(super) pin: Option<String>,
     /// The builds "latest" follows (`Instance::channel`); a new instance starts on Stable.
     pub(super) channel: instances::Channel,
@@ -220,9 +220,9 @@ impl Launcher {
                         }
                         (None, None, None) => tr("No version installed").into(),
                         (None, Some(tag), _)
-                            if kurizon_launcher::developer_install::uses_developer(tag) =>
+                            if rustxcraft_launcher::developer_install::uses_developer(tag) =>
                         {
-                            kurizon_launcher::developer_install::instance_status(tag, prepared)
+                            rustxcraft_launcher::developer_install::instance_status(tag, prepared)
                                 .unwrap_or_default()
                         }
                         (None, Some(_), _) if !prepared => tr("Needs preparing").into(),
@@ -230,7 +230,7 @@ impl Launcher {
                             let build = self.native_build_of(tag).unwrap_or_default();
                             trf(
                                 "Native build · {version}",
-                                &[("version", &build.kurizon_short())],
+                                &[("version", &build.rustxcraft_short())],
                             )
                         }
                         (None, Some(tag), Some(_)) => format!("{} · {tag}", tr("Ready")),
@@ -245,9 +245,9 @@ impl Launcher {
                         summary.map_or_else(|| tr("Modpack").into(), |p| p.summary()),
                     )
                 }
-                InstanceKind::Pack => (false, tr("From Kurizon's registry").into()),
+                InstanceKind::Pack => (false, tr("From RustxCraft's registry").into()),
             };
-            // Java instances have nothing of Kurizon's to prepare: no state square.
+            // Java instances have nothing of RustxCraft's to prepare: no state square.
             let state = (matches!(i.kind, InstanceKind::Default | InstanceKind::Own)
                 && i.java.is_none())
             .then_some(if prepared { t.success } else { t.warn });
@@ -323,7 +323,7 @@ impl Launcher {
                 loader: j
                     .loader
                     .as_ref()
-                    .map_or(kurizon_launcher::loaders::Kind::Fabric, |l| l.kind),
+                    .map_or(rustxcraft_launcher::loaders::Kind::Fabric, |l| l.kind),
                 version: Some(j.minecraft.clone()),
                 ..Default::default()
             },
@@ -346,7 +346,7 @@ impl Launcher {
             java,
         });
         self.servers.text(Field::InstanceVersion).set(String::new());
-        // A new one starts with the name it would get ("My Kurizon"), until the player types one.
+        // A new one starts with the name it would get ("My RustxCraft"), until the player types one.
         if !editing_one {
             self.change(|_| {});
         }
@@ -478,10 +478,10 @@ impl Launcher {
         let copy = selected.filter(|_| d.copy);
         // The picture choice this save keeps: once kept, it is no longer an unsaved edit.
         let sent_picture = picture.clone();
-        // The Kurizon version is Kurizon's instances' alone: a Java one plays its own game.
-        let plays_kurizon = d.java.kind == new_instance::NewKind::Kurizon;
+        // The RustxCraft version is RustxCraft's instances' alone: a Java one plays its own game.
+        let plays_rustxcraft = d.java.kind == new_instance::NewKind::RustxCraft;
         // A new Java instance: what it plays, and its name when none is typed.
-        let java = (editing.is_none() && d.java.kind != new_instance::NewKind::Kurizon)
+        let java = (editing.is_none() && d.java.kind != new_instance::NewKind::RustxCraft)
             .then(|| d.java.clone());
         let minecraft = java.as_ref().map(|j| {
             j.minecraft(match &self.instances.versions {
@@ -493,7 +493,7 @@ impl Launcher {
             return;
         };
         let download =
-            download.filter(|release| plays_kurizon && !self.removing.contains(&release.tag));
+            download.filter(|release| plays_rustxcraft && !self.removing.contains(&release.tag));
         let (java, name) = match (java, minecraft) {
             (Some(_), Some(None)) => {
                 d.error = Some(tr("Mojang's version list isn't here yet.").into());
@@ -534,7 +534,7 @@ impl Launcher {
                 instances::set_picture(
                     &instance.home,
                     png.as_deref(),
-                    &kurizon_launcher::desktop_seams::to_trash,
+                    &rustxcraft_launcher::desktop_seams::to_trash,
                 )?;
             }
             instances::edit_installation(&id, downloading.as_deref(), |m| {
@@ -554,7 +554,7 @@ impl Launcher {
                         game.memory_mb = Some(memory);
                     }
                 }
-                if plays_kurizon {
+                if plays_rustxcraft {
                     m.version = pin;
                     m.channel = Some(channel);
                 }
@@ -626,11 +626,11 @@ impl Launcher {
             d.busy,
             d.java.kind,
         );
-        let java = !editing && kind != new_instance::NewKind::Kurizon;
+        let java = !editing && kind != new_instance::NewKind::RustxCraft;
         let n = t.night;
         let from = self
             .selected_instance()
-            .map_or_else(|| "Kurizon".into(), |i| i.name.clone());
+            .map_or_else(|| "RustxCraft".into(), |i| i.name.clone());
         let row = |label: &'static str, control: AnyElement| {
             div()
                 .flex()
@@ -734,7 +734,7 @@ impl Launcher {
                     .into_any_element(),
             );
         }
-        // Nothing chosen: the instance's mark (its loader's, Kurizon's), when it has one.
+        // Nothing chosen: the instance's mark (its loader's, RustxCraft's), when it has one.
         let mark = instance.as_ref().and_then(|i| self.instance_mark(i, 28.));
         tiles.push(
             tile("instance-icon-none".into(), icon.is_none() && !pictured)
@@ -1004,7 +1004,7 @@ impl Launcher {
 }
 
 impl Launcher {
-    /// Delete…, for every instance but Kurizon's own (the game's home); not while a game runs.
+    /// Delete…, for every instance but RustxCraft's own (the game's home); not while a game runs.
     pub(super) fn delete_button(
         &self,
         instance: &Instance,
@@ -1091,7 +1091,7 @@ impl Launcher {
                 }
                 self.instances.confirm_delete = None;
                 self.instances.delete_error = None;
-                // Play starts Kurizon again; the window's copy of the settings says so too.
+                // Play starts RustxCraft again; the window's copy of the settings says so too.
                 if self.settings.instance.as_deref() == Some(id) {
                     self.settings.instance = None;
                     self.save_settings();

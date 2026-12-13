@@ -3,7 +3,7 @@
 `game::native_recipes::tests::craft_cost`: 10,000 calls of `level.craft` for each grid, release build:
 
 ```sh
-KURIZON_TEST_RESOURCES=.local/kurizon-client/26.3 cargo test --release -p kurizon-client --lib --bins --tests \
+RUSTXCRAFT_TEST_RESOURCES=.local/rustxcraft-client/26.3 cargo test --release -p rustxcraft-client --lib --bins --tests \
   craft_cost -- --ignored --nocapture
 ```
 

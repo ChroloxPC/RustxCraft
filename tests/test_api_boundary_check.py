@@ -28,57 +28,57 @@ class ApiBoundaryCheckTests(unittest.TestCase):
                     self.assertFalse(boundary.negative_control())
 
     def test_private_type_alias_is_not_a_loophole(self):
-        self.assert_rule("type X = kurizon_world::fluid::FluidState; pub fn f() -> X {}")
+        self.assert_rule("type X = rustxcraft_world::fluid::FluidState; pub fn f() -> X {}")
 
     def test_aliased_export(self):
-        self.assert_rule("pub use kurizon_items::items::ItemStack as Stack;")
+        self.assert_rule("pub use rustxcraft_items::items::ItemStack as Stack;")
 
     def test_nested_aliased_export(self):
-        self.assert_rule("pub use kurizon_world::{fluid::{FluidState as Fluid}};")
+        self.assert_rule("pub use rustxcraft_world::{fluid::{FluidState as Fluid}};")
 
     def test_glob_export(self):
-        self.assert_rule("pub use kurizon_client_core::text::*;")
+        self.assert_rule("pub use rustxcraft_client_core::text::*;")
 
     def test_private_import_alias_in_public_signature(self):
-        self.assert_rule("use kurizon_world::fluid::FluidState as X; pub fn f() -> X { todo!() }")
+        self.assert_rule("use rustxcraft_world::fluid::FluidState as X; pub fn f() -> X { todo!() }")
 
     def test_module_alias_in_public_signature(self):
-        self.assert_rule("use kurizon_world as engine; pub fn f(x: engine::fluid::FluidState) {}")
+        self.assert_rule("use rustxcraft_world as engine; pub fn f(x: engine::fluid::FluidState) {}")
 
     def test_private_alias_chain(self):
-        self.assert_rule("use kurizon_world as engine; use engine::fluid::FluidState as X; pub fn f(x: X) {}")
+        self.assert_rule("use rustxcraft_world as engine; use engine::fluid::FluidState as X; pub fn f(x: X) {}")
 
     def test_child_scope_cannot_mask_an_engine_import(self):
-        self.assert_rule('''use kurizon_core::density::DensityFunction as X;
+        self.assert_rule('''use rustxcraft_core::density::DensityFunction as X;
             #[cfg(test)] mod tests { use crate::X; }
             pub fn leak() -> X {}''')
-        self.assert_rule('''mod child { use kurizon_world as engine;
+        self.assert_rule('''mod child { use rustxcraft_world as engine;
             pub fn leak() -> engine::fluid::FluidState {} }''')
 
     def test_fields_and_enum_payloads(self):
-        self.assert_rule("pub struct S { pub x: kurizon_items::items::ItemStack }")
-        self.assert_rule("pub enum E { X(kurizon_items::items::ItemStack) }")
+        self.assert_rule("pub struct S { pub x: rustxcraft_items::items::ItemStack }")
+        self.assert_rule("pub enum E { X(rustxcraft_items::items::ItemStack) }")
 
     def test_tuple_struct_and_type_alias(self):
-        self.assert_rule("pub struct S(pub kurizon_items::items::ItemStack);")
-        self.assert_rule("pub type S = kurizon_items::items::ItemStack;")
+        self.assert_rule("pub struct S(pub rustxcraft_items::items::ItemStack);")
+        self.assert_rule("pub type S = rustxcraft_items::items::ItemStack;")
 
     def test_trait_method_not_explicitly_pub(self):
-        self.assert_rule("pub trait T { fn f(&self) -> kurizon_world::fluid::FluidState; }")
+        self.assert_rule("pub trait T { fn f(&self) -> rustxcraft_world::fluid::FluidState; }")
 
     def test_export_fragments_and_nonprivate_hidden(self):
-        self.assert_rule("#[doc(hidden)] pub use kurizon_world::fluid::FluidState;", path="src/exports/area.rs")
-        self.assert_rule("pub mod game { pub use kurizon_world::fluid::*; }", path="src/exports/area.rs")
+        self.assert_rule("#[doc(hidden)] pub use rustxcraft_world::fluid::FluidState;", path="src/exports/area.rs")
+        self.assert_rule("pub mod game { pub use rustxcraft_world::fluid::*; }", path="src/exports/area.rs")
 
     def test_private_scope_is_the_only_escape_hatch(self):
-        self.assertEqual(self.findings("pub mod __private { pub use kurizon_world::fluid::*; }"), [])
-        self.assertEqual(self.findings("pub use kurizon_world::fluid::*;", "src/__private.rs"), [])
-        self.assert_rule("pub mod __private { pub use kurizon_world::fluid::*; } pub use kurizon_items::*;")
+        self.assertEqual(self.findings("pub mod __private { pub use rustxcraft_world::fluid::*; }"), [])
+        self.assertEqual(self.findings("pub use rustxcraft_world::fluid::*;", "src/__private.rs"), [])
+        self.assert_rule("pub mod __private { pub use rustxcraft_world::fluid::*; } pub use rustxcraft_items::*;")
 
     def test_private_reexports_cannot_be_laundered_through_aliases(self):
         self.assert_rule('pub use crate::__private::FluidState as Fluid;', "private-export")
         self.assert_rule('use crate::__private as hidden; pub use hidden::FluidState as Fluid;', "private-export")
-        self.assert_rule('pub use kurizon_world::*;', path="src/exports/__private.rs")
+        self.assert_rule('pub use rustxcraft_world::*;', path="src/exports/__private.rs")
 
     def test_json_signature_and_alias(self):
         self.assert_rule("pub fn f() -> serde_json::Value {}", "json-signature")
@@ -99,39 +99,39 @@ class ApiBoundaryCheckTests(unittest.TestCase):
         self.assert_rule('pub struct Other { pub json: serde_json::Value }', "json-signature", path)
 
     def test_core_allowlist_is_leaf_exact(self):
-        self.assertEqual(self.findings("pub use kurizon_core::nbt::{Tag, Compound};"), [])
-        self.assert_rule("pub use kurizon_core::*;")
-        self.assert_rule("pub use kurizon_core::nbt::*;")
-        self.assert_rule("pub use kurizon_core::density::DensityFunction;")
+        self.assertEqual(self.findings("pub use rustxcraft_core::nbt::{Tag, Compound};"), [])
+        self.assert_rule("pub use rustxcraft_core::*;")
+        self.assert_rule("pub use rustxcraft_core::nbt::*;")
+        self.assert_rule("pub use rustxcraft_core::density::DensityFunction;")
 
     def test_strings_comments_and_implementation_are_not_signatures(self):
         source = '''
-        // pub use kurizon_world::fluid::*;
-        /* nested /* comment */ pub use kurizon_world::*; */
-        pub fn f() { let _ = kurizon_world::fluid::FluidState::default(); }
-        const TEXT: &str = r###"pub use kurizon_world::*;"###;
+        // pub use rustxcraft_world::fluid::*;
+        /* nested /* comment */ pub use rustxcraft_world::*; */
+        pub fn f() { let _ = rustxcraft_world::fluid::FluidState::default(); }
+        const TEXT: &str = r###"pub use rustxcraft_world::*;"###;
         '''
         self.assertEqual(self.findings(source), [])
 
     def test_test_only_module_is_not_surface(self):
-        self.assertEqual(self.findings("#[cfg(test)] mod tests { pub use kurizon_world::*; }"), [])
-        self.assert_rule("#[cfg(feature = \"bad\")] pub mod x { pub use kurizon_world::*; }")
+        self.assertEqual(self.findings("#[cfg(test)] mod tests { pub use rustxcraft_world::*; }"), [])
+        self.assert_rule("#[cfg(feature = \"bad\")] pub mod x { pub use rustxcraft_world::*; }")
 
     def test_generated_placeholder_types_are_checked(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory)
             self.assertEqual(boundary.generated_findings(target)[0].rule, "missing-generated")
-            out = target / "debug/build/kurizon-mod-vocab-abcdef/out"
+            out = target / "debug/build/rustxcraft-mod-vocab-abcdef/out"
             out.mkdir(parents=True)
-            (out / "mod_api_generated.rs").write_text('pub struct BlocksEvent { pub blocks: Vec<kurizon_mod_package::content::Block> }')
+            (out / "mod_api_generated.rs").write_text('pub struct BlocksEvent { pub blocks: Vec<rustxcraft_mod_package::content::Block> }')
             (out / "mod_api_generated_host.rs").write_text('pub trait Host { fn leak() -> serde_json::Value; }')
             found = boundary.generated_findings(target)
             self.assertEqual({f.rule for f in found}, {"engine-type", "json-signature"})
             (out / "mod_api_generated.rs").write_text('pub struct BlocksEvent { pub blocks: Vec<crate::BlockDeclaration> }')
             (out / "mod_api_generated_host.rs").write_text('pub trait Host {}')
-            fixture = target / "debug/build/kurizon-mod-api-gen-tests-fedcba/out"
+            fixture = target / "debug/build/rustxcraft-mod-api-gen-tests-fedcba/out"
             fixture.mkdir(parents=True)
-            (fixture / "mod_api_generated.rs").write_text('pub use kurizon_world::*;')
+            (fixture / "mod_api_generated.rs").write_text('pub use rustxcraft_world::*;')
             self.assertEqual(boundary.generated_findings(target), [])
             (out / "mod_api_generated_host.rs").unlink()
             missing = boundary.generated_findings(target)
@@ -144,14 +144,14 @@ class ApiBoundaryCheckTests(unittest.TestCase):
             (crate / "src").mkdir()
             (crate / "Cargo.toml").write_text('''
             [dependencies]
-            kurizon-core = "1"
+            rustxcraft-core = "1"
             [target.'cfg(unix)'.dependencies]
-            innocent = { package = "kurizon-world", version = "1" }
+            innocent = { package = "rustxcraft-world", version = "1" }
             [dev-dependencies]
-            kurizon-items = "1"
+            rustxcraft-items = "1"
             ''')
             found = boundary.check(crate)
-            self.assertEqual({f.detail for f in found}, {"kurizon-world", "kurizon-items"})
+            self.assertEqual({f.detail for f in found}, {"rustxcraft-world", "rustxcraft-items"})
             self.assertTrue(all(f.rule == "engine-dependency" for f in found))
 
 

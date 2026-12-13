@@ -1,8 +1,8 @@
 # Villager secondary work blocks
 
 Add blocks to a vanilla profession's secondary work sites with the block tag
-`kurizon:villager_secondary_poi/<profession>`. For example,
-`data/kurizon/tags/block/villager_secondary_poi/farmer.json`:
+`rustxcraft:villager_secondary_poi/<profession>`. For example,
+`data/rustxcraft/tags/block/villager_secondary_poi/farmer.json`:
 
 ```json
 {"values": ["minecraft:soul_sand"]}

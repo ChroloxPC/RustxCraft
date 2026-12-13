@@ -1,30 +1,30 @@
 #!/bin/sh
-# Installs kurizon-server (docs/server.md) on Linux or macOS: the current Kurizon Nightly for this computer (the
-# only build Kurizon ships; GitHub's latest release while there is none), downloaded from GitHub Releases and
+# Installs rustxcraft-server (docs/server.md) on Linux or macOS: the current RustxCraft Nightly for this computer (the
+# only build RustxCraft ships; GitHub's latest release while there is none), downloaded from GitHub Releases and
 # checked against the release's signed SHA256SUMS when OpenSSL 3 is installed (docs/release-flow.md, "Signed
-# checksums"), else against the SHA-256 GitHub publishes for it. On Linux that is the server build (kurizon-server-linux-x86_64.tar.gz), which needs neither ALSA nor udev.
+# checksums"), else against the SHA-256 GitHub publishes for it. On Linux that is the server build (rustxcraft-server-linux-x86_64.tar.gz), which needs neither ALSA nor udev.
 #
-#   curl -fsSL https://raw.githubusercontent.com/kurizon-rust/kurizon/main/packaging/server/install.sh | sh
-#   curl -fsSL .../install.sh | sh -s -- --version v0.5.0 --dir /opt/kurizon --bin /usr/local/bin
-#   sh install.sh --archive kurizon-server-linux-x86_64.tar.gz --version mybuild   (an archive you have)
+#   curl -fsSL https://raw.githubusercontent.com/rustxcraft-rust/rustxcraft/main/packaging/server/install.sh | sh
+#   curl -fsSL .../install.sh | sh -s -- --version v0.5.0 --dir /opt/rustxcraft --bin /usr/local/bin
+#   sh install.sh --archive rustxcraft-server-linux-x86_64.tar.gz --version mybuild   (an archive you have)
 #
 # It needs curl, tar or unzip, and sha256sum or shasum (and OpenSSL 3 for the signature: macOS's LibreSSL is not
 # enough, and there the GitHub SHA-256 is all that is checked); it never asks for sudo (pick folders you can write).
-# Releases go to <dir>/releases/<version>, <dir>/current points at the one in use, and <bin>/kurizon-server
+# Releases go to <dir>/releases/<version>, <dir>/current points at the one in use, and <bin>/rustxcraft-server
 # runs it. The game files you prepare from your own Minecraft stay in <dir>/game-files across updates.
 # Nothing of Mojang's is downloaded.
 set -eu
 
-REPO=kurizon-rust/kurizon
+REPO=rustxcraft-rust/rustxcraft
 VERSION=latest
-DIR="${XDG_DATA_HOME:-$HOME/.local/share}/kurizon"
+DIR="${XDG_DATA_HOME:-$HOME/.local/share}/rustxcraft"
 BIN="$HOME/.local/bin"
 ARCHIVE=
-# Kurizon's release public keys, base64, space-separated: copy of crates/kurizon-release-sign/release-keys.txt
+# RustxCraft's release public keys, base64, space-separated: copy of crates/rustxcraft-release-sign/release-keys.txt
 # (rotation adds a key there first; keep the two in step).
 RELEASE_KEYS="MU4oiIQcCxkZvbwSjjXs7SySCuM6ywRQ3nGaJYZG0gw="
 
-die() { echo "kurizon install: $*" >&2; exit 1; }
+die() { echo "rustxcraft install: $*" >&2; exit 1; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -42,11 +42,11 @@ MACHINE=$(uname -m)
 # A shell under Rosetta 2 says x86_64 on Apple Silicon: the native build runs faster there.
 [ "$(uname -s)" = Darwin ] && [ "$(sysctl -n sysctl.proc_translated 2>/dev/null)" = 1 ] && MACHINE=arm64
 case "$(uname -s)-$MACHINE" in
-  Linux-x86_64) ASSETS="kurizon-server-linux-x86_64.tar.gz kurizon-linux-x86_64.tar.gz" ;;
-  Darwin-arm64) ASSETS=kurizon-macos-arm64.zip ;;
+  Linux-x86_64) ASSETS="rustxcraft-server-linux-x86_64.tar.gz rustxcraft-linux-x86_64.tar.gz" ;;
+  Darwin-arm64) ASSETS=rustxcraft-macos-arm64.zip ;;
   # Intel Macs: the Nightlies built since #1161.
-  Darwin-x86_64) ASSETS=kurizon-macos-x64.zip ;;
-  *) die "no Kurizon release for $(uname -s) $(uname -m) yet: build it from source (docs/server.md)" ;;
+  Darwin-x86_64) ASSETS=rustxcraft-macos-x64.zip ;;
+  *) die "no RustxCraft release for $(uname -s) $(uname -m) yet: build it from source (docs/server.md)" ;;
 esac
 
 TMP=$(mktemp -d)
@@ -73,14 +73,14 @@ else
   TAG=$(printf '%s\n' "$JSON" | sed -n 's/^  "tag_name": "\([^"]*\)".*/\1/p' | head -n 1)
   [ -n "$TAG" ] || die "could not read the release's tag"
   RAWTAG=$TAG
-  # A Nightly installs under its date and commit, as `kurizon-server update` names it:
+  # A Nightly installs under its date and commit, as `rustxcraft-server update` names it:
   # "Nightly 2026-10-28 · 0c02067" is nightly-2026-10-28-0c02067. Its signature is checked for exactly that
-  # version, so the title must name it (as kurizon_release_sign::build_title_version reads it, strictly).
+  # version, so the title must name it (as rustxcraft_release_sign::build_title_version reads it, strictly).
   NAME=
   case "$TAG" in
     nightly|nightly-*)
       NAME=$(printf '%s\n' "$JSON" | sed -n 's/^  "name": "Nightly \([0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\}\) · \([0-9a-f]\{7,40\}\)"[,}]*$/nightly-\1-\2/p' | head -n 1)
-      [ -n "$NAME" ] || die "this Nightly's title doesn't name its date and commit as Kurizon signs them, so it can't be checked: not installed"
+      [ -n "$NAME" ] || die "this Nightly's title doesn't name its date and commit as RustxCraft signs them, so it can't be checked: not installed"
       TAG=$NAME ;;
   esac
   # A release asset's download address, from its block in the release's JSON.
@@ -103,7 +103,7 @@ else
   [ -n "$URL" ] || die "release $TAG has none of $ASSETS"
 
   # The signature (docs/release-flow.md, "Signed checksums"): SHA256SUMS.sig holds one base64 Ed25519 signature per
-  # line over "kurizon release <tag>\n" + SHA256SUMS. A Nightly is checked against SHA256SUMS.v2.sig instead, signed
+  # line over "rustxcraft release <tag>\n" + SHA256SUMS. A Nightly is checked against SHA256SUMS.v2.sig instead, signed
   # for its own version (nightly-<date>-<commit>, from its title), never the channel's SHA256SUMS.sig: an older
   # Nightly can't be passed off as the current one (docs/security.md, "Nightly signatures").
   # It needs OpenSSL 3 (LibreSSL, which macOS ships, and OpenSSL 1.x cannot verify Ed25519 this way); without it
@@ -124,7 +124,7 @@ else
     else
       curl -fsSL -o "$TMP/SHA256SUMS" "$SUMS_URL" || die "could not download SHA256SUMS"
       curl -fsSL -o "$TMP/SHA256SUMS.sig" "$SIG_URL" || die "could not download $SIGFILE"
-      { printf 'kurizon release %s\n' "$SIGTAG"; cat "$TMP/SHA256SUMS"; } > "$TMP/message"
+      { printf 'rustxcraft release %s\n' "$SIGTAG"; cat "$TMP/SHA256SUMS"; } > "$TMP/message"
       SIGNED=
       for KEY in $RELEASE_KEYS; do
         # The raw 32-byte key in an Ed25519 SubjectPublicKeyInfo, the form OpenSSL reads.
@@ -135,15 +135,15 @@ else
           if openssl pkeyutl -verify -rawin -pubin -keyform DER -inkey "$TMP/key.der" -in "$TMP/message" -sigfile "$TMP/signature" >/dev/null 2>&1; then SIGNED=yes; fi
         done < "$TMP/SHA256SUMS.sig"
       done
-      [ -n "$SIGNED" ] || die "$TAG's SHA256SUMS signature doesn't match Kurizon's release key: not installed. The download may have been tampered with; please report it on Discord or GitHub."
+      [ -n "$SIGNED" ] || die "$TAG's SHA256SUMS signature doesn't match RustxCraft's release key: not installed. The download may have been tampered with; please report it on Discord or GitHub."
       EXPECT=$(awk -v asset="$ASSET" '$2 == asset || $2 == "*" asset { print $1; exit }' "$TMP/SHA256SUMS")
       [ -n "$EXPECT" ] || die "the signed SHA256SUMS doesn't list $ASSET: not installed"
-      echo "Release signature OK (Kurizon release key)."
+      echo "Release signature OK (RustxCraft release key)."
     fi
   fi
   [ -n "$EXPECT" ] || die "release $TAG publishes no SHA-256 for $ASSET"
 
-  echo "Downloading Kurizon $TAG ($ASSET)..."
+  echo "Downloading RustxCraft $TAG ($ASSET)..."
   curl -fL --progress-bar -o "$TMP/$ASSET" "$URL"
   GOT=$($SHA "$TMP/$ASSET" | cut -d' ' -f1)
   [ "$GOT" = "$EXPECT" ] || die "$ASSET doesn't match its SHA-256 (got $GOT, expected $EXPECT): not installed"
@@ -154,27 +154,27 @@ case "$ASSET" in
   *.tar.gz) tar -xzf "$TMP/$ASSET" -C "$TMP/x" ;;
   *.zip) command -v unzip >/dev/null || die "unzip is needed"; unzip -q "$TMP/$ASSET" -d "$TMP/x" ;;
 esac
-SOURCE=$(dirname "$(find "$TMP/x" -name kurizon-server -type f | head -n 1)")
-[ -x "$SOURCE/kurizon-server" ] || die "$ASSET holds no kurizon-server (a release from before it existed?)"
+SOURCE=$(dirname "$(find "$TMP/x" -name rustxcraft-server -type f | head -n 1)")
+[ -x "$SOURCE/rustxcraft-server" ] || die "$ASSET holds no rustxcraft-server (a release from before it existed?)"
 
 RELEASE="$DIR/releases/$TAG"
-mkdir -p "$DIR/releases" "$DIR/game-files/kurizon-client" "$BIN"
+mkdir -p "$DIR/releases" "$DIR/game-files/rustxcraft-client" "$BIN"
 rm -rf "$RELEASE"
 mv "$SOURCE" "$RELEASE"
 # Prepared game files live outside the release, so updates and rollbacks keep them.
 mkdir -p "$RELEASE/.local"
-ln -sfn "$DIR/game-files/kurizon-client" "$RELEASE/.local/kurizon-client"
+ln -sfn "$DIR/game-files/rustxcraft-client" "$RELEASE/.local/rustxcraft-client"
 ln -sfn "$RELEASE" "$DIR/current"
 # Small launchers rather than links: the programs find their release folder from where they run.
-for tool in kurizon-server kurizon-prepare; do
+for tool in rustxcraft-server rustxcraft-prepare; do
   printf '#!/bin/sh\nexec "%s/current/%s" "$@"\n' "$DIR" "$tool" > "$BIN/$tool"
   chmod +x "$BIN/$tool"
 done
 
-echo "Installed Kurizon $TAG in $RELEASE; kurizon-server and kurizon-prepare are in $BIN."
+echo "Installed RustxCraft $TAG in $RELEASE; rustxcraft-server and rustxcraft-prepare are in $BIN."
 # The full game (releases before the server build) links ALSA and udev; minimal Linux images often lack them.
-if [ "$(uname -s)" = Linux ] && [ ! -e "$RELEASE/kurizon-engine" ] && command -v ldd >/dev/null; then
-  MISSING=$(ldd "$RELEASE/kurizon-client" 2>/dev/null | awk '/not found/ { printf "%s ", $1 }')
+if [ "$(uname -s)" = Linux ] && [ ! -e "$RELEASE/rustxcraft-engine" ] && command -v ldd >/dev/null; then
+  MISSING=$(ldd "$RELEASE/rustxcraft-client" 2>/dev/null | awk '/not found/ { printf "%s ", $1 }')
   if [ -n "$MISSING" ]; then
     echo "The game needs libraries this system doesn't have: $MISSING"
     echo "Install them before starting a server:"
@@ -188,9 +188,9 @@ case ":$PATH:" in
   *":$BIN:"*) ;;
   *) echo "Add $BIN to your PATH, for example: echo 'export PATH=\"$BIN:\$PATH\"' >> ~/.profile" ;;
 esac
-if [ -z "$(ls -A "$DIR/game-files/kurizon-client" 2>/dev/null)" ]; then
+if [ -z "$(ls -A "$DIR/game-files/rustxcraft-client" 2>/dev/null)" ]; then
   echo "Next, prepare the game files from your own Minecraft 26.3 (it needs Java 25 and the game installed once"
   echo "by the official launcher; see docs/server.md):"
-  echo "  kurizon-prepare --prepare --server-jar /path/to/server.jar"
+  echo "  rustxcraft-prepare --prepare --server-jar /path/to/server.jar"
 fi
-echo "Then set up a server: mkdir my-server && cd my-server && kurizon-server init"
+echo "Then set up a server: mkdir my-server && cd my-server && rustxcraft-server init"

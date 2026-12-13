@@ -19,7 +19,7 @@ VOCAB_TRAITS = '''pub trait Providers {
     type Output;
     const LIMIT: u32 = 3;
 }
-#[kurizon_mod_api_macros::host_area]
+#[rustxcraft_mod_api_macros::host_area]
 pub trait ToolsHost {
     fn tool(&self) -> u32;
 }

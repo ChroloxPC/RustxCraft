@@ -1,8 +1,8 @@
 //! Export… on Home's Instance row: the selected instance as a `.mrpack` or a `.zip`, with the
 //! worlds the player switches on, written to the launcher's `exports/` folder
-//! (`kurizon_launcher::export`).
+//! (`rustxcraft_launcher::export`).
 use super::*;
-use kurizon_launcher::export::{self, Format};
+use rustxcraft_launcher::export::{self, Format};
 use std::path::PathBuf;
 
 pub(super) struct ExportPanel {
@@ -30,7 +30,7 @@ impl Launcher {
         let Some(i) = self.selected_instance() else {
             return;
         };
-        let worlds = kurizon_launcher::worlds::list(&i.home)
+        let worlds = rustxcraft_launcher::worlds::list(&i.home)
             .into_iter()
             .map(|w| (w.folder, w.name, false))
             .collect();
@@ -213,7 +213,7 @@ impl Launcher {
                 .child(caps(tr("Worlds")).text_color(t.muted))
                 .child(worlds)
                 .child(text(theme::CAPTION).text_color(t.muted).child(tr(
-                    "Settings, packs and Kurizon mods go in; logs, screenshots, backups and \
+                    "Settings, packs and RustxCraft mods go in; logs, screenshots, backups and \
                          your account never do. Worlds go without their per-player files.",
                 )))
                 .child(

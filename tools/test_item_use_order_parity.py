@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Item use must precede a later move, on real vanilla and Kurizon servers.
+"""Item use must precede a later move, on real vanilla and RustxCraft servers.
 
 A vanilla-codec client writes UseItem, ClientTickEnd, MovePlayerPosRot and
 ClientTickEnd together. The wind charge must originate at the old position
@@ -63,34 +63,34 @@ def main():
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
-    oracle = lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/KnockbackClient.java'
+    oracle = lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/KnockbackClient.java'
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn',
-                    '-sourcepath', lab.ROOT / 'mods/kurizon/src/test/java', '-cp', dependencies,
+                    '-sourcepath', lab.ROOT / 'mods/rustxcraft/src/test/java', '-cp', dependencies,
                     '-d', classes, oracle], cwd=lab.ROOT, check=True, capture_output=True)
-    subprocess.run(fast_bins.command('kurizon-client'),
+    subprocess.run(fast_bins.command('rustxcraft-client'),
                    cwd=lab.ROOT, check=True, capture_output=True)
     import json
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'],
                                                   cwd=lab.ROOT, text=True))
-    binary = Path(metadata['target_directory']) / 'fast' / ('kurizon-client.exe' if os.name == 'nt' else 'kurizon-client')
+    binary = Path(metadata['target_directory']) / 'fast' / ('rustxcraft-client.exe' if os.name == 'nt' else 'rustxcraft-client')
     vanilla_server = ['java', '-Xmx2g', '-cp', dependencies, 'net.minecraft.server.Main', 'nogui']
-    kurizon_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
+    rustxcraft_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
     client = ['java', '-Xmx1g', '-cp', str(classes) + os.pathsep + dependencies,
-              'dev.kurizonlab.parity.KnockbackClient']
+              'dev.rustxcraftlab.parity.KnockbackClient']
     net.PLAYERS = ('Alice',)
     net.PROPERTIES['allow-flight'] = 'true'  # the scripted client holds its airborne position
     net.SETUP = ['cmd Alice gamerule spawn_mobs false']
     net.CASES = cases()
     world = net.generate_world(vanilla_server, build)
     native = net.run_side('vanilla', vanilla_server, client, build, world)
-    rust = net.run_side('kurizon', kurizon_server, client, build, world)
+    rust = net.run_side('rustxcraft', rustxcraft_server, client, build, world)
     expected = {case: ['Alice wind source x=0 vx=0'] for case in net.CASES}
     assert shown(native) == expected, f'vanilla did not exercise the old source: {shown(native)}'
     assert any('step=gliding gliding true' in line for line in native), 'vanilla never started gliding'
-    assert any('step=gliding gliding true' in line for line in rust), 'Kurizon never started gliding'
+    assert any('step=gliding gliding true' in line for line in rust), 'RustxCraft never started gliding'
     assert shown(rust) == expected, f'item use overtaken by a move: {shown(rust)}'
     lab.write_json(report, dict(schema=1, minecraft=lock['minecraft']['version'], cases=len(net.CASES),
-                               scope=__doc__, output_sha256=lab.digest(build / 'kurizon.txt', 'sha256')))
+                               scope=__doc__, output_sha256=lab.digest(build / 'rustxcraft.txt', 'sha256')))
     print(f'item use order: {len(net.CASES)} cases match vanilla')
 
 

@@ -4,7 +4,7 @@
 Checks extension/retraction in two directions and an unfreeze control. Each
 frozen snapshot waits 20 client ticks: a piston must remain a moving block
 until the server's third step, rather than finishing between server steps.
-Requires prepared resources and built kurizon-client/kurizon-ctl binaries.
+Requires prepared resources and built rustxcraft-client/rustxcraft-ctl binaries.
 """
 import argparse
 import json
@@ -26,8 +26,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--game', type=Path, default=lab.binary(ROOT / 'target/fast', 'kurizon-client'))
-    parser.add_argument('--ctl', type=Path, default=lab.binary(ROOT / 'target/fast', 'kurizon-ctl'))
+    parser.add_argument('--game', type=Path, default=lab.binary(ROOT / 'target/fast', 'rustxcraft-client'))
+    parser.add_argument('--ctl', type=Path, default=lab.binary(ROOT / 'target/fast', 'rustxcraft-ctl'))
     parser.add_argument('--resources', type=Path, default=lab.RESOURCES)
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
@@ -40,7 +40,7 @@ def main():
     port = server_dir(output / 'server')
     server = Server(command, output / 'server', 'vanilla')
     env = game_environment(os.environ, output)
-    for key in ('KURIZON_LAUNCHER_TRASH', 'KURIZON_LAUNCHER_CLIPBOARD', 'KURIZON_LAUNCHER_DESKTOP'):
+    for key in ('RUSTXCRAFT_LAUNCHER_TRASH', 'RUSTXCRAFT_LAUNCHER_CLIPBOARD', 'RUSTXCRAFT_LAUNCHER_DESKTOP'):
         env[key] = str(output / key)
     results = []
     # Keep AF_UNIX paths short even in nested worktrees.

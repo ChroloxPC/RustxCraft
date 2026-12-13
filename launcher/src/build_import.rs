@@ -1,4 +1,4 @@
-//! Game builds the player imports: a `kurizon-client` they already have (one built on their
+//! Game builds the player imports: a `rustxcraft-client` they already have (one built on their
 //! fork's Actions, to try a merged change before the next Nightly), installed as its own
 //! version beside the releases. The program alone can't start: it needs a version folder's
 //! game files. So an import copies an installed base's folder (a signed release/Nightly, or an
@@ -12,7 +12,7 @@
 use crate::backend::{self, CLIENT};
 use crate::i18n::{tr, trf};
 use crate::native_mods::{self, Target};
-use kurizon_port_pack::zip_intake::{self, Archive};
+use rustxcraft_port_pack::zip_intake::{self, Archive};
 use sha2::{Digest, Sha256};
 use std::fs;
 use std::io::{Cursor, Read, Seek};
@@ -93,7 +93,7 @@ fn base_for(
 
 /// Installs the game program at `path` (or the one inside an archive there) as a new version on
 /// the game files of `requested` (default: [`base_for`]), prepared from another version where it
-/// can be, and uses it for the selected Kurizon instance. Importing the same program again uses
+/// can be, and uses it for the selected RustxCraft instance. Importing the same program again uses
 /// the version it made before.
 pub fn import(path: &Path, requested: Option<&str>) -> Result<String, String> {
     import_for(path, requested, &crate::instances::selected())
@@ -148,13 +148,13 @@ pub fn holds_game(path: &Path) -> bool {
 
 fn not_a_game(file: &str) -> String {
     trf(
-        "{file} is not a Kurizon game for this computer.",
+        "{file} is not a RustxCraft game for this computer.",
         &[("file", file)],
     )
 }
 
-/// The program at `path`: the file itself when it is named as the game is (`kurizon-client`,
-/// "kurizon-client (1).exe" as a browser saves a second copy), or from a zip or a .tar.gz, its
+/// The program at `path`: the file itself when it is named as the game is (`rustxcraft-client`,
+/// "rustxcraft-client (1).exe" as a browser saves a second copy), or from a zip or a .tar.gz, its
 /// entry named as the game is on this platform (`CLIENT`), in any folder. A GitHub Actions
 /// artifact is a zip around the release's own archive: one archive inside is looked into too.
 /// The name also prevents importing launcher and control-tool downloads.
@@ -168,7 +168,7 @@ fn read_program(path: &Path, file: &str) -> Result<Vec<u8>, String> {
         Ok(zip) => zip,
         // A download cut short, say.
         Err(e) if lower.ends_with(".zip") => return Err(format!("{file}: {e}")),
-        Err(_) if !lower.starts_with("kurizon-client") => return Err(not_a_game(file)),
+        Err(_) if !lower.starts_with("rustxcraft-client") => return Err(not_a_game(file)),
         Err(_) => return read_at_most(open()?, file),
     };
     from_zip(zip, file, true)
@@ -248,7 +248,7 @@ fn read_at_most(from: impl Read, file: &str) -> Result<Vec<u8>, String> {
     Ok(program)
 }
 
-/// Whether `program` is a Kurizon game for this computer: it starts as this platform's programs
+/// Whether `program` is a RustxCraft game for this computer: it starts as this platform's programs
 /// do (PE on Windows, Mach-O on macOS, ELF elsewhere: a Linux build picked on Windows would
 /// only fail to start) and carries the exact game executable identity signature.
 fn is_game(program: &[u8]) -> bool {
@@ -262,8 +262,8 @@ fn is_game(program: &[u8]) -> bool {
     };
     magic.iter().any(|m| program.starts_with(m))
         && program
-            .windows(kurizon_platform::mod_package::game_identity::MARK.len())
-            .any(|w| w == kurizon_platform::mod_package::game_identity::MARK)
+            .windows(rustxcraft_platform::mod_package::game_identity::MARK.len())
+            .any(|w| w == rustxcraft_platform::mod_package::game_identity::MARK)
 }
 
 /// Installs `program` in `versions` as a copy of installed version `base` with it in place of
@@ -378,7 +378,7 @@ mod tests {
     use super::*;
 
     fn dir(name: &str) -> std::path::PathBuf {
-        let d = std::env::temp_dir().join(format!("kurizon-import-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("rustxcraft-import-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
         d
@@ -405,7 +405,7 @@ mod tests {
         [
             magic,
             body,
-            &kurizon_platform::mod_package::game_identity::MARK[..],
+            &rustxcraft_platform::mod_package::game_identity::MARK[..],
         ]
         .concat()
     }
@@ -414,16 +414,16 @@ mod tests {
     fn an_import_is_its_own_version_on_its_bases_game_files() {
         let versions = dir("install");
         let base = versions.join("nightly-2026-11-01-c9d474d");
-        fs::create_dir_all(base.join(".local/kurizon-client/26.3")).unwrap();
+        fs::create_dir_all(base.join(".local/rustxcraft-client/26.3")).unwrap();
         fs::write(
-            base.join(".local/kurizon-client/26.3/kurizon-resources.json"),
+            base.join(".local/rustxcraft-client/26.3/rustxcraft-resources.json"),
             b"{}",
         )
         .unwrap();
         fs::write(base.join("research-lock.json"), b"lock").unwrap();
         fs::write(base.join(CLIENT), b"signed").unwrap();
         fs::write(base.join(".installed"), b"").unwrap();
-        fs::create_dir_all(base.join("Kurizon.app")).unwrap();
+        fs::create_dir_all(base.join("RustxCraft.app")).unwrap();
         let built = program(b"fork build");
         let tag = install_in(
             &versions,
@@ -444,11 +444,11 @@ mod tests {
         assert_eq!(fs::read(base.join(CLIENT)).unwrap(), b"signed");
         assert!(dir.join(".installed").is_file());
         assert!(dir
-            .join(".local/kurizon-client/26.3/kurizon-resources.json")
+            .join(".local/rustxcraft-client/26.3/rustxcraft-resources.json")
             .is_file());
         assert_eq!(fs::read(dir.join("research-lock.json")).unwrap(), b"lock");
         // The macOS app is made again from the imported program (game_app.rs).
-        assert!(!dir.join("Kurizon.app").exists());
+        assert!(!dir.join("RustxCraft.app").exists());
         let record: serde_json::Value =
             serde_json::from_str(&fs::read_to_string(dir.join(RECORD)).unwrap()).unwrap();
         assert_eq!(record["base"], "nightly-2026-11-01-c9d474d");
@@ -493,23 +493,23 @@ mod tests {
     }
 
     #[test]
-    fn only_a_kurizon_game_for_this_computer_is_imported() {
+    fn only_a_rustxcraft_game_for_this_computer_is_imported() {
         assert!(is_game(&program(b"")));
         let marked = program(b"");
         let unmarked =
-            &marked[..marked.len() - kurizon_platform::mod_package::game_identity::MARK.len()];
+            &marked[..marked.len() - rustxcraft_platform::mod_package::game_identity::MARK.len()];
         assert!(!is_game(unmarked));
         // Retired WIT levels, partial signatures and mutated signatures aren't game identity.
         for mark in [
-            &b"kurizon-mod-api-level:0007;"[..],
-            &kurizon_platform::mod_package::game_identity::MARK
-                [..kurizon_platform::mod_package::game_identity::MARK.len() - 1],
-            &b"kurizon-game-executable:"[..],
+            &b"rustxcraft-mod-api-level:0007;"[..],
+            &rustxcraft_platform::mod_package::game_identity::MARK
+                [..rustxcraft_platform::mod_package::game_identity::MARK.len() - 1],
+            &b"rustxcraft-game-executable:"[..],
         ] {
             assert!(!is_game(&[unmarked, mark].concat()));
         }
         assert!(!is_game(
-            &kurizon_platform::mod_package::game_identity::MARK
+            &rustxcraft_platform::mod_package::game_identity::MARK
         ));
         let other = if cfg!(windows) {
             &b"\x7fELF"[..]
@@ -519,17 +519,17 @@ mod tests {
         assert!(!is_game(
             &[
                 other,
-                &kurizon_platform::mod_package::game_identity::MARK[..]
+                &rustxcraft_platform::mod_package::game_identity::MARK[..]
             ]
             .concat()
         ));
         let d = dir("zip");
-        let zip_path = d.join("kurizon-client-windows-x86_64.zip");
+        let zip_path = d.join("rustxcraft-client-windows-x86_64.zip");
         let mut zip = zip::ZipWriter::new(fs::File::create(&zip_path).unwrap());
         let options = zip::write::SimpleFileOptions::default();
         zip.start_file("README.md", options).unwrap();
         std::io::Write::write_all(&mut zip, b"notes").unwrap();
-        zip.start_file(format!("kurizon/{CLIENT}"), options)
+        zip.start_file(format!("rustxcraft/{CLIENT}"), options)
             .unwrap();
         std::io::Write::write_all(&mut zip, &program(b"zipped")).unwrap();
         zip.finish().unwrap();
@@ -537,14 +537,14 @@ mod tests {
             read_program(&zip_path, "a.zip").unwrap(),
             program(b"zipped")
         );
-        let name = "kurizon-client (1)";
+        let name = "rustxcraft-client (1)";
         let plain = d.join(name);
         fs::write(&plain, program(b"plain")).unwrap();
         assert_eq!(read_program(&plain, name).unwrap(), program(b"plain"));
         // Even a marked program under another executable's name is refused.
-        let launcher = d.join("kurizon-launcher");
+        let launcher = d.join("rustxcraft-launcher");
         fs::write(&launcher, program(b"launcher")).unwrap();
-        assert!(read_program(&launcher, "kurizon-launcher").is_err());
+        assert!(read_program(&launcher, "rustxcraft-launcher").is_err());
         let empty = d.join("empty.zip");
         let mut zip = zip::ZipWriter::new(fs::File::create(&empty).unwrap());
         zip.start_file("README.md", options).unwrap();
@@ -562,7 +562,7 @@ mod tests {
         let options = zip::write::SimpleFileOptions::default();
         let mut inner = zip::ZipWriter::new(Cursor::new(Vec::new()));
         inner
-            .start_file(format!("kurizon-windows-x64/{CLIENT}"), options)
+            .start_file(format!("rustxcraft-windows-x64/{CLIENT}"), options)
             .unwrap();
         inner.write_all(&program(b"inner zip")).unwrap();
         let inner = inner.finish().unwrap().into_inner();
@@ -577,15 +577,15 @@ mod tests {
         header.set_cksum();
         tar.append_data(
             &mut header,
-            format!("kurizon-linux-x86_64/{CLIENT}"),
+            format!("rustxcraft-linux-x86_64/{CLIENT}"),
             &game[..],
         )
         .unwrap();
         let tar = tar.into_inner().unwrap().finish().unwrap();
         for (archive, bytes, body) in [
-            ("kurizon-windows-x64.zip", inner, &b"inner zip"[..]),
+            ("rustxcraft-windows-x64.zip", inner, &b"inner zip"[..]),
             (
-                "kurizon-linux-x86_64.tar.gz",
+                "rustxcraft-linux-x86_64.tar.gz",
                 tar.clone(),
                 &b"inner tar"[..],
             ),
@@ -600,9 +600,9 @@ mod tests {
                 program(body)
             );
         }
-        let plain_tar = d.join("kurizon-linux-x86_64.tar.gz");
+        let plain_tar = d.join("rustxcraft-linux-x86_64.tar.gz");
         fs::write(&plain_tar, &tar).unwrap();
-        let name = "kurizon-linux-x86_64.tar.gz";
+        let name = "rustxcraft-linux-x86_64.tar.gz";
         assert_eq!(read_program(&plain_tar, name).unwrap(), game);
         let _ = fs::remove_dir_all(d);
     }

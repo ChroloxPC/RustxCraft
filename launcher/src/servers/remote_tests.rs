@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn the_command_runs_kurizon_server_in_the_folder_there() {
+fn the_command_runs_rustxcraft_server_in_the_folder_there() {
     let args = ssh_args(
         "mc@vps-1",
         "/srv/minecraft",
@@ -13,7 +13,7 @@ fn the_command_runs_kurizon_server_in_the_folder_there() {
     assert!(rest.windows(2).any(|w| w == ["-o", "BatchMode=yes"]));
     assert_eq!(
         line,
-        "PATH=\"$HOME/.local/bin:$PATH\" exec kurizon-server --dir '/srv/minecraft' 'config' 'set' \
+        "PATH=\"$HOME/.local/bin:$PATH\" exec rustxcraft-server --dir '/srv/minecraft' 'config' 'set' \
          'world.motd=Hi there'"
     );
     // A folder in the home folder: the command starts there.
@@ -61,7 +61,7 @@ fn problems_say_what_to_do() {
         "ssh: connect to host vps port 22: Connection timed out"
     )
     .contains("Can't reach"));
-    assert!(says(127, "sh: 1: exec: kurizon-server: not found").contains("has no kurizon-server"));
+    assert!(says(127, "sh: 1: exec: rustxcraft-server: not found").contains("has no rustxcraft-server"));
     assert!(says(3, NO_SERVER).contains("no server in /srv/mc"));
     assert_eq!(
         says(
@@ -73,7 +73,7 @@ fn problems_say_what_to_do() {
     assert_eq!(
         says(
             1,
-            "kurizon-server: the game is starting or stopping: try again in a moment"
+            "rustxcraft-server: the game is starting or stopping: try again in a moment"
         ),
         "The game is starting or stopping: try again in a moment"
     );
@@ -84,7 +84,7 @@ fn problems_say_what_to_do() {
 #[test]
 fn the_check_reads_the_status_there() {
     use std::os::unix::fs::PermissionsExt;
-    let root = std::env::temp_dir().join(format!("kurizon-remote-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("rustxcraft-remote-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let bin = root.join("bin");
     let server = root.join("srv");
@@ -100,7 +100,7 @@ fn the_check_reads_the_status_there() {
         ),
     )
     .unwrap();
-    let program = bin.join("kurizon-server");
+    let program = bin.join("rustxcraft-server");
     std::fs::write(
         &program,
         "#!/bin/sh\necho '{\"phase\":\"running\",\"sample\":{\"game\":{\"players\":[{\"name\":\"Alex\"}],\"max_players\":20}}}'\n",
@@ -119,7 +119,7 @@ fn the_check_reads_the_status_there() {
     assert_eq!(status.max_players, Some(20));
     std::fs::remove_file(&program).unwrap();
     let err = check_with(&ssh, "box", &dir).unwrap_err();
-    assert!(err.contains("has no kurizon-server"), "{err}");
+    assert!(err.contains("has no rustxcraft-server"), "{err}");
     std::fs::remove_dir_all(&root).unwrap();
 }
 

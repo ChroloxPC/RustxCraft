@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Package a built kurizon-client with its prepared resources into a private
+"""Package a built rustxcraft-client with its prepared resources into a private
 tarball for one of your own Linux or macOS machines. The resources are Mojang
 assets: keep the archive in ignored .local/ and never publish or commit it.
 
-    cargo build --release -p kurizon-game -p kurizon-client-lib --bins
+    cargo build --release -p rustxcraft-game -p rustxcraft-client-lib --bins
     python3 tools/package_native_client.py
 """
 import argparse
@@ -26,37 +26,37 @@ LOCAL = ROOT / '.local'
 SKIP = {'classes', 'client-classes', 'export.log', 'model-state-export.log'}
 
 LAUNCHER = r'''#!/bin/sh
-# Starts Kurizon. Saves and options.txt live in $KURIZON_HOME
-# (default ~/.local/share/kurizon), so unpacking an update keeps them.
+# Starts RustxCraft. Saves and options.txt live in $RUSTXCRAFT_HOME
+# (default ~/.local/share/rustxcraft), so unpacking an update keeps them.
 here=$(cd "$(dirname "$0")" && pwd)
 if [ "$1" = "--install" ]; then
     apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
     mkdir -p "$apps"
-    cat > "$apps/kurizon.desktop" <<EOF
+    cat > "$apps/rustxcraft.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Kurizon
+Name=RustxCraft
 Comment=Minecraft Java Edition @MINECRAFT@ in Rust
-Exec="$here/kurizon.sh"
-Icon=$here/kurizon.png
+Exec="$here/rustxcraft.sh"
+Icon=$here/rustxcraft.png
 Terminal=false
 Categories=Game;
 EOF
-    echo "Added Kurizon to the application menu ($apps/kurizon.desktop)"
+    echo "Added RustxCraft to the application menu ($apps/rustxcraft.desktop)"
     exit 0
 fi
-home="${KURIZON_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/kurizon}"
+home="${RUSTXCRAFT_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/rustxcraft}"
 mkdir -p "$home"
 cd "$home" || exit 1
-exec "$here/kurizon-client" "$@"
+exec "$here/rustxcraft-client" "$@"
 '''
 
-README = '''Kurizon {version} ({commit}) for {platform}
+README = '''RustxCraft {version} ({commit}) for {platform}
 
-Run ./kurizon.sh (add --help for options, e.g. --render-distance 24 or --creative).
-./kurizon.sh --install adds Kurizon to the application menu.
+Run ./rustxcraft.sh (add --help for options, e.g. --render-distance 24 or --creative).
+./rustxcraft.sh --install adds RustxCraft to the application menu.
 
-Saves and options.txt are kept in ~/.local/share/kurizon (override with KURIZON_HOME).
+Saves and options.txt are kept in ~/.local/share/rustxcraft (override with RUSTXCRAFT_HOME).
 Esc pauses and releases the mouse; F3 shows the debug screen.
 
 The resources folder contains Mojang's game assets for personal use only;
@@ -77,7 +77,7 @@ def add_bytes(tar, name, data, mode=0o644):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--binary', type=Path, help='built kurizon-client (default: cargo release target)')
+    parser.add_argument('--binary', type=Path, help='built rustxcraft-client (default: cargo release target)')
     parser.add_argument('--resources', type=Path, default=lab.RESOURCES)
     parser.add_argument('--out', type=Path, default=LOCAL / 'dist')
     args = parser.parse_args()
@@ -86,39 +86,39 @@ def main():
         metadata = json.loads(subprocess.run(
             ['cargo', 'metadata', '--format-version', '1', '--no-deps'],
             cwd=ROOT, check=True, capture_output=True, text=True).stdout)
-        args.binary = Path(metadata['target_directory']) / 'release/kurizon-client'
+        args.binary = Path(metadata['target_directory']) / 'release/rustxcraft-client'
     if not args.binary.is_file():
-        raise SystemExit(f'missing {args.binary}: run cargo build --release -p kurizon-game')
-    if not (args.resources / 'kurizon-resources.json').is_file():
-        raise SystemExit(f'missing prepared resources in {args.resources}: run kurizon-prepare --prepare (cargo run --release -p kurizon-prepare -- --prepare)')
+        raise SystemExit(f'missing {args.binary}: run cargo build --release -p rustxcraft-game')
+    if not (args.resources / 'rustxcraft-resources.json').is_file():
+        raise SystemExit(f'missing prepared resources in {args.resources}: run rustxcraft-prepare --prepare (cargo run --release -p rustxcraft-prepare -- --prepare)')
     if not (args.resources / 'assets/minecraft/sounds.json').is_file():
-        print('warning: no sound assets; run cargo run -p kurizon-prepare -- sounds for audio')
+        print('warning: no sound assets; run cargo run -p rustxcraft-prepare -- sounds for audio')
 
     system = {'Linux': 'linux', 'Darwin': 'macos'}.get(platform.system())
     if system is None:
-        raise SystemExit(f'unsupported platform {platform.system()}: Kurizon targets Linux and macOS')
+        raise SystemExit(f'unsupported platform {platform.system()}: RustxCraft targets Linux and macOS')
     machine = {'AMD64': 'x86_64', 'arm64': 'aarch64'}.get(platform.machine(), platform.machine())
     plat = f'{system}-{machine}'
     commit = git('rev-parse', '--short', 'HEAD') + ('-dirty' if git('status', '--porcelain', '--untracked-files=no') else '')
     version = '0.1.0'
-    name = f'kurizon-{version}-{commit}-{plat}'
+    name = f'rustxcraft-{version}-{commit}-{plat}'
 
     args.out.mkdir(parents=True, exist_ok=True)
     archive = args.out / f'{name}.tar.gz'
     with tarfile.open(archive, 'w:gz', compresslevel=1) as tar:
-        tar.add(args.binary, 'kurizon/kurizon-client')
-        tar.add(ROOT / 'LICENSE', 'kurizon/LICENSE')
-        tar.add(ROOT / 'LICENSES', 'kurizon/LICENSES')  # the GPL text the LGPL needs beside it (section 4b)
-        tar.add(ROOT / 'THIRD_PARTY_NOTICES.md', 'kurizon/THIRD_PARTY_NOTICES.md')
-        ctl = lab.binary(args.binary.parent, 'kurizon-ctl')  # built with --bins: scripts and agents play through it
+        tar.add(args.binary, 'rustxcraft/rustxcraft-client')
+        tar.add(ROOT / 'LICENSE', 'rustxcraft/LICENSE')
+        tar.add(ROOT / 'LICENSES', 'rustxcraft/LICENSES')  # the GPL text the LGPL needs beside it (section 4b)
+        tar.add(ROOT / 'THIRD_PARTY_NOTICES.md', 'rustxcraft/THIRD_PARTY_NOTICES.md')
+        ctl = lab.binary(args.binary.parent, 'rustxcraft-ctl')  # built with --bins: scripts and agents play through it
         if ctl.is_file():
-            tar.add(ctl, 'kurizon/kurizon-ctl')
-        add_bytes(tar, 'kurizon/kurizon.sh', LAUNCHER.replace('@MINECRAFT@', lab.VERSION).encode(), 0o755)
-        tar.add(ROOT / 'docs/media/icon-256.png', 'kurizon/kurizon.png')
-        add_bytes(tar, 'kurizon/README.txt', README.format(version=version, commit=commit, platform=plat).encode())
+            tar.add(ctl, 'rustxcraft/rustxcraft-ctl')
+        add_bytes(tar, 'rustxcraft/rustxcraft.sh', LAUNCHER.replace('@MINECRAFT@', lab.VERSION).encode(), 0o755)
+        tar.add(ROOT / 'docs/media/icon-256.png', 'rustxcraft/rustxcraft.png')
+        add_bytes(tar, 'rustxcraft/README.txt', README.format(version=version, commit=commit, platform=plat).encode())
         for path in sorted(args.resources.iterdir()):
             if path.name not in SKIP:
-                tar.add(path, f'kurizon/resources/{path.name}')
+                tar.add(path, f'rustxcraft/resources/{path.name}')
 
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     (args.out / f'{archive.name}.sha256').write_text(f'{digest}  {archive.name}\n')

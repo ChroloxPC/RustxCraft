@@ -1,9 +1,9 @@
 """Which jobs may run on our own runners (docs/ci-runners.md).
 
-- kurizon-light (playkurizon's and other small runners, which refuse a fork's pull request): main's own scripts only.
-- kurizon-checks (isolated runners; an approved fork's pull request ending in 0 runs there too): no secret and
+- rustxcraft-light (playrustxcraft's and other small runners, which refuse a fork's pull request): main's own scripts only.
+- rustxcraft-checks (isolated runners; an approved fork's pull request ending in 0 runs there too): no secret and
   no token that writes.
-- Neither takes a job that holds a secret or whose token can push, publish or start workflows: playkurizon is a
+- Neither takes a job that holds a secret or whose token can push, publish or start workflows: playrustxcraft is a
   partner's server, and a checks runner keeps what a fork's job left behind.
 """
 import hashlib
@@ -22,8 +22,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github/workflows"
-LIGHT = ("kurizon-light", "playkurizon-light", "playkurizon-ci")
-CHECKS = ("kurizon-checks",)
+LIGHT = ("rustxcraft-light", "playrustxcraft-light", "playrustxcraft-ci")
+CHECKS = ("rustxcraft-checks",)
 FORK_GUARD = "github.event.pull_request.head.repo.full_name == github.repository"
 # verify-scope decides on a small runner which of the launcher and Rust parts start; it goes where they go.
 VERIFY_PARTS = ("verify-scope", "verify-tree", "verify-lint", "verify-server", "verify-launcher", "verify-test",
@@ -63,7 +63,7 @@ def gnu_date() -> bool:
 
 # verify's parts: our checks runners only with SELF_HOSTED_CI=all, Blacksmith's otherwise.
 ONLY_WITH_ALL = re.compile(r"^\$\{\{ vars\.SELF_HOSTED_CI == 'all' && fromJSON\('\[\"self-hosted\", \"linux\", "
-                           r"\"kurizon-checks\"\]'\) \|\| 'blacksmith-\d+vcpu-ubuntu-2404' \}\}$")
+                           r"\"rustxcraft-checks\"\]'\) \|\| 'blacksmith-\d+vcpu-ubuntu-2404' \}\}$")
 TRUSTED_WRITES = re.compile(r"^\s*(contents|actions|packages|id-token|deployments|attestations): write", re.M)
 # actions: write can start workflows too; cancel-on-close needs it to cancel runs and runs no checkout at all.
 CANCELS_RUNS = {"cancel-on-close.yml cancel"}
@@ -168,7 +168,7 @@ class OwnRunnerTests(unittest.TestCase):
         self.assertIn("if: always()", ci["verify"])
 
     def test_forks_reach_only_the_checks_runners(self):
-        # An approved fork's pull request ending in 0 runs on kurizon-checks like this repository's own (GitHub's
+        # An approved fork's pull request ending in 0 runs on rustxcraft-checks like this repository's own (GitHub's
         # 20-job pool is not the only place it may wait). Never the light runners: every light job that a pull request
         # can start carries the fork guard (test_light_runners_take_main_code_only), and ci.yml's two runs-on
         # expressions (the other workflows keep their own guards) no longer test the head repository.
@@ -182,17 +182,17 @@ class OwnRunnerTests(unittest.TestCase):
 
     def test_only_the_checks_runners_take_forks(self):
         script = (ROOT / "tools/ci/checks-runners.sh").read_text()
-        self.assertIn('[ "${KURIZON_RUNNER_POOL:-}" != checks ]', script)
-        self.assertIn('echo "KURIZON_RUNNER_POOL=checks"', script)
+        self.assertIn('[ "${RUSTXCRAFT_RUNNER_POOL:-}" != checks ]', script)
+        self.assertIn('echo "RUSTXCRAFT_RUNNER_POOL=checks"', script)
         # Only inside the branch of the runner that has the rust toolchain (the checks runner), never the light ones.
-        env = script.split('echo "KURIZON_RUNNER_POOL=checks"')[0].rsplit("if [", 1)[1]
-        self.assertTrue(env.startswith(' "$label" = playkurizon-ci'), env)
+        env = script.split('echo "RUSTXCRAFT_RUNNER_POOL=checks"')[0].rsplit("if [", 1)[1]
+        self.assertTrue(env.startswith(' "$label" = playrustxcraft-ci'), env)
 
     def test_the_light_runners_refuse_forks_themselves(self):
         script = (ROOT / "tools/ci/checks-runners.sh").read_text()
         self.assertIn("ACTIONS_RUNNER_HOOK_JOB_STARTED=$shared/job-started.sh", script)
         self.assertIn('.pull_request.head.repo.full_name // "unknown"', script)
-        self.assertIn('if [ "$head" != "${GITHUB_REPOSITORY:-}" ]', script)  # refuses unless KURIZON_RUNNER_POOL=checks
+        self.assertIn('if [ "$head" != "${GITHUB_REPOSITORY:-}" ]', script)  # refuses unless RUSTXCRAFT_RUNNER_POOL=checks
 
 
 class HostedParityTests(unittest.TestCase):
@@ -501,7 +501,7 @@ class HostedParityTests(unittest.TestCase):
             for step in body["steps"]:
                 uses = step.get("uses", "")
                 self.assertFalse(re.search(r"^actions/cache@|sticky|useblacksmith/|rust-cache", uses), uses)
-        self.assertEqual(self.workflow["jobs"]["run"]["env"]["KURIZON_NO_SCCACHE"], "1")
+        self.assertEqual(self.workflow["jobs"]["run"]["env"]["RUSTXCRAFT_NO_SCCACHE"], "1")
 
     def test_the_harnesses_see_nothing_that_differs_between_a_saving_and_a_reading_run(self):
         # The oracle shim keys every variable the harnesses see but those it ignores (tools/parity_shim.py): one that
@@ -921,7 +921,7 @@ class VerifyGateTests(unittest.TestCase):
         self.assertIs(checkout["with"]["persist-credentials"], False)
         self.assertIn("tools/ci/rust-version", version["run"])
         self.assertEqual(toolchain["with"]["toolchain"], "${{ steps.rust.outputs.version }}-x86_64-pc-windows-msvc")
-        self.assertEqual(test["run"], "cargo test --locked --target x86_64-pc-windows-msvc -p kurizon-mod-wasm --lib module_cache")
+        self.assertEqual(test["run"], "cargo test --locked --target x86_64-pc-windows-msvc -p rustxcraft-mod-wasm --lib module_cache")
 
     def test_verify_requires_the_windows_cache_result_only_on_selected_pull_requests(self):
         for event in ("push", "merge_group", "workflow_dispatch"):
@@ -1142,8 +1142,8 @@ class TryRunTests(unittest.TestCase):
         self.assertIn("github.event_name == 'pull_request'", report[0])
         # The job runs only where verify-scope's answer let it start: no step asks again.
         self.assertNotIn("steps.rust", report[0])
-        self.assertIn("cargo build --locked --quiet -p kurizon-mod-api-gen --bin kurizon-stage\n", report[0])
-        self.assertIn("KURIZON_STAGE_TOOL=", report[0])
+        self.assertIn("cargo build --locked --quiet -p rustxcraft-mod-api-gen --bin rustxcraft-stage\n", report[0])
+        self.assertIn("RUSTXCRAFT_STAGE_TOOL=", report[0])
         self.assertIn("EVENT: ${{ github.event_name }}\n", report[0])
         self.assertNotIn("continue-on-error", report[0])
         # The base's compiled layouts come from the store main's runs fill (wire-layouts, by commit).
@@ -1197,8 +1197,8 @@ class NativeClippyTests(unittest.TestCase):
                     "platform-specific crates")
         command = shlex.split(lint)
         packages = {command[i + 1] for i, arg in enumerate(command) if arg == "-p"}
-        self.assertEqual(packages, {"kurizon-client", "kurizon-threads", "kurizon-perf-format",
-                                    "kurizon-perf-share", "kurizon-server"})
+        self.assertEqual(packages, {"rustxcraft-client", "rustxcraft-threads", "rustxcraft-perf-format",
+                                    "rustxcraft-perf-share", "rustxcraft-server"})
         for flag in ("--all-targets", "--locked", "--no-default-features"):
             self.assertIn(flag, command)
         self.assertEqual(command[-3:], ["--", "-D", "warnings"])

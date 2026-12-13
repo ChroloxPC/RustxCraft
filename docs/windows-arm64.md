@@ -1,6 +1,6 @@
 # Windows ARM64
 
-Kurizon builds the game and launcher as native Windows ARM64 executables for
+RustxCraft builds the game and launcher as native Windows ARM64 executables for
 `aarch64-pc-windows-msvc`. GitHub Actions builds and checks them on a Windows ARM64 runner.
 
 ## Build from source
@@ -11,14 +11,14 @@ with ARM64 libraries. Install LLVM/Clang and put `clang.exe` on `PATH`; the `rin
 Clang to compile its ARM64 code. The MSVC target also needs the Visual C++ linker and Windows import
 libraries.
 
-To run `kurizon-prepare compile-exporters`, install JDK 25 and Python 3.11+; that command compiles
+To run `rustxcraft-prepare compile-exporters`, install JDK 25 and Python 3.11+; that command compiles
 the Java exporters used by the game.
 
 ```powershell
 rustup target add aarch64-pc-windows-msvc
 cargo build --release --locked --target aarch64-pc-windows-msvc `
-  -p kurizon-game -p kurizon-client-lib --bin kurizon-client --bin kurizon-ctl `
-  -p kurizon-prepare --bin kurizon-prepare -p kurizon-server --bin kurizon-server
+  -p rustxcraft-game -p rustxcraft-client-lib --bin rustxcraft-client --bin rustxcraft-ctl `
+  -p rustxcraft-prepare --bin rustxcraft-prepare -p rustxcraft-server --bin rustxcraft-server
 ```
 
 The launcher has a separate workspace:
@@ -31,9 +31,9 @@ cargo build --release --locked --target aarch64-pc-windows-msvc
 
 ## Releases and limitations
 
-The game archive, `kurizon-windows-arm64.zip`, is attached to the [Nightly release](https://github.com/kurizon-rust/kurizon/releases/tag/nightly)
-and listed in its signed `SHA256SUMS`. The launcher archive, `kurizon-launcher-windows-arm64.zip`,
-and `kurizon-launcher-setup-arm64.exe` are attached to the [launcher releases](https://github.com/kurizon-rust/kurizon/releases)
+The game archive, `rustxcraft-windows-arm64.zip`, is attached to the [Nightly release](https://github.com/rustxcraft-rust/rustxcraft/releases/tag/nightly)
+and listed in its signed `SHA256SUMS`. The launcher archive, `rustxcraft-launcher-windows-arm64.zip`,
+and `rustxcraft-launcher-setup-arm64.exe` are attached to the [launcher releases](https://github.com/rustxcraft-rust/rustxcraft/releases)
 and listed in their signed `SHA256SUMS`.
 
 Launcher updates always follow the launcher's own process architecture. Game architecture is a

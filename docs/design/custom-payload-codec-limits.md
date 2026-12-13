@@ -1,6 +1,6 @@
 # Custom payload discard limits
 
-Part of the raw payload transport work tracked by arismoko/kurizon#2882. This change is only the
+Part of the raw payload transport work tracked by arismoko/rustxcraft#2882. This change is only the
 existing codec boundary, not a new registration or negotiation mechanism.
 
 ## Vanilla contract
@@ -43,18 +43,18 @@ Existing codec constraints remain with their owners:
 | Channel | Existing owner and constraints |
 | --- | --- |
 | `minecraft:brand` | UTF string codec, 32,767 UTF-16 code units, not 32,767 bytes |
-| `kurizon:quiet_commands` | `quiet`, 32,767 body bytes, 256 lines with 256 characters each |
-| `kurizon:recipe_book_settings` (configuration) | exact private capability version byte `[1]` |
-| `kurizon:mod_list` | `mod_list`, 128 entries, 64-character id and version fields on decode |
-| `kurizon:attachment_sync` | `attachment_sync`, 1,048,576 body bytes |
-| `kurizon:menu_extra` | `menu_extra`, 32,768 extra-data bytes plus window/position/framing |
-| `kurizon:anvil_cost` | `anvil_cost`, one VarInt window and one fixed i32 cost, no trailing bytes |
-| `kurizon:lod` | `lod_net`, fixed offer/request fields; replies at most 524,288 bytes |
-| `kurizon:block_registry` | `content_identity`, an empty digest query or exactly 32 digest bytes |
-| `kurizon:recipe_content` | `lan::recipes`, content parts at most 1,047,552 bytes |
-| `kurizon:recipe_transfer` | `lan::recipes`, request has a VarInt window, a 512-character recipe id and at most one flag byte; reply is empty or a VarInt window and one result byte; no trailing bytes |
-| `kurizon:recipe_book_settings` | `recipe_book::settings_codec`, 524,288 body bytes |
-| `kurizon:levels` | `viewed_levels`, configuration both ways: exactly a 2-byte query and a 3-byte answer for a served revision (1 to 3), while another revision's bytes after its revision are ignored; play clientbound only: one level's packets, each of a level-scoped kind (from revision 3 also `Sound` and `SoundEntity`, a protocol error below it) and read exactly by its play codec; a serverbound play payload is refused |
+| `rustxcraft:quiet_commands` | `quiet`, 32,767 body bytes, 256 lines with 256 characters each |
+| `rustxcraft:recipe_book_settings` (configuration) | exact private capability version byte `[1]` |
+| `rustxcraft:mod_list` | `mod_list`, 128 entries, 64-character id and version fields on decode |
+| `rustxcraft:attachment_sync` | `attachment_sync`, 1,048,576 body bytes |
+| `rustxcraft:menu_extra` | `menu_extra`, 32,768 extra-data bytes plus window/position/framing |
+| `rustxcraft:anvil_cost` | `anvil_cost`, one VarInt window and one fixed i32 cost, no trailing bytes |
+| `rustxcraft:lod` | `lod_net`, fixed offer/request fields; replies at most 524,288 bytes |
+| `rustxcraft:block_registry` | `content_identity`, an empty digest query or exactly 32 digest bytes |
+| `rustxcraft:recipe_content` | `lan::recipes`, content parts at most 1,047,552 bytes |
+| `rustxcraft:recipe_transfer` | `lan::recipes`, request has a VarInt window, a 512-character recipe id and at most one flag byte; reply is empty or a VarInt window and one result byte; no trailing bytes |
+| `rustxcraft:recipe_book_settings` | `recipe_book::settings_codec`, 524,288 body bytes |
+| `rustxcraft:levels` | `viewed_levels`, configuration both ways: exactly a 2-byte query and a 3-byte answer for a served revision (1 to 3), while another revision's bytes after its revision are ignored; play clientbound only: one level's packets, each of a level-scoped kind (from revision 3 also `Sound` and `SoundEntity`, a protocol error below it) and read exactly by its play codec; a serverbound play payload is refused |
 
 This finite engine-only classification is replaced, not extended, by mod payload
 registration. It does not authorize sending to an unnegotiated peer. The current

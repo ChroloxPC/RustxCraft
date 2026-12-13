@@ -12,10 +12,10 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = {
-    "kurizon-linux-x86_64.tar.gz", "kurizon-windows-x64.zip", "kurizon-macos-arm64.zip",
-    "kurizon-server-linux-x86_64.tar.gz", "kurizon-source.tar.gz", "sdk.json",
+    "rustxcraft-linux-x86_64.tar.gz", "rustxcraft-windows-x64.zip", "rustxcraft-macos-arm64.zip",
+    "rustxcraft-server-linux-x86_64.tar.gz", "rustxcraft-source.tar.gz", "sdk.json",
 }
-OPTIONAL = ("kurizon-windows-arm64.zip", "kurizon-linux-musl-x86_64.tar.gz", "kurizon-macos-x64.zip")
+OPTIONAL = ("rustxcraft-windows-arm64.zip", "rustxcraft-linux-musl-x86_64.tar.gz", "rustxcraft-macos-x64.zip")
 # The bash on PATH, as in test_pr_ready: Windows' CreateProcess looks in System32 before PATH, so a bare "bash"
 # there is WSL's, which gets none of the steps' env and none of the host's paths. WSL from the Microsoft Store puts
 # its bash on PATH as an app alias in WindowsApps instead (#16860).
@@ -123,7 +123,7 @@ gh() {
                     signatures.append((also_for, "SHA256SUMS.v2.sig"))
                 for signed_tag, filename in signatures:
                     message, signature = root / "message", root / "signature"
-                    message.write_bytes(f"kurizon release {signed_tag}\n".encode() + sums)
+                    message.write_bytes(f"rustxcraft release {signed_tag}\n".encode() + sums)
                     signature.write_bytes(base64.b64decode((root / filename).read_bytes()))
                     verified = subprocess.run(
                         ["openssl", "pkeyutl", "-verify", "-rawin", "-pubin", "-keyform", "DER",

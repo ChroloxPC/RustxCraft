@@ -24,11 +24,11 @@ fn project_dir(name: &str, uses: Option<&[(&str, &str)]>, made_for: Option<&str>
     write_bundle(&dir, "greeter", "");
     std::fs::write(
         dir.join("Cargo.toml"),
-        "[package]\nname='greeter'\nversion='0.1.0'\n[dependencies]\nkurizon-mod-api={ path = '.kurizon/sdk/api/crates/kurizon-mod-api' }\n",
+        "[package]\nname='greeter'\nversion='0.1.0'\n[dependencies]\nrustxcraft-mod-api={ path = '.rustxcraft/sdk/api/crates/rustxcraft-mod-api' }\n",
     )
     .unwrap();
     let bundle = crate::native_mods::bundle_in(&dir).unwrap().unwrap();
-    let pin = bundle.native().kurizon.clone();
+    let pin = bundle.native().rustxcraft.clone();
     if let Some(uses) = uses {
         let entries: Vec<_> = uses
             .iter()
@@ -55,7 +55,7 @@ fn judged(dir: &Path, build: &str, target: &mod_surface::Surface) -> Verdict {
 
 fn pin(dir: &Path) -> String {
     let bundle = crate::native_mods::bundle_in(dir).unwrap().unwrap();
-    bundle.native().kurizon.clone()
+    bundle.native().rustxcraft.clone()
 }
 
 #[test]
@@ -282,7 +282,7 @@ fn every_message_names_the_mod_the_builds_and_the_worlds() {
         ],
     };
     let build = "nightly-2026-11-13 (afe471c)";
-    let expected = "Greeter doesn't fit this game.\nIt was made for another Kurizon version and this instance runs \
+    let expected = "Greeter doesn't fit this game.\nIt was made for another RustxCraft version and this instance runs \
          nightly-2026-11-13 (afe471c). Since then the game changed 2 things that Greeter uses: the hook \
          player_logged_in (changed); the method ServerHost::give_item (removed).\nThe game will be \
          built without Greeter, which stays installed. Ask its author for an update made for this game.";
@@ -294,7 +294,7 @@ fn every_message_names_the_mod_the_builds_and_the_worlds() {
     };
     assert_eq!(
         line("Greeter", &fits, build),
-        "Made for another Kurizon version. Fits this game too."
+        "Made for another RustxCraft version. Fits this game too."
     );
     assert!(fits.usable() && Verdict::MadeFor.usable() && !misfit(Age::Unknown).usable());
     assert_eq!(
@@ -315,7 +315,7 @@ fn mods_made_for_a_newer_build_tell_the_player_to_update_the_instance() {
     let build = "the Nov 13 update";
     let made_for = OTHER_BUILD.to_owned();
     let age = Age::Newer;
-    let directions = "Update this instance to another Kurizon version to use it: instance settings, Installation, Game version.";
+    let directions = "Update this instance to another RustxCraft version to use it: instance settings, Installation, Game version.";
     let misfit = Misfit {
         id: "hook:player_logged_in".into(),
         change: Change::Changed,
@@ -457,7 +457,7 @@ fn a_world_stop_keeps_the_instance_update_directions_without_forecasting_the_bui
     };
     assert_eq!(
         pending_actions,
-        "The build is stopped until you choose under Native mod build; Greeter stays on until then. Update this instance to another Kurizon version to use it: instance settings, Installation, Game version."
+        "The build is stopped until you choose under Native mod build; Greeter stays on until then. Update this instance to another RustxCraft version to use it: instance settings, Installation, Game version."
     );
 }
 

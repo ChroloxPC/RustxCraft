@@ -1,5 +1,5 @@
 use cap_std::fs::Dir;
-use kurizon_platform::mod_package::output::Capture;
+use rustxcraft_platform::mod_package::output::Capture;
 use std::{
     io::Write,
     path::{Path, PathBuf},
@@ -25,8 +25,8 @@ fn raw_capture_privacy_flush_and_descendant_drain() {
                 "process::output_tests::actor",
                 "--nocapture",
             ])
-            .env("KURIZON_CAPTURE_TEST_ROOT", root.path())
-            .env("KURIZON_CAPTURE_TEST_MODE", mode)
+            .env("RUSTXCRAFT_CAPTURE_TEST_ROOT", root.path())
+            .env("RUSTXCRAFT_CAPTURE_TEST_MODE", mode)
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .status()
@@ -42,13 +42,13 @@ fn raw_capture_privacy_flush_and_descendant_drain() {
                 retained.extend(current);
                 let mut text = String::from_utf8(retained).unwrap();
                 if !text.starts_with(byte as char)
-                    && !text.starts_with("\n[kurizon.output.dropped_bytes=")
+                    && !text.starts_with("\n[rustxcraft.output.dropped_bytes=")
                 {
                     let end = text.find("]\n").unwrap();
                     assert!(end < 128, "invalid retained notice fragment");
                     text.drain(..end + 2);
                 }
-                let mut parts = text.split("\n[kurizon.output.dropped_bytes=");
+                let mut parts = text.split("\n[rustxcraft.output.dropped_bytes=");
                 let mut payload = parts.next().unwrap().to_owned();
                 for part in parts {
                     let (count, rest) = part.split_once("]\n").unwrap();
@@ -77,14 +77,14 @@ fn raw_capture_privacy_flush_and_descendant_drain() {
 
 #[test]
 fn actor() {
-    let Some(mode) = std::env::var_os("KURIZON_CAPTURE_TEST_MODE") else {
+    let Some(mode) = std::env::var_os("RUSTXCRAFT_CAPTURE_TEST_MODE") else {
         return;
     };
     if mode == "hold" {
         std::thread::sleep(Duration::from_secs(30));
         return;
     }
-    let root = PathBuf::from(std::env::var_os("KURIZON_CAPTURE_TEST_ROOT").unwrap());
+    let root = PathBuf::from(std::env::var_os("RUSTXCRAFT_CAPTURE_TEST_ROOT").unwrap());
     #[cfg(unix)]
     if mode == "privacy" {
         use std::os::unix::fs::PermissionsExt;
@@ -142,7 +142,7 @@ fn actor() {
                 "process::output_tests::actor",
                 "--nocapture",
             ])
-            .env("KURIZON_CAPTURE_TEST_MODE", "hold")
+            .env("RUSTXCRAFT_CAPTURE_TEST_MODE", "hold")
             .spawn()
             .unwrap();
         let started = Instant::now();

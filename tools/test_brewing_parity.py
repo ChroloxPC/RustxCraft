@@ -183,6 +183,6 @@ if __name__ == '__main__':
         'bundled recipe, potion type/id and item candidate, plus the brewing-stand tick: brew time and '
         'speed multiplier, fuel uses and loading, ingredient shrink, outputs and bottle bits. --baseline '
         'leaves out the cross-product and whole-registry slot candidates; --no-tick leaves out the tick cases.',
-        sources=[lab.ROOT / 'crates/kurizon-client-render/src/brewing.rs',
-                 lab.ROOT / 'crates/kurizon-items/src/item_data.rs',
-                 lab.ROOT / 'crates/kurizon-items/src/items.rs'])
+        sources=[lab.ROOT / 'crates/rustxcraft-client-render/src/brewing.rs',
+                 lab.ROOT / 'crates/rustxcraft-items/src/item_data.rs',
+                 lab.ROOT / 'crates/rustxcraft-items/src/items.rs'])

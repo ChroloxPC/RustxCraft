@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=RustxCraft
+GenericName=Game launcher
+Comment=Install, prepare and play RustxCraft, Minecraft: Java Edition 26.3 rewritten in Rust
+Exec=rustxcraft-launcher
+Icon=rustxcraft
+Terminal=false
+Categories=Game;
+StartupWMClass=rustxcraft-launcher

@@ -1,0 +1,18 @@
+[package]
+name = "rustxcraft-port-pack-cli"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Modpack porting command with RustxCraft's built-in download policy"
+
+[[bin]]
+name = "rustxcraft-port-pack"
+path = "src/main.rs"
+
+[dependencies]
+rustxcraft-port-pack = { path = "../rustxcraft-port-pack" }
+rustxcraft-addresses = { path = "../rustxcraft-addresses" }
+
+[lints]
+workspace = true

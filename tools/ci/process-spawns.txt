@@ -1,10 +1,10 @@
 # Functions that start a child process, called from tests in another file (tools/ci/check_process_tests.py follows a
 # helper of the test's own file by itself): `function`, `module::function` or `Type::function`, one per line.
-check_starts                # kurizon-server: runs the game program to see that it starts
-engine::spawn               # kurizon-server: starts the game
-isolated_test               # kurizon-mod-package: reruns the test in a child process of its own
-load_with_child             # kurizon-mod-wasm: compiles a module in a child process
+check_starts                # rustxcraft-server: runs the game program to see that it starts
+engine::spawn               # rustxcraft-server: starts the game
+isolated_test               # rustxcraft-mod-package: reruns the test in a child process of its own
+load_with_child             # rustxcraft-mod-wasm: compiles a module in a child process
 load_with_child_command
-Hardware::detect            # kurizon-bench: asks the system (uname, sysctl) about the machine
-Report::new                 # kurizon-bench: a report describes this machine (Hardware::detect)
-fixture::cached_answer      # kurizon-mod-wasm: compiles a module in the given child executable
+Hardware::detect            # rustxcraft-bench: asks the system (uname, sysctl) about the machine
+Report::new                 # rustxcraft-bench: a report describes this machine (Hardware::detect)
+fixture::cached_answer      # rustxcraft-mod-wasm: compiles a module in the given child executable

@@ -1,11 +1,11 @@
 use super::*;
-use kurizon_platform::mod_package::sdk::{Build, Mixins, Surface, Toolchain};
-use kurizon_release_sign::{sha256_hex, sums_file, SigningKey};
+use rustxcraft_platform::mod_package::sdk::{Build, Mixins, Surface, Toolchain};
+use rustxcraft_release_sign::{sha256_hex, sums_file, SigningKey};
 
 const COMMIT: &str = "0123456789abcdef0123456789abcdef01234567";
 const TRIPLE: &str = "x86_64-unknown-linux-gnu";
 /// An xz tar the packager wrote, holding `deps/a.rmeta`.
-const SLICE: &[u8] = include_bytes!("../../../crates/kurizon-mod-package/src/sdk/fixture.tar.xz");
+const SLICE: &[u8] = include_bytes!("../../../crates/rustxcraft-mod-package/src/sdk/fixture.tar.xz");
 
 #[test]
 fn mod_build_age_requires_two_orderable_nightlies() {
@@ -63,7 +63,7 @@ fn index_of(files: &[(&str, &[u8])], rust: &str) -> Index {
         },
         package_format: sdk::PACKAGE_FORMAT,
         toolchain: Toolchain { rust: rust.into() },
-        content_api: kurizon_platform::mod_package::manifest::API.into(),
+        content_api: rustxcraft_platform::mod_package::manifest::API.into(),
         surface: Surface {
             hash: "ab".repeat(16),
             previous: None,
@@ -72,8 +72,8 @@ fn index_of(files: &[(&str, &[u8])], rust: &str) -> Index {
             notes: Vec::new(),
         },
         mixins: Mixins {
-            rev: kurizon_platform::mod_package::mixins_tool::REV.into(),
-            patch: kurizon_platform::mod_package::mixins_tool::patch_hash(),
+            rev: rustxcraft_platform::mod_package::mixins_tool::REV.into(),
+            patch: rustxcraft_platform::mod_package::mixins_tool::patch_hash(),
         },
         assets,
         inputs: sdk::inputs(),
@@ -161,8 +161,8 @@ fn a_base_is_a_url_or_a_folder() {
         Base::Url("http://localhost:8000".into())
     );
     assert_eq!(
-        Base::parse(Some("/media/usb/kurizon-sdk".into())),
-        Base::Folder("/media/usb/kurizon-sdk".into())
+        Base::parse(Some("/media/usb/rustxcraft-sdk".into())),
+        Base::Folder("/media/usb/rustxcraft-sdk".into())
     );
 }
 
@@ -194,7 +194,7 @@ fn an_index_is_refused_by_name_when_its_signature_or_contents_do_not_hold() {
     assert_eq!(
         read().unwrap_err(),
         Refusal::NoSdk {
-            build: "your Kurizon version".into()
+            build: "your RustxCraft version".into()
         }
     );
     let good = index_of(&[], rust_toolchain::VERSION).to_json();
@@ -664,7 +664,7 @@ fn a_game_release_names_its_build_through_its_signed_index() {
     let current = "nightly-2026-11-14-0123456";
     publish(
         &base,
-        kurizon_release_sign::NIGHTLY,
+        rustxcraft_release_sign::NIGHTLY,
         current,
         &fixture.key,
         index.as_bytes(),
@@ -708,7 +708,7 @@ fn a_game_release_names_its_build_through_its_signed_index() {
     // A snapshot is never read as a Nightly: a snapshot's index and signature served under the
     // Nightly's tags, for a Nightly version of the same date and commit, are refused.
     let as_nightly = "nightly-2026-11-15-0123456";
-    for tag in [kurizon_release_sign::NIGHTLY, "nightly-2026-11-15"] {
+    for tag in [rustxcraft_release_sign::NIGHTLY, "nightly-2026-11-15"] {
         publish(
             &base,
             tag,
@@ -773,7 +773,7 @@ fn sizes_and_builds_read_plainly() {
     assert_eq!(megabytes(71_000_000), "71 MB");
     assert_eq!(megabytes(1), "1 MB");
     // A build with no name here is never shown as its commit.
-    assert_eq!(shown(COMMIT, None), "your Kurizon version");
+    assert_eq!(shown(COMMIT, None), "your RustxCraft version");
     // A pin from a mod's manifest is cut only where a character ends.
     assert_eq!(shown("ééééé", None), "ééééé");
 }

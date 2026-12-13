@@ -71,7 +71,7 @@ pub fn classify_archive(path: &Path) -> Result<ArchiveClassification, String> {
         .filter_map(|n| n.ok().map(std::borrow::Cow::into_owned))
         .collect();
 
-    if let Some(prefix) = find_marker(&names, "kurizon-resources.json")
+    if let Some(prefix) = find_marker(&names, "rustxcraft-resources.json")
         .or_else(|| find_marker(&names, "horizon-resources.json"))
     {
         return Ok(ArchiveClassification {
@@ -79,7 +79,7 @@ pub fn classify_archive(path: &Path) -> Result<ArchiveClassification, String> {
             root_prefix: prefix,
         });
     }
-    if let Some(prefix) = find_marker(&names, "kurizon-native.json")
+    if let Some(prefix) = find_marker(&names, "rustxcraft-native.json")
         .or_else(|| find_marker(&names, "horizon-native.json"))
     {
         return Ok(ArchiveClassification {
@@ -87,8 +87,8 @@ pub fn classify_archive(path: &Path) -> Result<ArchiveClassification, String> {
             root_prefix: prefix,
         });
     }
-    if let Some(prefix) =
-        find_marker(&names, "kurizon-mod.toml").or_else(|| find_marker(&names, "horizon-mod.toml"))
+    if let Some(prefix) = find_marker(&names, "rustxcraft-mod.toml")
+        .or_else(|| find_marker(&names, "horizon-mod.toml"))
     {
         return Ok(ArchiveClassification {
             kind: ArchiveKind::Mod,
@@ -190,7 +190,7 @@ pub fn install_archive(
             })
         }
         ArchiveKind::Mod => {
-            let mods = game_dir.join("kurizon-mods");
+            let mods = game_dir.join("rustxcraft-mods");
             fs::create_dir_all(&mods).map_err(|e| format!("{}: {e}", mods.display()))?;
             let target = if class.root_prefix.is_empty() {
                 let file = unique_path(&mods, &title, ".hmod");
@@ -208,7 +208,7 @@ pub fn install_archive(
             })
         }
         ArchiveKind::NativeMod => {
-            let mods = game_dir.join("kurizon-native-mods");
+            let mods = game_dir.join("rustxcraft-native-mods");
             fs::create_dir_all(&mods).map_err(|e| format!("{}: {e}", mods.display()))?;
             let target = unique_path(&mods, &title, ".hnmod");
             fs::copy(archive_path, &target).map_err(|e| format!("{}: {e}", target.display()))?;
@@ -254,10 +254,10 @@ pub fn install_archive(
 }
 
 fn normalize_prepared_manifest(staged: &Path) -> Result<(), String> {
-    let kurizon = staged.join("kurizon-resources.json");
+    let rustxcraft = staged.join("rustxcraft-resources.json");
     let horizon = staged.join("horizon-resources.json");
-    let manifest = if kurizon.is_file() {
-        &kurizon
+    let manifest = if rustxcraft.is_file() {
+        &rustxcraft
     } else if horizon.is_file() {
         &horizon
     } else {
@@ -272,10 +272,10 @@ fn normalize_prepared_manifest(staged: &Path) -> Result<(), String> {
             manifest.display()
         ));
     }
-    if !kurizon.is_file() && horizon.is_file() {
-        fs::copy(&horizon, &kurizon).map_err(|e| format!("{}: {e}", kurizon.display()))?;
+    if !rustxcraft.is_file() && horizon.is_file() {
+        fs::copy(&horizon, &rustxcraft).map_err(|e| format!("{}: {e}", rustxcraft.display()))?;
     }
-    let k_stamp = staged.join("kurizon-prepare.json");
+    let k_stamp = staged.join("rustxcraft-prepare.json");
     let h_stamp = staged.join("horizon-prepare.json");
     if !k_stamp.is_file() && h_stamp.is_file() {
         fs::copy(&h_stamp, &k_stamp).map_err(|e| format!("{}: {e}", k_stamp.display()))?;
@@ -423,7 +423,7 @@ mod tests {
         assert!(
             paths
                 .version_resources("26.3")
-                .join("kurizon-resources.json")
+                .join("rustxcraft-resources.json")
                 .is_file()
         );
 

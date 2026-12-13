@@ -9,9 +9,9 @@ permissions:
   actions: write
 jobs:
   cancel:
-    # One of our small runners (kurizon-light), out of GitHub's pool: no checkout, no code of the pull request
+    # One of our small runners (rustxcraft-light), out of GitHub's pool: no checkout, no code of the pull request
     # (docs/ci-runners.md). SELF_HOSTED_CI=off: GitHub's runners.
-    runs-on: ${{ vars.SELF_HOSTED_CI != 'off' && fromJSON('["self-hosted", "linux", "kurizon-light"]') || 'blacksmith-2vcpu-ubuntu-2404' }}
+    runs-on: ${{ vars.SELF_HOSTED_CI != 'off' && fromJSON('["self-hosted", "linux", "rustxcraft-light"]') || 'blacksmith-2vcpu-ubuntu-2404' }}
     steps:
       - name: Cancel the pull request's unfinished runs
         env:

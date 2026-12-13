@@ -1,4 +1,4 @@
 fn world_drawn() {
     static SEEN: std::sync::Once = std::sync::Once::new();
-    SEEN.call_once(|| fnr_lower::note("HEAD world_drawn (kurizon_mod_render, library mod_render)"));
+    SEEN.call_once(|| fnr_lower::note("HEAD world_drawn (rustxcraft_mod_render, library mod_render)"));
 }

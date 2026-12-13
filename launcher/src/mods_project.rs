@@ -1,4 +1,4 @@
-//! The Mods page's project page, search filters and project icons (`kurizon_launcher::browser`:
+//! The Mods page's project page, search filters and project icons (`rustxcraft_launcher::browser`:
 //! `details` for the data, `images` for the icons and gallery). Drawn only with the launcher's
 //! shared components, so a restyle of those restyles this.
 //!
@@ -13,12 +13,12 @@ use super::mods_page::{Checking, Event};
 use super::*;
 use crate::glass_ui::{self as ui, white};
 use gpui::img;
-use kurizon_launcher::browser::{
+use rustxcraft_launcher::browser::{
     self,
     details::{self, Details, Environment, Filters, Image, Sort, Tags},
     images, java, Kind as PackKind, Project, SourceId, Support, Version,
 };
-use kurizon_theme::glass::{fill, ink, radius};
+use rustxcraft_theme::glass::{fill, ink, radius};
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -65,7 +65,7 @@ const CATEGORY_NAMES: &[&str] = &[
 ];
 
 /// A category's name in the launcher's language: the tables' translation of its words where they
-/// have one (Modrinth's names), else the name playkurizon.dev gives it.
+/// have one (Modrinth's names), else the name playrustxcraft.dev gives it.
 fn category_name(slug: &str) -> String {
     if slug
         .strip_suffix("x-")
@@ -113,7 +113,7 @@ pub(super) struct Opened {
     versions: Option<Result<Arc<[ProjectVersion]>, String>>,
     pub(super) pack_review: Option<Result<browser::installed::PackReview, String>>,
     version_list: cull::Cull,
-    checked_versions: HashMap<String, kurizon_port_pack::check::Verdict>,
+    checked_versions: HashMap<String, rustxcraft_port_pack::check::Verdict>,
     /// The gallery image shown large.
     shot: usize,
 }
@@ -122,7 +122,7 @@ pub(super) struct Opened {
 #[derive(Clone)]
 pub(super) struct ProjectVersion {
     version: Version,
-    verdict: Option<kurizon_port_pack::check::Verdict>,
+    verdict: Option<rustxcraft_port_pack::check::Verdict>,
 }
 
 /// The project page, filters and images' share of the Mods page's state.
@@ -159,7 +159,7 @@ pub(super) enum Loaded {
     Checked(
         (SourceId, String),
         String,
-        kurizon_port_pack::check::Verdict,
+        rustxcraft_port_pack::check::Verdict,
     ),
     Image((String, u32), Option<PathBuf>),
     Tags((SourceId, PackKind), Result<Tags, String>),
@@ -181,7 +181,7 @@ struct FilterSections {
 impl FilterSections {
     fn for_browse(source: SourceId, kind: PackKind, java: bool, everything: bool) -> Self {
         match (source, kind) {
-            (SourceId::Kurizon, _) => Self {
+            (SourceId::RustxCraft, _) => Self {
                 tags: true,
                 ..Self::default()
             },
@@ -388,9 +388,9 @@ impl Launcher {
 
     /// The orders the current source can sort by, "Best match" first.
     pub(super) fn mods_sorts(&self) -> Vec<(Option<Sort>, &'static str)> {
-        let own = self.mods.source() == SourceId::Kurizon;
+        let own = self.mods.source() == SourceId::RustxCraft;
         let all: &[Sort] = if own {
-            &browser::kurizon::SORTS
+            &browser::rustxcraft::SORTS
         } else {
             &Sort::ALL
         };
@@ -499,9 +499,9 @@ impl Launcher {
         wrap
     }
 
-    /// The Blocks filter bar. Kurizon's registry has its own sort control.
+    /// The Blocks filter bar. RustxCraft's registry has its own sort control.
     pub(super) fn mods_filters(&mut self, cx: &mut Context<Self>) -> Div {
-        let sort = (self.mods.source() != SourceId::Kurizon).then(|| {
+        let sort = (self.mods.source() != SourceId::RustxCraft).then(|| {
             self.mods_sort_dropdown(&self.mods_sorts(), self.mods.browse.filters.sort, cx)
         });
         div()
@@ -534,7 +534,7 @@ impl Launcher {
                 .bg(white(if open { fill::FIELD_FOCUS } else { fill::FIELD }))
                 .hover(|s| s.bg(white(fill::FIELD_FOCUS)))
                 .cursor_pointer()
-                .font_family(kurizon_theme::glass::FONT)
+                .font_family(rustxcraft_theme::glass::FONT)
                 .text_size(px(14.))
                 .text_color(white(ink::FULL)),
             &self.theme,
@@ -869,7 +869,7 @@ impl Launcher {
         if let Some(Ok(d)) = &details {
             // A registry project has no followers: its source repository's stars stand beside its
             // rating instead, as a star and a number (`mods_page::stars`).
-            if p.source != SourceId::Kurizon {
+            if p.source != SourceId::RustxCraft {
                 meta.push(trf(
                     "{count} followers",
                     &[("count", &thousands(d.followers))],
@@ -979,8 +979,8 @@ impl Launcher {
             .child(head);
         // Registry projects are rated on the site, signed in with GitHub (one rating per account),
         // and starred on their source repository, which the player does there themselves.
-        if p.source == SourceId::Kurizon {
-            let url = browser::kurizon::rate_url(&p.id);
+        if p.source == SourceId::RustxCraft {
+            let url = browser::rustxcraft::rate_url(&p.id);
             let repo = match &details {
                 Some(Ok(d)) => d.github.as_ref().map(|g| g.url.clone()),
                 _ => None,
@@ -1306,12 +1306,12 @@ mod tests {
                 (PackKind::Shader, &grouped, &FilterSections::default()),
                 (PackKind::DataPack, &data_packs, &FilterSections::default()),
             ] {
-                for (source, kurizon, java_instance) in [
-                    (SourceId::Kurizon, &registry, &registry),
+                for (source, rustxcraft, java_instance) in [
+                    (SourceId::RustxCraft, &registry, &registry),
                     (SourceId::Modrinth, modrinth, java_instance),
                     (SourceId::CurseForge, &external, java_instance),
                 ] {
-                    for (java, expected) in [(false, kurizon), (true, java_instance)] {
+                    for (java, expected) in [(false, rustxcraft), (true, java_instance)] {
                         assert_eq!(
                             &FilterSections::for_browse(source, kind, java, everything),
                             expected,

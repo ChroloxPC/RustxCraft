@@ -82,12 +82,12 @@ jobs:
           if [[ -n "$previous" ]]; then
             echo "phase surface-diff start $(date -u +%T)"
             mkdir -p base
-            if git cat-file -e "$previous:crates/kurizon-mod-vocab/changes" 2>/dev/null; then
-              git archive "$previous" crates/kurizon-mod-vocab/changes | tar -x -C base
+            if git cat-file -e "$previous:crates/rustxcraft-mod-vocab/changes" 2>/dev/null; then
+              git archive "$previous" crates/rustxcraft-mod-vocab/changes | tar -x -C base
             fi
-            cargo run --locked --release -q -p kurizon-mod-api-gen --bin kurizon-stage -- surface-diff \
-              previous-surface.json dist/surface.json --notes crates/kurizon-mod-vocab/changes \
-              --base-notes base/crates/kurizon-mod-vocab/changes --json surface-diff.json | tee -a "$GITHUB_STEP_SUMMARY"
+            cargo run --locked --release -q -p rustxcraft-mod-api-gen --bin rustxcraft-stage -- surface-diff \
+              previous-surface.json dist/surface.json --notes crates/rustxcraft-mod-vocab/changes \
+              --base-notes base/crates/rustxcraft-mod-vocab/changes --json surface-diff.json | tee -a "$GITHUB_STEP_SUMMARY"
             test -s surface-diff.json
             echo "phase surface-diff end $(date -u +%T)"
           fi
@@ -186,7 +186,7 @@ jobs:
           PUBLISH: ${{ inputs.publish }}
         run: |
           key=(); [[ "$PUBLISH" != true ]] && key=(--key "$(cat key/ephemeral.pub)")
-          cargo run --locked --quiet -p kurizon-release-sign -- verify --repository "$GITHUB_REPOSITORY" --tag "$TAG" \
+          cargo run --locked --quiet -p rustxcraft-release-sign -- verify --repository "$GITHUB_REPOSITORY" --tag "$TAG" \
             "${key[@]}" dist
           expected=$(python3 tools/ci/nightly.py sdk-assets | sort)
           actual=$(ls dist | sort)

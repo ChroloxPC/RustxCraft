@@ -228,7 +228,7 @@ mod tests {
             "registry_fixture",
             "compile_error!(\"must never compile\");",
         );
-        fs::write(root.join("Cargo.toml"), "[package]\nname='fixture'\nversion='0.1.0'\n[dependencies]\nkurizon-mod-api={ path='.kurizon/sdk/api/crates/kurizon-mod-api' }\nitoa='1'\n").unwrap();
+        fs::write(root.join("Cargo.toml"), "[package]\nname='fixture'\nversion='0.1.0'\n[dependencies]\nrustxcraft-mod-api={ path='.rustxcraft/sdk/api/crates/rustxcraft-mod-api' }\nitoa='1'\n").unwrap();
         super::super::bundle_in(root).unwrap().unwrap()
     }
     #[test]
@@ -240,7 +240,7 @@ mod tests {
         let before = fs::read(input.path().join("Cargo.toml")).unwrap();
         stage(&bundle, output.path()).unwrap();
         let generated = fs::read_to_string(output.path().join("Cargo.toml")).unwrap();
-        assert!(!generated.contains("kurizon-mod-api"));
+        assert!(!generated.contains("rustxcraft-mod-api"));
         assert!(generated.contains("itoa"));
         assert!(!output.path().join("build.rs").exists());
         assert!(!output.path().join("src").exists());
@@ -249,23 +249,23 @@ mod tests {
         for (form, refusal) in [
             (
                 format!(
-                    "{{ git='https://github.com/kurizon-rust/kurizon', rev='{}' }}",
+                    "{{ git='https://github.com/rustxcraft-rust/rustxcraft', rev='{}' }}",
                     "a".repeat(40)
                 ),
-                "E_SDK_SOURCE: kurizon-mod-api: the SDK is no longer named by git",
+                "E_SDK_SOURCE: rustxcraft-mod-api: the SDK is no longer named by git",
             ),
             (
                 "'0.1'".to_owned(),
-                "E_SDK_SOURCE: kurizon-mod-api: a version names no source",
+                "E_SDK_SOURCE: rustxcraft-mod-api: a version names no source",
             ),
             (
-                "{ path='../kurizon/crates/kurizon-mod-api' }".to_owned(),
-                "E_SDK_SOURCE: kurizon-mod-api: the path must be \".kurizon/sdk/api/crates/kurizon-mod-api\"",
+                "{ path='../rustxcraft/crates/rustxcraft-mod-api' }".to_owned(),
+                "E_SDK_SOURCE: rustxcraft-mod-api: the path must be \".rustxcraft/sdk/api/crates/rustxcraft-mod-api\"",
             ),
         ] {
             fs::write(
                 input.path().join("Cargo.toml"),
-                original.replace("{ path='.kurizon/sdk/api/crates/kurizon-mod-api' }", &form),
+                original.replace("{ path='.rustxcraft/sdk/api/crates/rustxcraft-mod-api' }", &form),
             )
             .unwrap();
             let error = stage(&bundle, output.path()).unwrap_err();
@@ -359,8 +359,8 @@ mod tests {
         // The SDK three folders up, under its own name and renamed: both are taken out of the
         // manifest and named for the build, which supplies them as SDK libraries.
         write_helper(
-            "kurizon-mod-api={path='../../../.kurizon/sdk/api/crates/kurizon-mod-api'}\n\
-             points={package='kurizon-mod-points',path='../../../.kurizon/sdk/api/crates/kurizon-mod-points'}\n\
+            "rustxcraft-mod-api={path='../../../.rustxcraft/sdk/api/crates/rustxcraft-mod-api'}\n\
+             points={package='rustxcraft-mod-points',path='../../../.rustxcraft/sdk/api/crates/rustxcraft-mod-points'}\n\
              itoa='1'",
         );
         let (named, manifest, _) = rewrite("src/crates/helper");
@@ -378,16 +378,16 @@ mod tests {
         assert!(output.path().join("src/crates/helper/inert.rs").is_file());
 
         // The root crate's form, read from the local crate's folder, names no SDK.
-        write_helper("kurizon-mod-api={path='.kurizon/sdk/api/crates/kurizon-mod-api'}");
+        write_helper("rustxcraft-mod-api={path='.rustxcraft/sdk/api/crates/rustxcraft-mod-api'}");
         let error = rewrite("src/crates/helper").0.unwrap_err();
         assert!(
-            error.starts_with("E_SDK_SOURCE: kurizon-mod-api: the path must be \"../../../.kurizon/sdk/api/crates/kurizon-mod-api\""),
+            error.starts_with("E_SDK_SOURCE: rustxcraft-mod-api: the path must be \"../../../.rustxcraft/sdk/api/crates/rustxcraft-mod-api\""),
             "{error}"
         );
 
         // The internals facade is generated for the mod's crate only.
         write_helper(
-            "kurizon-internals={path='../../../.kurizon/sdk/api/crates/kurizon-internals'}",
+            "rustxcraft-internals={path='../../../.rustxcraft/sdk/api/crates/rustxcraft-internals'}",
         );
         let error = rewrite("src/crates/helper").0.unwrap_err();
         assert!(error.contains("belongs in the mod's root crate"), "{error}");
@@ -396,7 +396,7 @@ mod tests {
         // and gets the root crate's refusal for it.
         for request in ["features=['extra']", "default-features=false"] {
             write_helper(&format!(
-                "kurizon-mod-api={{path='../../../.kurizon/sdk/api/crates/kurizon-mod-api',{request}}}"
+                "rustxcraft-mod-api={{path='../../../.rustxcraft/sdk/api/crates/rustxcraft-mod-api',{request}}}"
             ));
             let error = rewrite("src/crates/helper").0.unwrap_err();
             assert_eq!(
@@ -411,7 +411,7 @@ mod tests {
         // A local crate's SDK can't be optional: removing it would leave a feature such as
         // `dep:api` naming a dependency that is gone. Refused before Cargo runs, naming the crate.
         write_helper(
-            "api={package='kurizon-mod-api',path='../../../.kurizon/sdk/api/crates/kurizon-mod-api',optional=true}\n[features]\nwith-api=['dep:api']",
+            "api={package='rustxcraft-mod-api',path='../../../.rustxcraft/sdk/api/crates/rustxcraft-mod-api',optional=true}\n[features]\nwith-api=['dep:api']",
         );
         let error = rewrite("src/crates/helper").0.unwrap_err();
         assert_eq!(
@@ -430,8 +430,8 @@ mod tests {
         // outright, so nothing names it once it is taken out.
         let root = fs::read_to_string(input.path().join("Cargo.toml")).unwrap();
         let optional = root.replace(
-            "kurizon-mod-api={ path='.kurizon/sdk/api/crates/kurizon-mod-api' }",
-            "kurizon-mod-api={ path='.kurizon/sdk/api/crates/kurizon-mod-api', optional=true }",
+            "rustxcraft-mod-api={ path='.rustxcraft/sdk/api/crates/rustxcraft-mod-api' }",
+            "rustxcraft-mod-api={ path='.rustxcraft/sdk/api/crates/rustxcraft-mod-api', optional=true }",
         );
         assert_ne!(optional, root);
         fs::write(input.path().join("Cargo.toml"), optional).unwrap();
@@ -440,7 +440,7 @@ mod tests {
         assert!(!manifest["dependencies"]
             .as_table()
             .unwrap()
-            .contains_key("kurizon-mod-api"));
+            .contains_key("rustxcraft-mod-api"));
         stage(&bundle, output.path()).unwrap();
         fs::write(input.path().join("Cargo.toml"), root).unwrap();
 
@@ -457,7 +457,7 @@ mod tests {
             stage(&bundle, output.path())
         };
         let error =
-            proc_macro("kurizon-mod-api={path='../../../.kurizon/sdk/api/crates/kurizon-mod-api'}")
+            proc_macro("rustxcraft-mod-api={path='../../../.rustxcraft/sdk/api/crates/rustxcraft-mod-api'}")
                 .unwrap_err();
         assert!(
             error

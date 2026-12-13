@@ -502,8 +502,8 @@ def impl_targets(header, text, workspace):
 def narrow_rust_sources(sources, scope):
     """Drop the workspace Rust sources a harness's declared PARITY_RUST_SCOPE proves it can't reach.
 
-    The scope lists source prefixes (crates/kurizon-core/src/nbt.rs,
-    crates/kurizon-world/src/datafix/). It applies only if it is closed: no
+    The scope lists source prefixes (crates/rustxcraft-core/src/nbt.rs,
+    crates/rustxcraft-world/src/datafix/). It applies only if it is closed: no
     file in it names a module, crate item or macro outside it (crate::,
     super::, other workspace crates), declares a module it doesn't cover, or
     includes source; and no file outside it implements anything for a type
@@ -597,7 +597,7 @@ PROBE_SOURCE = re.compile(r"/examples/probe/(?:(support)/)?(\w+)\.rs$")
 # Each crate's probe example (crates/<crate>/examples/probe) and its target name. Until 2026-10-24 they were all
 # `probe`, and Cargo copies every crate's examples into one <profile>/examples/: a harness could run the binary
 # another harness had just copied there.
-PROBE_TARGETS = {"kurizon-client": "client_probe", "kurizon-protocol": "protocol_probe", "kurizon-world": "world_probe"}
+PROBE_TARGETS = {"rustxcraft-client": "client_probe", "rustxcraft-protocol": "protocol_probe", "rustxcraft-world": "world_probe"}
 OLD_PROBE_SOURCE = re.compile(r"crates/([\w-]+)/examples/probe[/.]")
 
 
@@ -705,7 +705,7 @@ def java_sources(arguments):
 
 
 def run_environment(reuse_oracles=False):
-    environment = dict(os.environ, CARGO_TARGET_DIR=str(TARGET), PYTHONDONTWRITEBYTECODE="1", KURIZON_NO_AUDIO="1", **PROFILE)
+    environment = dict(os.environ, CARGO_TARGET_DIR=str(TARGET), PYTHONDONTWRITEBYTECODE="1", RUSTXCRAFT_NO_AUDIO="1", **PROFILE)
     environment.pop("CARGO_BUILD_JOBS", None)
     # tools/parity_shim.py stands in for java and javac and replays unchanged oracle runs. Not on Windows: a
     # program started without a shell is found there only as an .exe, and the shim's execv returns before the program.
@@ -834,10 +834,10 @@ def selected_builds(artifacts, packages=None):
             profile = "fast"
         owner = (packages or {}).get((kind, name))
         selected = [value for flag, value in zip(selection, selection[1:]) if flag == "-p"]
-        if not name and kind in ("bins", "examples") and "kurizon-client" in selected \
-                and "kurizon-client-lib" in (packages or {}).values():
+        if not name and kind in ("bins", "examples") and "rustxcraft-client" in selected \
+                and "rustxcraft-client-lib" in (packages or {}).values():
             # Broad records predate the client package split too.
-            owner = "kurizon-client-lib"
+            owner = "rustxcraft-client-lib"
         if owner and selected and owner not in selected:
             # A recorded target may have moved packages; retain its feature flags and old selections.
             selection = [*selection, "-p", owner]
@@ -886,14 +886,14 @@ def prebuild(artifacts, jobs, tests=()):
     serialise on Cargo's lock or compile within their own time limits.
 
     On the self-hosted Mac the Cargo runs wait for a turn on the machine (tools/compile_lock.py), as the job's
-    KURIZON_COMPILE_LOCK_ROLE says: `main` for parity-main, else `pr`. A `pr` job gives the turn back between its runs
+    RUSTXCRAFT_COMPILE_LOCK_ROLE says: `main` for parity-main, else `pr`. A `pr` job gives the turn back between its runs
     while a priority job waits."""
     environment = run_environment()
     environment["CARGO_BUILD_JOBS"] = str(jobs)
     errors = ""
     packages = target_packages()
     commands = prebuild_commands(artifacts, packages, tests)
-    role = os.environ.get("KURIZON_COMPILE_LOCK_ROLE") or "pr"
+    role = os.environ.get("RUSTXCRAFT_COMPILE_LOCK_ROLE") or "pr"
     timings = PrebuildTimings(environment) if os.environ.get(PREBUILD_TIMINGS) == "1" else None
     try:
         with compile_lock.Turn(role) as turn:
@@ -1102,7 +1102,7 @@ def describe_sccache(before, after):
 
 # parity-main.yml sets this to 1, nothing else does: its prebuild then keeps Cargo's timing report of each run
 # (--timings) and the run's compiler-cache counts, which the job uploads, to tell which crates take its minutes.
-PREBUILD_TIMINGS = "KURIZON_PARITY_PREBUILD_TIMINGS"
+PREBUILD_TIMINGS = "RUSTXCRAFT_PARITY_PREBUILD_TIMINGS"
 PREBUILD_TIMINGS_CAP = 20 << 20
 
 
@@ -1529,12 +1529,12 @@ class LocalExecutor:
         trace.unlink(missing_ok=True)
         log = (STATE_DIR / "logs" / f"{name}.log").open("w")
         environment = run_environment(reuse)
-        # A game the harness starts logs into KURIZON_HOME, which is a real player's folder when it is unset
+        # A game the harness starts logs into RUSTXCRAFT_HOME, which is a real player's folder when it is unset
         # (lab.game_env keeps this one).
         game_home = STATE_DIR / "game-home" / name
         shutil.rmtree(game_home, ignore_errors=True)
         game_home.mkdir(parents=True)
-        environment.setdefault("KURIZON_HOME", str(game_home))
+        environment.setdefault("RUSTXCRAFT_HOME", str(game_home))
         environment["PARITY_SHIM_OUTPUTS"] = str(outputs_listing(name, fresh=True))
         if self.decisions:
             environment.update(PARITY_SHIM_DECISIONS=str(self.decisions), PARITY_SHIM_HARNESS=name,
@@ -2013,7 +2013,7 @@ def trace_main(output, script, arguments):
 SHARED_INPUTS = {"research-lock.json", "Cargo.lock"}
 # Manifest sections that say what a crate is and where its targets are, not what it builds with.
 MANIFEST_SECTION_KEPT = re.compile(r"\[\[?(?:package|lib|bin|example|test|bench|lints|badges)\b[^\]]*\]\]?$")
-WORKSPACE_CRATE = r"(kurizon[\w-]*|cargo-kurizon-mod|xtask)"
+WORKSPACE_CRATE = r"(rustxcraft[\w-]*|cargo-rustxcraft-mod|xtask)"
 # A workspace crate named as a dependency (by path, or from the workspace's own table) without choosing its features,
 # or listed as a member.
 WORKSPACE_LINE = re.compile(WORKSPACE_CRATE + r'\s*=\s*(?:\{(?![^}]*\bfeatures\b)[^}]*\b(?:path|workspace)\s*=[^}]*\}|true)'
@@ -2135,7 +2135,7 @@ def canonical_dependency_path(path: str) -> str:
 
 def changed_harnesses(found, records, ref):
     """Harnesses new or changed since the merge base of HEAD and ref: their script, or a dependency of theirs that is
-    an oracle (Java under mods/kurizon/src/test) or a probe (a crate's example or binary), changed or was added."""
+    an oracle (Java under mods/rustxcraft/src/test) or a probe (a crate's example or binary), changed or was added."""
     changed = changed_files(ref)
     if changed is None:
         print(f"note: no merge base with {ref}; the flake check repeats nothing", flush=True)
@@ -2144,7 +2144,7 @@ def changed_harnesses(found, records, ref):
     for name, script in found.items():
         dependencies = map(canonical_dependency_path, records.get(name, {}).get("dependencies", []))
         specific = [path.split(KEEP)[0] for path in dependencies
-                    if path.startswith("mods/kurizon/src/test/") or "/examples/" in path or "/src/bin/" in path]
+                    if path.startswith("mods/rustxcraft/src/test/") or "/examples/" in path or "/src/bin/" in path]
         if Path(script).relative_to(ROOT).as_posix() in changed or any(path in changed for path in specific):
             found_changed.add(name)
     return found_changed
@@ -2219,7 +2219,7 @@ def affected_harnesses(found, records, changed, reach=True, base=None):
 
 def platform_skips(config, host=None):
     """Harnesses tools/parity_hosts.json marks as giving different results on this platform, and those this host's
-    entry excludes (playkurizon's CI runner runs its own pull request jobs here, not only workers sent to it):
+    entry excludes (playrustxcraft's CI runner runs its own pull request jobs here, not only workers sent to it):
     {name: reason}."""
     skips = {} if sys.platform == "linux" else dict(config.get("linux_only", {}))
     skips.update(config.get("hosts", {}).get(HOST if host is None else host, {}).get("exclude", {}))
@@ -2275,7 +2275,7 @@ def report_known_failing(again, passed, known):
 def solo_harnesses(config):
     """Harnesses tools/parity_hosts.json's "solo" lists ({name: reason}: those driving game windows, whose frames
     are drawn on the CPU on Linux runners) run alone on a machine with SOLO_CPUS CPUs or fewer for this process
-    (playkurizon's runner has 4): beside other harnesses there they lose ticks between control requests. The set,
+    (playrustxcraft's runner has 4): beside other harnesses there they lose ticks between control requests. The set,
     or an empty one on a bigger machine. PARITY_SOLO=1 or 0 forces it on or off."""
     forced = os.environ.get("PARITY_SOLO")
     cpus = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1

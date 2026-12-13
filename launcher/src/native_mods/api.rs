@@ -1,9 +1,9 @@
 //! The launcher's generated executable for trait mods.
 use super::{internals, Bundle};
-use kurizon_platform::mod_package::index::native::{
+use rustxcraft_platform::mod_package::index::native::{
     all_dependencies, check_sdk_dependency, dependency_tables, has_mod_api_dependency,
 };
-pub(super) use kurizon_platform::mod_package::index::native::{
+pub(super) use rustxcraft_platform::mod_package::index::native::{
     sdk_source_at, INTERNALS_PACKAGE, MOD_API_PACKAGE as API_PACKAGE, POINTS_PACKAGE,
     SDK_PACKAGES as PACKAGES,
 };
@@ -20,15 +20,15 @@ fn write(path: &Path, value: &toml::Table) -> Result<(), String> {
     fs::write(path, text).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-pub(super) const PACKAGE: &str = "kurizon-native-game";
-/// The official game's package and executable (docs/layers.md, "How a Kurizon crate plugs in"):
-/// kurizon-client's game with Kurizon's own parts, the one the release ships as `kurizon-client`.
-pub(super) const OFFICIAL: &str = "kurizon-official";
+pub(super) const PACKAGE: &str = "rustxcraft-native-game";
+/// The official game's package and executable (docs/layers.md, "How a RustxCraft crate plugs in"):
+/// rustxcraft-client's game with RustxCraft's own parts, the one the release ships as `rustxcraft-client`.
+pub(super) const OFFICIAL: &str = "rustxcraft-official";
 
-/// Whether the staged revision has the official game. One from before it ships kurizon-client's
+/// Whether the staged revision has the official game. One from before it ships rustxcraft-client's
 /// executable, as the release did then.
 pub(super) fn has_official(stage: &Path) -> bool {
-    stage.join("crates/kurizon-official/Cargo.toml").is_file()
+    stage.join("crates/rustxcraft-official/Cargo.toml").is_file()
 }
 
 /// The official game, once built into `out`, under the game's name, as the release ships it.
@@ -39,20 +39,20 @@ fn path_dep(path: &str) -> toml::Table {
     toml::Table::from_iter([("path".into(), path.into())])
 }
 
-const MAIN_TEMPLATE: &str = "crates/kurizon-client/src/native_main.rs.template";
+const MAIN_TEMPLATE: &str = "crates/rustxcraft-client/src/native_main.rs.template";
 
 pub(super) fn template(path: &Path) -> Result<String, String> {
     fs::read_to_string(path).ok()
         .filter(|template| ["/* MOD_ENTRIES */", "/* MOD_SLOTS */", "/* BUILT_MODS */"].iter()
             .all(|marker| template.matches(marker).count() == 1))
-        .ok_or_else(|| crate::i18n::tr("This game source has no native inventory entry template. Update Kurizon and rebuild the mods against this game.").to_string())
+        .ok_or_else(|| crate::i18n::tr("This game source has no native inventory entry template. Update RustxCraft and rebuild the mods against this game.").to_string())
 }
 
-pub(super) fn main_rs(template: &str, mods: &[&kurizon_platform::mod_package::Manifest]) -> String {
+pub(super) fn main_rs(template: &str, mods: &[&rustxcraft_platform::mod_package::Manifest]) -> String {
     // Own the bytes even when the staged SDK template references a static in a dylib.
     let template = template.replace(
-        "std::hint::black_box(&kurizon_mod_package::holder::CAPABILITY);",
-        "#[used] static HOLDER_CAPABILITY: [u8; kurizon_mod_package::holder::CAPABILITY.len()] = kurizon_mod_package::holder::CAPABILITY; std::hint::black_box(&HOLDER_CAPABILITY);",
+        "std::hint::black_box(&rustxcraft_mod_package::holder::CAPABILITY);",
+        "#[used] static HOLDER_CAPABILITY: [u8; rustxcraft_mod_package::holder::CAPABILITY.len()] = rustxcraft_mod_package::holder::CAPABILITY; std::hint::black_box(&HOLDER_CAPABILITY);",
     );
     let entries = mods
         .iter()
@@ -138,11 +138,11 @@ impl std::fmt::Display for ProjectError {
                 trf("{mod}: Cargo.toml has no package name.", &[("mod", mod_id)])
             }
             Self::ApiDependency { mod_id } => trf(
-                "{mod}: Cargo.toml has no kurizon-mod-api dependency.",
+                "{mod}: Cargo.toml has no rustxcraft-mod-api dependency.",
                 &[("mod", mod_id)],
             ),
             Self::GameDependency { mod_id, key } => trf(
-                "E_GAME_DEPENDENCY: {mod}: Cargo.toml depends on the game ({key}). Declare game internals through kurizon-internals instead.",
+                "E_GAME_DEPENDENCY: {mod}: Cargo.toml depends on the game ({key}). Declare game internals through rustxcraft-internals instead.",
                 &[("mod", mod_id), ("key", key)],
             ),
         };
@@ -215,7 +215,7 @@ impl<'a> Project<'a> {
                 .get("package")
                 .and_then(toml::Value::as_str)
                 .unwrap_or(key)
-                == "kurizon-client"
+                == "rustxcraft-client"
             {
                 return Err(ProjectError::GameDependency {
                     mod_id: mod_id(),
@@ -306,16 +306,16 @@ pub(super) fn stage(
     let mut deps = toml::Table::new();
     // The generated game's features own sound/controllers, including the server's
     // `--no-default-features`; its client dependency never enables them independently.
-    // `kurizon-threads` stays for games pinned before the allocator moved into
-    // `kurizon-client`'s library: their template still names `kurizon_threads::ALLOCATOR`.
+    // `rustxcraft-threads` stays for games pinned before the allocator moved into
+    // `rustxcraft-client`'s library: their template still names `rustxcraft_threads::ALLOCATOR`.
     for name in [
-        "kurizon-client",
-        "kurizon-mod-api",
-        "kurizon-threads",
-        "kurizon-mod-package",
+        "rustxcraft-client",
+        "rustxcraft-mod-api",
+        "rustxcraft-threads",
+        "rustxcraft-mod-package",
     ] {
         let mut dependency = path_dep(&format!("../{name}"));
-        if name == "kurizon-client" {
+        if name == "rustxcraft-client" {
             dependency.insert("default-features".into(), false.into());
         }
         deps.insert(name.into(), toml::Value::Table(dependency));
@@ -398,8 +398,8 @@ pub(super) fn stage(
         }
         members.push(relative);
     }
-    // Beside kurizon-client, so its build script (the Windows stack size and icon, for the
-    // `kurizon-client` binary this package owns now) finds `packaging/` where it looks.
+    // Beside rustxcraft-client, so its build script (the Windows stack size and icon, for the
+    // `rustxcraft-client` binary this package owns now) finds `packaging/` where it looks.
     let game = stage.join(GAME);
     fs::create_dir_all(game.join("src")).map_err(|e| e.to_string())?;
     let mut manifest = toml::Table::new();
@@ -410,12 +410,12 @@ pub(super) fn stage(
             ("version".into(), "0.1.0".into()),
             ("edition".into(), "2024".into()),
             ("publish".into(), false.into()),
-            ("build".into(), "../kurizon-client/build.rs".into()),
+            ("build".into(), "../rustxcraft-client/build.rs".into()),
         ])),
     );
     // This sibling package uses the client's build.rs, so its build dependencies apply too;
     // relative paths still point to the same crates from crates/native-game.
-    let client = read(&stage.join("crates/kurizon-client/Cargo.toml"))?;
+    let client = read(&stage.join("crates/rustxcraft-client/Cargo.toml"))?;
     if let Some(dependencies) = client.get("build-dependencies") {
         manifest.insert("build-dependencies".into(), dependencies.clone());
     }
@@ -436,22 +436,22 @@ pub(super) fn stage(
     manifest.insert(
         "bin".into(),
         toml::Value::Array(vec![toml::Value::Table(toml::Table::from_iter([
-            ("name".into(), "kurizon-client".into()),
+            ("name".into(), "rustxcraft-client".into()),
             ("path".into(), "src/main.rs".into()),
         ]))]),
     );
     let official = has_official(stage);
     if official {
         let mut dep = toml::Table::new();
-        dep.insert("path".into(), "../kurizon-official".into());
+        dep.insert("path".into(), "../rustxcraft-official".into());
         dep.insert("optional".into(), true.into());
         deps.insert(OFFICIAL.into(), toml::Value::Table(dep));
     }
-    if stage.join("crates/kurizon-mod-host/Cargo.toml").is_file() {
+    if stage.join("crates/rustxcraft-mod-host/Cargo.toml").is_file() {
         deps.insert(
-            "kurizon-mod-host".into(),
+            "rustxcraft-mod-host".into(),
             toml::Value::Table(toml::Table::from_iter([
-                ("path".into(), "../kurizon-mod-host".into()),
+                ("path".into(), "../rustxcraft-mod-host".into()),
                 ("default-features".into(), false.into()),
             ])),
         );
@@ -461,7 +461,7 @@ pub(super) fn stage(
         "features".into(),
         toml::Value::Table(toml::Table::from_iter([(
             "default".into(),
-            toml::Value::Array(vec!["kurizon-client/default".into()]),
+            toml::Value::Array(vec!["rustxcraft-client/default".into()]),
         )])),
     );
     if official {
@@ -478,7 +478,7 @@ pub(super) fn stage(
             .push("official".into());
         features.insert(
             "official".into(),
-            toml::Value::Array(vec!["dep:kurizon-official".into()]),
+            toml::Value::Array(vec!["dep:rustxcraft-official".into()]),
         );
     }
     write(&game.join("Cargo.toml"), &manifest)?;
@@ -490,7 +490,7 @@ pub(super) fn stage(
     if official {
         main = main.replace(
             "fn main() {",
-            "fn main() {\n    #[cfg(feature = \"official\")]\n    kurizon_official::register();",
+            "fn main() {\n    #[cfg(feature = \"official\")]\n    rustxcraft_official::register();",
         );
     }
     fs::write(game.join("src/main.rs"), main).map_err(|e| e.to_string())?;
@@ -515,7 +515,7 @@ mod tests {
         let name = std::thread::current().name().unwrap().replace(':', "-");
         let dir = super::super::tests::dir(&name);
         super::super::tests::write_bundle(&dir, "example", "");
-        fs::write(dir.join("Cargo.toml"), "[package]\nname='example-mod'\nversion='9.0.0'\nedition='2024'\n[dependencies]\nkurizon-mod-api={path='.kurizon/sdk/api/crates/kurizon-mod-api'}\n").unwrap();
+        fs::write(dir.join("Cargo.toml"), "[package]\nname='example-mod'\nversion='9.0.0'\nedition='2024'\n[dependencies]\nrustxcraft-mod-api={path='.rustxcraft/sdk/api/crates/rustxcraft-mod-api'}\n").unwrap();
         dir
     }
 
@@ -526,16 +526,16 @@ mod tests {
         let source = dir.join("main.rs");
         let output = dir.join(std::env::consts::EXE_SUFFIX.to_owned() + "wrapper");
         let library_source = dir.join("library.rs");
-        fs::write(&library_source, "pub mod holder { pub static CAPABILITY: [u8; 26] = *b\"kurizon-private-holder-v2;\"; }").unwrap();
+        fs::write(&library_source, "pub mod holder { pub static CAPABILITY: [u8; 29] = *b\"rustxcraft-private-holder-v2;\"; }").unwrap();
         let library = dir.join(format!(
-            "{}kurizon_mod_package{}",
+            "{}rustxcraft_mod_package{}",
             std::env::consts::DLL_PREFIX,
             std::env::consts::DLL_SUFFIX
         ));
         assert!(std::process::Command::new("rustc")
             .args([
                 "--crate-type=dylib",
-                "--crate-name=kurizon_mod_package",
+                "--crate-name=rustxcraft_mod_package",
                 "-Cprefer-dynamic"
             ])
             .arg(&library_source)
@@ -545,11 +545,11 @@ mod tests {
             .unwrap()
             .success());
         let template =
-            "fn main() { std::hint::black_box(&kurizon_mod_package::holder::CAPABILITY); }";
+            "fn main() { std::hint::black_box(&rustxcraft_mod_package::holder::CAPABILITY); }";
         fs::write(&source, main_rs(template, &[])).unwrap();
         assert!(std::process::Command::new("rustc")
             .args(["--edition=2021", "-O", "-Cprefer-dynamic", "--extern"])
-            .arg(format!("kurizon_mod_package={}", library.display()))
+            .arg(format!("rustxcraft_mod_package={}", library.display()))
             .arg(&source)
             .arg("-o")
             .arg(&output)
@@ -559,7 +559,7 @@ mod tests {
         assert!(fs::read(&output)
             .unwrap()
             .windows(26)
-            .any(|w| w == b"kurizon-private-holder-v2;"));
+            .any(|w| w == b"rustxcraft-private-holder-v2;"));
         fs::remove_dir_all(dir).unwrap();
     }
 
@@ -568,16 +568,16 @@ mod tests {
         let dir = fixture();
         for (dependencies, game) in [
             (
-                "[dependencies]\nkurizon-mod-api={path='.kurizon/sdk/api/crates/kurizon-mod-api'}\nkurizon-client='0.1'",
-                Some("kurizon-client"),
+                "[dependencies]\nrustxcraft-mod-api={path='.rustxcraft/sdk/api/crates/rustxcraft-mod-api'}\nrustxcraft-client='0.1'",
+                Some("rustxcraft-client"),
             ),
             (
-                "[dependencies.api]\npackage='kurizon-mod-api'\npath='.kurizon/sdk/api/crates/kurizon-mod-api'\n[target.'cfg(unix)'.dependencies.game]\npackage='kurizon-client'\nversion='0.1'",
+                "[dependencies.api]\npackage='rustxcraft-mod-api'\npath='.rustxcraft/sdk/api/crates/rustxcraft-mod-api'\n[target.'cfg(unix)'.dependencies.game]\npackage='rustxcraft-client'\nversion='0.1'",
                 Some("game"),
             ),
             ("[dependencies]\nserde='1'", None),
             (
-                "[target.'cfg(unix)'.dependencies]\nkurizon-mod-api={path='.kurizon/sdk/api/crates/kurizon-mod-api'}",
+                "[target.'cfg(unix)'.dependencies]\nrustxcraft-mod-api={path='.rustxcraft/sdk/api/crates/rustxcraft-mod-api'}",
                 None,
             ),
         ] {
@@ -603,34 +603,34 @@ mod tests {
     fn the_sdk_is_taken_only_by_its_path_form_and_every_other_form_is_refused_by_name() {
         let dir = fixture();
         for (form, refusal) in [
-            ("{ path = '.kurizon/sdk/api/crates/kurizon-mod-api' }", None),
+            ("{ path = '.rustxcraft/sdk/api/crates/rustxcraft-mod-api' }", None),
             (
-                "{ path = '.kurizon/sdk/api/crates/kurizon-mod-api', features = ['testing'] }",
+                "{ path = '.rustxcraft/sdk/api/crates/rustxcraft-mod-api', features = ['testing'] }",
                 None,
             ),
             (
-                "{ git = 'https://github.com/kurizon-rust/kurizon', rev = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' }",
-                Some("example: E_SDK_SOURCE: kurizon-mod-api: the SDK is no longer named by git; write kurizon-mod-api = { path = \".kurizon/sdk/api/crates/kurizon-mod-api\" }"),
+                "{ git = 'https://github.com/rustxcraft-rust/rustxcraft', rev = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' }",
+                Some("example: E_SDK_SOURCE: rustxcraft-mod-api: the SDK is no longer named by git; write rustxcraft-mod-api = { path = \".rustxcraft/sdk/api/crates/rustxcraft-mod-api\" }"),
             ),
             (
                 "'0.1'",
-                Some("example: E_SDK_SOURCE: kurizon-mod-api: a version names no source, so Cargo would take kurizon-mod-api from crates.io"),
+                Some("example: E_SDK_SOURCE: rustxcraft-mod-api: a version names no source, so Cargo would take rustxcraft-mod-api from crates.io"),
             ),
             (
                 "{ version = '0.1', features = ['testing'] }",
-                Some("example: E_SDK_SOURCE: kurizon-mod-api: a version names no source"),
+                Some("example: E_SDK_SOURCE: rustxcraft-mod-api: a version names no source"),
             ),
             (
                 "{ workspace = true }",
-                Some("example: E_SDK_SOURCE: kurizon-mod-api: workspace does not name the SDK"),
+                Some("example: E_SDK_SOURCE: rustxcraft-mod-api: workspace does not name the SDK"),
             ),
             (
-                "{ path = '../kurizon/crates/kurizon-mod-api' }",
-                Some("example: E_SDK_SOURCE: kurizon-mod-api: the path must be \".kurizon/sdk/api/crates/kurizon-mod-api\""),
+                "{ path = '../rustxcraft/crates/rustxcraft-mod-api' }",
+                Some("example: E_SDK_SOURCE: rustxcraft-mod-api: the path must be \".rustxcraft/sdk/api/crates/rustxcraft-mod-api\""),
             ),
         ] {
             let text = format!(
-                "[package]\nname='example-mod'\nversion='1.0.0'\n[dependencies]\nkurizon-mod-api = {form}\n"
+                "[package]\nname='example-mod'\nversion='1.0.0'\n[dependencies]\nrustxcraft-mod-api = {form}\n"
             );
             fs::write(dir.join("Cargo.toml"), text).unwrap();
             let bundle = super::super::bundle_in(&dir).unwrap().unwrap();
@@ -648,9 +648,9 @@ mod tests {
     #[test]
     fn generates_only_tool_contract_tables_without_mutating_package() {
         let dir = fixture();
-        let path = dir.join(kurizon_platform::mod_package::manifest::MANIFEST);
+        let path = dir.join(rustxcraft_platform::mod_package::manifest::MANIFEST);
         let text = fs::read_to_string(&path).unwrap()
-            + "[[native.module]]\nid='test'\nfile='crates/kurizon-client/src/game.rs'\nname='support'\nsource='src/lib.rs'\n";
+            + "[[native.module]]\nid='test'\nfile='crates/rustxcraft-client/src/game.rs'\nname='support'\nsource='src/lib.rs'\n";
         fs::write(&path, &text).unwrap();
         let bundle = super::super::bundle_in(&dir).unwrap().unwrap();
         assert!(bundle.needs_mixins());
@@ -668,9 +668,9 @@ mod tests {
     #[test]
     fn generated_main_keeps_mod_order() {
         let template =
-            include_str!("../../../crates/kurizon-client/src/native_mod_entry.rs.template");
+            include_str!("../../../crates/rustxcraft-client/src/native_mod_entry.rs.template");
         let dir = fixture();
-        let mut base = kurizon_platform::mod_package::Package::read(&dir)
+        let mut base = rustxcraft_platform::mod_package::Package::read(&dir)
             .unwrap()
             .manifest;
         base.id = "base".into();
@@ -720,7 +720,7 @@ mod tests {
         let dir = fixture();
         let stage_dir = dir.with_extension("workspace");
         let _ = fs::remove_dir_all(&stage_dir);
-        let source = stage_dir.join("crates/kurizon-client/src");
+        let source = stage_dir.join("crates/rustxcraft-client/src");
         fs::create_dir_all(&source).unwrap();
         let resolution = super::super::dependencies::Resolution {
             order: vec![0],
@@ -738,7 +738,7 @@ mod tests {
                 &internals::Catalog::default(),
             )
             .unwrap_err();
-            assert!(error.contains("Update Kurizon and rebuild"), "{error}");
+            assert!(error.contains("Update RustxCraft and rebuild"), "{error}");
             assert!(!stage_dir.join(GAME).exists());
             assert!(!stage_dir.join("native-api").exists());
         }

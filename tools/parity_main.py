@@ -33,7 +33,7 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-REPO = os.environ.get("GITHUB_REPOSITORY", "kurizon-rust/kurizon")
+REPO = os.environ.get("GITHUB_REPOSITORY", "rustxcraft-rust/rustxcraft")
 LAST_RUN = ROOT / ".local" / "parity-runner" / "last-run.json"
 # {"since": the base, "results": {commit: {harness: it failed there}}, "named": {harness: the merge commented on}}
 BISECT = ROOT / ".local" / "parity-runner" / "bisect.json"

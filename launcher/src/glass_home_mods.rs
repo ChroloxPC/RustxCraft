@@ -6,8 +6,8 @@ use super::*;
 use crate::glass_ui::{self as ui, white};
 use build_mode::ModKind;
 use glass_home_lists::Listener;
-use kurizon_launcher::github_mods;
-use kurizon_theme::glass::{ink, radius};
+use rustxcraft_launcher::github_mods;
+use rustxcraft_theme::glass::{ink, radius};
 use instance_mods::ModRow;
 use servers_page::Field;
 
@@ -447,11 +447,11 @@ impl Launcher {
             return;
         }
         let home = self.mods.home();
-        let Some(_lock) = kurizon_launcher::browser::try_lock_home(&home) else {
+        let Some(_lock) = rustxcraft_launcher::browser::try_lock_home(&home) else {
             self.mods.message = Some(Err(tr("Wait for the current operation to finish.").into()));
             return;
         };
-        self.mods.message = kurizon_launcher::browser::java::set_enabled(&home, &native.id, !on)
+        self.mods.message = rustxcraft_launcher::browser::java::set_enabled(&home, &native.id, !on)
             .err()
             .map(Err);
         self.instance_mods_changed();
@@ -610,7 +610,7 @@ impl Launcher {
         let home = self.mods.home();
         let result = match (&row.native, &row.entry) {
             (Some(n), _) if n.origin.is_some() => {
-                let Some(_lock) = kurizon_launcher::browser::try_lock_home(&home) else {
+                let Some(_lock) = rustxcraft_launcher::browser::try_lock_home(&home) else {
                     self.mods.message =
                         Some(Err(tr("Wait for the current operation to finish.").into()));
                     return;
@@ -638,7 +638,7 @@ fn find_mods(cx: &mut Context<Launcher>) -> Listener<ClickEvent> {
     }))
 }
 
-/// What a Kurizon mod is (Native, WebAssembly, Content), as the old look's badge says it: a
+/// What a RustxCraft mod is (Native, WebAssembly, Content), as the old look's badge says it: a
 /// native one is real code, never hidden.
 fn kind_pill(kind: ModKind) -> Div {
     div()

@@ -1,14 +1,14 @@
 //! Priority 2 Engine Compatibility Integration Tests:
 //! Proves end-to-end structural and runtime compatibility between `rustxcraft-resources` /
-//! `rustxcraft-accounts` / `kurizon-prepare` and the actual Kurizon engine crates
-//! (`kurizon-core`, `kurizon-assets`, `kurizon-protocol`).
+//! `rustxcraft-accounts` / `rustxcraft-prepare` and the actual RustxCraft engine crates
+//! (`rustxcraft-core`, `rustxcraft-assets`, `rustxcraft-protocol`).
 
-use kurizon_assets::resource_source::ResourceRoot;
-use kurizon_core::prepared_files;
-use kurizon_protocol::crypto::offline_uuid;
-use kurizon_protocol::packets::login::Clientbound as LoginClientbound;
 use rustxcraft_accounts::{AccountsCatalog, AuthEndpoints, LaunchSession, MemorySecretStore};
+use rustxcraft_assets::resource_source::ResourceRoot;
 use rustxcraft_cli::{LaunchOptions, build_launch_command, export_diagnostics_zip};
+use rustxcraft_core::prepared_files;
+use rustxcraft_protocol::crypto::offline_uuid;
+use rustxcraft_protocol::packets::login::Clientbound as LoginClientbound;
 use rustxcraft_resources::{
     ArchiveKind, MojangSources, ResourcePlan, RustxCraftPaths, TargetPlatform, VersionPins,
     WantedResources, activate_resources, has_prepared_manifest, install_archive,
@@ -42,15 +42,15 @@ fn build_complete_prepared_tree(repo_root: &Path, resources_dir: &Path) {
     fs::create_dir_all(resources_dir.join("worldgen/structure")).unwrap();
 
     fs::write(
-        resources_dir.join("kurizon-resources.json"),
+        resources_dir.join("rustxcraft-resources.json"),
         r#"{"schema":7,"minecraft":"26.3"}"#,
     )
     .unwrap();
     fs::write(
-        resources_dir.join("kurizon-prepare.json"),
+        resources_dir.join("rustxcraft-prepare.json"),
         format!(
             r#"{{"output_version":{}}}"#,
-            kurizon_prepare::OUTPUT_VERSION
+            rustxcraft_prepare::OUTPUT_VERSION
         ),
     )
     .unwrap();
@@ -81,7 +81,7 @@ fn build_complete_prepared_tree(repo_root: &Path, resources_dir: &Path) {
     )
     .unwrap();
 
-    for pack in kurizon_prepare::BUILT_IN_PACKS {
+    for pack in rustxcraft_prepare::BUILT_IN_PACKS {
         let p = resources_dir.join("assets").join(pack);
         fs::create_dir_all(p.parent().unwrap()).unwrap();
         fs::write(p, "pack").unwrap();
@@ -94,7 +94,7 @@ fn build_complete_prepared_tree(repo_root: &Path, resources_dir: &Path) {
 }
 
 #[test]
-fn prepared_resources_are_consumed_by_kurizon_core_and_assets_engine() {
+fn prepared_resources_are_consumed_by_rustxcraft_core_and_assets_engine() {
     let dir = tempdir().unwrap();
     let repo = dir.path().join("repo");
     fs::create_dir_all(&repo).unwrap();
@@ -133,17 +133,17 @@ fn prepared_resources_are_consumed_by_kurizon_core_and_assets_engine() {
     activate_resources(&paths.staging_dir.join("staged-26.3"), &active_resources).unwrap();
     assert!(has_prepared_manifest(&active_resources));
     assert_eq!(
-        kurizon_prepare::check(&repo, &active_resources).unwrap(),
+        rustxcraft_prepare::check(&repo, &active_resources).unwrap(),
         Vec::<String>::new()
     );
 
-    // 3. Build Kurizon's packed resource index (`kurizon-data.bin`) before reading via ResourceRoot.
+    // 3. Build RustxCraft's packed resource index (`rustxcraft-data.bin`) before reading via ResourceRoot.
     prepared_files::write(&active_resources).unwrap();
-    let packed = prepared_files::open(&active_resources).expect("kurizon-data.bin should open");
+    let packed = prepared_files::open(&active_resources).expect("rustxcraft-data.bin should open");
     assert!(packed.read("data/minecraft/recipes/stick.json").is_some());
     assert!(packed.read("worldgen/structure/igloo.nbt").is_some());
 
-    // 4. Verify Kurizon's engine resource loader (`kurizon_assets::ResourceRoot`) reads it.
+    // 4. Verify RustxCraft's engine resource loader (`rustxcraft_assets::ResourceRoot`) reads it.
     let root = ResourceRoot::directory(active_resources.clone());
     assert_eq!(root.prepared(), active_resources.as_path());
     let lang = root
@@ -154,7 +154,7 @@ fn prepared_resources_are_consumed_by_kurizon_core_and_assets_engine() {
 }
 
 #[test]
-fn imported_starling_resource_bundle_normalizes_for_kurizon_engine() {
+fn imported_starling_resource_bundle_normalizes_for_rustxcraft_engine() {
     let dir = tempdir().unwrap();
     let paths = RustxCraftPaths::from_roots(dir.path().join("data"), dir.path().join("cache"));
     let starling_zip = dir.path().join("prepared-26.3.starling");
@@ -181,17 +181,22 @@ fn imported_starling_resource_bundle_normalizes_for_kurizon_engine() {
     assert!(
         imported
             .destination
-            .join("kurizon-resources.json")
+            .join("rustxcraft-resources.json")
             .is_file()
     );
-    assert!(imported.destination.join("kurizon-prepare.json").is_file());
+    assert!(
+        imported
+            .destination
+            .join("rustxcraft-prepare.json")
+            .is_file()
+    );
 
     let root = ResourceRoot::directory(imported.destination.clone());
-    assert!(root.source().read("kurizon-resources.json").is_ok());
+    assert!(root.source().read("rustxcraft-resources.json").is_ok());
 }
 
 #[test]
-fn offline_profile_handoff_matches_kurizon_protocol_offline_uuid_and_login_contract() {
+fn offline_profile_handoff_matches_rustxcraft_protocol_offline_uuid_and_login_contract() {
     let dir = tempdir().unwrap();
     let repo = dir.path().join("repo");
     fs::create_dir_all(&repo).unwrap();
@@ -202,7 +207,7 @@ fn offline_profile_handoff_matches_kurizon_protocol_offline_uuid_and_login_contr
     catalog.add_offline("ChroloPlayer").unwrap();
     catalog.save(&paths.accounts_dir).unwrap();
 
-    // Verify deterministic offline UUID matches `kurizon_protocol::crypto::offline_uuid`.
+    // Verify deterministic offline UUID matches `rustxcraft_protocol::crypto::offline_uuid`.
     let selected = catalog.selected().unwrap();
     assert!(!selected.is_authenticated());
     let expected_uuid = format!("{:032x}", offline_uuid("ChroloPlayer"));
@@ -221,8 +226,8 @@ fn offline_profile_handoff_matches_kurizon_protocol_offline_uuid_and_login_contr
         }
     );
 
-    // Verify `kurizon_protocol` distinguishes offline-mode vs online-mode server Hello packets.
-    let offline_hello = LoginClientbound::Hello(kurizon_protocol::packets::login::Hello {
+    // Verify `rustxcraft_protocol` distinguishes offline-mode vs online-mode server Hello packets.
+    let offline_hello = LoginClientbound::Hello(rustxcraft_protocol::packets::login::Hello {
         server_id: String::new(),
         public_key: vec![1, 2, 3],
         challenge: vec![4, 5, 6],
@@ -236,7 +241,7 @@ fn offline_profile_handoff_matches_kurizon_protocol_offline_uuid_and_login_contr
     let (cmd, _session) = build_launch_command(
         &LaunchOptions {
             repo_root: repo,
-            client_bin: Some(PathBuf::from("kurizon-client.exe")),
+            client_bin: Some(PathBuf::from("rustxcraft-client.exe")),
             resources_dir: None,
             server: Some("127.0.0.1:25565".into()),
             offline_name: None,
@@ -267,16 +272,16 @@ fn missing_resources_invalid_archives_and_failed_staging_preserve_installation()
     // 1. Failed activation from missing staging leaves existing live resources intact.
     assert!(activate_resources(&paths.staging_dir.join("does-not-exist"), &live).is_err());
     assert_eq!(
-        kurizon_prepare::check(&repo, &live).unwrap(),
+        rustxcraft_prepare::check(&repo, &live).unwrap(),
         Vec::<String>::new()
     );
 
-    // 2. Removing a required prepared extra (`unifont.zip`) is caught by `kurizon_prepare::check`.
+    // 2. Removing a required prepared extra (`unifont.zip`) is caught by `rustxcraft_prepare::check`.
     fs::remove_file(live.join("assets/minecraft/font/unifont.zip")).unwrap();
-    let gaps = kurizon_prepare::check(&repo, &live).unwrap();
+    let gaps = rustxcraft_prepare::check(&repo, &live).unwrap();
     assert!(
         !gaps.is_empty(),
-        "expected kurizon_prepare::check to report missing fonts/unifont.zip"
+        "expected rustxcraft_prepare::check to report missing fonts/unifont.zip"
     );
 
     // 3. Corrupt / unsupported archive fails cleanly without clobbering resources.

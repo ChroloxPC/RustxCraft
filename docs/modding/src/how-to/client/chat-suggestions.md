@@ -13,7 +13,7 @@ struct Emoji;
 
 const CODES: &[(&str, &str)] = &[(":heart:", "❤"), (":smile:", "😄"), (":star:", "⭐")];
 
-#[mod_api::kurizon_mod]
+#[mod_api::rustxcraft_mod]
 impl Hooks for Emoji {
     fn chat_suggestions(&self, _host: &dyn ClientHost, e: &mut ChatSuggestionsEvent<'_>) {
         // The word the completion replaces: from the last space before the cursor.

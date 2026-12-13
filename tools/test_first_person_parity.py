@@ -200,9 +200,9 @@ def main():
              'turn the player: the real LocalPlayer.applyInput moves xBob and yBob, the hands\' lag behind the view.')
     harness.differential(
         'rust-first-person-parity', 'VanillaFirstPersonOracle', 'first_person_probe', make_cases, scope,
-        sources=[lab.ROOT / 'crates/kurizon-client/src/first_person.rs', lab.ROOT / 'crates/kurizon-client/src/attack_strength.rs',
-                 lab.ROOT / 'crates/kurizon-client-render/src/camera.rs',
-                 lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/ParityData.java'])
+        sources=[lab.ROOT / 'crates/rustxcraft-client/src/first_person.rs', lab.ROOT / 'crates/rustxcraft-client/src/attack_strength.rs',
+                 lab.ROOT / 'crates/rustxcraft-client-render/src/camera.rs',
+                 lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/ParityData.java'])
 
 
 if __name__ == '__main__':

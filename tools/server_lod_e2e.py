@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Far terrain on a dedicated server (`kurizon-lod-distance`, crates/kurizon-client/src/lod_net.rs), end to end.
+"""Far terrain on a dedicated server (`rustxcraft-lod-distance`, crates/rustxcraft-client/src/lod_net.rs), end to end.
 
     python3 tools/server_lod_e2e.py --bin-dir target/fast
 
-A real Kurizon client (kurizon-ctl, offscreen) with LOD Distance 32 joins a dedicated server:
-- `kurizon-lod-distance=16`: the server samples the client's far terrain (`status`'s lod.source is "server"), no
+A real RustxCraft client (rustxcraft-ctl, offscreen) with LOD Distance 32 joins a dedicated server:
+- `rustxcraft-lod-distance=16`: the server samples the client's far terrain (`status`'s lod.source is "server"), no
   farther than 16 chunks (effective_distance 16), and far tiles are drawn (active_tiles > 0);
-- no `kurizon-lod-distance` (off by default): the server offers none, so the client draws only the chunks it was
+- no `rustxcraft-lod-distance` (off by default): the server offers none, so the client draws only the chunks it was
   sent (source "server-terrain", `server_terrain.rs`), nothing the server sampled.
 
-Each server and game runs in fresh folders with fresh KURIZON_HOME and XDG folders (lab.game_env), on a free
+Each server and game runs in fresh folders with fresh RUSTXCRAFT_HOME and XDG folders (lab.game_env), on a free
 port. Build first:
-    cargo build --profile fast -p kurizon-game -p kurizon-client-lib --bin kurizon-client --bin kurizon-ctl
+    cargo build --profile fast -p rustxcraft-game -p rustxcraft-client-lib --bin rustxcraft-client --bin rustxcraft-ctl
 """
 import argparse
 import os
@@ -44,7 +44,7 @@ def server(bins, folder, out, name, extra):
     props = dict(PROPERTIES, **extra, **{'server-port': str(port)})
     (folder / 'server.properties').write_text(''.join(f'{k}={v}\n' for k, v in props.items()))
     (folder / 'eula.txt').write_text('eula=true\n')
-    command = [bins / f'kurizon-client{EXE}', '--resources', lab.RESOURCES, '--dedicated', '--nogui']
+    command = [bins / f'rustxcraft-client{EXE}', '--resources', lab.RESOURCES, '--dedicated', '--nogui']
     s = Server(command, folder, out / f'{name}.log')
     s.wait_for(DONE, 300)
     return s, port
@@ -52,10 +52,10 @@ def server(bins, folder, out, name, extra):
 
 def far_terrain(bins, out, port, name, wanted, seconds):
     """Join with LOD Distance CLIENT_LOD; the state's lod part once `wanted` holds of it (or after `seconds`)."""
-    game = Game(name, bins / f'kurizon-ctl{EXE}', lab.RESOURCES)
+    game = Game(name, bins / f'rustxcraft-ctl{EXE}', lab.RESOURCES)
     for folder in (game.work, game.work / 'home'):
         folder.mkdir(parents=True, exist_ok=True)
-        (folder / 'kurizon-graphics.txt').write_text(f'lodDistance:{CLIENT_LOD}\n')
+        (folder / 'rustxcraft-graphics.txt').write_text(f'lodDistance:{CLIENT_LOD}\n')
     try:
         game.pid = game.raw('launch', '--offscreen', '--no-pause')['pid']
         game.raw('connect', f'127.0.0.1:{port}', name)
@@ -74,7 +74,7 @@ def far_terrain(bins, out, port, name, wanted, seconds):
 
 
 def check(bins, scratch, out):
-    s, port = server(bins, scratch / 'on', out, 'on', {'kurizon-lod-distance': '16'})
+    s, port = server(bins, scratch / 'on', out, 'on', {'rustxcraft-lod-distance': '16'})
     try:
         lod = far_terrain(bins, out, port, 'Far', lambda l: l['source'] == 'server' and l['active_tiles'] > 20, 90)
     finally:

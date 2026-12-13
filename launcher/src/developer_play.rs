@@ -37,21 +37,21 @@ impl Launcher {
                 } else if let Some(e) = account::take_unsaved() {
                     self.client_error = Some(e);
                 }
-            } else if let Some(name) = kurizon_launcher::offline_profiles::active_offline_name() {
+            } else if let Some(name) = rustxcraft_launcher::offline_profiles::active_offline_name() {
                 cmd.arg("--name").arg(&name);
                 self.client_error = Some(format!(
                     "RustxCraft offline profile '{name}': single-player, LAN, and offline-mode servers."
                 ));
             } else {
-                if let Err(error) = kurizon_launcher::developer_offline::require_capability(&tag) {
+                if let Err(error) = rustxcraft_launcher::developer_offline::require_capability(&tag) {
                     self.client_error = Some(error);
                     self.starting_pack = None;
                     self.joining = None;
                     self.quick_play = None;
                     return;
                 }
-                kurizon_launcher::developer_offline::mark(&mut cmd);
-                self.client_error = Some(tr(kurizon_launcher::developer_offline::NOTICE).into());
+                rustxcraft_launcher::developer_offline::mark(&mut cmd);
+                self.client_error = Some(tr(rustxcraft_launcher::developer_offline::NOTICE).into());
             }
             self.accounts = Accounts::load();
             // A pack's Play button plays that pack; Play plays the selected instance.
@@ -102,7 +102,7 @@ impl Launcher {
             // The profile on the launch's thread: a pack's carried mods are read whole for it.
             let profile = move |cmd: &mut std::process::Command| {
                 match &pack {
-                    Some(work) => kurizon_launcher::modpacks::apply_profile(cmd, work)?,
+                    Some(work) => rustxcraft_launcher::modpacks::apply_profile(cmd, work)?,
                     None => instances::apply(cmd, &instance)?,
                 }
                 cmd.args(after);

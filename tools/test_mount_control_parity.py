@@ -22,7 +22,7 @@ except ImportError:
 def main():
     work = Path(tempfile.mkdtemp(prefix="mount-control-", dir=lab.LOCAL))
     env = game_environment(os.environ, work)
-    env["JAVA_TOOL_OPTIONS"] = env.get("JAVA_TOOL_OPTIONS", "") + " -Dkurizon.mountControlReference=true"
+    env["JAVA_TOOL_OPTIONS"] = env.get("JAVA_TOOL_OPTIONS", "") + " -Drustxcraft.mountControlReference=true"
     subprocess.run([sys.executable, str(lab.ROOT / "tools/test_command_exec_parity.py"),
                     "--only", "scoreboard", "--reference-only", "--work-dir", str(work)],
                    cwd=lab.ROOT, env=env, check=True)
@@ -31,9 +31,9 @@ def main():
     if (len(rows) != 32 or sum(r["controlled"] for r in rows) != 4
             or sum(not r["server_simulates"] for r in rows) != 4):
         raise SystemExit("vanilla mount-control fixture did not cover 32 cases / four controllers")
-    env["KURIZON_MOUNT_CONTROL_REFERENCE"] = str(reference)
-    env["KURIZON_TEST_RESOURCES"] = os.environ.get("KURIZON_TEST_RESOURCES", str(lab.RESOURCES))
-    subprocess.run(["cargo", "test", "-p", "kurizon-client", "--lib",
+    env["RUSTXCRAFT_MOUNT_CONTROL_REFERENCE"] = str(reference)
+    env["RUSTXCRAFT_TEST_RESOURCES"] = os.environ.get("RUSTXCRAFT_TEST_RESOURCES", str(lab.RESOURCES))
+    subprocess.run(["cargo", "test", "-p", "rustxcraft-client", "--lib",
                     "game::remote_vehicles::tests::steering_mount_control_matches_vanilla",
                     "--", "--exact", "--ignored"], cwd=lab.ROOT, env=env, check=True)
     print("mount control: 32 vanilla cases match; four controllers predict forward movement and send MoveVehicle")

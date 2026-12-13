@@ -1,23 +1,23 @@
 # The launcher's mod browser
 
-Search Modrinth (CurseForge support is coming soon) for Java mods, modpacks, resource packs and data packs, and Kurizon's
-registry for Kurizon's own mods, modpacks, resource packs and shader packs; see how well each one runs before installing it, and install it with its checksum checked. This is item 16 of the roadmap and issue #577. The code is in
+Search Modrinth (CurseForge support is coming soon) for Java mods, modpacks, resource packs and data packs, and RustxCraft's
+registry for RustxCraft's own mods, modpacks, resource packs and shader packs; see how well each one runs before installing it, and install it with its checksum checked. This is item 16 of the roadmap and issue #577. The code is in
 `launcher/src/browser.rs` and `launcher/src/browser/`.
 
 ## What it offers
 
-Kurizon doesn't run Java code ([mods.md](modding/src/how-to/content-mods.md)). It ports what a Java mod
-carries as data (blocks, items, recipes, loot tables, tags, worldgen, textures, names) with `kurizon-port-pack`, and
-says before install which of the mod's features that leaves out. Kurizon's own mods (content mods, `.hmod`, and native
-mods, `.hmod`) aren't on Modrinth or CurseForge yet (Modrinth has no `kurizon` loader).
+RustxCraft doesn't run Java code ([mods.md](modding/src/how-to/content-mods.md)). It ports what a Java mod
+carries as data (blocks, items, recipes, loot tables, tags, worldgen, textures, names) with `rustxcraft-port-pack`, and
+says before install which of the mod's features that leaves out. RustxCraft's own mods (content mods, `.hmod`, and native
+mods, `.hmod`) aren't on Modrinth or CurseForge yet (Modrinth has no `rustxcraft` loader).
 
 | Kind | Goes to | How well it runs |
 |---|---|---|
-| Java mods (Fabric, NeoForge, Forge, Quilt) | ported into `kurizon-mods/<mod id>/` and turned on | Checked from its jar before install: **Works**, **Partly** or **Doesn't run** ([below](#java-mods)) |
-| Resource packs | `resourcepacks/` beside `options.txt` | **Works** when made for 26.3 ([resource-packs.md](resource-packs.md) lists what Kurizon reads). Older packs are **Partly**: they load with vanilla's compatibility warning |
-| Modpacks (`.mrpack`, CurseForge zip) | the Modpacks page's import | **Partly**: Kurizon runs the mods it can port, from the player's own downloads ([modpacks.md](modpacks.md)) |
-| Shader packs (`.hshader` and `shaders/`-format zips, Kurizon's registry only) | `shaderpacks/` beside `options.txt` | **Works** when made for 26.3: checked against the registry's index before install (a `.hshader` by the game's own check, [shaders.md](shaders.md)). The `shaders/`-format packs on Modrinth and CurseForge are not offered |
-| Data packs (Kurizon's registry, Modrinth) | `datapacks/` of the world picked on the **Data packs** tab (`mods install <pack> --world <world>`); not in the Installed list: each world's list on Home has them | **Partly**: Kurizon runs a data pack's functions, function tags, predicates and item modifiers, not yet its recipes, loot tables, advancements, other tags or worldgen. The install reads the zip and says what of it runs; a pack with none of those (worldgen only, such as Tectonic) is refused |
+| Java mods (Fabric, NeoForge, Forge, Quilt) | ported into `rustxcraft-mods/<mod id>/` and turned on | Checked from its jar before install: **Works**, **Partly** or **Doesn't run** ([below](#java-mods)) |
+| Resource packs | `resourcepacks/` beside `options.txt` | **Works** when made for 26.3 ([resource-packs.md](resource-packs.md) lists what RustxCraft reads). Older packs are **Partly**: they load with vanilla's compatibility warning |
+| Modpacks (`.mrpack`, CurseForge zip) | the Modpacks page's import | **Partly**: RustxCraft runs the mods it can port, from the player's own downloads ([modpacks.md](modpacks.md)) |
+| Shader packs (`.hshader` and `shaders/`-format zips, RustxCraft's registry only) | `shaderpacks/` beside `options.txt` | **Works** when made for 26.3: checked against the registry's index before install (a `.hshader` by the game's own check, [shaders.md](shaders.md)). The `shaders/`-format packs on Modrinth and CurseForge are not offered |
+| Data packs (RustxCraft's registry, Modrinth) | `datapacks/` of the world picked on the **Data packs** tab (`mods install <pack> --world <world>`); not in the Installed list: each world's list on Home has them | **Partly**: RustxCraft runs a data pack's functions, function tags, predicates and item modifiers, not yet its recipes, loot tables, advancements, other tags or worldgen. The install reads the zip and says what of it runs; a pack with none of those (worldgen only, such as Tectonic) is refused |
 
 Mods, resource packs and shader packs go into the game folder of the instance selected in the sidebar, and the
 Installed list, updates and Remove are that instance's: picking another instance reads its list. The page says which
@@ -31,8 +31,8 @@ never offered for install.
 
 Before a mod is offered for install, the launcher reads its jar. For each result it picks the version it would
 install (the newest for 26.3; with **Show everything**, else the newest for 1.21 or later, the versions port-pack
-upgrades from), downloads that file with the checks below, and runs `kurizon-port-pack check` on it
-([modpacks.md](modpacks.md#the-pipeline-kurizon-port-pack)): the jar is carried over into a folder content mod and its
+upgrades from), downloads that file with the checks below, and runs `rustxcraft-port-pack check` on it
+([modpacks.md](modpacks.md#the-pipeline-rustxcraft-port-pack)): the jar is carried over into a folder content mod and its
 class files are read, not run, for what the carry can't take. Two checks run at once; the row says **Checking** until
 its answer comes.
 
@@ -43,13 +43,13 @@ its answer comes.
   mod's own types, block entities (machines, containers), menus, mobs and entities, blocks and items with behaviour
   of their own, worldgen written in Java, Mixins, the game events it reacts to.
 - **Doesn't run**: nothing to port (performance mods, libraries, everything in code), a jar made for 1.20 or older,
-  or a mod id with characters Kurizon mods can't use (`fabric-api`). Never offered for install.
+  or a mod id with characters RustxCraft mods can't use (`fabric-api`). Never offered for install.
 
 The answer is kept in `mod-browser/checks-1/<checksum>/` under the game folder, with the carry when something
 ports; the jar itself isn't kept. A file is checked once. On ten 26.3 jars a check took 0.2 to 3 s (24 s for an
 18 MB jar with 9,360 recipes).
 
-**Install** copies the carry into `kurizon-mods/<mod id>/`, turns it on in `kurizon-mods.txt` (the game's Options >
+**Install** copies the carry into `rustxcraft-mods/<mod id>/`, turns it on in `rustxcraft-mods.txt` (the game's Options >
 Mods lists it) and records it in `mod-browser.json` with its verdict and what didn't port, which the Installed list
 shows. Its required mods that port are installed with it; one with nothing to port (a library such as Cloth Config
 or GeckoLib) is listed as not ported. A mod that shares its id or a namespace with an installed one is refused. The
@@ -60,9 +60,9 @@ off.
 
 `tools/mod_browser_harness.py [--mod SLUG] [--query TEXT] [--keep]` runs the whole path a player takes, in a scratch
 game folder: the launcher's `mods search --kind mod`, `mods check` and `mods install` (Modrinth), then the game
-opens a survival world with the mod offscreen (kurizon-ctl), places one of its blocks, and crafts one of its recipes
+opens a survival world with the mod offscreen (rustxcraft-ctl), places one of its blocks, and crafts one of its recipes
 from vanilla ingredients on a crafting table and takes the result. It times the world's load with and without the
-mod and prints a JSON summary; it exits 1 when a step fails. It needs the launcher, the game and kurizon-ctl built
+mod and prints a JSON summary; it exits 1 when a step fails. It needs the launcher, the game and rustxcraft-ctl built
 and the prepared 26.3 resources in `.local`.
 
 On the Mac mini (M4 Pro, offscreen) with Macaw's Fences and Walls (the default): check 4.0 s, install 3.1 s, world
@@ -72,8 +72,8 @@ start); the hedge places and its recipe crafts 4.
 ## Checks on every download
 
 - The file must come, over HTTPS, from Modrinth's or CurseForge's file servers (`cdn.modrinth.com`,
-  `edge.forgecdn.net`, `mediafilez.forgecdn.net`) or, for Kurizon's registry, from its release assets
-  (`kurizon_mods::index::FILE_HOST`; the same files at the address they had before the move to the kurizon-rust
+  `edge.forgecdn.net`, `mediafilez.forgecdn.net`) or, for RustxCraft's registry, from its release assets
+  (`rustxcraft_mods::index::FILE_HOST`; the same files at the address they had before the move to the rustxcraft-rust
   organisation; and the release assets of the repository a registry entry names:
   `browser::download::github_release_asset`).
 - Its name must be one plain file name (no folders, `..`, hidden names or reserved characters).
@@ -86,25 +86,25 @@ start); the hedge places and its recipe crafts 4.
 
 The launcher's **Mods** page has the five kinds as tabs: **Mods**, **Modpacks**, **Resource packs**, **Shader packs**
 and **Data packs**, each with a search field (Enter searches). Mods, Modpacks, Resource packs and Data packs pick their
-source: Kurizon's registry or Modrinth, with **CurseForge (coming soon)** beside them, disabled. Mods start on
-Kurizon's registry; **Shader packs** search it only (Kurizon's own packs); data packs install into the world picked
-under the search. On Kurizon's registry, **Filters** lists the kind's categories (`kurizon_mod_package::index::page::categories`,
-named and ordered as on playkurizon.dev) and the tags its projects carry (the 30 most used, `#tag`): a result has
+source: RustxCraft's registry or Modrinth, with **CurseForge (coming soon)** beside them, disabled. Mods start on
+RustxCraft's registry; **Shader packs** search it only (RustxCraft's own packs); data packs install into the world picked
+under the search. On RustxCraft's registry, **Filters** lists the kind's categories (`rustxcraft_mod_package::index::page::categories`,
+named and ordered as on playrustxcraft.dev) and the tags its projects carry (the 30 most used, `#tag`): a result has
 every category and tag picked, and the search words, which also match a project's tags, narrow them further. While
 the panel is closed, what is picked stays in view as chips under **Filters**, each with a cross that removes it, and
 **Clear filters**. A project's page shows its categories. A Java instance's tabs always search Modrinth for its version and
-loader, with the version and loader filters. A Kurizon instance searching Modrinth's Java mods sees them all, each
-marked **Works**, **Partly** or **Doesn't run in Kurizon** once its jar is checked; **Show everything** adds what was
+loader, with the version and loader filters. A RustxCraft instance searching Modrinth's Java mods sees them all, each
+marked **Works**, **Partly** or **Doesn't run in RustxCraft** once its jar is checked; **Show everything** adds what was
 made for other Minecraft versions. Each result is an index row: its summary, author,
 downloads, source and licence, how well it runs (and why), **Page** (the project's page on its source) and
-**Install** (**Import** for a modpack). A registry result says **from Kurizon** only when Kurizon made it (author
-Kurizon, source under github.com/kurizon-rust: the site's "Official"); a contributor's reads **by <author>** alone. The Modpacks tab lists the imported packs first, with their coverage
+**Install** (**Import** for a modpack). A registry result says **from RustxCraft** only when RustxCraft made it (author
+RustxCraft, source under github.com/rustxcraft-rust: the site's "Official"); a contributor's reads **by <author>** alone. The Modpacks tab lists the imported packs first, with their coverage
 report, **Port** and **Play** ([modpacks.md](modpacks.md)). Installed packs are listed above the results with their version, source,
 file and the checksum they were checked against, with **Update to …** when a newer version runs and **Remove**
 (asked twice). **Update all (N)** above the list updates every pack a newer version was found for, of every kind,
 one after the other; one that fails is named and doesn't stop the others.
 
-**Automatic updates** run at launcher start and before Play for eligible content packages from Kurizon's registry, when enabled in Settings. They never update a modpack's pinned files or native and wasm code packages. Updates that remove content used by worlds wait for an explicit update on the Mods page. Native and wasm updates are explicit too: Play never rebuilds code mods or repins their game revision. The replaced file is retained for recovery if an update is interrupted; recovery runs before checking the automatic-update setting or fetching the registry, even when updates are disabled or the registry is offline. Failed recovery keeps the backup for retry.
+**Automatic updates** run at launcher start and before Play for eligible content packages from RustxCraft's registry, when enabled in Settings. They never update a modpack's pinned files or native and wasm code packages. Updates that remove content used by worlds wait for an explicit update on the Mods page. Native and wasm updates are explicit too: Play never rebuilds code mods or repins their game revision. The replaced file is retained for recovery if an update is interrupted; recovery runs before checking the automatic-update setting or fetching the registry, even when updates are disabled or the registry is offline. Failed recovery keeps the backup for retry.
 
 ### Project pages, filters and icons
 
@@ -140,7 +140,7 @@ browser installed from it, the URLs asked for in one request (`GET /projects?ids
 (`fabric.mod.json`/`quilt.mod.json` `icon`, `mods.toml` `logoFile`), read from the jar off the UI thread and scaled to
 the row; else a generic glyph. The tab builds only the rows near the view, so a pack of hundreds costs what a few do.
 
-**Vanilla Minecraft** is marked with Kurizon's own grass block (`launcher/assets/logos/grass-block.png`, drawn by
+**Vanilla Minecraft** is marked with RustxCraft's own grass block (`launcher/assets/logos/grass-block.png`, drawn by
 `tools/launcher_grass_block.py` from our palette, not from Mojang's textures): the game-version filter, the Java Edition
 tab and plain Minecraft instances show it. No Mojang file or logo is in the launcher or the repository.
 
@@ -158,14 +158,14 @@ and the checksum it was checked against. The browser replaces or removes only th
 same name the player put there is never overwritten.
 
 - **Install** picks the newest version that runs, then its required dependencies, checked before any download: a
-  dependency that isn't a pack Kurizon loads (a Java mod) stops the install. Dependencies go in first. A resource
+  dependency that isn't a pack RustxCraft loads (a Java mod) stops the install. Dependencies go in first. A resource
   pack still has to be turned on in the game's Resource Packs screen, as in vanilla, and a shader pack picked in
   the game's Shader Packs page.
 - **Update** installs the newer version and removes the old file.
-- **Update all** does the same for each pack with a newer version (`kurizon-launcher mods update` with no pack name).
+- **Update all** does the same for each pack with a newer version (`rustxcraft-launcher mods update` with no pack name).
 - **Remove** deletes the file and its entry. Packs installed as dependencies stay.
 - **A modpack** is downloaded (checked the same way) into `ports/downloads/`, imported, and ported straight away
-  for the selected version when it is prepared (`modpacks::import_and_port`): the jars of the mods Kurizon can carry
+  for the selected version when it is prepared (`modpacks::import_and_port`): the jars of the mods RustxCraft can carry
   over come from the pack's links or Modrinth, and the message says how many of its files play. **Play** on the
   Modpacks tab starts it with every ported mod on together. A ported mod that owns a namespace an earlier one owns
   (the game would refuse it) is left off before the game starts and listed under the pack ("Left off: ..."); the
@@ -175,43 +175,43 @@ same name the player put there is never overwritten.
 From a terminal (or an agent):
 
 ```sh
-kurizon-launcher mods search faithful                 # --kind mod|modpack|resource|shader, --everything, --source
-kurizon-launcher mods check macaws-fences-and-walls   # a Java mod's verdict, what ports and what doesn't (--json)
-kurizon-launcher mods install faithful-32x            # id or slug; a Java mod is ported, a modpack imported and ported
-kurizon-launcher mods list                            # --json
-kurizon-launcher mods update [faithful-32x] [--check]
-kurizon-launcher mods remove faithful-32x
+rustxcraft-launcher mods search faithful                 # --kind mod|modpack|resource|shader, --everything, --source
+rustxcraft-launcher mods check macaws-fences-and-walls   # a Java mod's verdict, what ports and what doesn't (--json)
+rustxcraft-launcher mods install faithful-32x            # id or slug; a Java mod is ported, a modpack imported and ported
+rustxcraft-launcher mods list                            # --json
+rustxcraft-launcher mods update [faithful-32x] [--check]
+rustxcraft-launcher mods remove faithful-32x
 ```
 
 ## Sources
 
-**Kurizon's registry.** Content mods (`.hmod`), native mods (`.hmod`), modpacks (`.hpack`), resource packs and shader packs (`.hshader`) made for Kurizon, reviewed as pull requests in
-[kurizon-rust/kurizon-mods](https://github.com/kurizon-rust/kurizon-mods) ([modding/src/reference/registry-index.md](modding/src/reference/registry-index.md)). The
-launcher reads its `index.json` (`browser/kurizon.rs`; `KURIZON_MOD_INDEX=<file or https address>` reads a test
+**RustxCraft's registry.** Content mods (`.hmod`), native mods (`.hmod`), modpacks (`.hpack`), resource packs and shader packs (`.hshader`) made for RustxCraft, reviewed as pull requests in
+[rustxcraft-rust/rustxcraft-mods](https://github.com/rustxcraft-rust/rustxcraft-mods) ([modding/src/reference/registry-index.md](modding/src/reference/registry-index.md)). The
+launcher reads its `index.json` (`browser/rustxcraft.rs`; `RUSTXCRAFT_MOD_INDEX=<file or https address>` reads a test
 registry instead, whose files may then be on disk) at most every ten minutes, and keeps the last copy in
-`mod-browser/kurizon-index.json`. Before a result is installed it shows whether its files are signed and, for a mod,
+`mod-browser/rustxcraft-index.json`. Before a result is installed it shows whether its files are signed and, for a mod,
 what it may do, in the words of the game's Options > Mods. A download goes to `mod-browser/downloads/` and is moved
-into place only after `kurizon_mod_package::index::check_file` passes (size, SHA-256, the author's signature when the project
-has a key, the file's own manifest against the index). A content mod becomes `kurizon-mods/<id>.hmod`, turned on; a native mod becomes
-`kurizon-native-mods/<id>.hmod`, and the launcher builds it into the game ([modding/src/how-to/native-mods.md](modding/src/how-to/native-mods.md));
-`mods disable` and `mods enable` switch it in `kurizon-mods.txt`. When the index takes a file down, the launcher turns
+into place only after `rustxcraft_mod_package::index::check_file` passes (size, SHA-256, the author's signature when the project
+has a key, the file's own manifest against the index). A content mod becomes `rustxcraft-mods/<id>.hmod`, turned on; a native mod becomes
+`rustxcraft-native-mods/<id>.hmod`, and the launcher builds it into the game ([modding/src/how-to/native-mods.md](modding/src/how-to/native-mods.md));
+`mods disable` and `mods enable` switch it in `rustxcraft-mods.txt`. When the index takes a file down, the launcher turns
 it off the next time it reads the index or starts the game, says why, and refuses to install it or turn it back on.
-A Kurizon modpack (`.hpack`) installs as its own profile (`browser/kurizon/pack.rs`): `kurizon-packs/<id>/` holds the
+A RustxCraft modpack (`.hpack`) installs as its own profile (`browser/rustxcraft/pack.rs`): `rustxcraft-packs/<id>/` holds the
 checked pack, `pack.json` and `home/`, the profile's game folder, where each of the pack's mods is downloaded and checked
 like any registry mod and turned on or off as the pack says; its overrides (settings, resource packs, a mod's saved
 settings) are copied in on the first install only, so the player's changes survive updates. A pack whose mod was taken
 down installs nothing. It is listed on the Modpacks tab with **Play** and **Remove**, and plays like an imported pack
 (`modpacks::apply_profile`). A shader pack goes to `shaderpacks/<file>` once `check_file` has run the game's own
-check on it (`kurizon_shader_api::check`); a taken-down one is named, for the player to remove.
+check on it (`rustxcraft_shader_api::check`); a taken-down one is named, for the player to remove.
 A registry `.hmod` with any capability besides `registries` is neither listed nor installed alone. A modpack that
 requires one still installs, and the launcher lists the mod as not running, with that reason, and leaves out its code.
 
 ```sh
-kurizon-launcher mods search --source kurizon --kind mod <words>   # with whether it is signed and what it may do
-kurizon-launcher mods install --source kurizon <id>
-kurizon-launcher mods disable <id>
-kurizon-launcher mods install --source kurizon cozy               # a modpack: its own profile
-kurizon-launcher modpack play cozy
+rustxcraft-launcher mods search --source rustxcraft --kind mod <words>   # with whether it is signed and what it may do
+rustxcraft-launcher mods install --source rustxcraft <id>
+rustxcraft-launcher mods disable <id>
+rustxcraft-launcher mods install --source rustxcraft cozy               # a modpack: its own profile
+rustxcraft-launcher modpack play cozy
 ```
 
 
@@ -222,7 +222,7 @@ Modrinth asks.
 
 CurseForge support is coming soon. Its API (`api.curseforge.com/v1`) needs a paid key, so for now the launcher
 doesn't use it: the Mods page shows **CurseForge (coming soon)** beside the Modrinth switch, disabled, and no search
-or install goes to CurseForge (`browser::sources()` holds Modrinth and Kurizon's registry; `kurizon-launcher mods ... --source curseforge`
+or install goes to CurseForge (`browser::sources()` holds Modrinth and RustxCraft's registry; `rustxcraft-launcher mods ... --source curseforge`
 says it is coming soon). The CurseForge source (`browser/curseforge.rs`) is kept for when it comes.
 
 A CurseForge modpack zip or instance the player already has still imports, since that needs no key: its jars come

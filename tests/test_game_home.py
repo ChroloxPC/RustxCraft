@@ -1,8 +1,8 @@
 """A tool or harness that starts the game must not write into a real player's folders.
 
-The game logs into KURIZON_HOME and falls back to the player's own game folder when it is unset, so every
+The game logs into RUSTXCRAFT_HOME and falls back to the player's own game folder when it is unset, so every
 spawn goes through lab.game_env, which sets fresh scratch folders. This test fails for a script in tools/
-that starts the game (or kurizon-ctl, the launcher or the dedicated server) without it."""
+that starts the game (or rustxcraft-ctl, the launcher or the dedicated server) without it."""
 
 import ast
 import os
@@ -17,14 +17,14 @@ TOOLS = Path(lab.ROOT) / "tools"
 
 # Strings that mean "this script starts the game": a binary a harness runs, or the audio switch every game run sets.
 SPAWN_MARKERS = {
-    "KURIZON_NO_AUDIO", "kurizon-ctl", "kurizon-ctl.exe", "kurizon-server", "kurizon-server.exe",
-    "kurizon-client.exe", "release/kurizon-client", "fast/kurizon-client", "debug/kurizon-client",
+    "RUSTXCRAFT_NO_AUDIO", "rustxcraft-ctl", "rustxcraft-ctl.exe", "rustxcraft-server", "rustxcraft-server.exe",
+    "rustxcraft-client.exe", "release/rustxcraft-client", "fast/rustxcraft-client", "debug/rustxcraft-client",
 }
 
 # Scripts that mention those strings without starting a game themselves, and why.
 EXEMPT = {
     "lab.py": "defines game_env",
-    "parity.py": "runs the harnesses and gives each its own KURIZON_HOME",
+    "parity.py": "runs the harnesses and gives each its own RUSTXCRAFT_HOME",
     "package_native_client.py": "packs the binaries into an archive",
     "build_release.py": "builds and packs the release",
     "release_train.py": "release bookkeeping",
@@ -59,26 +59,26 @@ def uses_game_env(tree):
 
 
 def sets_audio_by_hand(tree):
-    return "KURIZON_NO_AUDIO" in set(constants(tree))
+    return "RUSTXCRAFT_NO_AUDIO" in set(constants(tree))
 
 
 class GameEnvTests(unittest.TestCase):
     def test_gives_every_game_scratch_folders(self):
         with mock.patch.dict(os.environ, {}, clear=False):
-            for key in ("KURIZON_HOME", "KURIZON_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
+            for key in ("RUSTXCRAFT_HOME", "RUSTXCRAFT_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
                 os.environ.pop(key, None)
             first, second = lab.game_env(), lab.game_env()
-        self.assertEqual(first["KURIZON_NO_AUDIO"], "1")
-        self.assertEqual(first["KURIZON_LAUNCHER_NO_SELF_UPDATE"], "1")
-        for key in ("KURIZON_HOME", "KURIZON_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
+        self.assertEqual(first["RUSTXCRAFT_NO_AUDIO"], "1")
+        self.assertEqual(first["RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE"], "1")
+        for key in ("RUSTXCRAFT_HOME", "RUSTXCRAFT_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
             self.assertTrue(Path(first[key]).is_dir(), key)
             self.assertNotEqual(first[key], second[key], key)
 
     def test_keeps_the_callers_folders(self):
         with tempfile.TemporaryDirectory() as temp:
-            env = lab.game_env({"PATH": "x", "KURIZON_HOME": "/from/base"}, KURIZON_LAUNCHER_HOME=Path(temp), A=1)
-        self.assertEqual(env["KURIZON_HOME"], "/from/base")
-        self.assertEqual(env["KURIZON_LAUNCHER_HOME"], temp)
+            env = lab.game_env({"PATH": "x", "RUSTXCRAFT_HOME": "/from/base"}, RUSTXCRAFT_LAUNCHER_HOME=Path(temp), A=1)
+        self.assertEqual(env["RUSTXCRAFT_HOME"], "/from/base")
+        self.assertEqual(env["RUSTXCRAFT_LAUNCHER_HOME"], temp)
         self.assertEqual((env["PATH"], env["A"]), ("x", "1"))
 
     def test_does_not_touch_the_process_environment(self):
@@ -106,7 +106,7 @@ class SpawnerTests(unittest.TestCase):
         for path, starts_game, game_env, _ in self.scripts:
             if starts_game and not game_env:
                 offenders.append(str(path.relative_to(lab.ROOT)))
-        self.assertEqual(offenders, [], "these start the game without lab.game_env (KURIZON_HOME falls back to a "
+        self.assertEqual(offenders, [], "these start the game without lab.game_env (RUSTXCRAFT_HOME falls back to a "
                                         "real player's folder); use it, or list the script in EXEMPT")
 
     def test_nobody_sets_the_audio_switch_by_hand(self):
@@ -127,14 +127,14 @@ class SpawnerDetectorTests(unittest.TestCase):
             # Exercise the real file scanner, not mocked detector results. Each
             # suite includes setUpClass and must see the latest file contents.
             cases = (
-                ("lab.game_env(); run('kurizon-ctl')", set()),
-                ("run('kurizon-ctl')", {"test_every_script_that_starts_the_game_uses_game_env"}),
-                ("lab.game_env(); env['KURIZON_NO_AUDIO'] = '1'",
+                ("lab.game_env(); run('rustxcraft-ctl')", set()),
+                ("run('rustxcraft-ctl')", {"test_every_script_that_starts_the_game_uses_game_env"}),
+                ("lab.game_env(); env['RUSTXCRAFT_NO_AUDIO'] = '1'",
                  {"test_nobody_sets_the_audio_switch_by_hand"}),
-                ("lab.game_env(); run('kurizon-ctl')", set()),
+                ("lab.game_env(); run('rustxcraft-ctl')", set()),
             )
             # An exempt file still stays exempt, including in subdirectories.
-            (script.parent / "lab.py").write_text("run('kurizon-ctl')", encoding="utf-8")
+            (script.parent / "lab.py").write_text("run('rustxcraft-ctl')", encoding="utf-8")
             with mock.patch(__name__ + ".TOOLS", tools):
                 for source, expected in cases:
                     script.write_text(source, encoding="utf-8")

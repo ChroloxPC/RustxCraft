@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare the imported and exported names of two wasm modules.
 
-    python3 tools/ci/wasm_names.py linux/kurizon-wasm-std.wasm windows/kurizon-wasm-std.wasm
+    python3 tools/ci/wasm_names.py linux/rustxcraft-wasm-std.wasm windows/rustxcraft-wasm-std.wasm
 
 Members of a wasm mod group link by symbol name, so the std member built on any host must name its
 symbols the same (#18261). Prints the names only one of them has and exits 1 when there are any.

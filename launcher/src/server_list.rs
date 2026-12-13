@@ -5,21 +5,21 @@
 //! The launcher only adds and removes entries: every other field of every entry is written back
 //! as it was read.
 use base64::Engine;
-use kurizon_platform::world::nbt::{self, Compound, JavaString, Limits, NamedTag, Tag};
+use rustxcraft_platform::world::nbt::{self, Compound, JavaString, Limits, NamedTag, Tag};
 use std::fs;
 use std::path::Path;
 
 const FILE: &str = "servers.dat";
-/// Kurizon's official survival server, named as the game lists it. Its address comes from
+/// RustxCraft's official survival server, named as the game lists it. Its address comes from
 /// `launcher/links.json` on main (`backend::Links`), so a move to a new host needs no release.
-pub const OFFICIAL_NAME: &str = "Kurizon Official";
+pub const OFFICIAL_NAME: &str = "RustxCraft Official";
 /// The official server's address until links.json is read, and when it can't be.
-pub const OFFICIAL_ADDRESS: &str = kurizon_telemetry::server_status::OFFICIAL_ADDRESS;
+pub const OFFICIAL_ADDRESS: &str = rustxcraft_telemetry::server_status::OFFICIAL_ADDRESS;
 /// Addresses the official server had before: lists that still hold one are moved to the current one.
-pub const OFFICIAL_PREVIOUS: &[&str] = kurizon_telemetry::server_status::OFFICIAL_PREVIOUS;
+pub const OFFICIAL_PREVIOUS: &[&str] = rustxcraft_telemetry::server_status::OFFICIAL_PREVIOUS;
 /// Beside servers.dat once the official server was offered, so a player who removes it never
 /// gets it back: the address offered, so a new one moves the list once. The game writes the same file.
-const OFFICIAL_MARKER: &str = "kurizon_official_server.txt";
+const OFFICIAL_MARKER: &str = "rustxcraft_official_server.txt";
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Server {

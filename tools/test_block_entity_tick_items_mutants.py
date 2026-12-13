@@ -20,7 +20,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--resources", type=Path, required=True)
 args = parser.parse_args()
 resources = args.resources.resolve()
-shared = os.environ.get("KURIZON_SHARED_SOURCE") or Path.home() / "code/kurizon-parity/shared-local"
+shared = os.environ.get("RUSTXCRAFT_SHARED_SOURCE") or Path.home() / "code/rustxcraft-parity/shared-local"
 if resources.is_relative_to(Path(shared)):
     parser.error("use a private resource copy, not the read-only shared tree")
 logs = ROOT / ".local/row4-mutants"
@@ -28,15 +28,15 @@ logs.mkdir(parents=True, exist_ok=True)
 signal.signal(signal.SIGTERM, lambda *_: sys.exit(128 + signal.SIGTERM))
 
 mutants = [
-    ("immediate_publication", "crates/kurizon-client/src/game/modding/block_entity_tick_items.rs",
+    ("immediate_publication", "crates/rustxcraft-client/src/game/modding/block_entity_tick_items.rs",
      "        let key = self.block_entity_tick_key?;",
      "        let key = self.block_entity_tick_key?;\n        if let Some(entity) = self.dropped.iter_mut().find(|e| e.id == id) { entity.stack = replacement.clone().unwrap_or_else(|| ItemStack::new(\"minecraft:air\", 0)); }",
      "native_tick_publishes_or_rejects_item_proposals_with_writeback", {"ROW4_NATIVE_CASE": "invalid_stack"}),
-    ("skip_original_stack_check", "crates/kurizon-client/src/game/modding/block_entity_tick_items.rs",
+    ("skip_original_stack_check", "crates/rustxcraft-client/src/game/modding/block_entity_tick_items.rs",
      "e.id == proposal.id && e.stack == proposal.original", "e.id == proposal.id",
-     "finalization_never_retargets_stale_items_or_replaced_placeholders", {"ROW4_PRECONDITION_CASE": "stack", "KURIZON_LIVE_HOLDER_GAME_CHILD": "valid"}),
-    ("drop_decode_poison", "crates/kurizon-mod-wasm/src/runtime.rs",
-     "kurizon_mod_runtime::dispatch_failures::record_dispatch_failure();", "// mutant: discard decode-failure poison",
+     "finalization_never_retargets_stale_items_or_replaced_placeholders", {"ROW4_PRECONDITION_CASE": "stack", "RUSTXCRAFT_LIVE_HOLDER_GAME_CHILD": "valid"}),
+    ("drop_decode_poison", "crates/rustxcraft-mod-wasm/src/runtime.rs",
+     "rustxcraft_mod_runtime::dispatch_failures::record_dispatch_failure();", "// mutant: discard decode-failure poison",
      "native_tick_publishes_or_rejects_item_proposals_with_writeback", {"ROW4_NATIVE_CASE": "wasm_malformed"}),
 ]
 for name, relative, old, new, test, case in mutants:
@@ -47,7 +47,7 @@ for name, relative, old, new, test, case in mutants:
     try:
         path.write_text(original.replace(old, new))
         env = dict(os.environ, CARGO_INCREMENTAL="0")
-        command = ["cargo", "test", "--profile", "fast", "-p", "kurizon-client", "--lib", "--no-run", "--message-format=json", "-j", "2"]
+        command = ["cargo", "test", "--profile", "fast", "-p", "rustxcraft-client", "--lib", "--no-run", "--message-format=json", "-j", "2"]
         build = subprocess.run(command, cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         (logs / (name + "-build.log")).write_text(build.stdout)
         assert build.returncode == 0, (name, "mutant must compile")
@@ -55,13 +55,13 @@ for name, relative, old, new, test, case in mutants:
         for line in build.stdout.splitlines():
             if line.startswith("{"):
                 record = json.loads(line)
-                if record.get("reason") == "compiler-artifact" and record.get("executable") and record["target"]["name"] == "kurizon_client":
+                if record.get("reason") == "compiler-artifact" and record.get("executable") and record["target"]["name"] == "rustxcraft_client":
                     executable = record["executable"]
         assert executable, "missing test executable"
         with tempfile.TemporaryDirectory(prefix="row4-mutant-") as home:
             env.update(case)
-            homes = {key: str(Path(home) / key) for key in ["KURIZON_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "KURIZON_LAUNCHER_TRASH", "KURIZON_LAUNCHER_CLIPBOARD", "KURIZON_LAUNCHER_DESKTOP"]}
-            env = lab.game_env(env, KURIZON_TEST_RESOURCES=str(resources), KURIZON_HOME=home, **homes)
+            homes = {key: str(Path(home) / key) for key in ["RUSTXCRAFT_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "RUSTXCRAFT_LAUNCHER_TRASH", "RUSTXCRAFT_LAUNCHER_CLIPBOARD", "RUSTXCRAFT_LAUNCHER_DESKTOP"]}
+            env = lab.game_env(env, RUSTXCRAFT_TEST_RESOURCES=str(resources), RUSTXCRAFT_HOME=home, **homes)
             result = subprocess.run([executable, test, "--ignored", "--nocapture", "--test-threads=1"], cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             (logs / (name + "-test.log")).write_text(result.stdout)
             assert result.returncode == 101 and "assertion" in result.stdout and "FAILED" in result.stdout, (name, "mutant survived or failed for a non-assertion reason")

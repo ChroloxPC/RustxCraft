@@ -5,15 +5,15 @@ use std::path::Path;
 use std::process::Command;
 
 /// The game's exit code when it can't mark its folders as in use (`holder::acquire` in
-/// kurizon-mod-package).
+/// rustxcraft-mod-package).
 const LEASES_REFUSED: i32 = 78;
 
-/// Whether `command` runs Kurizon's own game with nothing in front of it. Only then is its exit
+/// Whether `command` runs RustxCraft's own game with nothing in front of it. Only then is its exit
 /// code the game's: a Java instance, a wrapper or a Unix pre-launch script can end with 78 too.
 /// The launch plan's record of the game's command before wrappers (`run_leases::snapshot`)
 /// decides, not the program's name: a wrapper may be called like the client.
-pub(crate) fn runs_kurizon_directly(command: &Command) -> bool {
-    if !crate::run_leases::is_kurizon(command) {
+pub(crate) fn runs_rustxcraft_directly(command: &Command) -> bool {
+    if !crate::run_leases::is_rustxcraft(command) {
         return false;
     }
     let Ok(Some(game)) = crate::run_leases::game_snapshot(command) else {
@@ -62,7 +62,7 @@ pub fn exit_error(direct: bool, status: std::process::ExitStatus) -> ExitError {
 fn exit_text(direct: bool, code: Option<i32>, status: &str) -> ExitError {
     let leases_refused = direct && code == Some(LEASES_REFUSED);
     let text = match leases_refused {
-        true => tr("Kurizon stopped before starting because its folders weren't marked as in use. Press Play again.").into(),
+        true => tr("RustxCraft stopped before starting because its folders weren't marked as in use. Press Play again.").into(),
         false => format!("Exited with {status}"),
     };
     ExitError {
@@ -106,7 +106,7 @@ fn shown(path: &Path) -> String {
 /// Whether the data folder comes from the environment: Settings can't move it then
 /// (`location_page::environment_blocked`).
 fn data_from_environment() -> bool {
-    ["KURIZON_LAUNCHER_HOME", "KURIZON_HOME"]
+    ["RUSTXCRAFT_LAUNCHER_HOME", "RUSTXCRAFT_HOME"]
         .iter()
         .any(|key| std::env::var_os(key).is_some_and(|value| !value.is_empty()))
 }
@@ -119,18 +119,18 @@ pub(crate) fn unsupported_filesystem(folder: Option<&Path>, data: &Path) -> Stri
 fn unsupported_text(folder: Option<&Path>, data: &Path, environment: bool) -> String {
     match folder {
         Some(folder) if folder == data && environment => trf(
-            "Kurizon can't use {folder}: its file system isn't supported. Set KURIZON_LAUNCHER_HOME to a folder on a local drive.",
+            "RustxCraft can't use {folder}: its file system isn't supported. Set RUSTXCRAFT_LAUNCHER_HOME to a folder on a local drive.",
             &[("folder", &shown(folder))],
         ),
         Some(folder) if folder == data => trf(
-            "Kurizon can't use {folder}: its file system isn't supported. Move the launcher's data to a local drive in Settings > About > Data folder.",
+            "RustxCraft can't use {folder}: its file system isn't supported. Move the launcher's data to a local drive in Settings > About > Data folder.",
             &[("folder", &shown(folder))],
         ),
         Some(folder) => trf(
-            "Kurizon can't use {folder}: its file system isn't supported. It must be on a local drive.",
+            "RustxCraft can't use {folder}: its file system isn't supported. It must be on a local drive.",
             &[("folder", &shown(folder))],
         ),
-        None => tr("A folder Kurizon uses is on a file system it doesn't support. Keep the launcher's data and game folders on a local drive.").into(),
+        None => tr("A folder RustxCraft uses is on a file system it doesn't support. Keep the launcher's data and game folders on a local drive.").into(),
     }
 }
 
@@ -143,7 +143,7 @@ pub(crate) fn unexpected_entry(path: &Path, data: &Path) -> String {
 fn unexpected_text(path: &Path, data: &Path, link: bool, environment: bool) -> String {
     match (path == data && link, environment) {
         (true, true) => trf(
-            "{folder} is a link. Set KURIZON_LAUNCHER_HOME to the real folder.",
+            "{folder} is a link. Set RUSTXCRAFT_LAUNCHER_HOME to the real folder.",
             &[("folder", &shown(path))],
         ),
         (true, false) => trf(
@@ -271,7 +271,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_a_directly_started_kurizon_game_owns_its_exit_code() {
+    fn only_a_directly_started_rustxcraft_game_owns_its_exit_code() {
         let installed = Path::new("versions")
             .join("nightly")
             .join(crate::backend::CLIENT);
@@ -298,7 +298,7 @@ mod tests {
         let mut game = Command::new(&installed);
         crate::run_leases::mark(&mut game, Path::new("versions/nightly"));
         crate::run_leases::snapshot(&mut game);
-        assert!(runs_kurizon_directly(&game));
+        assert!(runs_rustxcraft_directly(&game));
         let around = |program: &Path| {
             let mut out = Command::new(program);
             for (key, value) in game.get_envs() {
@@ -308,12 +308,12 @@ mod tests {
             }
             out
         };
-        assert!(!runs_kurizon_directly(&around(&lookalike)));
-        assert!(!runs_kurizon_directly(&around(Path::new("/bin/sh"))));
+        assert!(!runs_rustxcraft_directly(&around(&lookalike)));
+        assert!(!runs_rustxcraft_directly(&around(Path::new("/bin/sh"))));
         let mut marked_only = Command::new(&installed);
         crate::run_leases::mark(&mut marked_only, Path::new("versions/nightly"));
-        assert!(!runs_kurizon_directly(&marked_only));
-        assert!(!runs_kurizon_directly(&Command::new(&installed)));
+        assert!(!runs_rustxcraft_directly(&marked_only));
+        assert!(!runs_rustxcraft_directly(&Command::new(&installed)));
     }
 
     #[test]
@@ -339,7 +339,7 @@ mod tests {
         assert_eq!(
             exit_text(true, Some(78), "exit code: 78"),
             ExitError {
-                text: "Kurizon stopped before starting because its folders weren't marked as in use. Press Play again.".into(),
+                text: "RustxCraft stopped before starting because its folders weren't marked as in use. Press Play again.".into(),
                 leases_refused: true,
             }
         );
@@ -371,36 +371,36 @@ mod tests {
 
     #[test]
     fn storage_refusals_name_the_folder() {
-        let data = Path::new("/home/player/.local/share/kurizon-launcher");
+        let data = Path::new("/home/player/.local/share/rustxcraft-launcher");
         let game = Path::new("/mnt/nfs/survival");
         assert_eq!(
             unsupported_text(Some(data), data, false),
-            "Kurizon can't use /home/player/.local/share/kurizon-launcher: its file system isn't supported. Move the launcher's data to a local drive in Settings > About > Data folder."
+            "RustxCraft can't use /home/player/.local/share/rustxcraft-launcher: its file system isn't supported. Move the launcher's data to a local drive in Settings > About > Data folder."
         );
         assert_eq!(
             unsupported_text(Some(data), data, true),
-            "Kurizon can't use /home/player/.local/share/kurizon-launcher: its file system isn't supported. Set KURIZON_LAUNCHER_HOME to a folder on a local drive."
+            "RustxCraft can't use /home/player/.local/share/rustxcraft-launcher: its file system isn't supported. Set RUSTXCRAFT_LAUNCHER_HOME to a folder on a local drive."
         );
         // An instance on NFS, with the data folder local: the instance is named, not the data.
         assert_eq!(
             unsupported_text(Some(game), data, false),
-            "Kurizon can't use /mnt/nfs/survival: its file system isn't supported. It must be on a local drive."
+            "RustxCraft can't use /mnt/nfs/survival: its file system isn't supported. It must be on a local drive."
         );
         assert_eq!(
             unsupported_text(None, data, false),
-            "A folder Kurizon uses is on a file system it doesn't support. Keep the launcher's data and game folders on a local drive."
+            "A folder RustxCraft uses is on a file system it doesn't support. Keep the launcher's data and game folders on a local drive."
         );
 
         // Without an environment override, point the player to the in-place Settings action.
         assert_eq!(
             unexpected_text(data, data, true, false),
-            "/home/player/.local/share/kurizon-launcher is a link. In Settings > About > Data folder, choose Use real folder. Your files stay in place."
+            "/home/player/.local/share/rustxcraft-launcher is a link. In Settings > About > Data folder, choose Use real folder. Your files stay in place."
         );
         assert_eq!(
             unexpected_text(data, data, true, true),
-            "/home/player/.local/share/kurizon-launcher is a link. Set KURIZON_LAUNCHER_HOME to the real folder."
+            "/home/player/.local/share/rustxcraft-launcher is a link. Set RUSTXCRAFT_LAUNCHER_HOME to the real folder."
         );
-        let generic = "Refusing native cache cleanup at an unexpected file or link: /home/player/.local/share/kurizon-launcher";
+        let generic = "Refusing native cache cleanup at an unexpected file or link: /home/player/.local/share/rustxcraft-launcher";
         assert_eq!(unexpected_text(data, data, false, false), generic);
         let inner = data.join("native");
         assert!(unexpected_text(&inner, data, true, false).starts_with("Refusing native cache"));
@@ -408,18 +408,18 @@ mod tests {
         let game = Path::new("/home/player/games/survival");
         assert_eq!(
             unwritable("Permission denied", Some(game), data),
-            "Permission denied. Make sure your account can write to /home/player/games/survival and /home/player/.local/share/kurizon-launcher, then try again."
+            "Permission denied. Make sure your account can write to /home/player/games/survival and /home/player/.local/share/rustxcraft-launcher, then try again."
         );
         assert_eq!(
             unwritable("Permission denied", None, data),
-            "Permission denied. Make sure your account can write to /home/player/.local/share/kurizon-launcher, then try again."
+            "Permission denied. Make sure your account can write to /home/player/.local/share/rustxcraft-launcher, then try again."
         );
     }
 
     #[test]
     fn a_file_at_the_data_path_is_not_called_a_link() {
         let root = tempfile::tempdir().unwrap();
-        let data = root.path().join("kurizon-launcher");
+        let data = root.path().join("rustxcraft-launcher");
         std::fs::write(&data, b"").unwrap();
         assert!(
             unexpected_entry(&data, &data).starts_with("Refusing native cache cleanup"),
@@ -448,7 +448,7 @@ mod tests {
         // The flag only exists for macOS processes.
         assert_eq!(host_for("windows", "x86_64", true), Host::Other);
 
-        let url = "https://playkurizon.dev/docs/install";
+        let url = "https://playrustxcraft.dev/docs/install";
         assert_eq!(
             no_build_for(Host::Other, Some("nightly-2026-11-20"), url),
             "nightly-2026-11-20 has no build for this platform."
@@ -466,7 +466,7 @@ mod tests {
         assert_eq!(no_build_for(Host::IntelMac, None, url), intel);
         assert_eq!(
             no_build_for(Host::TranslatedMac, None, url),
-            "You're running the Intel launcher on an Apple Silicon Mac. Download the Apple Silicon launcher: https://playkurizon.dev/docs/install"
+            "You're running the Intel launcher on an Apple Silicon Mac. Download the Apple Silicon launcher: https://playrustxcraft.dev/docs/install"
         );
 
         assert_eq!(

@@ -1,4 +1,4 @@
-"""Retained Kurizon CI queue policy, with the shared offline YAML parser."""
+"""Retained RustxCraft CI queue policy, with the shared offline YAML parser."""
 from pathlib import Path
 import sys
 import unittest

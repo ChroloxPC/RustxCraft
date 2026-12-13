@@ -35,7 +35,7 @@ pub fn mojang_java_platform() -> Option<&'static str> {
     }
 }
 
-/// Searches local system JDKs, Store/Official launcher runtimes, and `kurizon-prepare::java`
+/// Searches local system JDKs, Store/Official launcher runtimes, and `rustxcraft-prepare::java`
 /// before falling back to downloading Mojang's runtime into `paths.temp_java_dir`.
 pub fn resolve_java_runtime(
     major: i64,
@@ -47,9 +47,9 @@ pub fn resolve_java_runtime(
     progress: &(dyn Fn(DownloadProgress) + Sync),
 ) -> Result<ResolvedJava, String> {
     let find = if needs_compiler {
-        kurizon_prepare::java::find
+        rustxcraft_prepare::java::find
     } else {
-        kurizon_prepare::java::find_runtime
+        rustxcraft_prepare::java::find_runtime
     };
 
     if let Ok(jdk) = find(major, &[]) {
@@ -63,7 +63,7 @@ pub fn resolve_java_runtime(
 
     let mut candidate_runtimes = Vec::new();
     for (_, mc_dir) in paths.discover_existing_minecraft_dirs() {
-        for rt in kurizon_prepare::java::minecraft_runtimes(&mc_dir.join("runtime")) {
+        for rt in rustxcraft_prepare::java::minecraft_runtimes(&mc_dir.join("runtime")) {
             if !candidate_runtimes.contains(&rt) {
                 candidate_runtimes.push(rt);
             }
@@ -98,7 +98,8 @@ pub fn resolve_java_runtime(
         cancel,
         progress,
     )?;
-    let resolved_home = kurizon_prepare::java::runtime_home(&home).unwrap_or_else(|| home.clone());
+    let resolved_home =
+        rustxcraft_prepare::java::runtime_home(&home).unwrap_or_else(|| home.clone());
     let validated = find(major, std::slice::from_ref(&resolved_home))?;
     Ok(ResolvedJava {
         home: validated.home(),
@@ -154,7 +155,7 @@ pub fn download_mojang_runtime(
         .as_object()
         .ok_or("Java runtime manifest missing 'files' map")?;
 
-    // Matches `kurizon-prepare::java::minecraft_runtimes`: `<root>/<component>/<platform>/<component>/`.
+    // Matches `rustxcraft-prepare::java::minecraft_runtimes`: `<root>/<component>/<platform>/<component>/`.
     let home = dest_root.join(component).join(platform).join(component);
     let mut items = Vec::new();
     let mut executables = Vec::new();

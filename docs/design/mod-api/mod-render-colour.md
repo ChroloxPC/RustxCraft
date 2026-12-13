@@ -1,17 +1,17 @@
 # Mod render colour
 
-[The adopted rule (arismoko/kurizon#1498)](https://github.com/arismoko/kurizon/issues/1498#issuecomment-6691333172)
+[The adopted rule (arismoko/rustxcraft#1498)](https://github.com/arismoko/rustxcraft/issues/1498#issuecomment-6691333172)
 is shared by mod pipelines, mod passes and shader packs:
 
 Colours are linear light, 1.0 is vanilla's white at paper white, and values above
-1 are allowed. Kurizon's generated entry code converts to and from the frame,
+1 are allowed. RustxCraft's generated entry code converts to and from the frame,
 as it does for 0.2 pack stages, so mod shader code only sees linear light. Mod
 code never assumes the frame's format and leaves the frame's alpha to the
-renderer. arismoko/kurizon#869's typed configuration doesn't offer the colour format.
+renderer. arismoko/rustxcraft#869's typed configuration doesn't offer the colour format.
 
-This is a Kurizon contract, with no NeoForge counterpart. The upstream basis is
-kurizon-rust/kurizon#9600 (HDR), kurizon-rust/kurizon#9930 (shader API 0.2) and
-kurizon-rust/kurizon#10040 (serving 0.2).
+This is a RustxCraft contract, with no NeoForge counterpart. The upstream basis is
+rustxcraft-rust/rustxcraft#9600 (HDR), rustxcraft-rust/rustxcraft#9930 (shader API 0.2) and
+rustxcraft-rust/rustxcraft#10040 (serving 0.2).
 
 ## What exists today
 
@@ -24,26 +24,26 @@ Depth, normals, light levels, emission and LabPBR channels stay data. Custom
 noise textures also stay data (`docs/api/shaders.md:171`).
 
 The existing pack generator supplies the conversion helpers in
-`crates/kurizon-shader-api/src/stages.rs:133`, frame-storage conversion at
-`:510`, and linear post-chain entry code at `:610`. Mod pipelines (arismoko/kurizon#884,
+`crates/rustxcraft-shader-api/src/stages.rs:133`, frame-storage conversion at
+`:510`, and linear post-chain entry code at `:610`. Mod pipelines (arismoko/rustxcraft#884,
 [Drawing with your own render pipeline](../../modding/src/how-to/client/render-pipelines.md)) reuse the
-helpers at `:133` in their generated entry points; mod passes (arismoko/kurizon#867, arismoko/kurizon#869) do not
+helpers at `:133` in their generated entry points; mod passes (arismoko/rustxcraft#867, arismoko/rustxcraft#869) do not
 exist yet. The current
 experimental serving limits are in `docs/api/shaders.md:163`: 0.2 needs
-`KURIZON_HDR_FRAME=float`; linear frame blending is not yet served.
+`RUSTXCRAFT_HDR_FRAME=float`; linear frame blending is not yet served.
 
 Instance inputs remain vanilla-space inputs: `ModelInstance::tint` is packed
 `0xAARRGGBB`, and block and sky light are each `0..=15`
-(`crates/kurizon-mod-vocab/src/client/model_instance.rs:1`). The engine owns their
+(`crates/rustxcraft-mod-vocab/src/client/model_instance.rs:1`). The engine owns their
 conversion. Do not pre-decode these inputs just because shader colours are
-linear. R2 instance drawing (arismoko/kurizon#808) must preserve this distinction.
+linear. R2 instance drawing (arismoko/rustxcraft#808) must preserve this distinction.
 `WorldQuad::color` remains a `u32` ARGB colour with 8-bit channels, including
-coverage alpha (`crates/kurizon-mod-vocab/src/client/world_draw.rs:40`). It cannot express
+coverage alpha (`crates/rustxcraft-mod-vocab/src/client/world_draw.rs:40`). It cannot express
 RGB above 1; HDR-range quad colours would need a later typed addition.
 
 ## Applying the rule
 
-The planned R5 work (arismoko/kurizon#884, arismoko/kurizon#867, arismoko/kurizon#869 and arismoko/kurizon#889) must use the same generated
+The planned R5 work (arismoko/rustxcraft#884, arismoko/rustxcraft#867, arismoko/rustxcraft#869 and arismoko/rustxcraft#889) must use the same generated
 entry/exit boundary for mod pipelines and passes. Material, sky, weather and
 scene-texture colour must arrive linear and leave linear; data textures must
 not acquire colour decoding. Coexistence with a selected shader pack must not
@@ -69,7 +69,7 @@ layering plan is in `docs/design/hdr-linear-light.md`, under “The HUD”.
 
 ## Review checklist
 
-For arismoko/kurizon#884, arismoko/kurizon#867, arismoko/kurizon#869, arismoko/kurizon#889 and R2 instance drawing:
+For arismoko/rustxcraft#884, arismoko/rustxcraft#867, arismoko/rustxcraft#869, arismoko/rustxcraft#889 and R2 instance drawing:
 
 - Check material, sky, weather and sampled scene colour at both generated
   boundaries; check that data textures remain data.

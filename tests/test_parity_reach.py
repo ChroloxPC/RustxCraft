@@ -159,21 +159,21 @@ class ReachTests(unittest.TestCase):
 
     def test_old_broad_client_records_find_moved_ctl_and_probes(self):
         workspace(self.root, {
-            "crates/kurizon-client/Cargo.toml": '[package]\nname = "kurizon-client"\nautobins = false\nautoexamples = false\n'
-            '[[bin]]\nname = "kurizon-client"\npath = "src/main.rs"\n',
-            "crates/kurizon-client/src/main.rs": "fn main() {}\n",
-            "crates/kurizon-client/src/bin/kurizon-ctl.rs": "fn main() {}\n",
-            "crates/kurizon-client/examples/probe/main.rs": "fn main() {}\n",
-            "crates/kurizon-client-lib/Cargo.toml": '[package]\nname = "kurizon-client-lib"\nautobins = false\nautoexamples = false\n'
-            '[[bin]]\nname = "kurizon-ctl"\npath = "../kurizon-client/src/bin/kurizon-ctl.rs"\n'
-            '[[example]]\nname = "client_probe"\npath = "../kurizon-client/examples/probe/main.rs"\n',
+            "crates/rustxcraft-client/Cargo.toml": '[package]\nname = "rustxcraft-client"\nautobins = false\nautoexamples = false\n'
+            '[[bin]]\nname = "rustxcraft-client"\npath = "src/main.rs"\n',
+            "crates/rustxcraft-client/src/main.rs": "fn main() {}\n",
+            "crates/rustxcraft-client/src/bin/rustxcraft-ctl.rs": "fn main() {}\n",
+            "crates/rustxcraft-client/examples/probe/main.rs": "fn main() {}\n",
+            "crates/rustxcraft-client-lib/Cargo.toml": '[package]\nname = "rustxcraft-client-lib"\nautobins = false\nautoexamples = false\n'
+            '[[bin]]\nname = "rustxcraft-ctl"\npath = "../rustxcraft-client/src/bin/rustxcraft-ctl.rs"\n'
+            '[[example]]\nname = "client_probe"\npath = "../rustxcraft-client/examples/probe/main.rs"\n',
         })
         graph = parity_reach.SourceGraph(self.root, parity.rust_code)
-        game, ctl, probe = ("crates/kurizon-client/" + path for path in
-                            ["src/main.rs", "src/bin/kurizon-ctl.rs", "examples/probe/main.rs"])
-        self.assertEqual(graph.entries([["bins", "", "dev", ["-p", "kurizon-client"], False]], {game, ctl, probe}),
+        game, ctl, probe = ("crates/rustxcraft-client/" + path for path in
+                            ["src/main.rs", "src/bin/rustxcraft-ctl.rs", "examples/probe/main.rs"])
+        self.assertEqual(graph.entries([["bins", "", "dev", ["-p", "rustxcraft-client"], False]], {game, ctl, probe}),
                          {game, ctl})
-        self.assertEqual(graph.entries([["examples", "", "dev", ["-p", "kurizon-client"], True]], {game, ctl, probe}),
+        self.assertEqual(graph.entries([["examples", "", "dev", ["-p", "rustxcraft-client"], True]], {game, ctl, probe}),
                          {probe})
 
     def test_unknown_probes_keep_everything(self):

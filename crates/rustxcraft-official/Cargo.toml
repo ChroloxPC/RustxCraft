@@ -1,0 +1,34 @@
+[package]
+name = "rustxcraft-official"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "The official game executable: the platform's game with RustxCraft's own in-game parts plugged in (docs/layers.md)"
+
+# The binaries hold no tests (the library does): `cargo test` builds no empty test harness for them, each of which
+# linked the whole crate again. They still build for integration tests (CARGO_BIN_EXE_*) and clippy --all-targets.
+[[bin]]
+name = "rustxcraft-official"
+path = "src/main.rs"
+test = false
+
+[dependencies]
+rustxcraft-addresses = { path = "../rustxcraft-addresses" }
+rustxcraft-game = { path = "../rustxcraft-game" }
+rustxcraft-platform = { path = "../rustxcraft-platform" }
+rustxcraft-theme = { path = "../rustxcraft-theme" }
+rustxcraft-heartbeat = { path = "../rustxcraft-heartbeat" }
+rustxcraft-friends = { path = "../rustxcraft-friends", features = ["game"] }
+rustxcraft-official-servers = { path = "../rustxcraft-official-servers" }
+rustxcraft-discord = { path = "../rustxcraft-discord" }
+rustxcraft-name-tag = { path = "../rustxcraft-name-tag" }
+rustxcraft-perf-share = { path = "../rustxcraft-perf-share" }
+log = "0.4"
+
+[build-dependencies]
+# The build script runs on the host, but embeds resources based on the target OS.
+winresource = "0.1"
+
+[lints]
+workspace = true

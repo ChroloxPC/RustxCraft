@@ -24,8 +24,8 @@ impl Render for Launcher {
         glass_ui::set_effects(self.settings.effects);
         glass::set_look(self.look);
         // The mockup tints the scene with any accent but its violet.
-        let tint = (self.theme.dark && self.look.accent != kurizon_theme::glass::ACCENT)
-            .then(|| kurizon_theme::glass::mix_oklab(self.look.accent, 0x767676, 0.58));
+        let tint = (self.theme.dark && self.look.accent != rustxcraft_theme::glass::ACCENT)
+            .then(|| rustxcraft_theme::glass::mix_oklab(self.look.accent, 0x767676, 0.58));
         let blur = self.look.blur;
         let performance = self.settings.performance();
         // Performance mode's plates are solid: no glass, no blur, nothing sampled from the scene.
@@ -374,7 +374,7 @@ impl Render for Launcher {
                 .line_height(px(theme::WORDMARK.px * 0.5))
                 .font_weight(FontWeight::BOLD)
                 .text_color(t.ink)
-                .children("KURIZON".chars().enumerate().map(|(i, c)| {
+                .children("RUSTXCRAFT".chars().enumerate().map(|(i, c)| {
                     let at = held - i as f32 * theme::STAGGER.as_secs_f32() * 1.5;
                     let p = ease_out_cubic(at / theme::ENTER.as_secs_f32());
                     div()
@@ -438,7 +438,7 @@ pub(crate) struct Pushed {
     blur: f32,
     rains: bool,
     accent: u32,
-    painted: Option<(kurizon_theme::night::Night, (f32, f32), f32)>,
+    painted: Option<(rustxcraft_theme::night::Night, (f32, f32), f32)>,
     back: window_root::Back,
 }
 
@@ -469,7 +469,7 @@ impl Launcher {
         (reveal, held.as_secs_f32())
     }
 
-    /// `kurizon-launcher benchmark`: scroll the page a little on every frame, back to the top at
+    /// `rustxcraft-launcher benchmark`: scroll the page a little on every frame, back to the top at
     /// the bottom, so the frame times measure scrolling.
     pub(crate) fn bench_scroll(&mut self, window: &mut Window) {
         let handle = &self.content_scroll.handle;

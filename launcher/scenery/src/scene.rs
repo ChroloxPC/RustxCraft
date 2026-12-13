@@ -1,5 +1,5 @@
-//! The pixel sunset behind the glass look: a port of the website's `KurizonScene`
-//! (kurizon-site `components/kurizon-scene.tsx`, as the launcher mockup draws it with
+//! The pixel sunset behind the glass look: a port of the website's `RustxCraftScene`
+//! (rustxcraft-site `components/rustxcraft-scene.tsx`, as the launcher mockup draws it with
 //! `wideSun={{ x: 0.72, scale: 1.1, rise: 0.1 }}`), with its seeds, its random draws in the same
 //! order and its colour sums, so the same window size gives the same picture.
 //!
@@ -177,7 +177,7 @@ pub struct Model {
     px: f64,
     w: i32,
     h: i32,
-    kurizon: i32,
+    rustxcraft: i32,
     fog_top: i32,
     fog_bottom: i32,
     sun: (i32, i32, i32),
@@ -239,14 +239,14 @@ impl Model {
         let w = (width / px).ceil() as i32;
         let h = (height / px).ceil() as i32;
         let land = land_height / px;
-        let kurizon = round(h as f64 - land * 0.55) as i32;
+        let rustxcraft = round(h as f64 - land * 0.55) as i32;
         let r = round(land * 0.4 * sun_scale) as i32;
         let sun = (
             round(w as f64 * sun_x) as i32,
-            round(kurizon as f64 - r as f64 * (0.45 + sun_rise)) as i32,
+            round(rustxcraft as f64 - r as f64 * (0.45 + sun_rise)) as i32,
             r,
         );
-        let fog_top = round(kurizon as f64 - land * 0.18) as i32;
+        let fog_top = round(rustxcraft as f64 - land * 0.18) as i32;
         let glow = (0..w)
             .map(|x| {
                 let d = (x - sun.0) as f64 / (w as f64 * 0.3);
@@ -254,13 +254,13 @@ impl Model {
             })
             .collect::<Vec<_>>();
         let sky_at = |y: f64| {
-            let f = clamp(y / kurizon as f64, 0., 1.).powf(2.3) * SKY_STEPS as f64;
+            let f = clamp(y / rustxcraft as f64, 0., 1.).powf(2.3) * SKY_STEPS as f64;
             let i = f.floor() as usize;
             mix(SKY[i], SKY[(i + 1).min(SKY.len() - 1)], f - i as f64)
         };
 
         let mut rand = Rng(7);
-        let sky_height = kurizon as f64 * px;
+        let sky_height = rustxcraft as f64 * px;
         let star_count = round(width * sky_height / 5200.) as usize;
         let mut stars = Vec::with_capacity(star_count);
         for _ in 0..star_count {
@@ -291,7 +291,7 @@ impl Model {
         let mut clouds = Vec::new();
         let mut add_cloud = |rand: &mut Rng, y: f64, cw: f64, ch: f64, speed: f64, depth: f64| {
             let t = clamp(
-                (y - kurizon as f64 * 0.45) / (kurizon as f64 * 0.55),
+                (y - rustxcraft as f64 * 0.45) / (rustxcraft as f64 * 0.55),
                 0.,
                 1.,
             );
@@ -311,13 +311,13 @@ impl Model {
         };
         for _ in 0..3 {
             let cw = (120. + rand.next() * 140.) / px;
-            let y = kurizon as f64 - land * (0.45 + rand.next() * 0.25);
+            let y = rustxcraft as f64 - land * (0.45 + rand.next() * 0.25);
             let ch = cw * (0.2 + rand.next() * 0.06);
             let speed = 0.5 + rand.next() * 0.8;
             add_cloud(&mut rand, y, cw, ch, speed, 0.4);
         }
         for _ in 0..5 {
-            let y = kurizon as f64 - 5. - rand.next() * land * 0.4;
+            let y = rustxcraft as f64 - 5. - rand.next() * land * 0.4;
             let cw = w as f64 * (0.08 + rand.next() * 0.12);
             let ch = 3. + rand.next() * 3.;
             let speed = 1. + rand.next() * 1.6;
@@ -361,7 +361,7 @@ impl Model {
                 trees: Vec::new(),
             }
         };
-        let hz = kurizon as f64;
+        let hz = rustxcraft as f64;
         let mut ridges = vec![
             ridge(
                 11,
@@ -421,7 +421,7 @@ impl Model {
             px,
             w,
             h,
-            kurizon,
+            rustxcraft,
             fog_top,
             fog_bottom: round(hz + land * 0.26) as i32,
             sun,
@@ -434,10 +434,10 @@ impl Model {
     }
 
     /// The static sky (`paintStaticSky`) at a point in logical pixels, as straight RGB in 0..=1:
-    /// the gradient to the kurizon, the sun's glow on it and the haze over the land.
+    /// the gradient to the rustxcraft, the sun's glow on it and the haze over the land.
     fn sky_rgb(&self, x: f64, y: f64) -> [f64; 3] {
-        let kurizon = self.kurizon as f64 * self.px;
-        let t = clamp(y / kurizon, 0., 1.);
+        let rustxcraft = self.rustxcraft as f64 * self.px;
+        let t = clamp(y / rustxcraft, 0., 1.);
         let stops = &*SKY_STOPS;
         let stop = |i: usize| stops[i];
         let mut i = 0;
@@ -447,9 +447,9 @@ impl Model {
         let f = clamp((t - stop(i)) / (stop(i + 1) - stop(i)), 0., 1.);
         let mut c = lerp(rgb(SKY[i]), rgb(SKY[i + 1]), f);
         // The glow: a radial gradient squeezed to an ellipse `width * 0.6` wide.
-        let ry = kurizon * 0.32;
+        let ry = rustxcraft * 0.32;
         let u = (x - self.sun.0 as f64 * self.px) * ry / (self.width * 0.6);
-        let d = (u * u + (y - kurizon).powi(2)).sqrt() / ry;
+        let d = (u * u + (y - rustxcraft).powi(2)).sqrt() / ry;
         if d < 1. {
             let stops = [
                 (0., SKY[14], 0.9),
@@ -461,7 +461,7 @@ impl Model {
         }
         let fog_top = self.fog_top as f64 * self.px;
         if y >= fog_top {
-            let t = clamp((y - fog_top) / (kurizon - fog_top), 0., 1.);
+            let t = clamp((y - fog_top) / (rustxcraft - fog_top), 0., 1.);
             c = over(c, (rgb(FOG), 0.3 * t));
         }
         c
@@ -554,10 +554,10 @@ impl Model {
         if y < self.fog_top.max(0) || y >= self.fog_bottom.min(self.h) {
             return c;
         }
-        let t = if y < self.kurizon {
-            (y - self.fog_top) as f64 / (self.kurizon - self.fog_top) as f64
+        let t = if y < self.rustxcraft {
+            (y - self.fog_top) as f64 / (self.rustxcraft - self.fog_top) as f64
         } else {
-            1. - (y - self.kurizon) as f64 / (self.fog_bottom - self.kurizon) as f64
+            1. - (y - self.rustxcraft) as f64 / (self.fog_bottom - self.rustxcraft) as f64
         };
         let g = self.glow[(x.clamp(0, self.w - 1)) as usize];
         mix(c, FOG, t * t * (0.16 + 0.3 * g))
@@ -840,7 +840,7 @@ impl Scene {
             last: None,
             waking: false,
             tint: None,
-            blur: kurizon_theme::glass::BLUR,
+            blur: rustxcraft_theme::glass::BLUR,
             backdrop_for: None,
             baking: false,
             blurring: false,
@@ -1045,7 +1045,7 @@ impl Render for Scene {
         let halo_strength = (0.9 + 0.1 * (time * 0.9).sin()) as f32;
 
         // The sky's moving parts (`renderSky`): stars and the odd meteor, in logical pixels.
-        let sky_height = m.kurizon as f64 * m.px;
+        let sky_height = m.rustxcraft as f64 * m.px;
         let shift = -view.0 * 4.;
         let tint = self.tint;
         let (star_cool, star_warm) = (tinted_u32(STAR_COOL, tint), tinted_u32(STAR_WARM, tint));
@@ -1107,7 +1107,7 @@ impl Render for Scene {
             .left_0()
             .size_full()
             .overflow_hidden()
-            .bg(gpui::rgb(kurizon_theme::glass::PAGE))
+            .bg(gpui::rgb(rustxcraft_theme::glass::PAGE))
             .child(layer(baked.sky.clone(), None))
             .child(
                 div()
@@ -1518,7 +1518,7 @@ fn saturate([r, g, b]: [f64; 3], s: f64) -> [f64; 3] {
 mod tests {
     use super::*;
 
-    /// The website's own code (kurizon-scene.tsx's `rng`, `buildScene`, `renderPixels`, run in
+    /// The website's own code (rustxcraft-scene.tsx's `rng`, `buildScene`, `renderPixels`, run in
     /// Node at 1280 × 772) gave these: the first draws of seed 7, the scene's measures, each cloud's
     /// row, size and mask sum, and an FNV-1a hash of its whole pixel buffer at 0 s and 5.3 s.
     #[test]
@@ -1531,7 +1531,7 @@ mod tests {
         );
         let m = Model::new(1280., 772.);
         assert_eq!(
-            (m.px, m.w, m.h, m.kurizon, m.sun),
+            (m.px, m.w, m.h, m.rustxcraft, m.sun),
             (4., 320, 193, 161, (230, 147, 25))
         );
         assert_eq!(m.stars.len(), 159);
@@ -1629,7 +1629,7 @@ mod tests {
         // Luminance is kept, darks stay dark and a grey tint makes the scene grey.
         let lum = |c: [f64; 3]| 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
         let night = rgb(SKY[1]);
-        let teal = rgb(kurizon_theme::glass::mix_oklab(0x0f766e, 0x767676, 0.58));
+        let teal = rgb(rustxcraft_theme::glass::mix_oklab(0x0f766e, 0x767676, 0.58));
         assert!((lum(color_blend(night, teal)) - lum(night)).abs() < 1e-9);
         let grey = color_blend(rgb(SUN[0]), [0.4; 3]);
         assert!(grey[0] == grey[1] && grey[1] == grey[2]);
@@ -1648,7 +1648,7 @@ mod tests {
         let m = Model::new(1280., 772.);
         assert_eq!(m.px, 4.);
         assert!(m.sun.0 > m.w / 2);
-        assert!(m.kurizon > m.h / 2 && m.kurizon < m.h);
+        assert!(m.rustxcraft > m.h / 2 && m.rustxcraft < m.h);
         // Every column of the nearest ridge reaches the bottom.
         let (texels, cols, rows, _) = m.ridge_texels(2, 0);
         assert!((0..cols).all(|c| texels[((rows - 1) * cols + c) as usize][3] == 255));

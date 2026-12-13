@@ -1,9 +1,9 @@
 # Density program IR design
 
 > **Status: unmerged prototype.** This describes the code in
-> [#19144](https://github.com/kurizon-rust/kurizon/pull/19144), not current
+> [#19144](https://github.com/rustxcraft-rust/rustxcraft/pull/19144), not current
 > `main`. The one claimable next step is
-> [#19146](https://github.com/kurizon-rust/kurizon/issues/19146). Read the
+> [#19146](https://github.com/rustxcraft-rust/rustxcraft/issues/19146). Read the
 > per-phase evidence in `gpu-noise-parity-progress.md` first.
 
 This document is the design source of truth for a small, additive density
@@ -16,7 +16,7 @@ supports only a documented pointwise subset.
 ## Existing graph and sampler inventory
 
 `GraphNode` is declared in
-[`graph/mod.rs`](../crates/kurizon-core/src/density/graph/mod.rs#L63). Its
+[`graph/mod.rs`](../crates/rustxcraft-core/src/density/graph/mod.rs#L63). Its
 definition variants and current disposition are:
 
 | Definition kind | Definition location | Existing compiled behavior | IR disposition |
@@ -55,10 +55,10 @@ export entry is `export_to_program` (`:75-77`) with its detailed recursive
 lowering at `try_export_to_program` (`:81-155`) and complete blocker list in
 `export_blockers` (`:157-212`). The router
 compiles its eight roots through `DensityCompiler::get_sampler` at
-[`router.rs:71-81`](../crates/kurizon-world/src/worldgen/router.rs#L71-L81).
+[`router.rs:71-81`](../crates/rustxcraft-world/src/worldgen/router.rs#L71-L81).
 The final-density root is selected as a trait object by the generator
 (`generator.rs:2883-2900`) and reaches
-[`fill_noise_inner`](../crates/kurizon-world/src/worldgen/terrain.rs#L654),
+[`fill_noise_inner`](../crates/rustxcraft-world/src/worldgen/terrain.rs#L654),
 which calls `final_density.sample_volume(...)` at `terrain.rs:675`.
 
 ### WGSL representation assessment
@@ -86,7 +86,7 @@ diagnosis](gpu-noise-parity.md).
 
 ## Proposed enum schema and ladder
 
-The additive module is `kurizon_core::density::program`; it does not alter
+The additive module is `rustxcraft_core::density::program`; it does not alter
 `DensityCompiler` or existing sampler behavior.
 
 ```rust
@@ -186,4 +186,4 @@ Phase 48 measured the default vanilla overworld router on the WIP branch:
 229 reachable `final_density` nodes, 136 supported, **93** blockers, and still
 **0 of 8** router fields exported. That is a branch measurement, not a result
 for current `main`; repeat it as part of
-[#19146](https://github.com/kurizon-rust/kurizon/issues/19146).
+[#19146](https://github.com/rustxcraft-rust/rustxcraft/issues/19146).

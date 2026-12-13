@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use zip::write::SimpleFileOptions;
 
-/// Parameters for building a `kurizon-client` engine launch command.
+/// Parameters for building a `rustxcraft-client` engine launch command.
 #[derive(Clone, Debug)]
 pub struct LaunchOptions {
     pub repo_root: PathBuf,
@@ -22,15 +22,15 @@ pub struct LaunchOptions {
     pub render_distance: Option<u32>,
 }
 
-/// Resolves the `kurizon-client` executable path on Windows or Unix.
+/// Resolves the `rustxcraft-client` executable path on Windows or Unix.
 pub fn resolve_client_binary(repo_root: &Path, explicit: Option<&Path>) -> PathBuf {
     if let Some(bin) = explicit {
         return bin.to_path_buf();
     }
     let exe_name = if cfg!(target_os = "windows") {
-        "kurizon-client.exe"
+        "rustxcraft-client.exe"
     } else {
-        "kurizon-client"
+        "rustxcraft-client"
     };
     let release = repo_root.join("target/release").join(exe_name);
     if release.is_file() {
@@ -43,7 +43,7 @@ pub fn resolve_client_binary(repo_root: &Path, explicit: Option<&Path>) -> PathB
     PathBuf::from(exe_name)
 }
 
-/// Builds a `Command` that launches the Kurizon Rust engine for RustxCraft.
+/// Builds a `Command` that launches the RustxCraft Rust engine for RustxCraft.
 /// - Microsoft owner accounts pass `--session-file <one-shot-json>`.
 /// - Offline profiles pass `--name <offline_name>` without `--developer-single-player`,
 ///   enabling single-player, LAN, and offline-mode (`online-mode=false`) servers while
@@ -57,7 +57,7 @@ pub fn build_launch_command(
         .resources_dir
         .clone()
         .unwrap_or_else(|| paths.version_resources(&pins.version));
-    let gaps = kurizon_prepare::check(&opts.repo_root, &resources)?;
+    let gaps = rustxcraft_prepare::check(&opts.repo_root, &resources)?;
     if !gaps.is_empty() {
         return Err(format!(
             "Resources at {} are incomplete ({}). Run `rustxcraft bootstrap` first.",
@@ -118,7 +118,7 @@ pub fn collect_diagnostics(repo_root: &Path, paths: &RustxCraftPaths) -> serde_j
         .map_or_else(|| "unknown".to_owned(), |p| p.version.clone());
     let resources_dir = paths.version_resources(&version);
     let resource_gaps =
-        kurizon_prepare::check(repo_root, &resources_dir).unwrap_or_else(|e| vec![e]);
+        rustxcraft_prepare::check(repo_root, &resources_dir).unwrap_or_else(|e| vec![e]);
 
     let catalog = AccountsCatalog::load(&paths.accounts_dir).unwrap_or_default();
     let active_profile = catalog.selected().map(|p| match p {
@@ -126,7 +126,7 @@ pub fn collect_diagnostics(repo_root: &Path, paths: &RustxCraftPaths) -> serde_j
         Profile::Offline(o) => json!({"type": "offline", "name": o.name, "uuid": o.uuid}),
     });
 
-    let java_25 = kurizon_prepare::java::find_runtime(25, &[])
+    let java_25 = rustxcraft_prepare::java::find_runtime(25, &[])
         .ok()
         .map(|j| j.home().display().to_string());
 
@@ -295,22 +295,22 @@ mod tests {
             .unwrap();
         fs::create_dir_all(resources.join("assets/minecraft/font")).unwrap();
         fs::write(
-            resources.join("kurizon-resources.json"),
+            resources.join("rustxcraft-resources.json"),
             r#"{"schema":7,"minecraft":"26.3"}"#,
         )
         .unwrap();
         fs::write(
-            resources.join("kurizon-prepare.json"),
+            resources.join("rustxcraft-prepare.json"),
             format!(
                 r#"{{"output_version":{}}}"#,
-                kurizon_prepare::OUTPUT_VERSION
+                rustxcraft_prepare::OUTPUT_VERSION
             ),
         )
         .unwrap();
         fs::write(resources.join("assets/pack.mcmeta"), "{}").unwrap();
         fs::write(resources.join("assets/minecraft/sounds.json"), "{}").unwrap();
         fs::write(resources.join("assets/minecraft/font/unifont.zip"), "zip").unwrap();
-        for pack in kurizon_prepare::BUILT_IN_PACKS {
+        for pack in rustxcraft_prepare::BUILT_IN_PACKS {
             let p = resources.join("assets").join(pack);
             fs::create_dir_all(p.parent().unwrap()).unwrap();
             fs::write(p, "pack").unwrap();
@@ -342,7 +342,7 @@ mod tests {
         let (cmd, session) = build_launch_command(
             &LaunchOptions {
                 repo_root: repo.clone(),
-                client_bin: Some(PathBuf::from("kurizon-client.exe")),
+                client_bin: Some(PathBuf::from("rustxcraft-client.exe")),
                 resources_dir: None,
                 server: Some("play.example.invalid:25565".into()),
                 offline_name: None,

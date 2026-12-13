@@ -65,10 +65,10 @@ def native_from_reference(reference, folder, program):
         shutil.copyfile(reference / name, folder / name)
     scratch = folder / "rust"
     scratch.mkdir(exist_ok=False)
-    env = runner.lab.game_env(KURIZON_PLAYER_NAME="Player",
-                             KURIZON_COMMAND_SCRIPT=folder / "script.jsonl",
-                             KURIZON_COMMAND_OUTPUT=folder / "rust.jsonl",
-                             KURIZON_API_DISCOVERY="http://127.0.0.1:9/")
+    env = runner.lab.game_env(RUSTXCRAFT_PLAYER_NAME="Player",
+                             RUSTXCRAFT_COMMAND_SCRIPT=folder / "script.jsonl",
+                             RUSTXCRAFT_COMMAND_OUTPUT=folder / "rust.jsonl",
+                             RUSTXCRAFT_API_DISCOVERY="http://127.0.0.1:9/")
     with (folder / "rust.log").open("w") as log:
         result = runner.run_game([str(binary), "--resources", str(runner.lab.RESOURCES),
                                   "--world", "harness", "--seed", str(runner.SEED), "--radius", "4"],

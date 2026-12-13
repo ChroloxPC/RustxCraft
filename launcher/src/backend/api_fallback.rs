@@ -17,7 +17,7 @@ use std::fs;
 use std::path::Path;
 
 /// The record's file in a game folder.
-pub const FILE: &str = "kurizon-launcher-graphics-api.txt";
+pub const FILE: &str = "rustxcraft-launcher-graphics-api.txt";
 
 /// An API's name for the player.
 pub fn label(api: &str) -> &'static str {
@@ -250,7 +250,7 @@ mod tests {
 
     fn scratch(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "kurizon-api-fallback-{name}-{}",
+            "rustxcraft-api-fallback-{name}-{}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&dir);

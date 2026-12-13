@@ -1,34 +1,34 @@
 #!/usr/bin/env bash
-# The vanilla data for this checkout on the self-hosted runner. Kurizon never downloads the game: the runner
-# holds the maintainer's own copy, imported and decompiled once (KURIZON_SHARED_SOURCE, default
-# ~/code/kurizon-parity/shared-local; tools/ci/linux-runner.sh sets it on Linux). It is cloned once into the runner's
+# The vanilla data for this checkout on the self-hosted runner. RustxCraft never downloads the game: the runner
+# holds the maintainer's own copy, imported and decompiled once (RUSTXCRAFT_SHARED_SOURCE, default
+# ~/code/rustxcraft-parity/shared-local; tools/ci/linux-runner.sh sets it on Linux). It is cloned once into the runner's
 # work folder ($RUNNER_WORKSPACE/shared-local; APFS clones, or reflinks where the file system has them, so no second
 # copy of the bytes), and .local/ links to it as in a parity worktree.
-# .local/kurizon-client and the exporter outputs beside it, what kurizon-prepare makes, are prepared by this
+# .local/rustxcraft-client and the exporter outputs beside it, what rustxcraft-prepare makes, are prepared by this
 # checkout's own preparer once per preparer version (its sources, the exporters and research-lock.json), so a
 # change to the preparer is checked with what it prepares; the four newest preparations are kept on legacy runners.
-# A runner pool that keeps KURIZON_PREPARED_CACHE between jobs (KURIZON_PERSISTENT_CACHE=true) reads a read-only
-# KURIZON_SHARED_SOURCE; old keys stay until the pool collects them.
+# A runner pool that keeps RUSTXCRAFT_PREPARED_CACHE between jobs (RUSTXCRAFT_PERSISTENT_CACHE=true) reads a read-only
+# RUSTXCRAFT_SHARED_SOURCE; old keys stay until the pool collects them.
 set -euo pipefail
-shared="${KURIZON_PREPARED_CACHE:-${RUNNER_WORKSPACE:?}/shared-local}"
-source="${KURIZON_SHARED_SOURCE:-$HOME/code/kurizon-parity/shared-local}"
-persistent="${KURIZON_PERSISTENT_CACHE:-false}"
+shared="${RUSTXCRAFT_PREPARED_CACHE:-${RUNNER_WORKSPACE:?}/shared-local}"
+source="${RUSTXCRAFT_SHARED_SOURCE:-$HOME/code/rustxcraft-parity/shared-local}"
+persistent="${RUSTXCRAFT_PERSISTENT_CACHE:-false}"
 version=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' research-lock.json | head -1)
 if [ ! -f "$shared/minecraft/$version/prepared.json" ]; then
   [ -f "$source/minecraft/$version/prepared.json" ] || { echo "::error::no imported Minecraft $version"; exit 1; }
 fi
 mkdir -p .local "$shared/prepared"
 
-# KURIZON_PREPARE_KEY: the same key, computed where the Git history is (tools/pr_ready.py on another machine).
+# RUSTXCRAFT_PREPARE_KEY: the same key, computed where the Git history is (tools/pr_ready.py on another machine).
 sha256() { if command -v shasum > /dev/null; then shasum -a 256; else sha256sum; fi; }
-key=${KURIZON_PREPARE_KEY:-$(git ls-files -s crates/kurizon-prepare mods/kurizon/src/test/java research-lock.json tools/ci/vanilla-data.sh tools/ci/seed_prepared_extras.py tools/prepare_output.py | sha256 | cut -c1-16)}
+key=${RUSTXCRAFT_PREPARE_KEY:-$(git ls-files -s crates/rustxcraft-prepare mods/rustxcraft/src/test/java research-lock.json tools/ci/vanilla-data.sh tools/ci/seed_prepared_extras.py tools/prepare_output.py | sha256 | cut -c1-16)}
 prepared="$shared/prepared/$key"
 # .entries stores output names only, not a digest of the preparation that made them.
 # The directory name is the expected lookup key, not independent found-key evidence.
-export KURIZON_DIAGNOSTIC_EXPECTED_KEY="$key"
-export KURIZON_DIAGNOSTIC_CACHE_STATE=missing-entry-list
+export RUSTXCRAFT_DIAGNOSTIC_EXPECTED_KEY="$key"
+export RUSTXCRAFT_DIAGNOSTIC_CACHE_STATE=missing-entry-list
 if [ -f "$prepared/.entries" ]; then
-  export KURIZON_DIAGNOSTIC_CACHE_STATE=missing-kurizon-client
+  export RUSTXCRAFT_DIAGNOSTIC_CACHE_STATE=missing-rustxcraft-client
 fi
 report_prepared() {
   echo "prepared cache footprint KiB: $(du -sk "$prepared" | cut -f1)"
@@ -61,7 +61,7 @@ use_private_copy() {
   while read -r name; do ln -sfn "$work/$name" ".local/$name"; done < "$work/.entries"
   echo "prepared key $key: private copy for this job ($(find "$work" -type f | wc -l) files)"
 }
-if [ "$persistent" = true ] && [ -f "$prepared/.entries" ] && grep -qx kurizon-client "$prepared/.entries"; then
+if [ "$persistent" = true ] && [ -f "$prepared/.entries" ] && grep -qx rustxcraft-client "$prepared/.entries"; then
   expected=$(cat "$prepared/.manifest" 2>/dev/null || echo none)
   found=$(digest "$prepared")
   if [ "$found" = "$expected" ]; then
@@ -88,13 +88,13 @@ if [ "$persistent" = true ]; then
   # The preparer owns its scratch data; never let it write through the source mount.
   for name in minecraft tools; do ln -sfn "$source/$name" ".local/$name"; done
   # A killed preparation may have left private scratch that must not enter the next key.
-  for name in datagen command-registries kurizon-client kurizon-client-motion kurizon-client-health kurizon-client-collision kurizon-client-render; do
+  for name in datagen command-registries rustxcraft-client rustxcraft-client-motion rustxcraft-client-health rustxcraft-client-collision rustxcraft-client-render; do
     if [ ! -L ".local/$name" ]; then rm -rf ".local/$name"; fi
   done
 else
   for entry in "$source"/*; do
     name=$(basename "$entry")
-    [ "$name" = kurizon-client ] || [ -e "$shared/$name" ] && continue
+    [ "$name" = rustxcraft-client ] || [ -e "$shared/$name" ] && continue
     if [ "$(uname)" = Darwin ]; then cp -cR "$entry" "$shared/"; else cp -R --reflink=auto "$entry" "$shared/"; fi
   done
   for entry in "$shared"/*; do
@@ -103,24 +103,24 @@ else
     if [ -L ".local/$name" ] || [ ! -e ".local/$name" ]; then ln -sfn "$entry" ".local/$name"; fi
   done
 fi
-# kurizon-prepare writes .local/kurizon-client and its exporters' outputs beside it: all of them live in
+# rustxcraft-prepare writes .local/rustxcraft-client and its exporters' outputs beside it: all of them live in
 # $prepared, listed in $prepared/.entries, and .local/ links to them. A real folder of that kind in .local/ is
 # what an older failed preparation left: it would hide the preparations (and a new one would not count it as its
 # own output), so it goes.
-outputs=$({ cat "$shared"/prepared/*/.entries; cd .local && ls -d kurizon-client*; } 2>/dev/null || true)
+outputs=$({ cat "$shared"/prepared/*/.entries; cd .local && ls -d rustxcraft-client*; } 2>/dev/null || true)
 for name in $(echo "$outputs" | LC_ALL=C sort -u); do
   if [ -e ".local/$name" ] && [ ! -L ".local/$name" ]; then
     rm -rf ".local/${name:?}"
     echo "Removed .local/$name, left by a failed preparation"
   fi
 done
-# A preparation made while such a folder was there did not list it (kurizon-client above all), so it is made again.
-if [ -f "$prepared/.entries" ] && ! grep -qx kurizon-client "$prepared/.entries"; then
-  echo "Preparation $key lacks kurizon-client: preparing again"
+# A preparation made while such a folder was there did not list it (rustxcraft-client above all), so it is made again.
+if [ -f "$prepared/.entries" ] && ! grep -qx rustxcraft-client "$prepared/.entries"; then
+  echo "Preparation $key lacks rustxcraft-client: preparing again"
   rm -rf "$prepared"
 fi
 if [ ! -f "$prepared/.entries" ]; then
-  echo "Preparing resources with this checkout's kurizon-prepare ($key)"
+  echo "Preparing resources with this checkout's rustxcraft-prepare ($key)"
   rm -rf "$prepared" && mkdir -p "$prepared"
   # Links to another preparation's outputs go first, so what this one writes shows up as new entries.
   for entry in .local/*; do
@@ -130,18 +130,18 @@ if [ ! -f "$prepared/.entries" ]; then
   started=$SECONDS
   # In the job's turn at compiling on the self-hosted Mac (tools/compile_lock.py; a no-op elsewhere).
   # Its own name: `lock` is the preparation lock's folder, which the EXIT trap above removes.
-  in_turn=""; [ ! -f tools/ci/compile-lock.sh ] || in_turn="bash tools/ci/compile-lock.sh ${KURIZON_COMPILE_LOCK_ROLE:-pr} --"
-  # KURIZON_PREPARE_BINARY: this checkout's preparer, built where the data is not (parity-fuzz.yml's build job), so
+  in_turn=""; [ ! -f tools/ci/compile-lock.sh ] || in_turn="bash tools/ci/compile-lock.sh ${RUSTXCRAFT_COMPILE_LOCK_ROLE:-pr} --"
+  # RUSTXCRAFT_PREPARE_BINARY: this checkout's preparer, built where the data is not (parity-fuzz.yml's build job), so
   # no Cargo build and none of its build scripts run beside the data.
-  preparer="${KURIZON_PREPARE_BINARY:-}"
+  preparer="${RUSTXCRAFT_PREPARE_BINARY:-}"
   if [ -n "$preparer" ]; then
-    [ -f "$preparer" ] && [ -x "$preparer" ] || { echo "::error::KURIZON_PREPARE_BINARY is not a program"; exit 1; }
+    [ -f "$preparer" ] && [ -x "$preparer" ] || { echo "::error::RUSTXCRAFT_PREPARE_BINARY is not a program"; exit 1; }
   elif [ "$persistent" = true ]; then
-    $in_turn python3 tools/ci/preparation_step.py preparer-build "$RUNNER_TEMP/prepare-build.log" cargo build --release --locked -p kurizon-prepare
+    $in_turn python3 tools/ci/preparation_step.py preparer-build "$RUNNER_TEMP/prepare-build.log" cargo build --release --locked -p rustxcraft-prepare
   else
-    $in_turn cargo build --release --locked -p kurizon-prepare
+    $in_turn cargo build --release --locked -p rustxcraft-prepare
   fi
-  [ -n "$preparer" ] || preparer="${CARGO_TARGET_DIR:-target}/release/kurizon-prepare"
+  [ -n "$preparer" ] || preparer="${CARGO_TARGET_DIR:-target}/release/rustxcraft-prepare"
   if python3 tools/ci/preparation_step.py resource-export "$RUNNER_TEMP/prepare.log" "$preparer" --root "$PWD"; then
     :
   else
@@ -156,11 +156,11 @@ if [ ! -f "$prepared/.entries" ]; then
   while read -r name; do mv ".local/$name" "$prepared/$name"; done < "$RUNNER_TEMP/prepared-entries"
   if [ "$persistent" = true ]; then
     # Optional dispatch-only measurement before shared extras can affect the output.
-    if [ -n "${KURIZON_PREPARE_EXPORT_DIGEST:-}" ]; then
-      python3 tools/prepare_output.py digest "$prepared/kurizon-client/$version" > "$KURIZON_PREPARE_EXPORT_DIGEST" 2> "$RUNNER_TEMP/export-digest.log" || { echo "::error::export digest unavailable"; exit 1; }
+    if [ -n "${RUSTXCRAFT_PREPARE_EXPORT_DIGEST:-}" ]; then
+      python3 tools/prepare_output.py digest "$prepared/rustxcraft-client/$version" > "$RUSTXCRAFT_PREPARE_EXPORT_DIGEST" 2> "$RUNNER_TEMP/export-digest.log" || { echo "::error::export digest unavailable"; exit 1; }
     fi
     # Only sounds, languages and their metadata may come from the shared preparation.
-    python3 tools/ci/preparation_step.py seed-extras "$RUNNER_TEMP/seed-extras.log" python3 -m tools.ci.seed_prepared_extras "$source/kurizon-client/$version" "$prepared/kurizon-client/$version/"
+    python3 tools/ci/preparation_step.py seed-extras "$RUNNER_TEMP/seed-extras.log" python3 -m tools.ci.seed_prepared_extras "$source/rustxcraft-client/$version" "$prepared/rustxcraft-client/$version/"
   fi
   mv "$RUNNER_TEMP/prepared-entries" "$prepared/.entries"
   if [ "$persistent" != true ]; then echo "Prepared in $((SECONDS - started)) s: $(tr '\n' ' ' < "$prepared/.entries")"; fi
@@ -180,11 +180,11 @@ while read -r name; do
   if [ -L ".local/$name" ] || [ ! -e ".local/$name" ]; then ln -sfn "$prepared/$name" ".local/$name"; else
     echo "::error::.local/$name is not a link to the prepared resources"; exit 1; fi
 done < "$prepared/.entries"
-# The game's sounds (kurizon-prepare sounds copies them from the official launcher's asset store) depend only on the
+# The game's sounds (rustxcraft-prepare sounds copies them from the official launcher's asset store) depend only on the
 # Minecraft version: kept once in $shared/sounds/<version>/ (sounds.json and sounds/) and copied into each preparation
 # as clones (APFS, or reflinks on Linux: no second copy of the bytes). Not links: vanilla's resource packs refuse
 # symbolic links inside a pack, so its sound oracles would find no sound files.
-assets="$prepared/kurizon-client/$version/assets/minecraft"
+assets="$prepared/rustxcraft-client/$version/assets/minecraft"
 if [ -f "$shared/sounds/$version/sounds.json" ] && [ -d "$assets" ]; then
   for entry in sounds.json sounds; do
     [ -L "$assets/$entry" ] && rm "$assets/$entry"
@@ -193,7 +193,7 @@ if [ -f "$shared/sounds/$version/sounds.json" ] && [ -d "$assets" ]; then
     else cp -R --reflink=auto "$shared/sounds/$version/$entry" "$assets/"; fi
   done
 fi
-# The languages (kurizon-prepare languages copies them from the official launcher's asset store, which no runner
+# The languages (rustxcraft-prepare languages copies them from the official launcher's asset store, which no runner
 # has) depend only on the Minecraft version too: kept once in $shared/languages/<version>/ (assets/pack.mcmeta, the
 # language list, and assets/minecraft/lang/) and cloned into each preparation to fill missing files. Without them a
 # preparation has en_us alone, and pack_screen's harness, which draws ten languages, fails.

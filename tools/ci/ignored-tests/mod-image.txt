@@ -1,1 +1,1 @@
-kurizon-client game::mod_image_tests::an_api_only_mods_image_draws_with_no_mixin lib daily resources # KURIZON_TEST_RESOURCES and software Vulkan required.
+rustxcraft-client game::mod_image_tests::an_api_only_mods_image_draws_with_no_mixin lib daily resources # RUSTXCRAFT_TEST_RESOURCES and software Vulkan required.

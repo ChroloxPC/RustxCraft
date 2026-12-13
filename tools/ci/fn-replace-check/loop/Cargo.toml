@@ -5,4 +5,4 @@ edition = "2024"
 publish = false
 
 [dependencies]
-kurizon-mod-api = { path = ".kurizon/sdk/api/crates/kurizon-mod-api" }
+rustxcraft-mod-api = { path = ".rustxcraft/sdk/api/crates/rustxcraft-mod-api" }

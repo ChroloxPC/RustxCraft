@@ -216,15 +216,15 @@ class ResolutionTest(unittest.TestCase):
         root = Path(cls.tmp.name).resolve()
         (root / "game.rs").write_text("struct Game { mobs: u32 }\nimpl Game { fn a(&self) {} }\n")
         (root / "scope.rs").write_text(
-            "use kurizon_core::geometry::Vec3;\n"
+            "use rustxcraft_core::geometry::Vec3;\n"
             "impl Game {\n"
             "    fn early(&self) { Vec3::new(); }\n"
-            "    fn later(&self) { use kurizon_world::Vec3; Vec3::new(); }\n"
+            "    fn later(&self) { use rustxcraft_world::Vec3; Vec3::new(); }\n"
             "}\n")
         (root / "other.rs").write_text(
-            "use kurizon_items::Vec3;\nimpl Game { fn third(&self) { Vec3::new(); } }\n")
+            "use rustxcraft_items::Vec3;\nimpl Game { fn third(&self) { Vec3::new(); } }\n")
         (root / "glob.rs").write_text(
-            "use kurizon_core::geometry::*;\nimpl Game { fn globbed(&self) { Vec3::new(); } }\n")
+            "use rustxcraft_core::geometry::*;\nimpl Game { fn globbed(&self) { Vec3::new(); } }\n")
         cls.index = game_uses.Index(root, root)
         cls.resolver = game_uses.Resolver(cls.index)
         cls.root = root
@@ -240,11 +240,11 @@ class ResolutionTest(unittest.TestCase):
         return {origin: [r["path"] for r in rows] for origin, rows in entry["names"].items()}
 
     def test_an_import_in_one_function_does_not_leak_into_another(self):
-        self.assertEqual(self.origin("scope.rs", "early"), {"kurizon-core": ["Vec3"]})
-        self.assertEqual(self.origin("scope.rs", "later"), {"kurizon-world": ["Vec3"]})
+        self.assertEqual(self.origin("scope.rs", "early"), {"rustxcraft-core": ["Vec3"]})
+        self.assertEqual(self.origin("scope.rs", "later"), {"rustxcraft-world": ["Vec3"]})
 
     def test_workspace_glob_import_resolves_through_the_item_index(self):
-        self.assertEqual(self.origin("glob.rs", "globbed"), {"kurizon-core": ["Vec3"]})
+        self.assertEqual(self.origin("glob.rs", "globbed"), {"rustxcraft-core": ["Vec3"]})
 
     def test_combined_report_keeps_each_targets_crate(self):
         combined = game_uses.Uses()
@@ -253,10 +253,10 @@ class ResolutionTest(unittest.TestCase):
             game_uses.merge(combined, game_uses.analyse(self.index, src, start, end, fn))
         entry = game_uses.target_report(self.index, self.resolver, "combined", None, None, combined)
         self.assertEqual({o: [r["count"] for r in rows] for o, rows in entry["names"].items()},
-                         {"kurizon-core": [1], "kurizon-items": [1]})
+                         {"rustxcraft-core": [1], "rustxcraft-items": [1]})
 
     def test_use_aliases_survive_whitespace_removal(self):
-        self.assertEqual(game_uses.expand_use("kurizon_command as command"), [("kurizon_command", "command")])
+        self.assertEqual(game_uses.expand_use("rustxcraft_command as command"), [("rustxcraft_command", "command")])
         self.assertEqual(sorted(game_uses.expand_use("a::{b as c,\n  d, e::f as g}")),
                          [("a::b", "c"), ("a::d", None), ("a::e::f", "g")])
 

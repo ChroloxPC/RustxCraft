@@ -47,11 +47,11 @@ def main():
     report.unlink(missing_ok=True)
     paths = ['tools/test_entity_sound_packet_parity.py', 'tools/oracle_harness.py', 'tools/lab.py',
              'tools/test_rust_parity.py', 'tools/integration_env.py', 'Cargo.toml', 'Cargo.lock',
-             'crates/kurizon-client-render/src/audio.rs', 'crates/kurizon-client/src/lan/containers.rs',
-             'crates/kurizon-protocol/src/packets/play.rs', 'crates/kurizon-protocol/src/packets/mod.rs',
-             'crates/kurizon-client/examples/probe/main.rs',
-             'crates/kurizon-client/examples/probe/entity_sound_packet_fixture.rs',
-             'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaEntitySoundPacketOracle.java']
+             'crates/rustxcraft-client-render/src/audio.rs', 'crates/rustxcraft-client/src/lan/containers.rs',
+             'crates/rustxcraft-protocol/src/packets/play.rs', 'crates/rustxcraft-protocol/src/packets/mod.rs',
+             'crates/rustxcraft-client/examples/probe/main.rs',
+             'crates/rustxcraft-client/examples/probe/entity_sound_packet_fixture.rs',
+             'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaEntitySoundPacketOracle.java']
     sources = [lab.ROOT / p for p in paths]
     hashes = h.base.source_hashes(sources)
     inputs = build / 'inputs.jsonl'
@@ -66,7 +66,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='entity-packet-', dir=build) as scratch:
         env = integration_env.game_environment(os.environ, scratch)
         h.run_logged(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + dependencies,
-                      'dev.kurizonlab.parity.VanillaEntitySoundPacketOracle', inputs, build / 'client.txt'],
+                      'dev.rustxcraftlab.parity.VanillaEntitySoundPacketOracle', inputs, build / 'client.txt'],
                      build, 'client', env=env)
         h.run_logged([*probe, inputs, build / 'rust.txt'], build, 'rust', env=env)
     matched = h.compare(build / 'client.txt', build / 'rust.txt', len(cases))

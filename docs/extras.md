@@ -1,4 +1,4 @@
-# Kurizon extras
+# RustxCraft extras
 
 Optional conveniences built into the client: fullbright, dynamic lights, your own name tag, hiding block-break particles, auto-reconnect,
 Mouse Tweaks-style inventory controls, inventory sorting, a smooth chat and a music page. **Every one is off by default**: a fresh
@@ -9,17 +9,17 @@ again restores vanilla's behaviour completely.
 
 | Part | Code |
 |---|---|
-| Settings, parsing and saving | `crates/kurizon-client-render/src/extras.rs` |
+| Settings, parsing and saving | `crates/rustxcraft-client-render/src/extras.rs` |
 | FPS and click counters (for native mods) | `extras.rs` (pure logic, unit tested) |
-| Dynamic lights: item glow, nearest sources | `crates/kurizon-client-render/src/dynamic_light.rs` (unit tested), `game/interface/dynamic_lights.rs`, `terrain.wgsl` and `entity.wgsl` (`dynamic_block_light`) |
-| HUD drawing (a native mod's minimap, corner stacking) | `crates/kurizon-client/src/extras_hud.rs` |
-| Minimap colours, tiles and image (for the Minimap native mod) | `crates/kurizon-client-render/src/minimap.rs` |
-| Reconnect policy and backoff | `crates/kurizon-client/src/reconnect.rs`; its game glue (connect, join, leave, the countdown) in `game/interface/extras/reconnect.rs` |
-| Game glue (input hooks, per-frame update) | `crates/kurizon-client/src/game/interface/extras.rs`; each extra's own glue in a child module, `game/interface/extras/` |
-| Mouse Tweaks-style controls, sort buttons | `crates/kurizon-client/src/game/interface/extras/mouse_tweaks.rs`, `game/interface/extras/sorting.rs` |
-| Sort order and its clicks | `crates/kurizon-client/src/inv_sort.rs` (pure, unit tested) |
-| The music page's rows, and the pools it filters | `options_ui.rs` (`Page::Music`), `crates/kurizon-client/src/music.rs` (`track_groups`, `MusicManager::set_off`), `sound_events.rs` (`sound_except`) |
-| The settings page | `options_ui.rs` (`Page::Extras`): **Options → Kurizon Settings... → Extras...**; fullbright, dynamic lights and hiding block-break particles are on the graphics screen's Quality page instead (`graphics_ui.rs`, **Options → Video Settings...**) |
+| Dynamic lights: item glow, nearest sources | `crates/rustxcraft-client-render/src/dynamic_light.rs` (unit tested), `game/interface/dynamic_lights.rs`, `terrain.wgsl` and `entity.wgsl` (`dynamic_block_light`) |
+| HUD drawing (a native mod's minimap, corner stacking) | `crates/rustxcraft-client/src/extras_hud.rs` |
+| Minimap colours, tiles and image (for the Minimap native mod) | `crates/rustxcraft-client-render/src/minimap.rs` |
+| Reconnect policy and backoff | `crates/rustxcraft-client/src/reconnect.rs`; its game glue (connect, join, leave, the countdown) in `game/interface/extras/reconnect.rs` |
+| Game glue (input hooks, per-frame update) | `crates/rustxcraft-client/src/game/interface/extras.rs`; each extra's own glue in a child module, `game/interface/extras/` |
+| Mouse Tweaks-style controls, sort buttons | `crates/rustxcraft-client/src/game/interface/extras/mouse_tweaks.rs`, `game/interface/extras/sorting.rs` |
+| Sort order and its clicks | `crates/rustxcraft-client/src/inv_sort.rs` (pure, unit tested) |
+| The music page's rows, and the pools it filters | `options_ui.rs` (`Page::Music`), `crates/rustxcraft-client/src/music.rs` (`track_groups`, `MusicManager::set_off`), `sound_events.rs` (`sound_except`) |
+| The settings page | `options_ui.rs` (`Page::Extras`): **Options → RustxCraft Settings... → Extras...**; fullbright, dynamic lights and hiding block-break particles are on the graphics screen's Quality page instead (`graphics_ui.rs`, **Options → Video Settings...**) |
 
 The settings are grouped by extra, under a header each, one to a row, and the strip
 under the list says what the row in focus or under the pointer does. An
@@ -31,12 +31,12 @@ extras stay out of the way of other input and options work.
 
 ## Options storage
 
-`kurizon-extras.txt` beside `options.txt`, in the same `key:value` format as
-`kurizon-graphics.txt`. `options.txt` is untouched, so a vanilla client can share
+`rustxcraft-extras.txt` beside `options.txt`, in the same `key:value` format as
+`rustxcraft-graphics.txt`. `options.txt` is untouched, so a vanilla client can share
 the folder. Unknown or broken lines fall back to the defaults.
 
-Extras' keys (the sort key) are Kurizon settings stored in that file and bound on
-the Extras page, not in vanilla's Key Binds screen: Kurizon has no Kurizon category
+Extras' keys (the sort key) are RustxCraft settings stored in that file and bound on
+the Extras page, not in vanilla's Key Binds screen: RustxCraft has no RustxCraft category
 in Controls, and adding one would put a non-vanilla mapping into `options.txt`.
 
 ## The extras
@@ -53,7 +53,7 @@ in Controls, and adding one would put a non-vanilla mapping into `options.txt`.
   keeps vanilla's rate (`degrees_per_count`).
 - The factor is held at 8×, so it stops growing at 82.8°: at the pole itself `1/cos`
   would be an infinity, and the roll the turn adds grows with the factor, so a bounded
-  factor keeps that roll bounded too (still noticeably faster than at the kurizon).
+  factor keeps that roll bounded too (still noticeably faster than at the rustxcraft).
 - Off — the default — the turn is vanilla's, bit for bit. The switch stays on this
   client; the server sees the turns it makes like any other turn. The maintainer
   decides whether vanilla's slow horizontal look near the poles should ever stop being
@@ -75,7 +75,7 @@ in Controls, and adding one would put a non-vanilla mapping into `options.txt`.
   lightmap and the graphics screen hides the row, while the saved choice stays for the next world. Single
   player, a LAN host, a splitscreen seat in P1's world and Replay Studio keep it (`fullbright_held`,
   `game/options.rs`).
-- Its own key, `key.fullbright` (Controls, unbound by default, saved in `kurizon-extras.txt` as
+- Its own key, `key.fullbright` (Controls, unbound by default, saved in `rustxcraft-extras.txt` as
   `fullbrightKey`), toggles it in play; client mods read and set it through the host's `fullbright` and
   `set_fullbright` (area `client_options`). Both change nothing while it is held off.
 
@@ -97,12 +97,12 @@ in Controls, and adding one would put a non-vanilla mapping into `options.txt`.
 ### Moved to native mods
 
 The **FPS counter**, **Keystrokes**, **Zoom** and the **Minimap** are official native mods now (in
-kurizon-rust/kurizon-mods under `native/<name>/`, [installing.md](modding/src/start/installing.md#kurizons-own-mods)), with the same look and
+rustxcraft-rust/rustxcraft-mods under `native/<name>/`, [installing.md](modding/src/start/installing.md#rustxcrafts-own-mods)), with the same look and
 options. Players install them from the launcher's Mods page, and the launcher builds them into the game
 ([modding/src/how-to/native-mods.md](modding/src/how-to/native-mods.md)). The game keeps
-the hook points they use (`crates/kurizon-client/src/game/native_hooks/`), and `kurizon-extras.txt` keeps the old
+the hook points they use (`crates/rustxcraft-client/src/game/native_hooks/`), and `rustxcraft-extras.txt` keeps the old
 keys and `movedToMods`. A port reads its extra's old keys once through the mod API's `official_extra_settings`
-(the keys of each mod id are `MOVED_KEYS` in `crates/kurizon-client-render/src/extras.rs`). The Extras page keeps a **Zoom** row: the mod's switch and Settings button when
+(the keys of each mod id are `MOVED_KEYS` in `crates/rustxcraft-client-render/src/extras.rs`). The Extras page keeps a **Zoom** row: the mod's switch and Settings button when
 it is built in, else a note saying to install it from the Mods page.
 
 The game still draws the minimap, for the native mod (`native_minimap` in `native_hooks/`, [mods.md](modding/src/how-to/content-mods.md)):
@@ -123,9 +123,9 @@ The game still draws the minimap, for the native mod (`native_minimap` in `nativ
 - Hidden in first person, while sleeping, in spectator mode, while invisible, and
   whenever the team's name tag visibility would hide it, exactly as the other
   players' tags (`game/interface/names.rs`, `own_name_tag`). Client-only: nothing is sent.
-- A Kurizon crate, `kurizon-name-tag`, registered by `kurizon-official`: its switch per
-  splitscreen player, its line in `kurizon-extras.txt` (same key) and its row in the Extras
-  page's Third person group. The engine asks `kurizon_hooks::Hooks::own_name_tag` each frame;
+- A RustxCraft crate, `rustxcraft-name-tag`, registered by `rustxcraft-official`: its switch per
+  splitscreen player, its line in `rustxcraft-extras.txt` (same key) and its row in the Extras
+  page's Third person group. The engine asks `rustxcraft_hooks::Hooks::own_name_tag` each frame;
   the plain executable has no own name tag.
 
 ### Hide block-break particles (`hideBlockParticles`, default off)
@@ -159,7 +159,7 @@ The game still draws the minimap, for the native mod (`native_minimap` in `nativ
   hundreds of blocks at once) then can't stop the pause menu's clicks.
 - Vanilla 26.3 gives all 247 to whatever starts first
   (`Library.acquireChannel` returns null once the pool is full); with the
-  extra off Kurizon does exactly that. Below 231 sounds at once nothing
+  extra off RustxCraft does exactly that. Below 231 sounds at once nothing
   changes either way. Streaming sounds (music, records) are untouched
   (`sound_engine.rs`, `listener_reserve`). Client-only.
 
@@ -230,7 +230,7 @@ and the container screen tests are unchanged).
 
 ### Splitscreen (`splitscreen`, default off)
 
-**Options → Kurizon Settings... → Splitscreen...** turns local joining on or off at once.
+**Options → RustxCraft Settings... → Splitscreen...** turns local joining on or off at once.
 In P1's single-player world, a controller P1 isn't using can press a button, then A to join
 (or Y to play as P1, while P1 has no controller). Each
 player picks an instance-local profile with its own options and saved progress. LB/RB on
@@ -246,7 +246,7 @@ connect with their own sessions, skins and secure-chat keys. An account whose se
 unavailable appears as **(Offline)**: sign in again in the launcher and restart the game to
 use it on an online-mode server. Launcher accounts cannot be forgotten from this page.
 
-`KURIZON_SPLIT=N` remains a testing shortcut to enable it and add N-1 players.
+`RUSTXCRAFT_SPLIT=N` remains a testing shortcut to enable it and add N-1 players.
 The Setup map previews the monitors, windows and player views. Click a player (its name turns
 yellow) and choose a window or monitor, or drag its tile onto a window, a place among another
 window's players, or a monitor; then **Apply** to move the actual views. **Revert** and
@@ -266,7 +266,7 @@ it goes, the map showing it there, A drops it, B puts it back. **Give Up Pad** (
 has a controller in a world) frees P1's controller and offers it to join, for a friend to
 press A; if nobody joins, the offer runs out, or it's declined, it drives P1 again. A player
 whose controller disconnected shows "(no controller)" on its tile. Other players' pause menus
-say **Leave** for disconnecting. `KURIZON_SPLIT_STATS=1` logs every 5 s where a frame's time
+say **Leave** for disconnecting. `RUSTXCRAFT_SPLIT_STATS=1` logs every 5 s where a frame's time
 goes (each player's turn and render, the presents, the GPU wait) and each player's frame rate.
 On a server P1 joined on this computer or its local network (a dedicated server, another
 computer's LAN world: a loopback, private or link-local address, after the SRV redirect) the
@@ -293,7 +293,7 @@ of P1: the others follow P1's answer.
 - **On/Off** at the right of a row takes a track out of every pool it plays in, so
   a situation with all its tracks off plays nothing. Every track is on by default,
   so vanilla's random selection is unchanged; the off ones are `musicOff` in
-  `kurizon-extras.txt`.
+  `rustxcraft-extras.txt`.
 - The pools are filtered where they are picked (`sound_except` in
   `sound_events.rs`), the manager is `music.rs`, and the page is in `options_ui.rs`.
 
@@ -301,11 +301,11 @@ of P1: the others follow P1's answer.
 - NeoForge's client setting of the same name, with no Extras page entry. On, a
   resource pack or a mod that provides `minecraft:texts/splashes.txt` replaces
   the title screen's whole splash pool; off, every namespace's
-  `texts/splashes.txt` joins it (`crates/kurizon-client/src/splashes.rs`). Read
+  `texts/splashes.txt` joins it (`crates/rustxcraft-client/src/splashes.rs`). Read
   on each resource reload.
 
 ### Finer far terrain while zoomed (`lodZoomDetail`, default off)
-- No Extras page entry yet: set `lodZoomDetail:true` in `kurizon-extras.txt` with
+- No Extras page entry yet: set `lodZoomDetail:true` in `rustxcraft-extras.txt` with
   the game closed. While a zoom magnifies far terrain (LOD Distance on), its tiles
   are planned finer, at the cost of more tiles while the zoom is held
   (`lod::ZoomAim`, `fov.rs`). Off until a measurement shows those tiles arrive

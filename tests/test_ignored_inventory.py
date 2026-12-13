@@ -16,42 +16,42 @@ class IgnoredInventory(unittest.TestCase):
                 file.parent.mkdir(parents=True, exist_ok=True)
                 file.write_text(text)
 
-            put("Cargo.toml", '[workspace]\nmembers = ["crates/kurizon-client", "crates/kurizon-relay"]\n')
-            put("launcher/Cargo.toml", '[package]\nname = "kurizon-launcher"\n[workspace]\nmembers = []\n')
-            put("crates/kurizon-client/Cargo.toml", '[package]\nname = "kurizon-client"\n')
-            put("crates/kurizon-client/src/lib.rs", "mod game;\n")
-            put("crates/kurizon-client/src/game.rs", 'include!(concat!(env!("OUT_DIR"), "/game_modules.rs"));\n')
-            put("crates/kurizon-client/src/game/blocks/.game-area", "")
-            put("crates/kurizon-client/src/game/blocks/widget.rs",
+            put("Cargo.toml", '[workspace]\nmembers = ["crates/rustxcraft-client", "crates/rustxcraft-relay"]\n')
+            put("launcher/Cargo.toml", '[package]\nname = "rustxcraft-launcher"\n[workspace]\nmembers = []\n')
+            put("crates/rustxcraft-client/Cargo.toml", '[package]\nname = "rustxcraft-client"\n')
+            put("crates/rustxcraft-client/src/lib.rs", "mod game;\n")
+            put("crates/rustxcraft-client/src/game.rs", 'include!(concat!(env!("OUT_DIR"), "/game_modules.rs"));\n')
+            put("crates/rustxcraft-client/src/game/blocks/.game-area", "")
+            put("crates/rustxcraft-client/src/game/blocks/widget.rs",
                 'mod tests { include!("widget_parts/tests.rs"); }\n')
-            put("crates/kurizon-client/src/game/blocks/widget_parts/tests.rs",
+            put("crates/rustxcraft-client/src/game/blocks/widget_parts/tests.rs",
                 '#[test] #[ignore = "daily"] fn daily_test() { assert_eq!(1, 1); }\n')
-            put("crates/kurizon-relay/Cargo.toml",
-                '[package]\nname = "kurizon-relay"\n[lib]\npath = "../relay-shared/lib.rs"\n')
+            put("crates/rustxcraft-relay/Cargo.toml",
+                '[package]\nname = "rustxcraft-relay"\n[lib]\npath = "../relay-shared/lib.rs"\n')
             put("crates/relay-shared/lib.rs",
                 'const EXAMPLE: &str = r#"#[test] #[ignore = "example"] fn not_a_test() {}"#;\n'
                 '/* #[test] #[ignore = "comment"] fn also_not_a_test() {} */\n'
                 'mod tests { include!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/ignored_case.rs")); }\n')
-            put("crates/kurizon-relay/src/ignored_case.rs",
+            put("crates/rustxcraft-relay/src/ignored_case.rs",
                 '#[test] #[ignore = "needs prepared resources"] fn otherwise_unselected() {}\n')
             # Exercise the real source-only traversal: flattened game modules, explicit lib paths,
             # both include! forms, and fake tests in strings/comments. It never builds the game.
             functions = ignored_inventory.tests(root)
             self.assertEqual(len(functions), 2)
-            daily = ignored_tests.Row("kurizon-client", "game::widget::tests::daily_test", "lib", "daily",
-                                      "daily-kurizon-client.txt", "resources")
+            daily = ignored_tests.Row("rustxcraft-client", "game::widget::tests::daily_test", "lib", "daily",
+                                      "daily-rustxcraft-client.txt", "resources")
             failures = ignored_inventory.problems([daily], functions, {})
             self.assertEqual(len(failures), 1)
-            self.assertIn("kurizon-relay tests::otherwise_unselected", failures[0])
+            self.assertIn("rustxcraft-relay tests::otherwise_unselected", failures[0])
             wrong = daily._replace(test="game::blocks::widget::tests::daily_test")
             self.assertEqual(len(ignored_inventory.problems([wrong], functions, {})), 3)
-            allowed = {("kurizon-relay", "lib", "tests::otherwise_unselected", "needs prepared resources"): {
+            allowed = {("rustxcraft-relay", "lib", "tests::otherwise_unselected", "needs prepared resources"): {
                 "rationale": "An external runner supplies this private fixture."}}
             self.assertEqual(ignored_inventory.problems([daily], functions, allowed), [])
             changed = [function._replace(reason="new descriptive ignore")
-                       if function.package == "kurizon-relay" else function for function in functions]
+                       if function.package == "rustxcraft-relay" else function for function in functions]
             self.assertEqual(len(ignored_inventory.problems([daily], changed, allowed)), 1)
-            empty = [function._replace(reason="") if function.package == "kurizon-relay" else function
+            empty = [function._replace(reason="") if function.package == "rustxcraft-relay" else function
                      for function in functions]
             self.assertEqual(len(ignored_inventory.problems([daily], empty, allowed)), 1)
 

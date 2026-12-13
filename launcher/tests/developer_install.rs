@@ -1,23 +1,23 @@
 //! Trust status and runtime privacy follow a developer base through imported and native games.
-use kurizon_launcher::{backend, developer_install};
+use rustxcraft_launcher::{backend, developer_install};
 use std::fs;
 
 #[test]
 fn instance_status_and_runtime_keep_developer_provenance() {
     let home = tempfile::tempdir().unwrap();
     for name in [
-        "KURIZON_HOME",
-        "KURIZON_LAUNCHER_HOME",
+        "RUSTXCRAFT_HOME",
+        "RUSTXCRAFT_LAUNCHER_HOME",
         "XDG_DATA_HOME",
         "XDG_CONFIG_HOME",
-        "KURIZON_LAUNCHER_TRASH",
-        "KURIZON_LAUNCHER_CLIPBOARD",
-        "KURIZON_LAUNCHER_DESKTOP",
+        "RUSTXCRAFT_LAUNCHER_TRASH",
+        "RUSTXCRAFT_LAUNCHER_CLIPBOARD",
+        "RUSTXCRAFT_LAUNCHER_DESKTOP",
     ] {
         std::env::set_var(name, home.path().join(name));
     }
-    std::env::set_var("KURIZON_LAUNCHER_NO_SELF_UPDATE", "1");
-    std::env::set_var("KURIZON_NO_AUDIO", "1");
+    std::env::set_var("RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE", "1");
+    std::env::set_var("RUSTXCRAFT_NO_AUDIO", "1");
     let revision = "0123456789abcdef0123456789abcdef01234567";
     let developer = "developer-012345";
     let imported = "imported-2026-11-10-012345";
@@ -31,12 +31,12 @@ fn instance_status_and_runtime_keep_developer_provenance() {
         (
             imported,
             "imported.json",
-            serde_json::json!({"base": developer, "file": "kurizon-client"}),
+            serde_json::json!({"base": developer, "file": "rustxcraft-client"}),
         ),
         (
             native,
             "native-mods.json",
-            serde_json::json!({"base": developer, "kurizon": revision, "target": "client", "left_out": []}),
+            serde_json::json!({"base": developer, "rustxcraft": revision, "target": "client", "left_out": []}),
         ),
     ] {
         let folder = backend::version_dir(tag);
@@ -61,7 +61,7 @@ fn instance_status_and_runtime_keep_developer_provenance() {
         ] {
             assert!(command
                 .get_envs()
-                .any(|(key, value)| key == "KURIZON_TELEMETRY_URL"
+                .any(|(key, value)| key == "RUSTXCRAFT_TELEMETRY_URL"
                     && value == Some(std::ffi::OsStr::new("off"))));
         }
     }

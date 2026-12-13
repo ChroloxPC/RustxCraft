@@ -4,10 +4,10 @@
 - `{{#sdk-assets}}`: the files of an `sdk-<build id>` release, from the list the publish job refuses to release
   without (`tools/ci/nightly.py`, `SDK_ASSETS`).
 - `{{#sdk-routes}}`: which compiled slices each launcher route fetches, from the SDK's input list
-  (`crates/kurizon-mod-package/src/sdk/inputs.json`).
+  (`crates/rustxcraft-mod-package/src/sdk/inputs.json`).
 - `{{#sdk-hosts}}`: the computers an SDK is built for, from the packing legs (`nightly.py`, `SDK_LEGS`).
 - `{{#sdk-surface}}`: the record kinds of `surface.json`, each with its id form and how many this commit has, from
-  this checkout's own export (`kurizon-stage surface`).
+  this checkout's own export (`rustxcraft-stage surface`).
 
 The words beside each kind, target, route and record prefix are here; a name that has none fails the build, and so
 do words for one that is gone, so the tables never drift from what is published. A marker no chapter holds fails the
@@ -20,16 +20,16 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-INPUTS = ROOT / "crates/kurizon-mod-package/src/sdk/inputs.json"
+INPUTS = ROOT / "crates/rustxcraft-mod-package/src/sdk/inputs.json"
 
-# What each asset kind holds (`kurizon_mod_package::sdk::Kind`), and the files beside them.
+# What each asset kind holds (`rustxcraft_mod_package::sdk::Kind`), and the files beside them.
 KINDS = {
     "surface": "The stable surface: everything an API-only mod can name, each item with its fingerprint "
                "([`surface.json`](02-surface.md)).",
     "build-data": "`points.json`, `internals.json`, `loops.json` and `functions.json`: data pinned to this build, "
                   "with no compatibility promise.",
     "api-source": "The mod API's crates with their generated code written out: what a mod project's "
-                  "`.kurizon/sdk/api/` holds.",
+                  "`.rustxcraft/sdk/api/` holds.",
     "runtime": "The game's libraries, the prebuilt program the API route links mods into, its stub mods library "
                "and the package's identity file.",
     "api": "Metadata of the mod API's crates and their procedural macros, the point data and the mods library's "
@@ -39,7 +39,7 @@ KINDS = {
     "index": "The index: the build, every other asset with its SHA-256, size, kind and codec "
              "([fields](01-release.md#sdkjson)).",
     "sums": "The SHA-256 of every file of the release.",
-    "signature": "Kurizon's signature over `SHA256SUMS` for the tag `sdk-<build id>`.",
+    "signature": "RustxCraft's signature over `SHA256SUMS` for the tag `sdk-<build id>`.",
 }
 BESIDE = {"sdk.json": "index", "SHA256SUMS": "sums", "SHA256SUMS.sig": "signature"}
 PER_TARGET = ("runtime", "api", "engine")
@@ -55,7 +55,7 @@ ROUTES = {
     "engine": "A mod has a `[native.*]` table, names game internals, or depends on a registry (crates.io) crate.",
 }
 
-# `surface.json`'s record kinds by id prefix (`kurizon_mod_surface`, "Ids"); a member's id has a `.` after its owner.
+# `surface.json`'s record kinds by id prefix (`rustxcraft_mod_surface`, "Ids"); a member's id has a `.` after its owner.
 RECORDS = {
     "hook": "Hook: a moment the game tells mods about",
     "hook member": "An argument or the output of a hook",
@@ -177,10 +177,10 @@ def surface(document):
 
 
 def export_surface(root):
-    """This checkout's `surface.json`, exported by its own `kurizon-stage`."""
+    """This checkout's `surface.json`, exported by its own `rustxcraft-stage`."""
     with tempfile.TemporaryDirectory() as folder:
         out = Path(folder) / "surface.json"
-        subprocess.run(["cargo", "run", "--quiet", "-p", "kurizon-mod-api-gen", "--bin", "kurizon-stage", "--",
+        subprocess.run(["cargo", "run", "--quiet", "-p", "rustxcraft-mod-api-gen", "--bin", "rustxcraft-stage", "--",
                         "surface", str(root), str(out)],
                        cwd=root, check=True, stdout=sys.stderr)
         return json.loads(out.read_text())

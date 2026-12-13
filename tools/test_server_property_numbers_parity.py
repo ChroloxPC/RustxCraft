@@ -41,10 +41,10 @@ def main():
     report.unlink(missing_ok=True)
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
-    oracle = lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaServerPropertyNumbersOracle.java'
-    sources = [oracle, lab.ROOT / 'crates/kurizon-core/src/text.rs',
-               lab.ROOT / 'crates/kurizon-server-files/src/properties.rs',
-               lab.ROOT / 'crates/kurizon-server-files/examples/properties_numbers.rs',
+    oracle = lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaServerPropertyNumbersOracle.java'
+    sources = [oracle, lab.ROOT / 'crates/rustxcraft-core/src/text.rs',
+               lab.ROOT / 'crates/rustxcraft-server-files/src/properties.rs',
+               lab.ROOT / 'crates/rustxcraft-server-files/examples/properties_numbers.rs',
                lab.ROOT / 'tools/test_server_property_numbers_parity.py', lab.ROOT / 'Cargo.lock']
     hashes = base.source_hashes(sources)
     values = number_cases()
@@ -62,8 +62,8 @@ def main():
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none',
          '-cp', classpath, '-d', classes, oracle], 'compile-java')
     expected = run(['java', '-Djava.awt.headless=true', '-cp', str(classes) + os.pathsep + classpath,
-                    'dev.kurizonlab.parity.VanillaServerPropertyNumbersOracle', inputs], 'vanilla')
-    actual = run(['cargo', 'run', '--locked', '-p', 'kurizon-server-files', '--example',
+                    'dev.rustxcraftlab.parity.VanillaServerPropertyNumbersOracle', inputs], 'vanilla')
+    actual = run(['cargo', 'run', '--locked', '-p', 'rustxcraft-server-files', '--example',
                   'properties_numbers', '--', inputs], 'rust')
     if len(expected) != len(actual) or len(actual) != len(values) * 3:
         raise AssertionError(f'incomplete corpus: {len(expected)} vanilla / {len(actual)} native records')

@@ -1,0 +1,18 @@
+[package]
+name = "rustxcraft-client-gameplay"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Client-only gameplay: what vanilla's client jar adds to the logical side"
+
+[dependencies]
+rustxcraft-client-lib = { path = "../rustxcraft-client-lib", default-features = false }
+rustxcraft-world = { path = "../rustxcraft-world" }
+rustxcraft-core = { path = "../rustxcraft-core" }
+glam = "0.30"
+log = "0.4"
+serde_json = { version = "1.0.151", features = ["raw_value"] }
+
+[lints]
+workspace = true

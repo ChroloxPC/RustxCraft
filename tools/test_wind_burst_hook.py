@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the native wind-burst block-filter regression without a display or server.
 
-Build `cargo build -p kurizon-mod-host --example wind_burst_hook_probe`, then pass
+Build `cargo build -p rustxcraft-mod-host --example wind_burst_hook_probe`, then pass
 --binary and --resources. Uses only temporary synthetic fixture worlds.
 """
 import argparse
@@ -51,16 +51,16 @@ def check(binary, resources, timeout=600, evidence=None):
         results = {}
         for mode in ['no_mod', 'noop', 'protect']:
             output = work / (mode + '.txt')
-            env = dict(os.environ, KURIZON_DISPENSE_FIXTURE=f'{inputs},{output}')
+            env = dict(os.environ, RUSTXCRAFT_DISPENSE_FIXTURE=f'{inputs},{output}')
             env['RUST_MIN_STACK'] = str(64 * 1024 * 1024)
-            env.setdefault('KURIZON_WORKER_THREADS', '2')
-            env.setdefault('KURIZON_JOB_THREADS', '2')
-            env.pop('KURIZON_WIND_NO_MOD', None)
-            env.pop('KURIZON_WIND_PROTECT', None)
+            env.setdefault('RUSTXCRAFT_WORKER_THREADS', '2')
+            env.setdefault('RUSTXCRAFT_JOB_THREADS', '2')
+            env.pop('RUSTXCRAFT_WIND_NO_MOD', None)
+            env.pop('RUSTXCRAFT_WIND_PROTECT', None)
             if mode == 'no_mod':
-                env['KURIZON_WIND_NO_MOD'] = '1'
+                env['RUSTXCRAFT_WIND_NO_MOD'] = '1'
             elif mode == 'protect':
-                env['KURIZON_WIND_PROTECT'] = '1'
+                env['RUSTXCRAFT_WIND_PROTECT'] = '1'
             run_game([str(binary), '--headless', '--resources', str(resources)],
                      cwd=work, env=env, check=True, timeout=timeout)
             text = output.read_text()

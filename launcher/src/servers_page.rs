@@ -1,13 +1,13 @@
 //! The Servers page: create a server in one dialog, then start, stop and watch it, give friends its
 //! address, manage who may join, change its settings, back it up and update it, all with buttons. Every
-//! action runs `kurizon-server` or calls the running server's control API (`kurizon_launcher::servers`).
+//! action runs `rustxcraft-server` or calls the running server's control API (`rustxcraft_launcher::servers`).
 use super::line_edit::{self, Key, LineEdit};
 use super::*;
-use kurizon_launcher::heads;
-use kurizon_launcher::servers::{
+use rustxcraft_launcher::heads;
+use rustxcraft_launcher::servers::{
     self, Applied, Backup, Entry, Fix, NewServer, Problem, Status, World,
 };
-use kurizon_theme::glass::radius;
+use rustxcraft_theme::glass::radius;
 use serde_json::Value;
 use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
@@ -147,7 +147,7 @@ pub(super) struct Create {
     new_world: bool,
     copy: Option<PathBuf>,
     worlds: Vec<(String, PathBuf)>,
-    /// The glass dialog's line under each world: its name and "Kurizon · mode · size", read
+    /// The glass dialog's line under each world: its name and "RustxCraft · mode · size", read
     /// once when the dialog opens.
     details: HashMap<PathBuf, (String, String)>,
     /// The glass dialog's world pictures by folder, made small in the background once it
@@ -430,14 +430,14 @@ impl Launcher {
                         .unwrap_or_default();
                     Err(Problem::plain(trf(
                         "Could not run {program}: {error}",
-                        &[("program", "kurizon-server"), ("error", &error)],
+                        &[("program", "rustxcraft-server"), ("error", &error)],
                     )))
                 });
             let _ = tx.send(Event::Done(result));
         });
     }
 
-    /// `kurizon-server <args>` on the open server, as a job.
+    /// `rustxcraft-server <args>` on the open server, as a job.
     fn server_command(&mut self, label: &str, args: Vec<String>) {
         let Some(dir) = self.servers.open.clone() else {
             return;
@@ -745,7 +745,7 @@ impl Launcher {
         });
     }
 
-    /// Queues a setting for `kurizon-server config set`; they go one batch at a time.
+    /// Queues a setting for `rustxcraft-server config set`; they go one batch at a time.
     fn set_setting(&mut self, key: &str, value: String) {
         self.servers.queued.retain(|(k, _)| k != key);
         self.servers.queued.push((key.to_string(), value));
@@ -871,7 +871,7 @@ impl Launcher {
             Fix::Prepare => match self.selected().cloned() {
                 Some(tag) if backend::is_prepared(&tag) => {
                     self.server_job("Copying the game files", move |log| {
-                        log(format!("Copying the game files prepared for Kurizon {tag}"));
+                        log(format!("Copying the game files prepared for RustxCraft {tag}"));
                         servers::set_up(&tag)
                             .map(|_| "The game files are ready. Press Start again.".to_string())
                             .map_err(Problem::plain)
@@ -933,10 +933,10 @@ impl Launcher {
             Vec::new()
         };
         let details = if glass {
-            kurizon_launcher::worlds::list(&backend::game_home())
+            rustxcraft_launcher::worlds::list(&backend::game_home())
                 .into_iter()
                 .map(|w| {
-                    let line = format!("Kurizon · {} · {}", tr(w.mode), bytes(w.size));
+                    let line = format!("RustxCraft · {} · {}", tr(w.mode), bytes(w.size));
                     (w.path, (w.name, line))
                 })
                 .collect()
@@ -1554,7 +1554,7 @@ impl Launcher {
             let result = (|| {
                 if servers::program().is_none() {
                     let tag =
-                        tag.ok_or_else(|| Problem::plain("Install a Kurizon version first."))?;
+                        tag.ok_or_else(|| Problem::plain("Install a RustxCraft version first."))?;
                     servers::set_up(&tag).map_err(Problem::plain)?;
                 }
                 if !dir.join("server.toml").is_file() {
@@ -2470,9 +2470,9 @@ impl Launcher {
         let running = status.running();
         if self.servers.config.is_none() {
             return div().child(centered(
-                if self.older_kurizon() {
+                if self.older_rustxcraft() {
                     tr(
-                        "This server's Kurizon is too old to show its settings here. Update it on \
+                        "This server's RustxCraft is too old to show its settings here. Update it on \
                      the Backups tab, then they appear.",
                     )
                 } else {
@@ -2751,7 +2751,7 @@ impl Launcher {
         }
         self.setting_row(
             "Delete server",
-            tr("Remove this server from Kurizon and move its worlds, settings and backups to the trash.").into(),
+            tr("Remove this server from RustxCraft and move its worlds, settings and backups to the trash.").into(),
             controls.into_any_element(),
         )
         .items_start()
@@ -2823,13 +2823,13 @@ impl Launcher {
         });
         let about = match (&available, &check, &status.update_last) {
             (Some(tag), _, _) => trf(
-                "Update available: Kurizon {tag} (this server runs {release}). Updating backs up \
+                "Update available: RustxCraft {tag} (this server runs {release}). Updating backs up \
                  the world first, and goes back by itself if the new version doesn't start.",
                 &[("tag", tag), ("release", &release)],
             ),
-            (None, Some(_), _) => trf("Up to date: Kurizon {release}.", &[("release", &release)]),
-            (None, None, Some((last, _))) => format!("Kurizon {release}. {last}"),
-            (None, None, None) => format!("Kurizon {release}."),
+            (None, Some(_), _) => trf("Up to date: RustxCraft {release}.", &[("release", &release)]),
+            (None, None, Some((last, _))) => format!("RustxCraft {release}. {last}"),
+            (None, None, None) => format!("RustxCraft {release}."),
         };
         let control = match available {
             Some(tag) => {
@@ -2839,7 +2839,7 @@ impl Launcher {
                         this.servers.update = None;
                         if let Some(dir) = this.servers.open.clone() {
                             let done = format!(
-                                "Updated to Kurizon {tag}. The world was backed up first (Backups)."
+                                "Updated to RustxCraft {tag}. The world was backed up first (Backups)."
                             );
                             this.server_job(format!("Updating to {tag}"), move |log| {
                                 servers::run_streamed(&dir, &["update"], log).map(|_| done)
@@ -2883,7 +2883,7 @@ impl Launcher {
             .flex_col()
             .border_t_1()
             .border_color(rule)
-            .child(self.setting_row("This server's Kurizon", about, control.into_any_element()));
+            .child(self.setting_row("This server's RustxCraft", about, control.into_any_element()));
         if self.servers.setting("updates", "keep").is_some() {
             rows = rows.child(self.setting_row(
                 "Older versions kept",
@@ -2901,9 +2901,9 @@ impl Launcher {
             .child(rows)
     }
 
-    /// The server's details came back without its settings: its kurizon-server predates
+    /// The server's details came back without its settings: its rustxcraft-server predates
     /// `config` (and `backups --json`).
-    fn older_kurizon(&self) -> bool {
+    fn older_rustxcraft(&self) -> bool {
         self.servers.service.is_some() && self.servers.config.is_none()
     }
 
@@ -3013,10 +3013,10 @@ impl Launcher {
                     }),
             ),
         );
-        if self.older_kurizon() {
+        if self.older_rustxcraft() {
             return tab
                 .child(text(theme::UI).text_color(t.muted).child(tr(
-                    "This server's Kurizon is too old to list its backups here: they're in its \
+                    "This server's RustxCraft is too old to list its backups here: they're in its \
                      backups folder. Update it below.",
                 )))
                 .child(self.updates_section(status, cx));
@@ -3432,14 +3432,14 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn managed_start_and_restart_require_consent_before_running_the_supervisor() {
-        const CHILD: &str = "KURIZON_MANAGED_CONSENT_TEST";
+        const CHILD: &str = "RUSTXCRAFT_MANAGED_CONSENT_TEST";
         if std::env::var_os(CHILD).is_none() {
             let root = tempfile::tempdir().unwrap();
             let status = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--include-ignored", "--exact", "servers_page::tests::managed_start_and_restart_require_consent_before_running_the_supervisor", "--nocapture"])
                 .env(CHILD, "1")
-                .env("KURIZON_LAUNCHER_HOME", root.path().join("launcher"))
-                .env("KURIZON_HOME", root.path().join("cache"))
+                .env("RUSTXCRAFT_LAUNCHER_HOME", root.path().join("launcher"))
+                .env("RUSTXCRAFT_HOME", root.path().join("cache"))
                 .status().unwrap();
             assert!(status.success());
             return;
@@ -3448,11 +3448,11 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let bin = servers::runtime_root().join("current");
         std::fs::create_dir_all(&bin).unwrap();
-        let supervisor = bin.join("kurizon-server");
+        let supervisor = bin.join("rustxcraft-server");
         std::fs::write(&supervisor, "#!/bin/sh\nprintf ran > \"$2/ran\"\n").unwrap();
         std::fs::set_permissions(&supervisor, std::fs::Permissions::from_mode(0o700)).unwrap();
-        std::fs::write(bin.join("kurizon-engine"), "never executed").unwrap();
-        std::fs::write(root.path().join("kurizon-resources.json"), "{}").unwrap();
+        std::fs::write(bin.join("rustxcraft-engine"), "never executed").unwrap();
+        std::fs::write(root.path().join("rustxcraft-resources.json"), "{}").unwrap();
         let config = format!(
             "[engine]\nresources = {:?}\n",
             root.path().to_str().unwrap()
@@ -3460,15 +3460,15 @@ mod tests {
         std::fs::write(root.path().join("server.toml"), config).unwrap();
         let package = root
             .path()
-            .join(kurizon_platform::mod_package::mod_list::DIR)
+            .join(rustxcraft_platform::mod_package::mod_list::DIR)
             .join("needs_jar");
         std::fs::create_dir_all(&package).unwrap();
-        std::fs::write(package.join("kurizon-mod.toml"), format!(
+        std::fs::write(package.join("rustxcraft-mod.toml"), format!(
             "id='needs_jar'\nname='Needs jar'\nversion='1'\napi='0.2'\ncapabilities=['registries']\n[[jar]]\nid='fixture'\nversion='1'\nsha512='{}'\n", "a".repeat(128)
         )).unwrap();
         std::fs::write(
             root.path()
-                .join(kurizon_platform::mod_package::mod_list::FILE),
+                .join(rustxcraft_platform::mod_package::mod_list::FILE),
             "mod.needs_jar:true\n",
         )
         .unwrap();
@@ -3520,7 +3520,7 @@ mod tests {
         assert_eq!(uptime(3725), "1 h 02 min");
     }
 
-    /// kurizon-server lists every zip in its `backups/`, so a zip put there by hand reaches the
+    /// rustxcraft-server lists every zip in its `backups/`, so a zip put there by hand reaches the
     /// page too. It is shown by its name: no date is read from its first bytes, and a name whose
     /// 21st byte falls inside a character does not end the page.
     #[test]

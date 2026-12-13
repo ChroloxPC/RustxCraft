@@ -18,8 +18,8 @@ the launcher installs each one, the category lists and the rollout. The format i
 | `native-mod` | `.hnmod` | Native source mod | bundle + pins (today) | the native build; rebuilt after an update |
 | `modpack` | `.hpack` | Registry mods played together | manifest + its mods in the index (today) | its own profile |
 | `resourcepack` | `.zip` | `pack.mcmeta` + `assets/` | plain paths + `pack.mcmeta` (today) | `resourcepacks/<file>` |
-| `shader` | `.hshader` | Kurizon's WGSL shader pack | `kurizon_shader_api::check` (today) | `shaderpacks/<file>` |
-| `shaderpack` | `.zip` | **new**: a `shaders/`-folder pack (the OptiFine/Iris format Kurizon loads with `kurizon-shaders`) | plain paths, a `shaders/` folder at the root | `shaderpacks/<file>` |
+| `shader` | `.hshader` | RustxCraft's WGSL shader pack | `rustxcraft_shader_api::check` (today) | `shaderpacks/<file>` |
+| `shaderpack` | `.zip` | **new**: a `shaders/`-folder pack (the OptiFine/Iris format RustxCraft loads with `rustxcraft-shaders`) | plain paths, a `shaders/` folder at the root | `shaderpacks/<file>` |
 | `datapack` | `.zip` | **new**: `pack.mcmeta` + `data/` | plain paths, `pack.mcmeta` with a `pack` object, a `data/` folder; its pack format | a world the player picks: `<world>/datapacks/<file>` |
 
 - Why a separate `shaderpack` kind rather than `.zip` files under `shader`: launchers already released check every
@@ -27,7 +27,7 @@ the launcher installs each one, the category lists and the rollout. The format i
   `Kind::Other` by them: not offered, nothing refused. The same holds for `datapack`.
 - A `shaderpack` is accepted only when the submitter is the pack's author and its licence allows redistribution. The
   form asks for both as a ticked statement; the reviewer checks the licence and the author against the source. Ports
-  of someone else's pack are refused (Mojang rules and [MOD-POLICY.md] in kurizon-mods apply as for every kind).
+  of someone else's pack are refused (Mojang rules and [MOD-POLICY.md] in rustxcraft-mods apply as for every kind).
 - Data packs: the game discovers `<world>/datapacks/*.zip` and turns them on at world open and on `/reload`
   (`datapack::discover`). The launcher already installs Modrinth data packs into a chosen world
   (`browser::installed::install_datapack`); registry data packs go through the same picker.
@@ -66,12 +66,12 @@ One fixed list per kind, Modrinth's, minus `cursed`:
   colored-lighting, foliage, path-tracing, pbr, reflections, shadows (features); potato, low, medium, high,
   screenshot (performance).
 
-They live in `kurizon_mod_package::index::categories(kind)`; the site and the launcher read them from the index's projects
+They live in `rustxcraft_mod_package::index::categories(kind)`; the site and the launcher read them from the index's projects
 and show the kind's list as filters.
 
 ## Submitting and editing
 
-- The form (playkurizon.dev/mods/submit) offers every kind, requires description, 1 to 3 categories and an icon (an
+- The form (playrustxcraft.dev/mods/submit) offers every kind, requires description, 1 to 3 categories and an icon (an
   upload: the service writes `icons/<id>.png` on the submission branch), and takes up to 8 screenshot uploads
   (`screenshots/<id>/<n>.<ext>`). The service checks sizes, types and dimensions before anything reaches GitHub; the
   registry's CI checks them again.
@@ -93,18 +93,18 @@ and show the kind's list as filters.
 
 ## Rollout
 
-The `cargo kurizon-mod` pinned by kurizon-mods (`KURIZON_REV`) refuses unknown entry fields (#9688), so:
+The `cargo rustxcraft-mod` pinned by rustxcraft-mods (`RUSTXCRAFT_REV`) refuses unknown entry fields (#9688), so:
 
-1. kurizon: the new fields as optional (serde defaults), the two kinds, the checks of what is present, the category
+1. rustxcraft: the new fields as optional (serde defaults), the two kinds, the checks of what is present, the category
    lists and docs/api/mod-index.md. Nothing is required yet.
-2. kurizon-mods: `gh variable set KURIZON_REV` to that merge.
+2. rustxcraft-mods: `gh variable set RUSTXCRAFT_REV` to that merge.
 3. In parallel: the service (uploads, Edit project), the site (form, pages, filters, screenshots), the launcher
    (kinds, filters, screenshots, auto-update), and the backfill of every existing entry (description, categories,
-   tags, icon) in batches of kurizon-mods PRs. The service deploys from kurizon main on merge, so its PR merges after
+   tags, icon) in batches of rustxcraft-mods PRs. The service deploys from rustxcraft main on merge, so its PR merges after
    step 2.
-4. kurizon: description, categories and icon required in `check_fields`; bump `KURIZON_REV` again; the form
-   requires them. One issue in kurizon-mods tells each owner what was filled in for them and how to change it.
+4. rustxcraft: description, categories and icon required in `check_fields`; bump `RUSTXCRAFT_REV` again; the form
+   requires them. One issue in rustxcraft-mods tells each owner what was filled in for them and how to change it.
 
 Progress: `agent-state/registry-v2.md` in the orchestration repo.
 
-[MOD-POLICY.md]: https://github.com/kurizon-rust/kurizon-mods/blob/main/MOD-POLICY.md
+[MOD-POLICY.md]: https://github.com/rustxcraft-rust/rustxcraft-mods/blob/main/MOD-POLICY.md

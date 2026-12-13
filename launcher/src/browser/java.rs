@@ -1,23 +1,23 @@
-//! Java mods (Fabric, NeoForge, Forge) from the browser (docs/mod-browser.md). Kurizon doesn't
+//! Java mods (Fabric, NeoForge, Forge) from the browser (docs/mod-browser.md). RustxCraft doesn't
 //! run their code; it ports what they carry (blocks, items, recipes, loot, tags, worldgen) with
-//! `kurizon-port-pack`. Before a mod is offered for install its jar is downloaded (checked as
-//! every download is), carried over and its classes read (`kurizon_port_pack::check`): the
+//! `rustxcraft-port-pack`. Before a mod is offered for install its jar is downloaded (checked as
+//! every download is), carried over and its classes read (`rustxcraft_port_pack::check`): the
 //! verdict (Works, Partly, Doesn't run) and the lists of what ports and what doesn't come from
 //! that, and are kept per file so a jar is checked once.
 //!
-//! Installing copies the carried-over folder mod into `kurizon-mods/<mod id>/` beside
-//! `options.txt` and turns it on in `kurizon-mods.txt`, where the game's Options > Mods reads it.
+//! Installing copies the carried-over folder mod into `rustxcraft-mods/<mod id>/` beside
+//! `options.txt` and turns it on in `rustxcraft-mods.txt`, where the game's Options > Mods reads it.
 use super::{installed::Entry, pick, FileRef, Kind, Project, Source, Support, Version};
-use kurizon_port_pack::check::{self, Check, Verdict};
+use rustxcraft_port_pack::check::{self, Check, Verdict};
 use std::fs;
 use std::path::{Path, PathBuf};
 
 /// Where the checks are kept, under the game folder. Its name changes when the check finds
 /// more, so older answers are checked again.
 const CHECKS: &str = "mod-browser/checks-1";
-/// The game's mod folder and on-list, beside `options.txt` (`kurizon_client::mod_list`).
-pub const MODS_DIR: &str = "kurizon-mods";
-const MODS_LIST: &str = "kurizon-mods.txt";
+/// The game's mod folder and on-list, beside `options.txt` (`rustxcraft_client::mod_list`).
+pub const MODS_DIR: &str = "rustxcraft-mods";
+const MODS_LIST: &str = "rustxcraft-mods.txt";
 /// How deep required mods are followed.
 const MAX_DEPTH: usize = 3;
 
@@ -69,10 +69,10 @@ fn staging(home: &Path, id: &str) -> PathBuf {
 }
 
 /// A package the game finds (`mod_package::find`, in both mod folders: they share
-/// `kurizon-mods.txt`) whose manifest has mod id `id`, other than the install's own `target`
+/// `rustxcraft-mods.txt`) whose manifest has mod id `id`, other than the install's own `target`
 /// and its staging folder (an interrupted install leaves one, which the retry replaces).
 fn id_in_use(home: &Path, id: &str, target: &Path) -> Option<PathBuf> {
-    use kurizon_platform::mod_package::{find, mod_list, Package};
+    use rustxcraft_platform::mod_package::{find, mod_list, Package};
     let part = staging(home, id);
     [mod_list::DIR, mod_list::NATIVE_DIR]
         .iter()
@@ -130,7 +130,7 @@ pub fn check_project(
         .ok_or_else(|| match versions.iter().find_map(|v| v.blocked.clone()) {
             Some(why) => format!("{} can't be downloaded from here: {why}", project.title),
             None => format!(
-                "{} has no Fabric, NeoForge or Forge version Kurizon can port.",
+                "{} has no Fabric, NeoForge or Forge version RustxCraft can port.",
                 project.title
             ),
         })?;
@@ -139,7 +139,7 @@ pub fn check_project(
     Ok((version, check))
 }
 
-/// Whether mod `id` is on in `kurizon-mods.txt`.
+/// Whether mod `id` is on in `rustxcraft-mods.txt`.
 pub fn is_enabled(home: &Path, id: &str) -> bool {
     let key = format!("mod.{id}");
     fs::read_to_string(home.join(MODS_LIST))
@@ -149,12 +149,12 @@ pub fn is_enabled(home: &Path, id: &str) -> bool {
         .any(|(k, v)| k.trim() == key && v.trim() == "true")
 }
 
-/// Turns mod `id` on (or off) in `kurizon-mods.txt`, keeping the other lines.
+/// Turns mod `id` on (or off) in `rustxcraft-mods.txt`, keeping the other lines.
 pub fn set_enabled(home: &Path, id: &str, on: bool) -> Result<(), String> {
     set_all_enabled(home, &[id], on)
 }
 
-/// Turns every mod in `ids` on (or off) in one locked rewrite of `kurizon-mods.txt`: either all
+/// Turns every mod in `ids` on (or off) in one locked rewrite of `rustxcraft-mods.txt`: either all
 /// of them change or, when the write fails, none do.
 pub fn set_all_enabled(home: &Path, ids: &[&str], on: bool) -> Result<(), String> {
     let _lock = super::lock_home(home).map_err(|e| e.to_string())?;
@@ -193,7 +193,7 @@ fn copy_dir(from: &Path, to: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// Installs the Java mod `project`: checked, carried over into `kurizon-mods/<id>/` and turned
+/// Installs the Java mod `project`: checked, carried over into `rustxcraft-mods/<id>/` and turned
 /// on, with the mods it requires that port too. A required mod with nothing to port (a library)
 /// is listed in what was skipped. Returns the entries installed, the asked-for one last.
 pub fn install(
@@ -245,7 +245,7 @@ impl Job<'_> {
         })?;
         if check.verdict == Verdict::No {
             return Err(format!(
-                "{} doesn't run in Kurizon: {}",
+                "{} doesn't run in RustxCraft: {}",
                 project.title, check.summary
             ));
         }
@@ -284,7 +284,7 @@ impl Job<'_> {
                 let _ = fs::remove_dir_all(dir);
             }
             if old.file != relative {
-                let _ = set_enabled(home, old.file.trim_start_matches("kurizon-mods/"), false);
+                let _ = set_enabled(home, old.file.trim_start_matches("rustxcraft-mods/"), false);
             }
         }
         fs::rename(&part, &target).map_err(|e| format!("{}: {e}", target.display()))?;
@@ -356,7 +356,7 @@ impl Job<'_> {
 /// Removes an installed mod's folder and turns it off.
 pub fn remove(home: &Path, entry: &Entry) -> Result<(), String> {
     let _lock = super::lock_home(home).map_err(|e| e.to_string())?;
-    let Some(id) = entry.file.strip_prefix("kurizon-mods/") else {
+    let Some(id) = entry.file.strip_prefix("rustxcraft-mods/") else {
         return Err(format!("{} isn't in {MODS_DIR}/.", entry.file));
     };
     match entry.path(home).map_or(Ok(()), fs::remove_dir_all) {
@@ -373,7 +373,7 @@ mod tests {
 
     #[test]
     fn the_on_list_keeps_other_lines() {
-        let home = std::env::temp_dir().join(format!("kurizon-java-mods-{}", std::process::id()));
+        let home = std::env::temp_dir().join(format!("rustxcraft-java-mods-{}", std::process::id()));
         let _ = fs::remove_dir_all(&home);
         fs::create_dir_all(&home).unwrap();
         fs::write(

@@ -1,2 +1,2 @@
 # Part-state persistence, transactions and compiled guest regressions.
-kurizon-client game::block_entity_part_state_tests::native_and_compiled_wasm_part_state_count_ticks KURIZON_WASM_FIXTURE needs
+rustxcraft-client game::block_entity_part_state_tests::native_and_compiled_wasm_part_state_count_ticks RUSTXCRAFT_WASM_FIXTURE needs

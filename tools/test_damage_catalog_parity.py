@@ -17,9 +17,9 @@ def snapshot_tests(build):
     """Run the prepared-resource hurt, landing, world lifetime and wire cases."""
     # Fresh-case tests read the prepared resources from the environment
     # (native_entity_refs.rs:980); without them the parent panics.
-    resources = os.environ.get("KURIZON_TEST_RESOURCES") or str(lab.RESOURCES)
-    env = {**os.environ, "KURIZON_TEST_RESOURCES": resources}
-    packages = ("kurizon-client", "kurizon-client-lib")
+    resources = os.environ.get("RUSTXCRAFT_TEST_RESOURCES") or str(lab.RESOURCES)
+    env = {**os.environ, "RUSTXCRAFT_TEST_RESOURCES": resources}
+    packages = ("rustxcraft-client", "rustxcraft-client-lib")
     logs = []
     passed = []
     log_path = build / "snapshot-tests.log"
@@ -83,15 +83,15 @@ def main():
     build = lab.LOCAL / "rust-damage-catalog-parity"
     build.mkdir(parents=True, exist_ok=True)
     (build / "report.json").unlink(missing_ok=True)
-    source = lab.ROOT / "mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaDamageCatalogOracle.java"
+    source = lab.ROOT / "mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaDamageCatalogOracle.java"
     sources = [source, Path(__file__).resolve(),
-               lab.ROOT / "crates/kurizon-world/examples/damage_catalog_probe.rs",
-               lab.ROOT / "crates/kurizon-world/src/damage_source.rs",
-               lab.ROOT / "crates/kurizon-world/src/damage_source/resources.rs",
-               lab.ROOT / "crates/kurizon-client/src/health/datapack_tests.rs",
-               lab.ROOT / "crates/kurizon-client/src/landing.rs",
-               lab.ROOT / "crates/kurizon-client/src/lan/data.rs",
-               lab.ROOT / "crates/kurizon-client/src/game/network/lan/mod.rs"]
+               lab.ROOT / "crates/rustxcraft-world/examples/damage_catalog_probe.rs",
+               lab.ROOT / "crates/rustxcraft-world/src/damage_source.rs",
+               lab.ROOT / "crates/rustxcraft-world/src/damage_source/resources.rs",
+               lab.ROOT / "crates/rustxcraft-client/src/health/datapack_tests.rs",
+               lab.ROOT / "crates/rustxcraft-client/src/landing.rs",
+               lab.ROOT / "crates/rustxcraft-client/src/lan/data.rs",
+               lab.ROOT / "crates/rustxcraft-client/src/game/network/lan/mod.rs"]
     hashes = {str(p.relative_to(lab.ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
     libraries = sorted((args.game_dir / "libraries/server").rglob("*.jar"))
     jar = args.game_dir / "jars/server-game.jar"
@@ -120,10 +120,10 @@ def main():
     inputs += "".join(value + "\n" for value in raw)
     (build / "inputs.jsonl").write_text(inputs)
     java = subprocess.run(["java", "-cp", str(build) + os.pathsep + cp,
-                           "dev.kurizonlab.parity.VanillaDamageCatalogOracle"], input=inputs, text=True,
+                           "dev.rustxcraftlab.parity.VanillaDamageCatalogOracle"], input=inputs, text=True,
                           capture_output=True, check=True)
     (build / "java.log").write_text(java.stdout + java.stderr)
-    subprocess.run(["cargo", "build", "--offline", "-p", "kurizon-world", "--example", "damage_catalog_probe"], cwd=lab.ROOT, check=True)
+    subprocess.run(["cargo", "build", "--offline", "-p", "rustxcraft-world", "--example", "damage_catalog_probe"], cwd=lab.ROOT, check=True)
     probe = lab.cargo_target() / "debug/examples/damage_catalog_probe"
     rust = subprocess.run([str(probe)], input=inputs, text=True, capture_output=True, check=True)
     (build / "rust.jsonl").write_text(rust.stdout)

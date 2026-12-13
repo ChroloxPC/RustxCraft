@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The bots' runners and two checks runners on playkurizon (the partner's Linux server, docs/ci-runners.md): GitHub's
+# The bots' runners and two checks runners on playrustxcraft (the partner's Linux server, docs/ci-runners.md): GitHub's
 # 20 hosted jobs at a time are shared by every pull request and every bot, so the bots run here instead.
 #
 #   bash tools/ci/checks-runners.sh install < token   # register (token on stdin), install, start; again to update
@@ -7,25 +7,25 @@
 #   bash tools/ci/checks-runners.sh uninstall < token  # stop and unregister (a remove-token)
 #
 # The token is made on a machine whose gh has admin on the repository, never printed or stored here:
-#   gh api -X POST repos/kurizon-rust/kurizon/actions/runners/registration-token --jq .token |
-#     ssh ludovic@playkurizon 'bash ~/kurizon-install/checks-runners.sh install'   # git-slim.sh beside it
+#   gh api -X POST repos/rustxcraft-rust/rustxcraft/actions/runners/registration-token --jq .token |
+#     ssh ludovic@playrustxcraft 'bash ~/rustxcraft-install/checks-runners.sh install'   # git-slim.sh beside it
 #
 # Two kinds of runner, each a systemd user service in ~/.actions-runners/<name>:
-# - kurizon-ci-<n> (label playkurizon-ci, CI_RUNNERS of them, default 2): this repository's own verify and launcher
-#   jobs (no workflow routes them here since 2026-11-03: the kurizon-checks runners take them). Each has
+# - rustxcraft-ci-<n> (label playrustxcraft-ci, CI_RUNNERS of them, default 2): this repository's own verify and launcher
+#   jobs (no workflow routes them here since 2026-11-03: the rustxcraft-checks runners take them). Each has
 #   its own work folder, rustup home and cargo target folder (outside the checkout, so the checkout's clean leaves it),
 #   and they share one cargo home (registry and git sources).
-# - kurizon-light-<n> (labels playkurizon-light and kurizon-light, LIGHT_RUNNERS, default 12): the bots that run main's
+# - rustxcraft-light-<n> (labels playrustxcraft-light and rustxcraft-light, LIGHT_RUNNERS, default 12): the bots that run main's
 #   own scripts on pull_request_target, comment, schedule and main's push events (pr labels, overlap note,
-#   cancel-on-close, claim command...). No Rust. Their jobs last seconds, so they are many; kurizon-light is the label
+#   cancel-on-close, claim command...). No Rust. Their jobs last seconds, so they are many; rustxcraft-light is the label
 #   the workflows ask for.
-# All of them run nice, pinned to CPUs 4-7 inside kurizon-ci.slice (linux-runner.sh: CPU quota and memory cap for
+# All of them run nice, pinned to CPUs 4-7 inside rustxcraft-ci.slice (linux-runner.sh: CPU quota and memory cap for
 # all CI on the machine), so CPUs 0-3 stay for tools/remote.sh runs, benchmarks and the servers.
 # Before every job, ci-shared/job-started.sh fails a job from a fork's pull request on a light runner (whatever its workflow file says),
 # empties a cargo target folder grown past MAX_TARGET_GB and drops a checkout's .git grown past MAX_GIT_GB (every
 # fetch adds a pack and nothing repacks them: 6822 packs, 50 GB, in each light runner's checkout on 2026-11-03).
 set -euo pipefail
-repo=kurizon-rust/kurizon
+repo=rustxcraft-rust/rustxcraft
 base=$HOME/.actions-runners
 shared=$base/ci-shared
 units=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user
@@ -36,8 +36,8 @@ packages="build-essential pkg-config git curl jq gh libasound2-dev libudev-dev l
   libx11-xcb-dev libfontconfig-dev libvulkan-dev"
 
 runners() {
-  for i in $(seq 1 "$ci"); do echo "kurizon-ci-$i playkurizon-ci"; done
-  for i in $(seq 1 "$light"); do echo "kurizon-light-$i playkurizon-light,kurizon-light"; done
+  for i in $(seq 1 "$ci"); do echo "rustxcraft-ci-$i playrustxcraft-ci"; done
+  for i in $(seq 1 "$light"); do echo "rustxcraft-light-$i playrustxcraft-light,rustxcraft-light"; done
 }
 
 shared_files() {
@@ -51,14 +51,14 @@ shared_files() {
 #!/usr/bin/env bash
 # ACTIONS_RUNNER_HOOK_JOB_STARTED of the checks runners (tools/ci/checks-runners.sh): runs before each job's steps;
 # a failure fails the job. A fork's pull request runs its own copy of the workflows, so its runs-on can name any
-# runner whatever ci.yml says: on a runner whose .env lacks KURIZON_RUNNER_POOL=checks (the light runners) such a job
+# runner whatever ci.yml says: on a runner whose .env lacks RUSTXCRAFT_RUNNER_POOL=checks (the light runners) such a job
 # stops here, before any of its code is on disk. The checks runners take a fork's pull request (approved by a
 # maintainer first, isolated user, no secret).
 set -euo pipefail
 case ${GITHUB_EVENT_NAME:-} in
   pull_request|pull_request_review|pull_request_review_comment)
     head=$(jq -r '.pull_request.head.repo.full_name // "unknown"' "${GITHUB_EVENT_PATH:-/dev/null}" 2>/dev/null || echo unknown)
-    if [ "$head" != "${GITHUB_REPOSITORY:-}" ] && [ "${KURIZON_RUNNER_POOL:-}" != checks ]; then
+    if [ "$head" != "${GITHUB_REPOSITORY:-}" ] && [ "${RUSTXCRAFT_RUNNER_POOL:-}" != checks ]; then
       echo "::error::A pull request from $head never runs on this self-hosted runner: use runs-on ubuntu-latest for forks"
       exit 1
     fi;;
@@ -130,14 +130,14 @@ install() {
   if [ -n "${missing// /}" ]; then
     sudo -n env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends $missing > /dev/null
   fi
-  [ -f "$units/kurizon-ci.slice" ] || { echo "No kurizon-ci.slice: install tools/ci/linux-runner.sh first"; exit 1; }
+  [ -f "$units/rustxcraft-ci.slice" ] || { echo "No rustxcraft-ci.slice: install tools/ci/linux-runner.sh first"; exit 1; }
   shared_files
   cp "$0" "$shared/checks-runners.sh"
   cp "$(dirname "$0")/git-slim.sh" "$shared/git-slim.sh"
   # The checks' share of the CI slice's memory: a build that runs out stops there, not the parity runner's jobs.
-  cat > "$units/kurizon-ci-checks.slice" <<EOF
+  cat > "$units/rustxcraft-ci-checks.slice" <<EOF
 [Unit]
-Description=Kurizon CI: the checks runners' jobs (tools/ci/checks-runners.sh)
+Description=RustxCraft CI: the checks runners' jobs (tools/ci/checks-runners.sh)
 [Slice]
 MemoryHigh=12G
 MemoryMax=16G
@@ -147,18 +147,18 @@ EOF
     if [ ! -f "$dir/.runner" ]; then
       unpack "$dir"
       (cd "$dir" && ./config.sh --unattended --replace --url "https://github.com/$repo" --token "$token" \
-        --name "playkurizon-${name#kurizon-}" --labels "$label" --work _work > /dev/null)
+        --name "playrustxcraft-${name#rustxcraft-}" --labels "$label" --work _work > /dev/null)
     fi
     mkdir -p "$dir/home"
     {
       echo "LANG=C.UTF-8"
       echo "HOME=$dir/home"
       echo "ACTIONS_RUNNER_HOOK_JOB_STARTED=$shared/job-started.sh"
-      echo "KURIZON_NO_AUDIO=1"
-      echo "KURIZON_LAUNCHER_NO_SELF_UPDATE=1"
+      echo "RUSTXCRAFT_NO_AUDIO=1"
+      echo "RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE=1"
       echo "GH_PROMPT_DISABLED=1"
-      if [ "$label" = playkurizon-ci ]; then
-        echo "KURIZON_RUNNER_POOL=checks"
+      if [ "$label" = playrustxcraft-ci ]; then
+        echo "RUSTXCRAFT_RUNNER_POOL=checks"
         rust "$dir"
         echo "RUSTUP_HOME=$dir/rustup"
         echo "CARGO_HOME=$shared/cargo"
@@ -168,11 +168,11 @@ EOF
       fi
     } > "$dir/.env"
     echo "$shared/bin:$shared/cargo/bin:/usr/local/bin:/usr/bin:/bin" > "$dir/.path"
-    slice=kurizon-ci.slice
-    [ "$label" = playkurizon-ci ] && slice=kurizon-ci-checks.slice
-    cat > "$units/kurizon-runner-${name#kurizon-}.service" <<EOF
+    slice=rustxcraft-ci.slice
+    [ "$label" = playrustxcraft-ci ] && slice=rustxcraft-ci-checks.slice
+    cat > "$units/rustxcraft-runner-${name#rustxcraft-}.service" <<EOF
 [Unit]
-Description=GitHub Actions runner playkurizon-${name#kurizon-} for $repo ($label, tools/ci/checks-runners.sh)
+Description=GitHub Actions runner playrustxcraft-${name#rustxcraft-} for $repo ($label, tools/ci/checks-runners.sh)
 After=network-online.target
 [Service]
 Slice=$slice
@@ -193,7 +193,7 @@ EOF
   done < <(runners)
   systemctl --user daemon-reload
   while read -r name label; do
-    local unit=kurizon-runner-${name#kurizon-}.service
+    local unit=rustxcraft-runner-${name#rustxcraft-}.service
     systemctl --user enable "$unit" > /dev/null 2>&1
     # The runner reads .env when it starts: restart only an idle one (a restart cancels its job).
     if pgrep -f "$base/$name/bin[^/]*/Runner.Worker" > /dev/null; then echo "$name in a job: restart $unit after it"
@@ -203,9 +203,9 @@ EOF
 }
 
 status() {
-  systemctl --user --no-pager list-units 'kurizon-runner-ci-*' 'kurizon-runner-light-*'
+  systemctl --user --no-pager list-units 'rustxcraft-runner-ci-*' 'rustxcraft-runner-light-*'
   local dir
-  for dir in "$base"/kurizon-ci-* "$base"/kurizon-light-*; do
+  for dir in "$base"/rustxcraft-ci-* "$base"/rustxcraft-light-*; do
     [ -d "$dir" ] || continue
     printf '%-16s %s, target %s\n' "$(basename "$dir")" \
       "$(pgrep -f "$dir/bin[^/]*/Runner.Worker" > /dev/null && echo busy || echo idle)" \
@@ -217,11 +217,11 @@ uninstall() {
   local token name label
   token=$(cat)
   while read -r name label; do
-    systemctl --user disable --now "kurizon-runner-${name#kurizon-}.service" 2>/dev/null || true
+    systemctl --user disable --now "rustxcraft-runner-${name#rustxcraft-}.service" 2>/dev/null || true
     [ -f "$base/$name/.runner" ] && (cd "$base/$name" && ./config.sh remove --token "$token" > /dev/null)
-    rm -f "$units/kurizon-runner-${name#kurizon-}.service"
+    rm -f "$units/rustxcraft-runner-${name#rustxcraft-}.service"
   done < <(runners)
-  rm -f "$units/kurizon-ci-checks.slice"
+  rm -f "$units/rustxcraft-ci-checks.slice"
   systemctl --user daemon-reload
 }
 

@@ -71,8 +71,8 @@ class IgnoredTestCarryTest(unittest.TestCase):
 
 
 
-PARTS = "crates/kurizon-mod-vocab/src/parts"
-EXPORTS = "crates/kurizon-mod-vocab/src/exports"
+PARTS = "crates/rustxcraft-mod-vocab/src/parts"
+EXPORTS = "crates/rustxcraft-mod-vocab/src/exports"
 TABLE = """mod parts;
 pub use parts::{Attached, BlockProvider};
 mod __private {

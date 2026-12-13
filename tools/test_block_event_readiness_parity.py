@@ -22,7 +22,7 @@ TEST = 'fresh_chunk_'
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('KURIZON_RESOURCES', lab.RESOURCES)))
+    parser.add_argument('--resources', type=Path, default=Path(os.environ.get('RUSTXCRAFT_RESOURCES', lab.RESOURCES)))
     parser.add_argument('--lab-root', type=Path)
     parser.add_argument('--work-dir', type=Path, default=lab.LOCAL / 'block-event-readiness-parity')
     args = parser.parse_args()
@@ -36,13 +36,13 @@ def main():
         lab.LOCAL = args.lab_root.resolve()
         lab.GAME = lab.LOCAL / 'minecraft' / lab.VERSION
     lock, jars, libraries = base.verify_artifacts()
-    source = lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaBlockEventReadinessOracle.java'
+    source = lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaBlockEventReadinessOracle.java'
     sources = [Path(__file__), source, lab.ROOT / 'Cargo.lock',
-               lab.ROOT / 'crates/kurizon-client/src/game.rs',
-               lab.ROOT / 'crates/kurizon-world/src/level/mod.rs',
-               lab.ROOT / 'crates/kurizon-world/src/level/pistons.rs',
-               lab.ROOT / 'crates/kurizon-world/src/level/sculk.rs',
-               lab.ROOT / 'crates/kurizon-world/src/level/tests.rs']
+               lab.ROOT / 'crates/rustxcraft-client/src/game.rs',
+               lab.ROOT / 'crates/rustxcraft-world/src/level/mod.rs',
+               lab.ROOT / 'crates/rustxcraft-world/src/level/pistons.rs',
+               lab.ROOT / 'crates/rustxcraft-world/src/level/sculk.rs',
+               lab.ROOT / 'crates/rustxcraft-world/src/level/tests.rs']
     hashes = base.source_hashes(sources)
 
     def run(command, label, **kwargs):
@@ -57,21 +57,21 @@ def main():
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
     cp = os.pathsep.join(map(str, [jars['server'], *libraries]))
-    with tempfile.TemporaryDirectory(prefix='kurizon-block-event-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='rustxcraft-block-event-') as tmp:
         scratch = Path(tmp)
-        homes = {key: scratch / key for key in ('KURIZON_HOME', 'KURIZON_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
+        homes = {key: scratch / key for key in ('RUSTXCRAFT_HOME', 'RUSTXCRAFT_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')}
         env = lab.game_env(os.environ, **homes, CARGO_BUILD_JOBS='2', RUST_TEST_THREADS='2', RUST_MIN_STACK='16777216')
         run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-cp', cp,
              '-d', classes, source], 'javac', cwd=scratch, env=env)
         vanilla = build / 'vanilla.txt'
         vanilla.unlink(missing_ok=True)
         run(['java', '-Xmx512M', '-Djava.awt.headless=true', '-Duser.home=' + tmp, '-cp',
-             str(classes) + os.pathsep + cp, 'dev.kurizonlab.parity.VanillaBlockEventReadinessOracle',
+             str(classes) + os.pathsep + cp, 'dev.rustxcraftlab.parity.VanillaBlockEventReadinessOracle',
              vanilla], 'java', cwd=scratch, env=env)
         assert vanilla.read_text().splitlines() == [
             'true false 1 0 1', 'true true 1 0 1', 'false false 0 1 2', 'false true 0 1 2',
         ], 'vanilla readiness contract changed'
-        compiled = run(['cargo', 'test', '--locked', '-p', 'kurizon-world', '--lib', '--no-run',
+        compiled = run(['cargo', 'test', '--locked', '-p', 'rustxcraft-world', '--lib', '--no-run',
                         '--message-format=json'], 'compile', cwd=lab.ROOT, env=env)
         binaries = []
         for line in compiled.read_text(encoding='utf-8').splitlines():
@@ -79,12 +79,12 @@ def main():
                 continue
             row = json.loads(line)
             if (row.get('reason') == 'compiler-artifact' and row.get('executable')
-                    and row.get('target', {}).get('name') == 'kurizon_world'
+                    and row.get('target', {}).get('name') == 'rustxcraft_world'
                     and row.get('profile', {}).get('test')):
                 binaries.append(Path(row['executable']))
         assert len(binaries) == 1, 'expected one actual block-behaviour test binary'
         binary_hash = lab.digest(binaries[0], 'sha256')
-        env['KURIZON_RESOURCES'] = str(args.resources.resolve())
+        env['RUSTXCRAFT_RESOURCES'] = str(args.resources.resolve())
         result = run([binaries[0], TEST, '--nocapture'], 'native', cwd=scratch, env=env)
         text = result.read_text(encoding='utf-8')
         assert 'running 2 tests' in text and '2 passed; 0 failed' in text, 'regression did not execute'

@@ -1,0 +1,22 @@
+[package]
+name = "rustxcraft-mod-api-gen-tests"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Generated mod API dispatch contract tests"
+
+[dependencies]
+rustxcraft-core = { path = "../../rustxcraft-core" }
+rustxcraft-mod-api-macros = { path = "../../rustxcraft-mod-api-macros" }
+rustxcraft-client-core = { path = "../../rustxcraft-client-core" }
+rustxcraft-mod-runtime = { path = "../../rustxcraft-mod-runtime" }
+log = "0.4"
+serde_json = "1"
+
+[build-dependencies]
+rustxcraft-mod-api-gen = { path = ".." }
+
+[lints]
+workspace = true

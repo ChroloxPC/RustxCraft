@@ -1,4 +1,4 @@
-"""Runtime transfer proof in an exclusive checkout; set KURIZON_TEST_RESOURCES.
+"""Runtime transfer proof in an exclusive checkout; set RUSTXCRAFT_TEST_RESOURCES.
 
 Compile errors are not kills. Each mutant changes one production site; originals
 are restored even on interruption. Logs are private build output under target.
@@ -15,15 +15,15 @@ def terminate(signum, _frame):
 
 
 signal.signal(signal.SIGTERM, terminate)
-if not os.environ.get('KURIZON_TEST_RESOURCES'):
-    raise SystemExit('Set KURIZON_TEST_RESOURCES')
-join = Path('crates/kurizon-client/src/join_seq.rs')
-travel = Path('crates/kurizon-client/src/game/world/server_travel.rs')
-levels = Path('crates/kurizon-client/src/game/world/levels.rs')
+if not os.environ.get('RUSTXCRAFT_TEST_RESOURCES'):
+    raise SystemExit('Set RUSTXCRAFT_TEST_RESOURCES')
+join = Path('crates/rustxcraft-client/src/join_seq.rs')
+travel = Path('crates/rustxcraft-client/src/game/world/server_travel.rs')
+levels = Path('crates/rustxcraft-client/src/game/world/levels.rs')
 originals = {p: p.read_text() for p in (join, travel, levels)}
 logs = Path('target/transfer-lifetime-proof')
 logs.mkdir(parents=True, exist_ok=True)
-command = ['cargo', 'test', '-p', 'kurizon-client', '--lib', '--no-default-features']
+command = ['cargo', 'test', '-p', 'rustxcraft-client', '--lib', '--no-default-features']
 removal = 'transfer_removal_retires_before_returning_the_vehicle'
 arrival = 'transfer_arrival_rebinds_only_bound_owners_with_the_same_id'
 cases = [
@@ -33,7 +33,7 @@ cases = [
     ('wrong-destination-index', levels, 'self.attachment_indexes.entry(self.dim)',
      'self.attachment_indexes.entry(source)', arrival),
     ('keep-source-join', travel,
-     'v.set_join_seq(kurizon_client::join_seq::JoinSeq::UNJOINED);', ';', arrival),
+     'v.set_join_seq(rustxcraft_client::join_seq::JoinSeq::UNJOINED);', ';', arrival),
 ]
 for name, family in [('b', 'boats'), ('c', 'carts'), ('m', 'mobs')]:
     line = f'self.rebind_transferred_entity(source, id, &mut {name});'

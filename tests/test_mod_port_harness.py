@@ -117,7 +117,7 @@ class VerdictLifecycleTests(unittest.TestCase):
         with self.assertRaises(OSError):
             self.attempt("first")
         self.assertEqual(sentinel.read_text(), "keep")
-        self.assertFalse((self.work / "mods/first/harness/kurizon.json").exists())
+        self.assertFalse((self.work / "mods/first/harness/rustxcraft.json").exists())
         self.assertEqual(self.verdict("untouched").read_text(), self.old)
 
 

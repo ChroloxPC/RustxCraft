@@ -25,102 +25,102 @@ from tools.ci.rust_changes import changed_paths  # noqa: E402
 # own files had changed: whatever depends on it is selected too.
 # tests/test_ci_test_scope.py scans crates/ and xtask/ and fails on a read missing here. Entries outside every package
 # directory only document the read: a change there selects the whole workspace.
-KURIZON_CLIENT = [
+RUSTXCRAFT_CLIENT = [
     # The build script and the native hook tests read the hook targets' sources.
-    "crates/kurizon-client-render/src", "crates/kurizon-world/src", "crates/kurizon-items/src",
-    "crates/kurizon-guest-stack/src/guest_stack_constants.rs", "crates/kurizon-mod-wasm/tests/fixture/src",
-    "docs/api/launch-reference.md", "docs/kurizon-ctl-commands.md", "docs/modding/examples/src/worldgen.rs",
+    "crates/rustxcraft-client-render/src", "crates/rustxcraft-world/src", "crates/rustxcraft-items/src",
+    "crates/rustxcraft-guest-stack/src/guest_stack_constants.rs", "crates/rustxcraft-mod-wasm/tests/fixture/src",
+    "docs/api/launch-reference.md", "docs/rustxcraft-ctl-commands.md", "docs/modding/examples/src/worldgen.rs",
     "docs/parity/random-chance-seeded.jsonl", "packaging/executable_link.rs", "packaging/windows/exe.rs",
     "research-lock.json", "tests/fixture_support/item_resource_properties.rs", "tests/fixtures",
     # shader_packs.rs tests load the sample pack.
-    "crates/kurizon-shader-api/packs/traced_shadows",
+    "crates/rustxcraft-shader-api/packs/traced_shadows",
     # The registered slot-source test loads its pack and program.
     "tools/fixtures/registered_slot_sources",
 ]
 # The generator scans these to write the mod API, the points and the host boundary: its own sources, the vocabulary, the
 # engine crates holding hook targets and their manifests.
 MOD_API_GEN = [
-    "Cargo.lock", "crates/kurizon-assets/src", "crates/kurizon-client", "crates/kurizon-client-core/src",
-    "crates/kurizon-client-render", "crates/kurizon-core/src", "crates/kurizon-engine-slots", "crates/kurizon-items",
-    "crates/kurizon-mod-api", "crates/kurizon-mod-api-macros", "crates/kurizon-mod-package/src",
-    "crates/kurizon-mod-render", "crates/kurizon-mod-runtime/src", "crates/kurizon-mod-vocab/behaviours",
-    "crates/kurizon-mod-vocab/src", "crates/kurizon-world", "packaging/executable_link.rs",
+    "Cargo.lock", "crates/rustxcraft-assets/src", "crates/rustxcraft-client", "crates/rustxcraft-client-core/src",
+    "crates/rustxcraft-client-render", "crates/rustxcraft-core/src", "crates/rustxcraft-engine-slots", "crates/rustxcraft-items",
+    "crates/rustxcraft-mod-api", "crates/rustxcraft-mod-api-macros", "crates/rustxcraft-mod-package/src",
+    "crates/rustxcraft-mod-render", "crates/rustxcraft-mod-runtime/src", "crates/rustxcraft-mod-vocab/behaviours",
+    "crates/rustxcraft-mod-vocab/src", "crates/rustxcraft-world", "packaging/executable_link.rs",
     "tools/layering/mod_vocab_state.json",
 ]
 READERS = {
-    "cargo-kurizon-mod": [
-        "Cargo.lock", "crates/kurizon-mod-api", "crates/kurizon-mod-package/src/sdk/fixture.tar.xz",
-        "crates/kurizon-mod-package/tests/index", "docs/modding/src/how-to/native-mods.md", "tools/ci/rust-version",
+    "cargo-rustxcraft-mod": [
+        "Cargo.lock", "crates/rustxcraft-mod-api", "crates/rustxcraft-mod-package/src/sdk/fixture.tar.xz",
+        "crates/rustxcraft-mod-package/tests/index", "docs/modding/src/how-to/native-mods.md", "tools/ci/rust-version",
     ],
-    "kurizon-client": KURIZON_CLIENT,
-    # Shares kurizon-client's sources, so its unit tests run the same reads.
-    "kurizon-client-lib": KURIZON_CLIENT,
+    "rustxcraft-client": RUSTXCRAFT_CLIENT,
+    # Shares rustxcraft-client's sources, so its unit tests run the same reads.
+    "rustxcraft-client-lib": RUSTXCRAFT_CLIENT,
     # lang.rs embeds the bundled language files; its tests read the unformattable keys, and text.rs's the
     # template cases tools/lang_coverage.py shares.
-    "kurizon-client-core": [
-        "crates/kurizon-client/assets/kurizon/lang", "tests/fixtures/translation_templates.json",
+    "rustxcraft-client-core": [
+        "crates/rustxcraft-client/assets/rustxcraft/lang", "tests/fixtures/translation_templates.json",
         "tests/fixtures/translation_text_rules.json", "tools/lang_unicode_tables.json",
         "tools/lang_unformattable.json",
     ],
     # The world's shaders include the HDR look from its pack, and the look pack's tests load the pack.
-    "kurizon-client-render": [
-        "crates/kurizon-client/assets/kurizon/lang", "crates/kurizon-client/assets/kurizon/textures/gui",
-        "crates/kurizon-shader-api/packs/kurizon_hdr",
+    "rustxcraft-client-render": [
+        "crates/rustxcraft-client/assets/rustxcraft/lang", "crates/rustxcraft-client/assets/rustxcraft/textures/gui",
+        "crates/rustxcraft-shader-api/packs/rustxcraft_hdr",
     ],
     # The daily Character comparator reads the original public-JDK API helper.
-    "kurizon-core": ["tools/JavaCharacterTables.java"],
+    "rustxcraft-core": ["tools/JavaCharacterTables.java"],
     # The build scripts hand the repository root to the generator.
-    "kurizon-engine-slots": MOD_API_GEN,
-    "kurizon-game": ["packaging/windows/exe.rs"],
+    "rustxcraft-engine-slots": MOD_API_GEN,
+    "rustxcraft-game": ["packaging/windows/exe.rs"],
     # Shared source-only module discovery reads the game's declarations and vocabulary export fragments.
-    "kurizon-game-discovery": ["crates/kurizon-client/src", "crates/kurizon-mod-vocab/src"],
+    "rustxcraft-game-discovery": ["crates/rustxcraft-client/src", "crates/rustxcraft-mod-vocab/src"],
     # The shared guest-stack tests read the sources that use its constants, and the jobs they wait on.
-    "kurizon-guest-stack": ["crates/kurizon-client/src", "crates/kurizon-threads/src"],
-    "kurizon-mod-api": MOD_API_GEN,
-    "kurizon-mod-api-gen": MOD_API_GEN,
-    "kurizon-mod-api-gen-tests": MOD_API_GEN,
-    "kurizon-mod-package": [
+    "rustxcraft-guest-stack": ["crates/rustxcraft-client/src", "crates/rustxcraft-threads/src"],
+    "rustxcraft-mod-api": MOD_API_GEN,
+    "rustxcraft-mod-api-gen": MOD_API_GEN,
+    "rustxcraft-mod-api-gen-tests": MOD_API_GEN,
+    "rustxcraft-mod-package": [
         "Cargo.lock", "docs/modding/src/how-to/native-mods/07-local-developer-builds.md",
         "tools/mixins/narrow-reference-rule.patch",
     ],
-    "kurizon-mod-points": MOD_API_GEN,
-    "kurizon-mod-render": MOD_API_GEN,
-    "kurizon-mod-wasm": [*MOD_API_GEN, "crates/kurizon-guest-stack/src/guest_stack_constants.rs"],
-    "kurizon-mod-wasm-wire-loopback": [
-        *MOD_API_GEN, "crates/kurizon-guest-stack/src/guest_stack_constants.rs", "crates/kurizon-mod-wasm/src/prepared.rs",
-        "crates/kurizon-mod-wasm/tests/fixture/src", "crates/kurizon-mod-wasm/tests/support",
+    "rustxcraft-mod-points": MOD_API_GEN,
+    "rustxcraft-mod-render": MOD_API_GEN,
+    "rustxcraft-mod-wasm": [*MOD_API_GEN, "crates/rustxcraft-guest-stack/src/guest_stack_constants.rs"],
+    "rustxcraft-mod-wasm-wire-loopback": [
+        *MOD_API_GEN, "crates/rustxcraft-guest-stack/src/guest_stack_constants.rs", "crates/rustxcraft-mod-wasm/src/prepared.rs",
+        "crates/rustxcraft-mod-wasm/tests/fixture/src", "crates/rustxcraft-mod-wasm/tests/support",
     ],
-    "kurizon-official": ["packaging/windows/exe.rs"],
-    "kurizon-perf": ["crates/kurizon-perf-format/tests/fixtures", "tests/fixtures/pacing_slow_frames.hzperf"],
-    "kurizon-port-pack": ["docs/modpacks/atm10-mods.csv"],
-    "kurizon-prepare": [
-        "crates/kurizon-client/src/game/runtime/launch_api.rs", "mods/kurizon/src/test/java", "research-lock.json",
+    "rustxcraft-official": ["packaging/windows/exe.rs"],
+    "rustxcraft-perf": ["crates/rustxcraft-perf-format/tests/fixtures", "tests/fixtures/pacing_slow_frames.hzperf"],
+    "rustxcraft-port-pack": ["docs/modpacks/atm10-mods.csv"],
+    "rustxcraft-prepare": [
+        "crates/rustxcraft-client/src/game/runtime/launch_api.rs", "mods/rustxcraft/src/test/java", "research-lock.json",
     ],
-    "kurizon-release-sign": ["tools/ci/sign_native_build.sh", "tools/ci/sign_release.sh"],
-    "kurizon-server": [
-        "crates/kurizon-theme/fonts", "crates/kurizon-theme/icons", "docs/api/server-reference.md",
+    "rustxcraft-release-sign": ["tools/ci/sign_native_build.sh", "tools/ci/sign_release.sh"],
+    "rustxcraft-server": [
+        "crates/rustxcraft-theme/fonts", "crates/rustxcraft-theme/icons", "docs/api/server-reference.md",
         "packaging/executable_link.rs",
     ],
-    "kurizon-server-launch": ["docs/hosting.md"],
-    "kurizon-shader-api": ["docs/api/shaders-reference-0.2.md", "tools/fixtures/shaderpacks"],
-    "kurizon-world": ["crates/kurizon-core", "Cargo.lock"],
+    "rustxcraft-server-launch": ["docs/hosting.md"],
+    "rustxcraft-shader-api": ["docs/api/shaders-reference-0.2.md", "tools/fixtures/shaderpacks"],
+    "rustxcraft-world": ["crates/rustxcraft-core", "Cargo.lock"],
     # Commands (tokens, icons, package), not tests: listed so the scan finds nothing unexplained.
     "xtask": [
-        "LICENSES/GPL-3.0.txt", "crates/kurizon-client/src", "crates/kurizon-mod-vocab/src/hooks",
-        "crates/kurizon-perf/web", "crates/kurizon-prepare", "crates/kurizon-theme", "docs/media/brand",
-        "mods/kurizon/src/test/java", "packaging", "research-lock.json", "tools",
+        "LICENSES/GPL-3.0.txt", "crates/rustxcraft-client/src", "crates/rustxcraft-mod-vocab/src/hooks",
+        "crates/rustxcraft-perf/web", "crates/rustxcraft-prepare", "crates/rustxcraft-theme", "docs/media/brand",
+        "mods/rustxcraft/src/test/java", "packaging", "research-lock.json", "tools",
     ],
 }
 # What a package's tests only read at run time and nothing else uses: the package is selected, its dependents are not.
-# kurizon-client-core's lang.rs tests read the sources of every crate for the language keys the code names, and so do
-# kurizon-client-render's lang_key_tests.rs (which also needs that crate's pvp::Opt).
-SCANNED = {"kurizon-client-core": ["crates"], "kurizon-client-render": ["crates"]}
+# rustxcraft-client-core's lang.rs tests read the sources of every crate for the language keys the code names, and so do
+# rustxcraft-client-render's lang_key_tests.rs (which also needs that crate's pvp::Opt).
+SCANNED = {"rustxcraft-client-core": ["crates"], "rustxcraft-client-render": ["crates"]}
 # Literals the scan takes for a walk up to crates/ that are not one (a ".." among path-traversal checks).
 # "machines/.." in a test's sample paths, "mods/" in an instance's file names: no read either.
 NOT_READS = {
-    "kurizon-client": {"crates"}, "kurizon-client-lib": {"crates"}, "kurizon-mod-package": {"crates"},
-    "kurizon-mod-vocab": {"."}, "kurizon-port-pack": {"mods"}, "kurizon-prepare": {"crates"},
-    "kurizon-server-launch": {"crates"},
+    "rustxcraft-client": {"crates"}, "rustxcraft-client-lib": {"crates"}, "rustxcraft-mod-package": {"crates"},
+    "rustxcraft-mod-vocab": {"."}, "rustxcraft-port-pack": {"mods"}, "rustxcraft-prepare": {"crates"},
+    "rustxcraft-server-launch": {"crates"},
 }
 
 
@@ -142,7 +142,7 @@ class Workspace:
         for package in metadata["packages"]:
             for target in package["targets"]:
                 source = relative(target["src_path"])
-                # kurizon-client-lib builds kurizon-client's files: all of that package's folder counts.
+                # rustxcraft-client-lib builds rustxcraft-client's files: all of that package's folder counts.
                 folder = max((d for d in home.values() if under(source, d)), key=len, default=None)
                 self.dirs[package["name"]].add(folder or posixpath.dirname(source))
         self.home = home

@@ -1,7 +1,7 @@
-//! Validated flat packages and launcher-owned kurizon-mixins input.
+//! Validated flat packages and launcher-owned rustxcraft-mixins input.
 use super::{Bundle, MANIFEST};
-use kurizon_platform::mod_package::mod_surface::uses::USES_FILE;
-use kurizon_platform::mod_package::{manifest, Package};
+use rustxcraft_platform::mod_package::mod_surface::uses::USES_FILE;
+use rustxcraft_platform::mod_package::{manifest, Package};
 use std::{fs, path::Path};
 
 pub(super) fn read(dir: &Path) -> Result<Option<Bundle>, String> {
@@ -48,8 +48,8 @@ pub(super) fn tool_manifest(bundle: &Bundle) -> Result<(), String> {
     manifest.insert(
         "compatibility".into(),
         toml::Value::Table(toml::Table::from_iter([(
-            "kurizon_revision".into(),
-            bundle.native().kurizon.clone().into(),
+            "rustxcraft_revision".into(),
+            bundle.native().rustxcraft.clone().into(),
         )])),
     );
     for (name, rows) in [
@@ -129,34 +129,34 @@ fn copy_files(to: &Path, files: impl IntoIterator<Item = (String, Vec<u8>)>) -> 
 /// an installed `.hmod` in the format from before the SDK, which [`super::stage_installed`] leaves
 /// out with a warning in the build log: it can never build.
 pub(super) fn checked_bundles(folder: &Path) -> Result<Vec<Bundle>, String> {
-    let paths = kurizon_platform::mod_package::find(folder)
+    let paths = rustxcraft_platform::mod_package::find(folder)
         .into_iter()
-        .chain(kurizon_platform::mod_package::find(
+        .chain(rustxcraft_platform::mod_package::find(
             &folder
                 .parent()
                 .unwrap_or(folder)
-                .join(kurizon_platform::mod_package::mod_list::DIR),
+                .join(rustxcraft_platform::mod_package::mod_list::DIR),
         ));
-    if let Some((id, error)) = kurizon_platform::mod_package::selection::package_errors(paths)
+    if let Some((id, error)) = rustxcraft_platform::mod_package::selection::package_errors(paths)
         .into_iter()
         .next()
     {
         return Err(format!("{id}: {error}"));
     }
     let found = super::scan_bundles(folder)?;
-    let wasm: Vec<_> = kurizon_platform::mod_package::find(folder)
+    let wasm: Vec<_> = rustxcraft_platform::mod_package::find(folder)
         .into_iter()
-        .chain(kurizon_platform::mod_package::find(
+        .chain(rustxcraft_platform::mod_package::find(
             &folder
                 .parent()
                 .unwrap_or(folder)
-                .join(kurizon_platform::mod_package::mod_list::DIR),
+                .join(rustxcraft_platform::mod_package::mod_list::DIR),
         ))
-        .filter_map(|path| kurizon_platform::mod_package::Package::read(&path).ok())
+        .filter_map(|path| rustxcraft_platform::mod_package::Package::read(&path).ok())
         .filter(|package| package.manifest.wasm.is_some())
         .collect();
     for bundle in &found {
-        let dependent = kurizon_platform::mod_package::Package::read(&bundle.dir)?;
+        let dependent = rustxcraft_platform::mod_package::Package::read(&bundle.dir)?;
         for library in &wasm {
             if !dependent
                 .manifest
@@ -217,21 +217,21 @@ mod mixed_tests {
         fs::write(
             addon.join(manifest::MANIFEST),
             format!(
-                "{}[dependencies]\nlib='*'\n[native]\ngame='26.3'\nkurizon='{}'\nmixins='{}'\n",
+                "{}[dependencies]\nlib='*'\n[native]\ngame='26.3'\nrustxcraft='{}'\nmixins='{}'\n",
                 header("addon"),
                 "a".repeat(40),
                 "b".repeat(40)
             ),
         )
         .unwrap();
-        let module = b"\x00\x61\x73\x6d\x01\x00\x00\x00\x00\x0f\x08\x64\x79\x6c\x69\x6e\x6b\x2e\x30\x01\x04\x00\x00\x00\x00\x01\x04\x01\x60\x00\x00\x03\x02\x01\x00\x07\x2e\x03\x0e\x6b\x75\x72\x69\x7a\x6f\x6e\x5f\x6c\x61\x79\x6f\x75\x74\x00\x00\x0a\x6b\x75\x72\x69\x7a\x6f\x6e\x5f\x69\x6e\x00\x00\x0c\x6b\x75\x72\x69\x7a\x6f\x6e\x5f\x68\x6f\x6f\x6b\x00\x00\x0a\x04\x01\x02\x00\x0b";
+        let module = b"\x00\x61\x73\x6d\x01\x00\x00\x00\x00\x0f\x08\x64\x79\x6c\x69\x6e\x6b\x2e\x30\x01\x04\x00\x00\x00\x00\x01\x04\x01\x60\x00\x00\x03\x02\x01\x00\x07\x37\x03\x11\x72\x75\x73\x74\x78\x63\x72\x61\x66\x74\x5f\x6c\x61\x79\x6f\x75\x74\x00\x00\x0d\x72\x75\x73\x74\x78\x63\x72\x61\x66\x74\x5f\x69\x6e\x00\x00\x0f\x72\x75\x73\x74\x78\x63\x72\x61\x66\x74\x5f\x68\x6f\x6f\x6b\x00\x00\x0a\x04\x01\x02\x00\x0b";
         fs::write(library.join("mod.wasm"), module).unwrap();
         fs::write(
             library.join(manifest::MANIFEST),
             format!(
                 "{}[wasm]\nsha512='{}'\ntoolchain='t'\nbuilt_with='t'\n",
                 header("lib"),
-                kurizon_platform::mod_package::manifest::sha512_of(module),
+                rustxcraft_platform::mod_package::manifest::sha512_of(module),
             ),
         )
         .unwrap();
@@ -272,7 +272,7 @@ mod state_tests {
     fn native_state_is_refused_before_staging() {
         let dir = super::super::tests::dir("state-refusal");
         super::super::tests::write_bundle(&dir, "stateful", "");
-        let path = dir.join(kurizon_platform::mod_package::manifest::MANIFEST);
+        let path = dir.join(rustxcraft_platform::mod_package::manifest::MANIFEST);
         let mut text = std::fs::read_to_string(&path).unwrap();
         text.push_str("\n[[native.state]]\nid='autosave'\ntarget='game::Game'\nty='u32'\ninitial='0'\nconstructor=[]\n");
         std::fs::write(path, text).unwrap();

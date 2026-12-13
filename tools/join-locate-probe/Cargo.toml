@@ -7,16 +7,16 @@ publish = false
 [workspace]
 
 [dependencies]
-# What the production sources this probe imports reach directly: join_seq.rs (kurizon-core's
-# hashing, the mod API's dimension vocabulary, kurizon-mod-runtime's attachment lifetimes) and
+# What the production sources this probe imports reach directly: join_seq.rs (rustxcraft-core's
+# hashing, the mod API's dimension vocabulary, rustxcraft-mod-runtime's attachment lifetimes) and
 # the residency table's own `log::error!`.
-kurizon-core = { path = "../../crates/kurizon-core" }
-kurizon-mod-runtime = { path = "../../crates/kurizon-mod-runtime" }
-mod_api = { package = "kurizon-mod-vocab", path = "../../crates/kurizon-mod-vocab" }
+rustxcraft-core = { path = "../../crates/rustxcraft-core" }
+rustxcraft-mod-runtime = { path = "../../crates/rustxcraft-mod-runtime" }
+mod_api = { package = "rustxcraft-mod-vocab", path = "../../crates/rustxcraft-mod-vocab" }
 log = "0.4"
 
 [features]
-# The residency journal observation kurizon-client-lib turns on for these same sources. The
+# The residency journal observation rustxcraft-client-lib turns on for these same sources. The
 # probe's tests reach it through `cfg(test)`; the name is declared so the plain build's
 # `unexpected_cfgs` check accepts it.
 test-residency-observer = []

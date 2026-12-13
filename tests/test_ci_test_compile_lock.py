@@ -31,14 +31,14 @@ class TestCompileLockTests(unittest.TestCase):
                                 "sys.exit(7)\n")
             compiler.chmod(0o755)
             env = dict(os.environ, RUNNER_TEMP=directory, CHILD_PID=str(pid_file),
-                       KURIZON_TEST_RUSTC_WRAPPER="")
+                       RUSTXCRAFT_TEST_RUSTC_WRAPPER="")
             try:
-                first = subprocess.run([WRAPPER, compiler, '--crate-name', 'kurizon_client_lib',
+                first = subprocess.run([WRAPPER, compiler, '--crate-name', 'rustxcraft_client_lib',
                                         '--test', '--spawn-child'], env=env, timeout=5)
                 self.assertEqual(first.returncode, 7)
                 child_pid = int(pid_file.read_text())
                 os.kill(child_pid, 0)  # Descendant is still alive when the second call runs.
-                second = subprocess.run([WRAPPER, compiler, '--crate-name', 'kurizon_client',
+                second = subprocess.run([WRAPPER, compiler, '--crate-name', 'rustxcraft_client',
                                          '--test'], env=env, timeout=5)
                 self.assertEqual(second.returncode, 7)
                 os.kill(child_pid, 0)
@@ -58,10 +58,10 @@ class TestCompileLockTests(unittest.TestCase):
                                 "sys.exit(7)\n")
             compiler.chmod(0o755)
             response = root / "arguments with spaces"
-            response.write_text('--crate-name\nkurizon_client_lib\n--cfg\nfeature="with spaces"\n--test')
-            env = dict(os.environ, RUNNER_TEMP=directory, KURIZON_TEST_RUSTC_WRAPPER="")
-            for args in (["@" + str(response)], ["--crate-name=kurizon_client", "--test"]):
-                with self.subTest(args=args), (root / "kurizon-lib-test-compile.lock").open("w") as lock:
+            response.write_text('--crate-name\nrustxcraft_client_lib\n--cfg\nfeature="with spaces"\n--test')
+            env = dict(os.environ, RUNNER_TEMP=directory, RUSTXCRAFT_TEST_RUSTC_WRAPPER="")
+            for args in (["@" + str(response)], ["--crate-name=rustxcraft_client", "--test"]):
+                with self.subTest(args=args), (root / "rustxcraft-lib-test-compile.lock").open("w") as lock:
                     fcntl.flock(lock, fcntl.LOCK_EX)
                     process = subprocess.Popen([WRAPPER, compiler, *args], env=env,
                                                stdout=subprocess.PIPE, text=True)
@@ -91,22 +91,22 @@ class TestCompileLockTests(unittest.TestCase):
             cache.write_text('#!/usr/bin/env bash\necho cached >> "$RUNNER_TEMP/cache-calls"\nexec "$@"\n')
             cache.chmod(0o755)
             env = dict(os.environ, RUNNER_TEMP=directory,
-                       KURIZON_TEST_RUSTC_WRAPPER=str(cache))
-            args = ["--crate-name", "kurizon_client_lib", "--test", "--hold"]
+                       RUSTXCRAFT_TEST_RUSTC_WRAPPER=str(cache))
+            args = ["--crate-name", "rustxcraft_client_lib", "--test", "--hold"]
             first = subprocess.Popen([WRAPPER, compiler, *args], env=env,
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
             second = None
             try:
                 self.assertTrue(select.select([first.stdout], [], [], 5)[0])
                 self.assertEqual(json.loads(first.stdout.readline()), args)
-                second_args = ["--test", "--crate-name", "kurizon_client", "--cfg", 'feature="with spaces"']
+                second_args = ["--test", "--crate-name", "rustxcraft_client", "--cfg", 'feature="with spaces"']
                 second = subprocess.Popen([WRAPPER, compiler, *second_args], env=env,
                                           stdout=subprocess.PIPE, text=True)
                 self.assertFalse(select.select([second.stdout], [], [], 0.2)[0],
                                  "second large test started before first released its lock")
                 for other_args in (["--crate-name", "unrelated", "--test"],
-                                   ["--crate-name", "kurizon_client"],
-                                   ["--crate-name", "kurizon_client_lib_extra", "--test"]):
+                                   ["--crate-name", "rustxcraft_client"],
+                                   ["--crate-name", "rustxcraft_client_lib_extra", "--test"]):
                     result = subprocess.run([WRAPPER, compiler, *other_args], env=env,
                                             capture_output=True, text=True, timeout=5)
                     self.assertEqual(result.returncode, 7)
@@ -118,7 +118,7 @@ class TestCompileLockTests(unittest.TestCase):
                 self.assertEqual(json.loads(output), second_args)
                 self.assertEqual((root / "cache-calls").read_text().splitlines(), ["cached"] * 5)
                 # An unset upstream wrapper executes the compiler directly too.
-                env.pop("KURIZON_TEST_RUSTC_WRAPPER")
+                env.pop("RUSTXCRAFT_TEST_RUSTC_WRAPPER")
                 direct = subprocess.run([WRAPPER, compiler, "--version"], env=env,
                                         capture_output=True, text=True, timeout=5)
                 self.assertEqual(direct.returncode, 7)

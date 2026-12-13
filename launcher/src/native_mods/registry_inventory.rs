@@ -466,15 +466,15 @@ mod tests {
             fs::create_dir_all(dir.join("src")).unwrap();
             fs::write(
                 dir.join("src/lib.rs"),
-                "pub use kurizon_test_sdk_patch::Value;",
+                "pub use rustxcraft_test_sdk_patch::Value;",
             )
             .unwrap();
             fs::write(
                 dir.join("Cargo.toml"),
                 format!(
                     "[package]\nname = '{name}'\nversion = '0.1.0'\nedition = '2024'\n\
-                     [dependencies]\nkurizon-test-sdk-patch = '=0.1.0'\n\
-                     [dev-dependencies]\nkurizon-test-sdk-patch = {{ version = '=0.1.0', features = ['test-only'] }}\n"
+                     [dependencies]\nrustxcraft-test-sdk-patch = '=0.1.0'\n\
+                     [dev-dependencies]\nrustxcraft-test-sdk-patch = {{ version = '=0.1.0', features = ['test-only'] }}\n"
                 ),
             )
             .unwrap();
@@ -483,9 +483,9 @@ mod tests {
         fs::write(patch.join("src/lib.rs"), "pub struct Value;").unwrap();
         fs::write(
             patch.join("Cargo.toml"),
-            "[package]\nname = 'kurizon-test-sdk-patch'\nversion = '0.1.0'\nedition = '2024'\n\
-             [dependencies]\nkurizon-test-dev-only = { path = '../dev-only', optional = true }\n\
-             [features]\ntest-only = ['dep:kurizon-test-dev-only']\n",
+            "[package]\nname = 'rustxcraft-test-sdk-patch'\nversion = '0.1.0'\nedition = '2024'\n\
+             [dependencies]\nrustxcraft-test-dev-only = { path = '../dev-only', optional = true }\n\
+             [features]\ntest-only = ['dep:rustxcraft-test-dev-only']\n",
         )
         .unwrap();
         fs::create_dir_all(dev_only.join("src")).unwrap();
@@ -496,7 +496,7 @@ mod tests {
         .unwrap();
         fs::write(
             dev_only.join("Cargo.toml"),
-            "[package]\nname = 'kurizon-test-dev-only'\nversion = '0.1.0'\nedition = '2024'\n",
+            "[package]\nname = 'rustxcraft-test-dev-only'\nversion = '0.1.0'\nedition = '2024'\n",
         )
         .unwrap();
         let patch = patch.canonicalize().unwrap();
@@ -505,7 +505,7 @@ mod tests {
             resolver = "2"
             members = ["first", "second"]
             [patch.crates-io]
-            kurizon-test-sdk-patch.path = (patch.to_str().unwrap())
+            rustxcraft-test-sdk-patch.path = (patch.to_str().unwrap())
         };
         fs::write(stage.join("Cargo.toml"), workspace.to_string()).unwrap();
         let cargo = Command::new(env!("CARGO"))
@@ -531,7 +531,7 @@ mod tests {
                 .iter()
                 .map(|package| (package.name.as_str(), package.source.as_deref()))
                 .collect::<Vec<_>>(),
-            [("kurizon-test-sdk-patch", None)]
+            [("rustxcraft-test-sdk-patch", None)]
         );
     }
 

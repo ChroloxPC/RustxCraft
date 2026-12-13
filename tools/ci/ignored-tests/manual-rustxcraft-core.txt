@@ -1,0 +1,7 @@
+# rustxcraft-core's ignored tests that never run in the daily shards, and who runs them (README.md: `manual`).
+rustxcraft-core paletted::tests::benchmark_pack by-hand manual # microbenchmark; run with --ignored --nocapture
+rustxcraft-core paletted::tests::benchmark_pack_and_unpack_widths by-hand manual # microbenchmark; run with --ignored --nocapture
+rustxcraft-core paletted::tests::benchmark_palette_ids by-hand manual # microbenchmark; run with --ignored --nocapture
+rustxcraft-core paletted::tests::benchmark_unpack by-hand manual # microbenchmark; run with --ignored --nocapture
+rustxcraft-core random::positional::tests::benchmark_legacy_positional_at by-hand manual # benchmark
+rustxcraft-core storage::tests::benchmark_unpack by-hand manual # microbenchmark; run with --ignored --nocapture

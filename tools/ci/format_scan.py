@@ -15,11 +15,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 # Every `.rs` file under these folders, checked one file at a time (no child modules followed).
-TREES = ("crates/kurizon-mod-api/src", "crates/kurizon-mod-vocab/src", "crates/kurizon-client/src/game")
+TREES = ("crates/rustxcraft-mod-api/src", "crates/rustxcraft-mod-vocab/src", "crates/rustxcraft-client/src/game")
 # Files no `mod` line reaches.
-DISCOVERED = ("crates/kurizon-mod-api-gen/dispatch-tests/src/fixtures/*.rs",
-              "crates/kurizon-mod-api-gen/dispatch-tests/src/fixtures/*/*.rs",
-              "crates/kurizon-mod-wasm/wire-loopback/tests/wire_loopback/*.rs")
+DISCOVERED = ("crates/rustxcraft-mod-api-gen/dispatch-tests/src/fixtures/*.rs",
+              "crates/rustxcraft-mod-api-gen/dispatch-tests/src/fixtures/*/*.rs",
+              "crates/rustxcraft-mod-wasm/wire-loopback/tests/wire_loopback/*.rs")
 RUSTFMT = ["rustfmt", "--edition", "2024", "--check", "--config", "skip_children=true"]
 # Windows limits a command line to 32,767 characters; a chunk of paths stays well under it.
 CHUNK = 200

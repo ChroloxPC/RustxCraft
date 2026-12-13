@@ -15,13 +15,13 @@
 # MACOS_SIGN_KEYCHAIN the keychain; MACOS_NOTARY_PROFILE the profile in it; MACOS_KEYCHAIN_PASSWORD,
 # when set, is the keychain's password instead of 1Password's.
 set -euo pipefail
-kc=${MACOS_SIGN_KEYCHAIN:-$HOME/Library/Keychains/kurizon-signing.keychain-db}
-profile=${MACOS_NOTARY_PROFILE:-kurizon-notary}
+kc=${MACOS_SIGN_KEYCHAIN:-$HOME/Library/Keychains/rustxcraft-signing.keychain-db}
+profile=${MACOS_NOTARY_PROFILE:-rustxcraft-notary}
 identity=${MACOS_SIGN_IDENTITY:-Developer ID Application: Ludovic Marie (YYJU63HSD4)}
 # The 1Password CLI, signed in as the fleet's agents (`op` elsewhere), and the items it reads.
 op=${OP:-$HOME/fleet/op}
 [[ -x "$op" ]] || op=op
-password_ref=${MACOS_KEYCHAIN_PASSWORD_REF:-op://Agents/Kurizon signing keychain/password}
+password_ref=${MACOS_KEYCHAIN_PASSWORD_REF:-op://Agents/RustxCraft signing keychain/password}
 # "App Store Connect API - GitHub CI (DISPO)": a team key; by id, as the name's parentheses
 # can't be in a secret reference.
 notary_item=${MACOS_NOTARY_ITEM:-wwweyy32dwt6oylm6ypcfivsxe}

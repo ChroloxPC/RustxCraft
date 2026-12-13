@@ -173,9 +173,9 @@ def main():
     if args.compare:
         compare(*args.compare)
         return
-    ctl = lab.binary(Path(args.build).resolve(), "kurizon-ctl")
+    ctl = lab.binary(Path(args.build).resolve(), "rustxcraft-ctl")
     if not ctl.exists():
-        sys.exit(f"{ctl} missing: cargo build --release -p kurizon-game -p kurizon-client-lib --bins")
+        sys.exit(f"{ctl} missing: cargo build --release -p rustxcraft-game -p rustxcraft-client-lib --bins")
     cwd = ROOT / ".local/graphics-bench"
     shutil.rmtree(cwd / "saves" / WORLD, ignore_errors=True)
     cwd.mkdir(parents=True, exist_ok=True)

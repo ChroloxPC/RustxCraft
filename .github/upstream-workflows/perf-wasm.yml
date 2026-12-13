@@ -1,12 +1,12 @@
 name: perf-wasm
-# The site consumes this reader bundle from kurizon-rust/kurizon-site.
+# The site consumes this reader bundle from rustxcraft-rust/rustxcraft-site.
 on:
   push:
     branches: [main]
     paths:
-      - 'crates/kurizon-perf/**'
-      - 'crates/kurizon-perf-format/**'
-      - 'crates/kurizon-bench/**'
+      - 'crates/rustxcraft-perf/**'
+      - 'crates/rustxcraft-perf-format/**'
+      - 'crates/rustxcraft-bench/**'
       - 'xtask/**'
       - 'Cargo.lock'
       - 'Cargo.toml'
@@ -14,9 +14,9 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
-      - 'crates/kurizon-perf/**'
-      - 'crates/kurizon-perf-format/**'
-      - 'crates/kurizon-bench/**'
+      - 'crates/rustxcraft-perf/**'
+      - 'crates/rustxcraft-perf-format/**'
+      - 'crates/rustxcraft-bench/**'
       - 'xtask/**'
       - 'Cargo.lock'
       - 'Cargo.toml'
@@ -35,7 +35,7 @@ jobs:
     runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 30
     env:
-      KURIZON_TELEMETRY_URL: "off"
+      RUSTXCRAFT_TELEMETRY_URL: "off"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable, 2026-11
@@ -50,7 +50,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       # The agreement test: the C ABI, called natively, must print the bytes the CLI prints.
       - name: The wasm ABI agrees with the CLI
-        run: cargo test -p kurizon-perf --features wasm --test wasm
+        run: cargo test -p rustxcraft-perf --features wasm --test wasm
       - name: Build the wasm the page loads
         run: cargo run -p xtask -- perf-wasm
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

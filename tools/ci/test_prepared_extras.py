@@ -15,7 +15,7 @@ class PreparedExtrasTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=ROOT / "target") as directory:
             source, target = [Path(directory) / name for name in ("source", "target")]
             target.mkdir()
-            (target / "kurizon-resources.json").write_text('{"schema": 7}')
+            (target / "rustxcraft-resources.json").write_text('{"schema": 7}')
             (target / "generated.json").write_text('{"value": "new"}')
             extras = {
                 "assets/minecraft/sounds/fixture.ogg": b"sound",
@@ -29,8 +29,8 @@ class PreparedExtrasTest(unittest.TestCase):
                 "retired-export.json": b"{}",
                 "assets/minecraft/lang/en_us.json": b"{}",
                 "assets/minecraft/lang/deprecated.json": b"{}",
-                "kurizon-data.bin": b"old cache",
-                "kurizon-sprites.cache": b"old cache",
+                "rustxcraft-data.bin": b"old cache",
+                "rustxcraft-sprites.cache": b"old cache",
                 "export.log": b"old log",
                 "Exporter.class": b"old class",
             }

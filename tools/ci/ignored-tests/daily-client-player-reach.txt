@@ -1,2 +1,2 @@
-# Client entity geometry and local-player reach (arismoko/kurizon#4698).
-kurizon-client game::native_player_reach::tests::client_reach_uses_predicted_eyes_and_the_tracked_targets_box lib daily resources
+# Client entity geometry and local-player reach (arismoko/rustxcraft#4698).
+rustxcraft-client game::native_player_reach::tests::client_reach_uses_predicted_eyes_and_the_tracked_targets_box lib daily resources

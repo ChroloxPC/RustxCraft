@@ -66,7 +66,7 @@ def main():
     if args.prepare:
         lab.prepare()
     lock, jars, libraries = base.verify_artifacts()
-    oracle = lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaMobAttributeNbtOracle.java'
+    oracle = lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaMobAttributeNbtOracle.java'
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
     deps = os.pathsep.join(map(str, libraries))
@@ -77,8 +77,8 @@ def main():
         with (build / (name + '.log')).open('w', encoding='utf-8') as log:
             subprocess.run(list(map(str, cmd)), cwd=lab.ROOT, check=True, timeout=3600, stdout=log, stderr=subprocess.STDOUT)
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-cp', str(jars['server']) + os.pathsep + deps, '-d', classes, oracle], 'compile-java')
-    run(['java', '-Xmx1G', '-cp', os.pathsep.join([str(classes), str(jars['server']), deps]), 'dev.kurizonlab.parity.VanillaMobAttributeNbtOracle', cases, build / 'vanilla.txt'], 'java')
-    run(['cargo', 'build', '--profile', 'fast', '-p', 'kurizon-client-lib', '--example', 'client_probe'], 'compile-rust')
+    run(['java', '-Xmx1G', '-cp', os.pathsep.join([str(classes), str(jars['server']), deps]), 'dev.rustxcraftlab.parity.VanillaMobAttributeNbtOracle', cases, build / 'vanilla.txt'], 'java')
+    run(['cargo', 'build', '--profile', 'fast', '-p', 'rustxcraft-client-lib', '--example', 'client_probe'], 'compile-rust')
     binary = lab.cargo_target() / 'fast/examples/client_probe'
     run([binary, 'mob_attribute_nbt_fixture', lab.RESOURCES, cases, build / 'rust.txt'], 'rust')
     vanilla = build.joinpath('vanilla.txt').read_text(encoding='utf-8').splitlines()

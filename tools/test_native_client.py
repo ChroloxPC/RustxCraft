@@ -21,7 +21,7 @@ except ImportError:
 
 
 def resource_fingerprint(root):
-    files = [root / 'facts.json', root / 'model-states.json', root / 'render-definitions.json', root / 'occlusion.nbt', root / 'cached-collision.nbt', root / 'movement-properties.nbt', root / 'attributes.json', root / 'landing-definitions.json', root / 'damage-types.json', root / 'damage-tags.json', root / 'damage-catalog.json', root / 'player-float-ids.json', root / 'block-tags.json', root / 'kurizon-resources.json',
+    files = [root / 'facts.json', root / 'model-states.json', root / 'render-definitions.json', root / 'occlusion.nbt', root / 'cached-collision.nbt', root / 'movement-properties.nbt', root / 'attributes.json', root / 'landing-definitions.json', root / 'damage-types.json', root / 'damage-tags.json', root / 'damage-catalog.json', root / 'player-float-ids.json', root / 'block-tags.json', root / 'rustxcraft-resources.json',
              *sorted(path for path in (root / 'assets').rglob('*') if path.is_file())]
     digest = hashlib.sha256()
     for path in files:
@@ -39,22 +39,22 @@ def main():
     if args.prepare:
         subprocess.run([sys.executable, str(lab.ROOT / 'tools/prepare_native_client.py'),
                         '--prepare'], cwd=lab.ROOT, check=True)
-    root = lab.LOCAL / 'kurizon-client'
+    root = lab.LOCAL / 'rustxcraft-client'
     root.mkdir(parents=True, exist_ok=True)
     report = root / 'startup-smoke.json'
     report.unlink(missing_ok=True)
     resources = resource_fingerprint(root / lab.VERSION)
     sources = [lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock', Path(__file__).resolve(),
-               lab.ROOT / 'crates/kurizon-client/Cargo.toml', lab.ROOT / 'crates/kurizon-assets/Cargo.toml',
-               *sorted((lab.ROOT / 'crates/kurizon-client/src').rglob('*')),
-               lab.ROOT / 'crates/kurizon-client-render/Cargo.toml',
-               *sorted((lab.ROOT / 'crates/kurizon-client-render/src').rglob('*')),
-               *sorted((lab.ROOT / 'crates/kurizon-assets/src').rglob('*.rs'))]
-    oracle = lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaGallerySelectionOracle.java'
+               lab.ROOT / 'crates/rustxcraft-client/Cargo.toml', lab.ROOT / 'crates/rustxcraft-assets/Cargo.toml',
+               *sorted((lab.ROOT / 'crates/rustxcraft-client/src').rglob('*')),
+               lab.ROOT / 'crates/rustxcraft-client-render/Cargo.toml',
+               *sorted((lab.ROOT / 'crates/rustxcraft-client-render/src').rglob('*')),
+               *sorted((lab.ROOT / 'crates/rustxcraft-assets/src').rglob('*.rs'))]
+    oracle = lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaGallerySelectionOracle.java'
     helper = oracle.with_name('VanillaCuboidModelOracle.java')
     heightmap = oracle.with_name('VanillaHeightmapOracle.java')
     sources += [oracle, helper, heightmap, lab.ROOT/'tools/test_model_baking_parity.py', lab.ROOT/'tools/test_rust_parity.py', lab.ROOT/'tools/lab.py', lab.ROOT/'tools/prepare_native_client.py']
-    for crate in ['kurizon-core', 'kurizon-world']:
+    for crate in ['rustxcraft-core', 'rustxcraft-world']:
         sources += [lab.ROOT/'crates'/crate/'Cargo.toml', *sorted((lab.ROOT/'crates'/crate/'src').rglob('*.rs'))]
     tested_sources = {
         str(path.relative_to(lab.ROOT)): lab.digest(path, 'sha256')
@@ -62,13 +62,13 @@ def main():
         if path.is_file()
     }
     environment = dict(os.environ, RUSTUP_TOOLCHAIN=(lab.ROOT / 'tools/ci/rust-version').read_text().strip())
-    subprocess.run(['cargo', 'build', '--locked', '-p', 'kurizon-game'],
+    subprocess.run(['cargo', 'build', '--locked', '-p', 'rustxcraft-game'],
                    cwd=lab.ROOT, env=environment, check=True, timeout=3600)
     metadata = json.loads(subprocess.check_output(
         ['cargo', 'metadata', '--locked', '--no-deps', '--format-version', '1'],
         cwd=lab.ROOT, env=environment))
     executable = Path(metadata['target_directory']) / 'debug' / (
-        'kurizon-client.exe' if os.name == 'nt' else 'kurizon-client')
+        'rustxcraft-client.exe' if os.name == 'nt' else 'rustxcraft-client')
     command = (['vscreen', 'run'] if args.vscreen else []) + [
         str(executable), '--radius', '1', '--frames', '30',
         '--smoke-report', str(report), '--timeout-seconds', '60']
@@ -93,7 +93,7 @@ def main():
                         '-d', str(classes), str(oracle), str(helper), str(heightmap)], cwd=lab.ROOT, check=True,
                        stdout=log, stderr=subprocess.STDOUT, timeout=3600)
         subprocess.run(['java', '-Xmx512M', '-cp', str(classes)+os.pathsep+dependencies,
-                        'dev.kurizonlab.parity.VanillaGallerySelectionOracle', str(report), str(native), str(root / lab.VERSION)],
+                        'dev.rustxcraftlab.parity.VanillaGallerySelectionOracle', str(report), str(native), str(root / lab.VERSION)],
                        cwd=lab.ROOT, check=True, stdout=log, stderr=subprocess.STDOUT, timeout=3600)
     native_result = json.loads(native.read_text())
     selections = native_result['gallery']
@@ -110,7 +110,7 @@ def main():
     result['resource_files'] = resources
     result['executable_sha256'] = lab.digest(executable, 'sha256')
     result['resource_manifest_sha256'] = lab.digest(
-        root / lab.VERSION / 'kurizon-resources.json', 'sha256')
+        root / lab.VERSION / 'rustxcraft-resources.json', 'sha256')
     actual_sources = {str(path.relative_to(lab.ROOT)): lab.digest(path, 'sha256') for path in sources if path.is_file()}
     if actual_sources != tested_sources:
         raise RuntimeError('Sources changed during native client verification')

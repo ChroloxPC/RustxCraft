@@ -56,7 +56,7 @@ class DamageCatalogSnapshotTests(unittest.TestCase):
 
         def fake_run(cmd, **_kwargs):
             commands.append(cmd)
-            if "kurizon-client" in cmd:
+            if "rustxcraft-client" in cmd:
                 stdout = _cargo_ok(CLIENT_TESTS)
             else:
                 stdout = _cargo_ok(CLIENT_LIB_TESTS)
@@ -69,18 +69,18 @@ class DamageCatalogSnapshotTests(unittest.TestCase):
             log = (build / "snapshot-tests.log").read_text()
 
         self.assertEqual(commands, [
-            ["cargo", "test", "--locked", "-p", "kurizon-client",
+            ["cargo", "test", "--locked", "-p", "rustxcraft-client",
              "--lib", "datapack_damage_", "--", "--include-ignored"],
-            ["cargo", "test", "--locked", "-p", "kurizon-client-lib",
+            ["cargo", "test", "--locked", "-p", "rustxcraft-client-lib",
              "--lib", "datapack_damage_", "--", "--include-ignored"],
         ])
         self.assertEqual(passed, CLIENT_TESTS + CLIENT_LIB_TESTS)
-        self.assertIn("=== kurizon-client (exit 0) ===", log)
-        self.assertIn("=== kurizon-client-lib (exit 0) ===", log)
+        self.assertIn("=== rustxcraft-client (exit 0) ===", log)
+        self.assertIn("=== rustxcraft-client-lib (exit 0) ===", log)
         selections = parity.cargo_tests(commands)
         self.assertEqual(parity.prebuild_commands([], {}, selections), [
-            ["cargo", "test", "--locked", "--no-run", "-p", "kurizon-client", "--lib"],
-            ["cargo", "test", "--locked", "--no-run", "-p", "kurizon-client-lib", "--lib"],
+            ["cargo", "test", "--locked", "--no-run", "-p", "rustxcraft-client", "--lib"],
+            ["cargo", "test", "--locked", "--no-run", "-p", "rustxcraft-client-lib", "--lib"],
         ])
 
     def test_snapshot_tests_logs_failure_cause_and_stops(self):
@@ -101,7 +101,7 @@ class DamageCatalogSnapshotTests(unittest.TestCase):
 
         self.assertEqual(ctx.exception.returncode, -9)
         self.assertEqual(len(commands), 1)
-        self.assertIn("kurizon-client", buf.getvalue())
+        self.assertIn("rustxcraft-client", buf.getvalue())
         self.assertIn("signal 9", buf.getvalue())
         self.assertIn("killed by OOM", log)
 

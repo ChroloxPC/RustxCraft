@@ -7,7 +7,7 @@ a tick, 200 ticks, release build:
 - `BreakBlock`: breaking a stone block, put back before each break.
 
 ```sh
-KURIZON_TEST_RESOURCES=.local/kurizon-client/26.3 cargo test --release -p kurizon-client --lib --bins --tests \
+RUSTXCRAFT_TEST_RESOURCES=.local/rustxcraft-client/26.3 cargo test --release -p rustxcraft-client --lib --bins --tests \
   fakes_acting_each_tick_cost -- --ignored --nocapture
 ```
 

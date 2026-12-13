@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """DataFixer differential test: worlds saved by older game versions, upgraded by
-vanilla 26.3 and by Kurizon, must give the same data.
+vanilla 26.3 and by RustxCraft, must give the same data.
 
 For every sample world in the private datafix/worlds directory (made by
 tools/datafix_worlds.py with the official server jars of 1.18.2 to 26.2, and
@@ -9,8 +9,8 @@ generated automatically when missing), two upgrades run on a copy:
   vanilla  VanillaDataFixOracle: FileFixerUpper, then DataFixers on level.dat, every
            chunk, entity chunk and POI chunk, player, saved data, advancements and
            statistics file, exactly as 26.3 does when it opens the world
-  kurizon  the `datafix_world` probe of kurizon-world, which does the same with
-           kurizon_world::datafix
+  rustxcraft  the `datafix_world` probe of rustxcraft-world, which does the same with
+           rustxcraft_world::datafix
 
 Then every file is compared: region files chunk by chunk, NBT files and JSON
 files value by value (compound and object key order does not matter). The only
@@ -46,9 +46,9 @@ PARITY_SHARDS = 6
 # What the datafix_world probe can reach, checked by tools/parity.py: it reruns
 # this harness only when these sources (or the harness, oracle and data) change.
 PARITY_RUST_SCOPE = [
-    'crates/kurizon-world/src/datafix/', 'crates/kurizon-core/src/nbt.rs', 'crates/kurizon-world/src/region.rs',
-    'crates/kurizon-world/src/compression.rs', 'crates/kurizon-core/src/position.rs', 'crates/kurizon-core/src/position/',
-    'crates/kurizon-core/src/geometry/', 'crates/kurizon-core/src/version.rs',
+    'crates/rustxcraft-world/src/datafix/', 'crates/rustxcraft-core/src/nbt.rs', 'crates/rustxcraft-world/src/region.rs',
+    'crates/rustxcraft-world/src/compression.rs', 'crates/rustxcraft-core/src/position.rs', 'crates/rustxcraft-core/src/position/',
+    'crates/rustxcraft-core/src/geometry/', 'crates/rustxcraft-core/src/version.rs',
 ]
 
 IGNORED = {
@@ -74,7 +74,7 @@ def java_classpath():
 
 
 def build_rust():
-    subprocess.run(['cargo', 'build', '--locked', '--profile', 'fast', '-p', 'kurizon-world', '--example', 'world_probe'],
+    subprocess.run(['cargo', 'build', '--locked', '--profile', 'fast', '-p', 'rustxcraft-world', '--example', 'world_probe'],
                    cwd=ROOT, check=True)
     meta = json.loads(subprocess.check_output(['cargo', 'metadata', '--locked', '--no-deps', '--format-version', '1'],
                                               cwd=ROOT))
@@ -86,7 +86,7 @@ def run_vanilla(classpath, world, out, target=None):
     log = out.parent / (out.name + '.log')
     with log.open('w') as f:
         result = subprocess.run(['java', '-Xmx3g', '-Djava.awt.headless=true', '-cp', classpath,
-                                 'dev.kurizonlab.parity.VanillaDataFixOracle', str(world), str(out), *([str(target)] if target else [])],
+                                 'dev.rustxcraftlab.parity.VanillaDataFixOracle', str(world), str(out), *([str(target)] if target else [])],
                                 stdout=f, stderr=subprocess.STDOUT)
     if result.returncode:
         # The traceback of a failed check names the command, not why the JVM stopped: show its exit and last output.
@@ -95,7 +95,7 @@ def run_vanilla(classpath, world, out, target=None):
         raise SystemExit(f'the vanilla oracle failed on {world.name} ({how}); the end of {log}:\n{tail}')
 
 
-def run_kurizon(binary, world, out, target=None):
+def run_rustxcraft(binary, world, out, target=None):
     shutil.rmtree(out, ignore_errors=True)
     log = out.parent / (out.name + '.log')
     with log.open('w') as f:
@@ -146,24 +146,24 @@ def files(world):
     return out
 
 
-def compare(vanilla, kurizon):
+def compare(vanilla, rustxcraft):
     report = []
-    a, b = files(vanilla), files(kurizon)
+    a, b = files(vanilla), files(rustxcraft)
     for rel in sorted(a | b, key=str):
         name = str(rel)
         if rel not in b:
-            report.append((name, 'present', 'missing from Kurizon'))
+            report.append((name, 'present', 'missing from RustxCraft'))
             continue
         if rel not in a:
             report.append((name, 'missing from vanilla', 'present'))
             continue
-        va, ha = vanilla / rel, kurizon / rel
+        va, ha = vanilla / rel, rustxcraft / rel
         if name.endswith('.mca'):
             vc, hc = anvil_dump.region_chunks(str(va)), anvil_dump.region_chunks(str(ha))
             for key in sorted(set(vc) | set(hc)):
                 label = f'{name}{list(key)}'
                 if key not in hc:
-                    report.append((label, 'present', 'missing from Kurizon'))
+                    report.append((label, 'present', 'missing from RustxCraft'))
                 elif key not in vc:
                     report.append((label, 'missing from vanilla', 'present'))
                 else:
@@ -200,7 +200,7 @@ def summarize(report):
         failures += len(items)
         path, a, b = items[0]
         short = lambda v: (s := json.dumps(v, default=str))[:200] + ('...' if len(s) > 200 else '')
-        print(f'  DIFF  {pattern}  x{len(items)}\n        e.g. {path}\n        vanilla {short(a)}\n        kurizon {short(b)}')
+        print(f'  DIFF  {pattern}  x{len(items)}\n        e.g. {path}\n        vanilla {short(a)}\n        rustxcraft {short(b)}')
     return failures
 
 
@@ -209,7 +209,7 @@ def main():
     p.add_argument('versions', nargs='*')
     p.add_argument('--keep', action='store_true')
     p.add_argument('--vanilla-only', action='store_true', help='only run the oracle')
-    p.add_argument('--binary', help='a prebuilt kurizon-world probe binary')
+    p.add_argument('--binary', help='a prebuilt rustxcraft-world probe binary')
     p.add_argument('--band', type=int, metavar='TARGET', help='check the data fixes up to this DataVersion only (not the '
                    'file fixes), on the sample worlds saved before it, for developing the fixes of a range of versions')
     args = p.parse_args()
@@ -239,15 +239,15 @@ def main():
         run_vanilla(classpath, world, RUN / f'{tag}-vanilla', band)
         if binary is None:
             continue
-        run_kurizon(binary, world, RUN / f'{tag}-kurizon', band)
-        failures = summarize(compare(RUN / f'{tag}-vanilla', RUN / f'{tag}-kurizon'))
+        run_rustxcraft(binary, world, RUN / f'{tag}-rustxcraft', band)
+        failures = summarize(compare(RUN / f'{tag}-vanilla', RUN / f'{tag}-rustxcraft'))
         print(f'  {version}: {"ok" if not failures else f"{failures} differences"}')
         total += failures
     if binary is not None:
         print('datafix parity', 'FAILED' if total else 'ok', f'({total} differences over {len(versions)} worlds)')
         if not total and not args.keep:
             for version in versions:  # vanilla outputs stay, for reuse
-                shutil.rmtree(RUN / f'{version}-band{band}-kurizon' if band else RUN / f'{version}-kurizon', ignore_errors=True)
+                shutil.rmtree(RUN / f'{version}-band{band}-rustxcraft' if band else RUN / f'{version}-rustxcraft', ignore_errors=True)
         sys.exit(1 if total else 0)
 
 

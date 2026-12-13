@@ -8,7 +8,7 @@ from tools.layering import rust_text, scan_engine_mod_edges as scan
 
 LIB = """\
 use mod_api::{Flow, HookId, Host};
-use kurizon_mod_runtime::attachments::Holder;
+use rustxcraft_mod_runtime::attachments::Holder;
 // mod_api::InComment is not code
 const S: &str = "mod_api::InString";
 struct Game<'a> { level: u8, items: &'a [u8] }
@@ -54,29 +54,29 @@ class ScanTest(unittest.TestCase):
         self.dir = tempfile.TemporaryDirectory()
         self.root = Path(self.dir.name).resolve()
         files = {
-            "crates/kurizon-client/Cargo.toml": "[package]\nname = \"kurizon-client\"\n\n[dependencies]\n"
-                                                "kurizon-mod-api = { path = \"x\" }\nkurizon-mod-runtime = 1\n",
-            "crates/kurizon-client/src/lib.rs": LIB,
-            "crates/kurizon-client/src/more_tests.rs": "fn t() { mod_api::Flow::Continue; }\n",
-            "crates/kurizon-client/src/game.rs": "impl Game<'_> { fn private_helper(&self) {} }\n",
-            "crates/kurizon-client/src/game/modding/drops.rs": MODDING,
-            "crates/kurizon-mod-api/Cargo.toml": "[package]\nname = \"kurizon-mod-api\"\n",
-            "crates/kurizon-mod-api/build.rs": "fn main() {}\n",
-            "crates/kurizon-mod-api/src/lib.rs": "pub struct Flow;\nstatic TABLE: Vec<u8> = Vec::new();\n"
+            "crates/rustxcraft-client/Cargo.toml": "[package]\nname = \"rustxcraft-client\"\n\n[dependencies]\n"
+                                                "rustxcraft-mod-api = { path = \"x\" }\nrustxcraft-mod-runtime = 1\n",
+            "crates/rustxcraft-client/src/lib.rs": LIB,
+            "crates/rustxcraft-client/src/more_tests.rs": "fn t() { mod_api::Flow::Continue; }\n",
+            "crates/rustxcraft-client/src/game.rs": "impl Game<'_> { fn private_helper(&self) {} }\n",
+            "crates/rustxcraft-client/src/game/modding/drops.rs": MODDING,
+            "crates/rustxcraft-mod-api/Cargo.toml": "[package]\nname = \"rustxcraft-mod-api\"\n",
+            "crates/rustxcraft-mod-api/build.rs": "fn main() {}\n",
+            "crates/rustxcraft-mod-api/src/lib.rs": "pub struct Flow;\nstatic TABLE: Vec<u8> = Vec::new();\n"
                                                  "include!(concat!(env!(\"OUT_DIR\"), \"/mod_api_generated.rs\"));\n",
-            "crates/kurizon-mod-api/src/types.rs": "pub struct BlockPos(pub i32);\n",
-            "tools/layers.json": json.dumps({"crates": {"kurizon-client": "engine", "kurizon-mod-api": "platform",
-                                                        "kurizon-mod-runtime": "engine"},
-                                             "allowed": ["kurizon-client -> kurizon-mod-api"]}),
+            "crates/rustxcraft-mod-api/src/types.rs": "pub struct BlockPos(pub i32);\n",
+            "tools/layers.json": json.dumps({"crates": {"rustxcraft-client": "engine", "rustxcraft-mod-api": "platform",
+                                                        "rustxcraft-mod-runtime": "engine"},
+                                             "allowed": ["rustxcraft-client -> rustxcraft-mod-api"]}),
         }
         for path, text in files.items():
             (self.root / path).parent.mkdir(parents=True, exist_ok=True)
             (self.root / path).write_text(text)
         packages = [
-            package("kurizon-client", self.root / "crates/kurizon-client",
-                    [("kurizon-mod-api", None), ("kurizon-mod-runtime", None)]),
-            package("kurizon-mod-api", self.root / "crates/kurizon-mod-api", [("kurizon-core", None)], "mod_api"),
-            package("kurizon-mod-runtime", self.root / "crates/kurizon-mod-runtime"),
+            package("rustxcraft-client", self.root / "crates/rustxcraft-client",
+                    [("rustxcraft-mod-api", None), ("rustxcraft-mod-runtime", None)]),
+            package("rustxcraft-mod-api", self.root / "crates/rustxcraft-mod-api", [("rustxcraft-core", None)], "mod_api"),
+            package("rustxcraft-mod-runtime", self.root / "crates/rustxcraft-mod-runtime"),
         ]
         patches = [mock.patch.object(scan, "ROOT", self.root), mock.patch.object(scan, "metadata", lambda: packages),
                    mock.patch.object(scan, "git_head", lambda: "0" * 40)]
@@ -90,12 +90,12 @@ class ScanTest(unittest.TestCase):
 
     def edges(self, file):
         return [(e["line"], e["kind"], e["path"], e["test"]) for e in self.result["edges"]
-                if e["file"] == f"crates/kurizon-client/src/{file}"]
+                if e["file"] == f"crates/rustxcraft-client/src/{file}"]
 
     def test_finds_uses_impls_calls_and_skips_comments_and_strings(self):
         found = self.edges("lib.rs")
         self.assertIn((1, "use", "mod_api::Flow", False), found)
-        self.assertIn((2, "use", "kurizon_mod_runtime::attachments::Holder", False), found)
+        self.assertIn((2, "use", "rustxcraft_mod_runtime::attachments::Holder", False), found)
         self.assertIn((6, "impl", "mod_api::Host", False), found)
         self.assertIn((9, "call", "mod_api::__private::listened", False), found)
         self.assertFalse([e for e in found if "InComment" in e[2] or "InString" in e[2]])
@@ -108,15 +108,15 @@ class ScanTest(unittest.TestCase):
         by_path = {e["path"]: e["strand"] for e in self.result["edges"]}
         self.assertEqual("hooks", by_path["mod_api::__private::listened"])
         self.assertEqual("host", by_path["mod_api::Host"])
-        self.assertEqual("attachments", by_path["kurizon_mod_runtime::attachments::Holder"])
+        self.assertEqual("attachments", by_path["rustxcraft_mod_runtime::attachments::Holder"])
         self.assertEqual("loading", by_path["mod_api::__private::install"])
 
     def test_manifest_edges_carry_their_line_and_layer(self):
         rows = [(e["dep"], e["line"], e["layer_exception"]) for e in self.result["manifest_edges"]]
-        self.assertEqual([("kurizon-mod-api", 5, True), ("kurizon-mod-runtime", 6, False)], rows)
+        self.assertEqual([("rustxcraft-mod-api", 5, True), ("rustxcraft-mod-runtime", 6, False)], rows)
 
     def test_move_set_reports_impls_inbound_and_private_items(self):
-        drops = self.result["move_set"]["crates/kurizon-client/src/game/modding/drops.rs"]
+        drops = self.result["move_set"]["crates/rustxcraft-client/src/game/modding/drops.rs"]
         self.assertEqual((1, "loading"), (drops["inherent_impls"], drops["strand"]))
         self.assertIn("fn:private_helper", drops["outbound"])
         inbound = [(e["file"], e["name"]) for e in self.result["inbound"]]
@@ -140,7 +140,7 @@ class ScanTest(unittest.TestCase):
         self.assertEqual(0, scan.main(["--map", str(out)]))
         tables = out.read_text()
         self.assertTrue(tables.startswith(f"# Mod-host map tables at {'0' * 40}\n"))
-        self.assertIn("kurizon-mod-api", tables)
+        self.assertIn("rustxcraft-mod-api", tables)
         self.assertEqual("hand-written\n", page.read_text())
 
 

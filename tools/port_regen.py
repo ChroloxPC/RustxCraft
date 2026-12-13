@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate what Kurizon derives from vanilla, for a new version, in a candidate worktree
+"""Regenerate what RustxCraft derives from vanilla, for a new version, in a candidate worktree
 (docs/version-ports.md, "Regenerate").
 
 Used through `version_port.py regen NEW`:
@@ -13,7 +13,7 @@ Used through `version_port.py regen NEW`:
 4. every generator run there, each recorded as unchanged, regenerated (with its diff stat) or failed (with the
    end of its output); the regenerated tree is committed on port/NEW, never pushed.
 
-Nothing here writes into the shared .local (~/code/kurizon-parity/shared-local): the candidate links only what
+Nothing here writes into the shared .local (~/code/rustxcraft-parity/shared-local): the candidate links only what
 it reads.
 """
 
@@ -34,7 +34,7 @@ except ImportError:
 
 # Classes whose decompiled source a generator parses: (side, class).
 SOURCES = [("client", "net/minecraft/world/entity/EntityTypes")]
-PARITY = "mods/kurizon/src/test/java/dev/kurizonlab/parity"
+PARITY = "mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity"
 
 
 # --- the candidate -----------------------------------------------------------------------------------------
@@ -106,7 +106,7 @@ def launcher_tree(store, manifest):
 
 def prepare_local(root, version, found, store):
     """The candidate's .local: tools from the shared one, the version's prepared jars and its reports."""
-    shared = Path(os.environ.get("KURIZON_SHARED_LOCAL", Path.home() / "code/kurizon-parity/shared-local"))
+    shared = Path(os.environ.get("RUSTXCRAFT_SHARED_LOCAL", Path.home() / "code/rustxcraft-parity/shared-local"))
     local = root / ".local"
     if local.is_symlink():
         raise SystemExit(f"{local} links to a shared directory; a candidate needs its own")
@@ -214,7 +214,7 @@ def compile_oracle(root, version, classpath, sources, build):
     classes = build / "classes"
     classes.mkdir(parents=True, exist_ok=True)
     run(["javac", "--release", lock["minecraft"]["java_major"], "-proc:none", "-sourcepath",
-         root / "mods/kurizon/src/test/java", "-cp", os.pathsep.join(map(str, classpath)), "-d", classes,
+         root / "mods/rustxcraft/src/test/java", "-cp", os.pathsep.join(map(str, classpath)), "-d", classes,
          *sources], root)
     return classes
 
@@ -231,20 +231,20 @@ def gen_suggestions(root, version, store, build):
                              build / "suggestions")
     tsv = build / "suggestions.tsv"
     run(["java", "-Xmx1G", "-cp", os.pathsep.join(map(str, [classes, *client])),
-         "dev.kurizonlab.parity.VanillaCommandSuggestionsExporter", tsv], build)
+         "dev.rustxcraftlab.parity.VanillaCommandSuggestionsExporter", tsv], build)
     return [python(), "tools/generate_command_suggestions.py", tsv]
 
 
 def gen_vanilla_order(root, version, store, build):
-    """vanilla's tree (the command-parse oracle's export) against Kurizon's (command_parse_fixture tree)."""
+    """vanilla's tree (the command-parse oracle's export) against RustxCraft's (command_parse_fixture tree)."""
     server = classpaths(root, version)["server"]
     classes = compile_oracle(root, version, server, [root / PARITY / "VanillaCommandParseOracle.java"],
                              build / "parse")
     run(["java", "-Xmx1G", "-cp", os.pathsep.join(map(str, [classes, *server])),
-         "dev.kurizonlab.parity.VanillaCommandParseOracle", "tree", build], build)
+         "dev.rustxcraftlab.parity.VanillaCommandParseOracle", "tree", build], build)
     env = dict(os.environ, CARGO_TARGET_DIR=str(root / ".local" / "port-target"))
     jobs = os.environ.get("FLEET_LOAD_JOBS")
-    run(["cargo", "build", "-p", 'kurizon-client-lib', "--example", "client_probe",
+    run(["cargo", "build", "-p", 'rustxcraft-client-lib', "--example", "client_probe",
          *(["-j", jobs] if jobs else [])], root, env=env)
     fixture = root / ".local/port-target/debug/examples/client_probe"
     run([fixture, "command_parse_fixture", "tree", build / "rust_tree.json"], root)
@@ -253,17 +253,17 @@ def gen_vanilla_order(root, version, store, build):
 
 # (name, outputs, how to get the generator's command: a list, or a function that prepares its input first).
 GENERATORS = [
-    ("version_consts", ["crates/kurizon-core/src/version.rs"],
+    ("version_consts", ["crates/rustxcraft-core/src/version.rs"],
      lambda root, version, store, build: [python(), "tools/gen_version_consts.py"]),
-    ("packet_ids", ["crates/kurizon-protocol/src/ids.rs"],
+    ("packet_ids", ["crates/rustxcraft-protocol/src/ids.rs"],
      lambda root, version, store, build: [python(), "tools/generate_packet_ids.py"]),
-    ("entity_tracking", ["crates/kurizon-client/src/lan/tracking.rs"],
+    ("entity_tracking", ["crates/rustxcraft-client/src/lan/tracking.rs"],
      lambda root, version, store, build: [python(), "tools/generate_entity_tracking.py", "--sources",
                                           store / "sources" / "client"]),
-    ("lan_command_order", ["crates/kurizon-client/src/lan/command_order.rs"],
+    ("lan_command_order", ["crates/rustxcraft-client/src/lan/command_order.rs"],
      lambda root, version, store, build: [python(), "tools/generate_lan_command_order.py"]),
-    ("command_suggestions", ["crates/kurizon-client/src/lan/command_suggestions.rs"], gen_suggestions),
-    ("vanilla_command_order", ["crates/kurizon-command/src/vanilla_order.rs"], gen_vanilla_order),
+    ("command_suggestions", ["crates/rustxcraft-client/src/lan/command_suggestions.rs"], gen_suggestions),
+    ("vanilla_command_order", ["crates/rustxcraft-command/src/vanilla_order.rs"], gen_vanilla_order),
 ]
 
 

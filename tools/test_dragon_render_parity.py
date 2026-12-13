@@ -26,9 +26,9 @@ def main():
     harness.java_run(build, classes, dependencies, 'VanillaDragonRenderOracle', [build / 'client.json'], 'client')
     (build / 'rust.json').unlink(missing_ok=True)
     harness.run_logged(
-        ['cargo', 'test', '--locked', '-p', 'kurizon-client', '--lib',
+        ['cargo', 'test', '--locked', '-p', 'rustxcraft-client', '--lib',
          'game::dragon::tests::', '--', '--include-ignored'],
-        build, 'rust', env=dict(os.environ, KURIZON_DRAGON_RENDER_OUTPUT=str(build / 'rust.json')))
+        build, 'rust', env=dict(os.environ, RUSTXCRAFT_DRAGON_RENDER_OUTPUT=str(build / 'rust.json')))
     expected = json.loads((build / 'client.json').read_text())
     actual = json.loads((build / 'rust.json').read_text())
     assert len(actual) == len(expected) == 8
@@ -44,10 +44,10 @@ def main():
     lab.write_json(report, dict(schema=1, minecraft=lock['minecraft']['version'], cases=8, vertices=vertices,
                                scope='Death-ray triangle positions, counts and RGBA gradients; no framebuffer comparison.',
                                sources_sha256=base.source_hashes([
-                                   oracle, __file__, lab.ROOT / 'crates/kurizon-client/src/game/mobs/dragon.rs',
-                                   lab.ROOT / 'crates/kurizon-client-render/src/gfx.rs',
-                                   lab.ROOT / 'crates/kurizon-client-render/src/gfx/oit_features.rs',
-                                   lab.ROOT / 'crates/kurizon-client-render/src/entity.wgsl'])))
+                                   oracle, __file__, lab.ROOT / 'crates/rustxcraft-client/src/game/mobs/dragon.rs',
+                                   lab.ROOT / 'crates/rustxcraft-client-render/src/gfx.rs',
+                                   lab.ROOT / 'crates/rustxcraft-client-render/src/gfx/oit_features.rs',
+                                   lab.ROOT / 'crates/rustxcraft-client-render/src/entity.wgsl'])))
     print(f'dragon render: {vertices} vertices match vanilla across 8 death times')
 
 

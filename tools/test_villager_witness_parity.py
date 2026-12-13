@@ -25,28 +25,28 @@ def main(argv=None):
     build = lab.LOCAL / 'villager-witness-parity'
     classes = build / 'classes'
     classes.mkdir(parents=True, exist_ok=True)
-    oracle = lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaVillagerWitnessOracle.java'
+    oracle = lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaVillagerWitnessOracle.java'
     sources = [Path(__file__), oracle,
-               lab.ROOT / 'crates/kurizon-client/src/mobs/villager.rs',
-               lab.ROOT / 'crates/kurizon-client/src/mobs/villager_brain.rs',
-               lab.ROOT / 'crates/kurizon-client/src/mobs/villager_brain/reputation.rs',
-               lab.ROOT / 'crates/kurizon-client/src/mobs/villager_brain/reputation_witness_tests.rs',
-               lab.ROOT / 'crates/kurizon-client/src/game/mobs/villagers.rs',
-               lab.ROOT / 'crates/kurizon-gameplay/src/villagers.rs',
-               lab.ROOT / 'crates/kurizon-client/src/game/mobs/tests/villager_witness_tests.rs',
-               lab.ROOT / 'crates/kurizon-client/src/game/entities/kill_die_vibration_tests.rs']
+               lab.ROOT / 'crates/rustxcraft-client/src/mobs/villager.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/mobs/villager_brain.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/mobs/villager_brain/reputation.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/mobs/villager_brain/reputation_witness_tests.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/game/mobs/villagers.rs',
+               lab.ROOT / 'crates/rustxcraft-gameplay/src/villagers.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/game/mobs/tests/villager_witness_tests.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/game/entities/kill_die_vibration_tests.rs']
     hashes = base.source_hashes(sources)
     clean = dict(os.environ)
-    for key in ('KURIZON_HOME', 'KURIZON_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME'):
+    for key in ('RUSTXCRAFT_HOME', 'RUSTXCRAFT_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME'):
         clean.pop(key, None)
-    env = lab.game_env(clean, KURIZON_TEST_RESOURCES=args.resources.resolve(), PYTHONNOUSERSITE=1)
+    env = lab.game_env(clean, RUSTXCRAFT_TEST_RESOURCES=args.resources.resolve(), PYTHONNOUSERSITE=1)
     scratch = Path(lab._scratch_dir('villager-reputation-cwd-'))
     cp = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none',
                     '-cp', cp, '-d', str(classes), str(oracle)], cwd=scratch, env=env, check=True)
     expected = build / 'vanilla.txt'
     subprocess.run(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + cp,
-                    'dev.kurizonlab.parity.VanillaVillagerWitnessOracle', str(expected)],
+                    'dev.rustxcraftlab.parity.VanillaVillagerWitnessOracle', str(expected)],
                    cwd=scratch, env=env, check=True)
     rows = expected.read_text(encoding='utf-8').splitlines()
     if [line.split()[0] for line in rows] != ['witnesses', 'cached', 'fresh']:
@@ -55,15 +55,15 @@ def main(argv=None):
         base.ensure_sources_unchanged(sources, hashes)
         print('\n'.join(rows))
         return
-    env['KURIZON_REPUTATION_ORACLE'] = str(expected.resolve())
+    env['RUSTXCRAFT_REPUTATION_ORACLE'] = str(expected.resolve())
     artifacts = {}
     executed = {}
     for package, group, count in [
-        ('kurizon-client-lib', 'mobs::villager_brain::reputation_witness_tests', 1),
-        ('kurizon-client', 'game::villagers::witness_tests', 1),
+        ('rustxcraft-client-lib', 'mobs::villager_brain::reputation_witness_tests', 1),
+        ('rustxcraft-client', 'game::villagers::witness_tests', 1),
     ]:
         if package not in artifacts:
-            source = (lab.ROOT / 'crates/kurizon-client/src' / ('client_lib.rs' if package == 'kurizon-client-lib' else 'lib.rs')).resolve()
+            source = (lab.ROOT / 'crates/rustxcraft-client/src' / ('client_lib.rs' if package == 'rustxcraft-client-lib' else 'lib.rs')).resolve()
             built = subprocess.run(['cargo', 'test', '--locked', '-p', package, '--lib', '--no-run', '--message-format=json'],
                                    cwd=lab.ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8')
             (build / (package + '-build.jsonl')).write_text(built.stdout, encoding='utf-8')

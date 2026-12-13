@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Compare vanilla `Player.tick`'s world edge with Kurizon's remote player tick.
+"""Compare vanilla `Player.tick`'s world edge with RustxCraft's remote player tick.
 
 The Java oracle runs the shipped `Player.tick` once from each start position, on a
 spectator that flies with the velocity the case gives it, and prints where the player
-ends. Kurizon runs the same start positions and velocities through the tick a client of
+ends. RustxCraft runs the same start positions and velocities through the tick a client of
 a server ticks its own player with, its column lit as a server's arrival lights it, and
 prints the same words. Only the position after the tick is compared: the seat a passenger
 is put on (`Entity.rideTick`), the level of detail and the rest of the player's tick are
@@ -46,26 +46,26 @@ def main():
         'tools/oracle_harness.py',
         'tools/test_rust_parity.py',
         'tools/lab.py',
-        'crates/kurizon-client/src/game/network/remote/tick.rs',
-        'crates/kurizon-client/src/game/network/remote/movement_input_tests.rs',
-        'crates/kurizon-client/src/game/network/remote/player_world_edge_parity_tests.rs',
-        f'mods/kurizon/src/test/java/dev/kurizonlab/parity/{ORACLE}.java')]
+        'crates/rustxcraft-client/src/game/network/remote/tick.rs',
+        'crates/rustxcraft-client/src/game/network/remote/movement_input_tests.rs',
+        'crates/rustxcraft-client/src/game/network/remote/player_world_edge_parity_tests.rs',
+        f'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/{ORACLE}.java')]
     hashes = base.source_hashes(sources)
     classes, dependencies, _ = harness.compile_oracle(
         build, ORACLE, jars, baking.client_libraries(), lock['minecraft']['java_major'])
     harness.java_run(build, classes, dependencies, ORACLE, [build / 'java.json'], 'java')
-    env = lab.game_env(KURIZON_TEST_RESOURCES=args.resources.resolve(),
-                       KURIZON_PLAYER_TICK_TRACE=run)
-    harness.run_logged(['cargo', 'test', '--locked', '--profile', 'fast', '-p', 'kurizon-client', '--lib',
+    env = lab.game_env(RUSTXCRAFT_TEST_RESOURCES=args.resources.resolve(),
+                       RUSTXCRAFT_PLAYER_TICK_TRACE=run)
+    harness.run_logged(['cargo', 'test', '--locked', '--profile', 'fast', '-p', 'rustxcraft-client', '--lib',
                         TEST, '--', '--ignored', '--exact'], build, 'rust', timeout=3600, env=env)
     if not run.is_file():
         raise AssertionError(f'the Rust probe wrote no trace: {build / "rust.log"}')
     vanilla = json.loads((build / 'java.json').read_text())
     rust = json.loads(run.read_text())
     if len(vanilla) != CASES or len(rust) != CASES:
-        raise AssertionError(f'{CASES} start positions expected: vanilla {vanilla}; Kurizon {rust}')
+        raise AssertionError(f'{CASES} start positions expected: vanilla {vanilla}; RustxCraft {rust}')
     if rust != vanilla:
-        raise AssertionError(f'the world edge differs: vanilla {vanilla}; Kurizon {rust}')
+        raise AssertionError(f'the world edge differs: vanilla {vanilla}; RustxCraft {rust}')
     base.ensure_sources_unchanged(sources, hashes)
     lab.write_json(report, dict(
         schema=1, minecraft=lock['minecraft']['version'], cases=len(vanilla),

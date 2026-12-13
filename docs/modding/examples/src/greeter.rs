@@ -1,11 +1,11 @@
-//! The native mod the "Your first native mod" page builds: `cargo kurizon-mod new greeter --template native`.
+//! The native mod the "Your first native mod" page builds: `cargo rustxcraft-mod new greeter --template native`.
 // ANCHOR: mod
 use mod_api::{self, Hooks, PlayerLoggedInEvent, ServerHost, Text};
 
 #[derive(Default)]
 struct Mod;
 
-#[mod_api::kurizon_mod]
+#[mod_api::rustxcraft_mod]
 impl Hooks for Mod {
     /// A player joined the server: greet them.
     fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedInEvent<'_>) {

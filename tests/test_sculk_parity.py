@@ -1,7 +1,7 @@
 """The sculk harness's comparator must be symmetric.
 
 `tools/test_sculk_parity.py::compare()` recorded a difference for a scenario that
-vanilla had and Kurizon lacked, but ignored a scenario that only Kurizon had. A
+vanilla had and RustxCraft lacked, but ignored a scenario that only RustxCraft had. A
 whole extra observed scenario therefore counted as parity. These tests load the
 real `compare()` and pin both directions of that contract.
 """
@@ -37,11 +37,11 @@ class SculkCompareSymmetryTest(unittest.TestCase):
         self.assertEqual(clean, 1)
         self.assertEqual(report, ['real: all 2 ticks match'])
 
-    def test_kurizon_only_scenario_is_reported_and_not_counted_as_clean(self):
+    def test_rustxcraft_only_scenario_is_reported_and_not_counted_as_clean(self):
         vanilla = {'real': {0: ['same observation']}}
         rust = {
             'real': {0: ['same observation']},
-            'ghost': {0: ['an observation only Kurizon produced']},
+            'ghost': {0: ['an observation only RustxCraft produced']},
         }
         report, clean = sculk.compare(vanilla, rust)
         self.assertTrue(any('ghost' in line for line in report), report)

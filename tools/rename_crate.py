@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rename the package crate only; never rename the player's kurizon-mods folder.
+"""Rename the package crate only; never rename the player's rustxcraft-mods folder.
 
 Declared edits: crate paths, Cargo package/dependency/feature names, whole Rust crate
 identifiers (including linker and source-index strings), generated Cargo package
@@ -14,19 +14,19 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-OLD, NEW = "kurizon-mods", "kurizon-mod-package"
+OLD, NEW = "rustxcraft-mods", "rustxcraft-mod-package"
 OLD_PATH, NEW_PATH = "crates/" + OLD, "crates/" + NEW
 OWN_FILES = {"tools/rename_crate.py", "tests/test_rename_crate.py"}
-LOCKS = {"Cargo.lock", "launcher/Cargo.lock", "crates/kurizon-mod-registry/Cargo.lock"}
+LOCKS = {"Cargo.lock", "launcher/Cargo.lock", "crates/rustxcraft-mod-registry/Cargo.lock"}
 PACKAGE_TOOLS = {"tools/pr_ready.py", "tests/test_pr_ready.py"}
 STAGING_CHECK = b'''        assert_eq!(
-            game["dependencies"]["kurizon-mod-package"]["path"].as_str(),
-            Some("../kurizon-mod-package")
+            game["dependencies"]["rustxcraft-mod-package"]["path"].as_str(),
+            Some("../rustxcraft-mod-package")
         );
         assert!(!game["dependencies"]
             .as_table()
             .unwrap()
-            .contains_key("kurizon-mods"));
+            .contains_key("rustxcraft-mods"));
 '''
 
 
@@ -39,27 +39,27 @@ def destination(path):
 
 
 def rewrite(path, source):
-    if path in OWN_FILES or path.startswith("crates/kurizon-client/assets/kurizon/lang/"):
+    if path in OWN_FILES or path.startswith("crates/rustxcraft-client/assets/rustxcraft/lang/"):
         return source
     source = re.sub(re.escape(OLD_PATH) + r"(?=[^a-zA-Z0-9_-]|$)", NEW_PATH, source)
-    source = re.sub(r"\bkurizon_mods\b", "kurizon_mod_package", source)
+    source = re.sub(r"\brustxcraft_mods\b", "rustxcraft_mod_package", source)
     if Path(path).name == "Cargo.toml":
-        source = re.sub(r"(?m)^kurizon-mods(?=\s*=)", NEW, source)
-        source = re.sub(r"(?m)^(name|package)(\s*=\s*[\"'])kurizon-mods([\"'])",
+        source = re.sub(r"(?m)^rustxcraft-mods(?=\s*=)", NEW, source)
+        source = re.sub(r"(?m)^(name|package)(\s*=\s*[\"'])rustxcraft-mods([\"'])",
                         lambda m: m[1] + m[2] + NEW + m[3], source)
-        source = source.replace("../kurizon-mods\"", "../kurizon-mod-package\"")
-        source = source.replace("../kurizon-mods'", "../kurizon-mod-package'")
-        source = source.replace("dependencies.kurizon-mods]", "dependencies.kurizon-mod-package]")
-    if path in {"crates/cargo-kurizon-mod/src/check.rs", "crates/kurizon-mod-registry/tests/submit.rs"}:
-        source = source.replace("../kurizon-mods/tests/", "../kurizon-mod-package/tests/")
+        source = source.replace("../rustxcraft-mods\"", "../rustxcraft-mod-package\"")
+        source = source.replace("../rustxcraft-mods'", "../rustxcraft-mod-package'")
+        source = source.replace("dependencies.rustxcraft-mods]", "dependencies.rustxcraft-mod-package]")
+    if path in {"crates/cargo-rustxcraft-mod/src/check.rs", "crates/rustxcraft-mod-registry/tests/submit.rs"}:
+        source = source.replace("../rustxcraft-mods/tests/", "../rustxcraft-mod-package/tests/")
     if path == "launcher/src/native_mods/api.rs":
-        source = re.sub(r'(?m)^(\s*)"kurizon-mods",$', rf'\1"{NEW}",', source)
+        source = re.sub(r'(?m)^(\s*)"rustxcraft-mods",$', rf'\1"{NEW}",', source)
     if path in LOCKS:
-        source = source.replace('"kurizon-mods"', '"kurizon-mod-package"')
+        source = source.replace('"rustxcraft-mods"', '"rustxcraft-mod-package"')
     if path in PACKAGE_TOOLS:
         source = source.replace(OLD, NEW)
     if path == "AGENTS.md":
-        source = source.replace("`kurizon-mods`", "`kurizon-mod-package`")
+        source = source.replace("`rustxcraft-mods`", "`rustxcraft-mod-package`")
     return source
 
 
@@ -74,7 +74,7 @@ def normalized(path, data):
 
 
 def text_paths(base=None):
-    args = ["git", "grep", "-Ilz", "-e", OLD, "-e", "kurizon_mods"]
+    args = ["git", "grep", "-Ilz", "-e", OLD, "-e", "rustxcraft_mods"]
     output = run(*args, *([base] if base else []))
     return {name.removeprefix(base + ":") if base else name
             for name in output.decode().split("\0") if name}
@@ -122,7 +122,7 @@ def report(path):
     rows = []
     for name in sorted(text_paths() - OWN_FILES):
         for line, text in enumerate((ROOT / name).read_text().splitlines(), 1):
-            if OLD in text or "kurizon_mods" in text:
+            if OLD in text or "rustxcraft_mods" in text:
                 rows.append(f"{name}:{line}: {text}")
     path.write_text("Old-name hits retained for review (player paths, registry URLs, prose, test names, and negative checks):\n\n" + "\n".join(rows) + "\n")
     print(f"Retained {len(rows)} old-name lines for review in {path}")
@@ -145,7 +145,7 @@ def main():
                 (ROOT / path).write_bytes(updated)
         if move:
             run("git", "mv", OLD_PATH, NEW_PATH)
-        for manifest in ["Cargo.toml", "launcher/Cargo.toml", "crates/kurizon-mod-registry/Cargo.toml"]:
+        for manifest in ["Cargo.toml", "launcher/Cargo.toml", "crates/rustxcraft-mod-registry/Cargo.toml"]:
             run("cargo", "metadata", "--offline", "--format-version", "1", "--manifest-path", manifest)
     else:
         verify(args.verify)

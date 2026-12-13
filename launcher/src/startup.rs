@@ -37,25 +37,25 @@ pub(super) fn run() {
 pub(super) fn add_fonts(cx: &mut App) {
     cx.text_system()
         .add_fonts(vec![
-            Cow::Borrowed(kurizon_theme::fonts::GEIST_MONO),
-            Cow::Borrowed(kurizon_theme::fonts::BRICOLAGE_REGULAR),
-            Cow::Borrowed(kurizon_theme::fonts::BRICOLAGE_MEDIUM),
-            Cow::Borrowed(kurizon_theme::fonts::BRICOLAGE_SEMIBOLD),
-            Cow::Borrowed(kurizon_theme::fonts::BRICOLAGE_BOLD),
-            Cow::Borrowed(kurizon_theme::fonts::BRICOLAGE_DISPLAY_BOLD),
-            Cow::Borrowed(kurizon_theme::fonts::BRICOLAGE_DISPLAY_SEMIBOLD),
-            Cow::Borrowed(kurizon_theme::fonts::BRICOLAGE_HEADING_SEMIBOLD),
-            Cow::Borrowed(kurizon_theme::fonts::GEIST_REGULAR),
-            Cow::Borrowed(kurizon_theme::fonts::GEIST_MEDIUM),
-            Cow::Borrowed(kurizon_theme::fonts::GEIST_SEMIBOLD),
+            Cow::Borrowed(rustxcraft_theme::fonts::GEIST_MONO),
+            Cow::Borrowed(rustxcraft_theme::fonts::BRICOLAGE_REGULAR),
+            Cow::Borrowed(rustxcraft_theme::fonts::BRICOLAGE_MEDIUM),
+            Cow::Borrowed(rustxcraft_theme::fonts::BRICOLAGE_SEMIBOLD),
+            Cow::Borrowed(rustxcraft_theme::fonts::BRICOLAGE_BOLD),
+            Cow::Borrowed(rustxcraft_theme::fonts::BRICOLAGE_DISPLAY_BOLD),
+            Cow::Borrowed(rustxcraft_theme::fonts::BRICOLAGE_DISPLAY_SEMIBOLD),
+            Cow::Borrowed(rustxcraft_theme::fonts::BRICOLAGE_HEADING_SEMIBOLD),
+            Cow::Borrowed(rustxcraft_theme::fonts::GEIST_REGULAR),
+            Cow::Borrowed(rustxcraft_theme::fonts::GEIST_MEDIUM),
+            Cow::Borrowed(rustxcraft_theme::fonts::GEIST_SEMIBOLD),
         ])
         .expect("bundled fonts");
 }
 
 fn run_launcher() {
     // First, before any other thread reads the environment.
-    kurizon_launcher::update_handoff::take_min_restarted_env();
-    kurizon_platform::mod_package::holder::retain_capability();
+    rustxcraft_launcher::update_handoff::take_min_restarted_env();
+    rustxcraft_platform::mod_package::holder::retain_capability();
     if let Some(code) = native_mods::internals_rustc_wrapper() {
         std::process::exit(code);
     }
@@ -72,10 +72,10 @@ fn run_launcher() {
     // Windows setup: `setup --quiet` / `uninstall --quiet` run here without a window, and never
     // reach the CLI parser below (so neither the MCP tools nor the completions list them).
     #[cfg(windows)]
-    if let Some(code) = kurizon_launcher::installer::run_quiet() {
+    if let Some(code) = rustxcraft_launcher::installer::run_quiet() {
         std::process::exit(code);
     }
-    if let Some(worker) = kurizon_launcher::relocation::Worker::from_args() {
+    if let Some(worker) = rustxcraft_launcher::relocation::Worker::from_args() {
         let code = if worker.restarts() {
             move_window::run(worker)
         } else {
@@ -86,32 +86,32 @@ fn run_launcher() {
     // A broken location must still open a window: startup() falls back to the default
     // folders and records the error, which Settings shows with Retry and Use the default folder.
     // It keeps the migration lease for the life of the process.
-    let _location_error = kurizon_launcher::data_location::startup();
+    let _location_error = rustxcraft_launcher::data_location::startup();
     perf::process_started();
     backend::exe_path();
-    if let Some(code) = kurizon_launcher::update_handoff::run() {
+    if let Some(code) = rustxcraft_launcher::update_handoff::run() {
         std::process::exit(code);
     }
     #[cfg(windows)]
     backend::remove_replaced_binaries();
     backend::cleanup_launcher_updates();
     // What the launcher downloads goes through the player's proxy, if they set one: the parts
-    // that build their own agents (`kurizon-port-pack`) are told before anything starts.
-    kurizon_launcher::proxy::announce(kurizon_launcher::backend::Settings::load().proxy);
-    // The setup wizard and `kurizon-launcher.exe uninstall` (what Control Panel runs) are windows,
+    // that build their own agents (`rustxcraft-port-pack`) are told before anything starts.
+    rustxcraft_launcher::proxy::announce(rustxcraft_launcher::backend::Settings::load().proxy);
+    // The setup wizard and `rustxcraft-launcher.exe uninstall` (what Control Panel runs) are windows,
     // not CLI commands: asked of the CLI parser first, `uninstall` was refused as an unknown
     // subcommand, with the error going to the console that Control Panel's start doesn't have.
     #[cfg(windows)]
-    let setup_window = kurizon_launcher::installer::window_mode();
+    let setup_window = rustxcraft_launcher::installer::window_mode();
     #[cfg(not(windows))]
-    let setup_window: Option<kurizon_launcher::setup_args::Mode> = None;
+    let setup_window: Option<rustxcraft_launcher::setup_args::Mode> = None;
     if setup_window.is_none() {
         if let Some(code) = cli::run() {
             std::process::exit(code);
         }
     }
     // The GPU's texture limit, which caps the pictures made from disk (`picture_cache`).
-    kurizon_launcher::pictures::probe_gpu_limit();
+    rustxcraft_launcher::pictures::probe_gpu_limit();
     gpui_platform::application()
         .with_assets(blocks::Assets)
         // `move`: the closure owns `setup_window`; `run` wants it to outlive this frame.
@@ -129,7 +129,7 @@ fn run_launcher() {
                 })
             });
             cx.set_menus(menus());
-            // The setup exe (and `kurizon-launcher.exe uninstall`) opens its own window instead.
+            // The setup exe (and `rustxcraft-launcher.exe uninstall`) opens its own window instead.
             #[cfg(windows)]
             if let Some(mode) = setup_window {
                 setup_page::open(mode, cx);
@@ -145,7 +145,7 @@ fn run_launcher() {
                     titlebar: Some(titlebar::options()),
                     #[cfg(target_os = "linux")]
                     window_decorations: Some(gpui::WindowDecorations::Client),
-                    app_id: Some("kurizon-launcher".into()),
+                    app_id: Some("rustxcraft-launcher".into()),
                     // GPUI draws a window without focus at most every 33 ms to save energy. A
                     // benchmark's window often starts without it (KDE keeps focus from windows
                     // a background process opens), and it measures drawing, not that limit.

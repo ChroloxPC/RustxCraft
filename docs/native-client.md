@@ -1,6 +1,6 @@
-# Kurizon native client
+# RustxCraft native client
 
-`kurizon-client` is the playable Rust client for Minecraft Java Edition 26.3.
+`rustxcraft-client` is the playable Rust client for Minecraft Java Edition 26.3.
 It streams a world around the player on worker threads, renders every vanilla
 block model with smooth lighting and biome tints, and runs the validated player
 physics, health and hunger at 20 ticks per second. You can mine with vanilla
@@ -24,12 +24,12 @@ From the title screen, open **Options → Video Settings → Graphics Benchmark*
 **Find my best settings** samples seven fixed workloads (dense and far terrain,
 entities, block entities, particles and weather, a resource pack, and inventory
 over a world). **Run thorough benchmark** samples each workload twice for longer.
-Both compare frame rate, 1% lows, and loading time. Leave Kurizon at the title
+Both compare frame rate, 1% lows, and loading time. Leave RustxCraft at the title
 while it measures: another world or game can distort the comparison.
 
 The benchmark opens a separate worker window using a temporary world and its own
-settings. If a trial crashes or times out, Kurizon skips that combination. If you
-close Kurizon or it crashes, the next title screen resumes where it stopped.
+settings. If a trial crashes or times out, RustxCraft skips that combination. If you
+close RustxCraft or it crashes, the next title screen resumes where it stopped.
 Saved results are local to the instance, GPU, driver and game build. After an
 update, run again to get a current recommendation.
 
@@ -40,8 +40,8 @@ the previous settings if they have not been manually changed since applying.
 
 ## musl Linux: manual installation
 
-On x86-64 musl distributions, download `kurizon-linux-musl-x86_64.tar.gz` from the
-[Nightly release](https://github.com/kurizon-rust/kurizon/releases/tag/nightly), when available. This optional
+On x86-64 musl distributions, download `rustxcraft-linux-musl-x86_64.tar.gz` from the
+[Nightly release](https://github.com/rustxcraft-rust/rustxcraft/releases/tag/nightly), when available. This optional
 build is omitted if its build fails. The launcher does not install or update it. Its desktop gameplay and
 vanilla parity are still unverified; see the [musl build limitations](release-flow.md#builds).
 
@@ -60,14 +60,14 @@ Resource preparation needs a **musl-compatible system JDK 25** (including `java`
 Linux Java runtime needs glibc. Install JDK 25 from your distribution or another musl-compatible provider,
 set `JAVA_HOME` to that JDK, and check `"$JAVA_HOME/bin/java" -version`. You also need your own Minecraft Java
 Edition 26.3 installation and its server jar. Download the server jar yourself from the `downloads.server.url`
-in that version's launcher JSON. Kurizon's preparer does not download it.
+in that version's launcher JSON. RustxCraft's preparer does not download it.
 
 Extract the archive and, inside its folder, run the following with your actual paths:
 
 ```sh
-./kurizon-prepare --prepare --minecraft-dir /path/to/minecraft --server-jar /path/to/server.jar
-./kurizon-prepare sounds --minecraft-dir /path/to/minecraft
-./kurizon-client --resources "$PWD/.local/kurizon-client/26.3"
+./rustxcraft-prepare --prepare --minecraft-dir /path/to/minecraft --server-jar /path/to/server.jar
+./rustxcraft-prepare sounds --minecraft-dir /path/to/minecraft
+./rustxcraft-client --resources "$PWD/.local/rustxcraft-client/26.3"
 ```
 
 The sounds command copies the sounds from your Minecraft installation's asset store. If that store is
@@ -75,8 +75,8 @@ incomplete, obtain the missing assets through your Minecraft launcher first. Pre
 layouts are described below.
 
 Updates are manual: download and extract the next musl archive, prepare its resources, and use that version's
-programs. Keep your saves in a separate `KURIZON_HOME` and point each version at it. Back up saves before
-updating. The bundled `kurizon-server` also refuses automatic updates because the server update archives use
+programs. Keep your saves in a separate `RUSTXCRAFT_HOME` and point each version at it. Back up saves before
+updating. The bundled `rustxcraft-server` also refuses automatic updates because the server update archives use
 glibc. An absent musl archive is not a reason to install the glibc archive on a musl system.
 
 ## Run from a checkout
@@ -88,32 +88,32 @@ client from your official launcher install, and the 26.3 server jar you
 downloaded yourself),
 verifies it against the pinned checksums, runs vanilla's data generator and small
 exporters against those jars, and extracts the jar's assets and data into ignored
-`.local/kurizon-client/26.3/`. Sounds (about 380 MB) are copied from your
-launcher's asset store by `kurizon-prepare sounds`, each file checked against the asset
+`.local/rustxcraft-client/26.3/`. Sounds (about 380 MB) are copied from your
+launcher's asset store by `rustxcraft-prepare sounds`, each file checked against the asset
 index's SHA-1. Preparation also tries to replace the JAR's gray 1×1 title panorama
 placeholders with the full textures from that asset store. If the store is missing or
 incomplete, preparation logs a warning and keeps the placeholders. To import the panorama
-later without rerunning the Java exporters, run `kurizon-prepare panorama` (or
-`cargo run --release -p kurizon-prepare -- panorama` in a checkout). Pass
+later without rerunning the Java exporters, run `rustxcraft-prepare panorama` (or
+`cargo run --release -p rustxcraft-prepare -- panorama` in a checkout). Pass
 `--minecraft-dir PATH` when using a different Minecraft installation.
 Prepared resources are private; never commit them.
 
-Preparation is `kurizon-prepare` (`crates/kurizon-prepare`, Rust): it needs no Python, only
+Preparation is `rustxcraft-prepare` (`crates/rustxcraft-prepare`, Rust): it needs no Python, only
 the JDK, for the small exporters that call Mojang's own code. Release folders ship it beside
-`kurizon-client`, and the launcher prepares with it and copies the sounds as part of preparing.
+`rustxcraft-client`, and the launcher prepares with it and copies the sounds as part of preparing.
 
 `--output DIR` puts the resources elsewhere (the exporters' scratch files stay in the version
-folder's `.local/`), for preparing and for the asset commands alike. `kurizon-prepare --check`
+folder's `.local/`), for preparing and for the asset commands alike. `rustxcraft-prepare --check`
 exits 0 when the resources are complete and current for this preparer, and otherwise prints
 each gap with the command that fills it on stdout and exits 1. It also exits 1 when it can't
 check, with `error:` on stderr (no `research-lock.json`, say). It runs no Java and reads no game
 files: it tests which files are there and the versions they were made for, not their contents, so
 a launcher that suspects damage prepares again. A preparation stamps its resources with the
-preparer's `OUTPUT_VERSION` (`kurizon-prepare.json`) when it finishes, and removes the stamp
+preparer's `OUTPUT_VERSION` (`rustxcraft-prepare.json`) when it finishes, and removes the stamp
 before it writes anything, so `--check` reports a folder being prepared, or whose preparation
 stopped, as not current. Resources prepared before the stamp existed report an unknown version
 until they are prepared again. One preparation at a time writes to a folder: each holds
-`.kurizon-prepare.lock` in the resources and in the version folder's `.local/`, and a second one
+`.rustxcraft-prepare.lock` in the resources and in the version folder's `.local/`, and a second one
 waits for the first. `--complete` prepares, copies the sounds, and fails unless `--check` would
 then pass: one command for resources with nothing missing. `--progress json` prints one JSON
 object a line instead of plain text (its format is part of the Launch API:
@@ -126,29 +126,29 @@ A launcher whose files are laid out its own way names them one by one instead of
 with `indexes/` and `objects/`); each replaces only what it names, and every file is still
 checked against `research-lock.json`'s pins. When an earlier import beside `--root` is still
 verified, it is reused and the named files aren't read. Two things no such launcher keeps:
-- **The server jar.** The first `--prepare` needs `--server-jar`. Kurizon never downloads it; a
+- **The server jar.** The first `--prepare` needs `--server-jar`. RustxCraft never downloads it; a
   launcher downloads it (the version JSON's `downloads.server`) only for a signed-in account that
-  owns Minecraft: Java Edition, as `kurizon-launcher` does.
+  owns Minecraft: Java Edition, as `rustxcraft-launcher` does.
 - **Java 25.** `--java-home PATH` names a runtime the launcher manages. The preparer takes the first
   Java of the pinned version from `JAVA_HOME`, the `PATH`, `--java-home`, then the official
   launcher's runtimes.
 
 ```sh
-cargo run --release -p kurizon-prepare -- --prepare --server-jar ~/Downloads/server.jar
-cargo run --release -p kurizon-prepare -- sounds
-cargo run --release -p kurizon-game -- --render-distance 12
+cargo run --release -p rustxcraft-prepare -- --prepare --server-jar ~/Downloads/server.jar
+cargo run --release -p rustxcraft-prepare -- sounds
+cargo run --release -p rustxcraft-game -- --render-distance 12
 ```
 
-Development builds that link quickly: `cargo build --profile fast -p kurizon-game`.
+Development builds that link quickly: `cargo build --profile fast -p rustxcraft-game`.
 
 On Windows, with the build prerequisites and prepared resources above and `python` on `PATH`, run
 `tools\build-and-run.bat --world "Dev World" --render-distance 8` from the checkout.
-It builds `target\fast\kurizon-client.exe`, passes along game arguments, and prints the new
+It builds `target\fast\rustxcraft-client.exe`, passes along game arguments, and prints the new
 temporary run directory. Saves, options and logs stay there by default, not in the checkout
-or in your regular Kurizon profile. Each invocation starts with a fresh directory.
+or in your regular RustxCraft profile. Each invocation starts with a fresh directory.
 
-`KURIZON_OCCLUSION_PROFILE=1` enables detailed entity-occlusion phase and bounds-scan timings
-in `kurizon-ctl stats` and `bench`. The normal benchmark keeps these CPU-clock reads disabled;
+`RUSTXCRAFT_OCCLUSION_PROFILE=1` enables detailed entity-occlusion phase and bounds-scan timings
+in `rustxcraft-ctl stats` and `bench`. The normal benchmark keeps these CPU-clock reads disabled;
 query, cache-hit and cull counters remain available without profiling.
 
 Optional Windows allocator build features are documented in
@@ -176,22 +176,22 @@ Optional Windows allocator build features are documented in
 | Esc | Pause menu (Save and Quit) |
 
 Worlds autosave every 6000 ticks (5 minutes), when chunks unload and on quit.
-On headless Linux use `vscreen start ./target/release/kurizon-client` and
+On headless Linux use `vscreen start ./target/release/rustxcraft-client` and
 `vscreen shot`.
 
 Server dialogs replace the visible menu without closing it. Dismissing the
 dialog returns to the open inventory, container, or other screen.
 
-Sound: the game prints the output it opened (`Kurizon: audio output ...`) or
-why it has none (`Kurizon: no sound: ...`). It opens none with
-`KURIZON_NO_AUDIO` set, nor on a `vscreen`, where tests run beside someone
-listening; `KURIZON_AUDIO=1` opens it there anyway, so send it to a null sink
+Sound: the game prints the output it opened (`RustxCraft: audio output ...`) or
+why it has none (`RustxCraft: no sound: ...`). It opens none with
+`RUSTXCRAFT_NO_AUDIO` set, nor on a `vscreen`, where tests run beside someone
+listening; `RUSTXCRAFT_AUDIO=1` opens it there anyway, so send it to a null sink
 (`PIPEWIRE_PROPS='{ target.object=<sink> node.dont-fallback=true }'`). Don't
 mute a test run's stream in the mixer: PipeWire remembers the mute for every
-later `kurizon-client`. The launcher starts the game as "Kurizon" for that
-reason. On Linux, Kurizon requests a 1024-frame fixed buffer for lower latency;
+later `rustxcraft-client`. The launcher starts the game as "RustxCraft" for that
+reason. On Linux, RustxCraft requests a 1024-frame fixed buffer for lower latency;
 if your audio server underruns (e.g. PipeWire with `min-quantum` ≥ 1024), set
-`KURIZON_AUDIO_BUFFER=2048` or `KURIZON_AUDIO_BUFFER=default` to use the backend's
+`RUSTXCRAFT_AUDIO_BUFFER=2048` or `RUSTXCRAFT_AUDIO_BUFFER=default` to use the backend's
 default buffer size.
 
 ### Older servers
@@ -199,15 +199,15 @@ default buffer size.
 The native Rust adapter recognizes 26.2, 26.1.x, 1.21.11, 1.21.9/1.21.10,
 1.21.7/1.21.8, 1.21.6, 1.21.5, 1.21.4, 1.21.2/1.21.3, 1.21/1.21.1,
 1.20.5/1.20.6, 1.20.3/1.20.4 and 1.20.2. It is on by default: the server's status ping selects the adapter. Set
-`KURIZON_OLDER_SERVERS=0` before starting the game to turn it off. The client still needs its prepared **26.3** resources.
+`RUSTXCRAFT_OLDER_SERVERS=0` before starting the game to turn it off. The client still needs its prepared **26.3** resources.
 
 To turn it off for one run:
 
 ```sh
-KURIZON_OLDER_SERVERS=0 cargo run --profile fast -p kurizon-game -- --server 127.0.0.1:25565
+RUSTXCRAFT_OLDER_SERVERS=0 cargo run --profile fast -p rustxcraft-game -- --server 127.0.0.1:25565
 ```
 
-In PowerShell, set `$env:KURIZON_OLDER_SERVERS = '0'`, then run the same Cargo
+In PowerShell, set `$env:RUSTXCRAFT_OLDER_SERVERS = '0'`, then run the same Cargo
 command without the environment assignment at its start.
 
 This does not load Fabric JARs or emulate every older version's movement and
@@ -245,7 +245,7 @@ magnitude; a custom direction independent of velocity has no scalar representati
 Wolf registry references on 1.21 through 1.21.4 are normalized past their older
 holder encoding; inline wolf definitions on those versions remain unsupported.
 The 1.20.3/1.20.4 bridge splits the whole-NBT registry sync and upgrades legacy
-NBT item stacks through Kurizon's datafixes. A connection-local cache retains original
+NBT item stacks through RustxCraft's datafixes. A connection-local cache retains original
 tags for unchanged stacks, bounded to 1,024 entries and 8 MiB of serialized values;
 ambiguous normalized keys, evicted entries and entries over 256 KiB use semantic
 reconstruction. Modified entity/block-entity data has no general reverse datafix,
@@ -278,7 +278,7 @@ have not been validated. Earlier Java releases, Classic/Alpha/Beta,
 April Fools and Bedrock are outside the implemented adapter set.
 
 For a protocol-only development check, append `--server-protocol 772` to
-`cargo run -p kurizon-protocol --example protocol_probe -- 127.0.0.1:25565 20`.
+`cargo run -p rustxcraft-protocol --example protocol_probe -- 127.0.0.1:25565 20`.
 The probe fails if it encounters packet or chunk decode errors.
 Use `--server-protocol 764` for 1.20.2, `765` for 1.20.3/1.20.4, `766` for 1.20.5/1.20.6,
 `767` for 1.21/1.21.1, `768` for 1.21.2/1.21.3, `769` for 1.21.4, `770` for 1.21.5, or `771` for 1.21.6;
@@ -304,7 +304,7 @@ python3 tools/regenerate_registry_id_adapters.py --versions /path/to/prepared/ve
 python3 tools/regenerate_registry_id_adapters.py --versions /path/to/prepared/versions --check
 ```
 
-The version store defaults to `KURIZON_VERSIONS` (or `~/code/kurizon-parity/versions`).
+The version store defaults to `RUSTXCRAFT_VERSIONS` (or `~/code/rustxcraft-parity/versions`).
 The pin uses the repository's imported `.local/` jar and reports; `--new DIR`
 selects a separately prepared pin. `--only VERSION...` selects releases while
 still checking pinned constants. `--check` writes no tracked files and fails if
@@ -312,17 +312,17 @@ any output differs; regeneration itself downloads nothing. This checks
 report-derived IDs; gameplay still needs its parity harnesses. When bumping the
 pin, regenerate these files and review the mappings with its reports.
 
-### Agent control (`kurizon-ctl` and MCP)
+### Agent control (`rustxcraft-ctl` and MCP)
 
-AI agents and scripts play Kurizon through `kurizon-ctl`, a command line that
-reads the game as JSON and acts like a player, and `kurizon-ctl mcp`, an MCP
+AI agents and scripts play RustxCraft through `rustxcraft-ctl`, a command line that
+reads the game as JSON and acts like a player, and `rustxcraft-ctl mcp`, an MCP
 server with the same commands. `--control` makes the game accept them on a
 local socket; under control, losing window focus does not pause the game or
 release held keys, so a script can play while you use other windows.
 
 ```sh
-cargo build --release -p kurizon-game -p kurizon-client-lib --bins
-C=target/release/kurizon-ctl
+cargo build --release -p rustxcraft-game -p rustxcraft-client-lib --bins
+C=target/release/rustxcraft-ctl
 $C launch --world Survival --seed 5 --wait   # start the game, open or create the world, wait for it
 $C state                                     # player, world, screen, crosshair target
 $C find-block birch_log                      # the 16 nearest loaded logs
@@ -338,8 +338,8 @@ $C screenshot /tmp/view.png                  # PNG of the next presented frame
 $C quit                                      # save and exit
 ```
 
-`kurizon-ctl help` lists the commands by group and `kurizon-ctl COMMAND --help`
-explains one with examples; `kurizon-ctl help --game` lists what the running
+`rustxcraft-ctl help` lists the commands by group and `rustxcraft-ctl COMMAND --help`
+explains one with examples; `rustxcraft-ctl help --game` lists what the running
 game accepts, test hooks included. The widget IDs above are independent of the
 client language; use `ui` to discover IDs for other widgets
 ([agent-control.md](agent-control.md#the-widget-tree)).
@@ -393,48 +393,48 @@ says whether it arrived, `break` what dropped and what was picked up, `place`
 the block placed. `stop` cancels the running action. Every reply is one JSON
 line; errors are `{"error": "..."}` objects, and the exit status is 0 on
 success, 1 when the game replied with an error, 2 for a usage error and 3 when
-the game cannot be reached or started. `kurizon-ctl script FILE` (or stdin)
+the game cannot be reached or started. `rustxcraft-ctl script FILE` (or stdin)
 runs one command per line with shell-like quoting and stops at the first error
-(`--keep-going` doesn't); `sleep S` waits. `kurizon-ctl -` is the older form
+(`--keep-going` doesn't); `sleep S` waits. `rustxcraft-ctl -` is the older form
 that reads stdin and keeps going.
 
-`launch` finds the game to start: `--game PATH`, else a `kurizon-client` next
-to `kurizon-ctl` (a build folder or a release folder), else the newest version
+`launch` finds the game to start: `--game PATH`, else a `rustxcraft-client` next
+to `rustxcraft-ctl` (a build folder or a release folder), else the newest version
 the launcher installed (`--version TAG` picks another), run with its prepared
 resources from the game home, where the saves are. So after installing with
-the launcher, `kurizon-ctl launch --world X --wait` is all an agent needs.
+the launcher, `rustxcraft-ctl launch --world X --wait` is all an agent needs.
 Other arguments go to the game; its output goes to a `.log` file beside the
 socket.
 
 **Logs and crash reports.** Like vanilla, the game writes `logs/latest.log`
-in the game home (`$KURIZON_HOME`, else `~/.local/share/kurizon`; the
+in the game home (`$RUSTXCRAFT_HOME`, else `~/.local/share/rustxcraft`; the
 dedicated server in its own folder) with lines like
 `[12:04:31] [Render thread/INFO]: message`, and at start archives the last
 run's as `logs/<yyyy-mm-dd>-<n>.log.gz` (seven a day). Messages still print on
 stderr as before. A panic on the main thread or a fatal error writes
 `crash-reports/crash-<yyyy-mm-dd_HH.MM.SS>-client.txt` (the error, its stack,
 the machine, the GPU, render settings, resource packs, the open world and the
-last 50 log lines) and the game exits with a non-zero code. `kurizon-ctl logs
-[--lines N]` prints the end of latest.log and `kurizon-ctl logs --crash` the
+last 50 log lines) and the game exits with a non-zero code. `rustxcraft-ctl logs
+[--lines N]` prints the end of latest.log and `rustxcraft-ctl logs --crash` the
 newest report (the `logs` MCP tool returns the same). F3 + C held for ten
 seconds crashes the game on purpose, as in vanilla (the world is saved first);
-development builds also crash with `KURIZON_DEBUG_CRASH=SECONDS`, that long
+development builds also crash with `RUSTXCRAFT_DEBUG_CRASH=SECONDS`, that long
 after the first frame.
 
-**MCP.** `kurizon-ctl mcp` serves the Model Context Protocol over stdin and
+**MCP.** `rustxcraft-ctl mcp` serves the Model Context Protocol over stdin and
 stdout (JSON-RPC 2.0, one message per line), with one tool per command and a
 JSON schema for each; `screenshot` returns the frame as an image. Register it
-in an MCP client as a stdio server with the command `kurizon-ctl` and the
+in an MCP client as a stdio server with the command `rustxcraft-ctl` and the
 argument `mcp` (`--socket PATH` before `mcp` to pick a socket).
 
 **Transport.** On Linux and macOS the endpoint is a Unix socket:
-`$KURIZON_CONTROL`, else `$XDG_RUNTIME_DIR/kurizon-control.sock` (without a runtime
+`$RUSTXCRAFT_CONTROL`, else `$XDG_RUNTIME_DIR/rustxcraft-control.sock` (without a runtime
 directory and with a temporary directory every user shares, as `/tmp`,
-`kurizon-<uid>/kurizon-control.sock` in it, a folder only that user may open), or
-`--control-socket PATH` (`kurizon-ctl --socket PATH`). Windows has no Unix
+`rustxcraft-<uid>/rustxcraft-control.sock` in it, a folder only that user may open), or
+`--control-socket PATH` (`rustxcraft-ctl --socket PATH`). Windows has no Unix
 sockets: there the game listens on a random `127.0.0.1` port and writes
 `{"transport":"tcp","port":N,"token":"..."}` to the endpoint path
-(`%TEMP%\kurizon-control.json` by default), readable only by its user; the
+(`%TEMP%\rustxcraft-control.json` by default), readable only by its user; the
 client's first line must be `auth TOKEN`. Any endpoint path ending in `.json`
 selects that transport on Linux and macOS too.
 
@@ -454,50 +454,50 @@ vertices culled.
 ### Discord Rich Presence
 
 While Discord runs on the same computer, the player's Discord profile shows
-"Playing Kurizon" and what they are doing: "In the menus", "Singleplayer",
+"Playing RustxCraft" and what they are doing: "In the menus", "Singleplayer",
 "Multiplayer" or "Hosting a world" (with the party size, of 8), the dimension
 ("In the Nether") and the time since they entered the world. It never shows a
 world's name or a server's address. The switch is on the Extras page, in its
 Multiplayer group (**Discord Rich Presence**, on by default; `discordPresence`
-in `kurizon-extras.txt`; in splitscreen only the first player has it), and
-`KURIZON_NO_DISCORD=1` turns it off for one run.
+in `rustxcraft-extras.txt`; in splitscreen only the first player has it), and
+`RUSTXCRAFT_NO_DISCORD=1` turns it off for one run.
 
-The crate `kurizon-discord` (Kurizon layer) speaks Discord's local IPC itself
+The crate `rustxcraft-discord` (RustxCraft layer) speaks Discord's local IPC itself
 (the `discord-ipc-N` socket or named pipe, no SDK) from a thread of its own.
 The game hands it a status only when it changes, through the platform's
 `activity` hook (`game/runtime/activity.rs` says what the player does), and keeps the
 switch itself: its settings store and its Extras row (the platform's settings
-and pages registries). Only the official executable (`kurizon-official`)
-registers it: kurizon-client's own executable shows no presence and no switch. It retries every 15 s
+and pages registries). Only the official executable (`rustxcraft-official`)
+registers it: rustxcraft-client's own executable shows no presence and no switch. It retries every 15 s
 while Discord isn't running and stays within Discord's 5 updates per 20 s.
 Dedicated servers never start it, and automated runs (offscreen, benchmarks)
-only talk to a fake Discord: `lab.game_env` sets `KURIZON_NO_DISCORD=1`, and
+only talk to a fake Discord: `lab.game_env` sets `RUSTXCRAFT_NO_DISCORD=1`, and
 `tools/discord_presence_e2e.py` points games at a fake server with
-`KURIZON_DISCORD_IPC_DIR` (title, world, Nether and quit on both single-player
+`RUSTXCRAFT_DISCORD_IPC_DIR` (title, world, Nether and quit on both single-player
 paths; a LAN host and guest; the switch; a Discord started after the game).
-`DISCORD_APP_ID` is Discord's "Kurizon" application, whose `kurizon` image is
+`DISCORD_APP_ID` is Discord's "RustxCraft" application, whose `rustxcraft` image is
 the large one; there are no game-mode images yet.
 
 ### Play on another of your machines
 
-Kurizon targets desktop Linux, macOS and Windows (see [Windows ARM64](windows-arm64.md)).
+RustxCraft targets desktop Linux, macOS and Windows (see [Windows ARM64](windows-arm64.md)).
 To play on another machine without Rust, JDK or prepared resources,
 package a release build where they exist:
 
 ```sh
-cargo build --release -p kurizon-game
-python3 tools/package_native_client.py --out ~/builds/kurizon
+cargo build --release -p rustxcraft-game
+python3 tools/package_native_client.py --out ~/builds/rustxcraft
 ```
 
-The archive holds the binary, the prepared resources and `kurizon.sh`. Copy it
+The archive holds the binary, the prepared resources and `rustxcraft.sh`. Copy it
 to the target machine (same OS and architecture), unpack it and run
-`kurizon/kurizon.sh`; `kurizon.sh --install` adds an application menu entry.
-Saves and `options.txt` go to `~/.local/share/kurizon` (or `$KURIZON_HOME`), so
+`rustxcraft/rustxcraft.sh`; `rustxcraft.sh --install` adds an application menu entry.
+Saves and `options.txt` go to `~/.local/share/rustxcraft` (or `$RUSTXCRAFT_HOME`), so
 unpacking an update keeps them. The archive contains Mojang assets: keep it
 private.
 
 ## How it fits together
 
 Where each subsystem lives (game loop, rendering, streaming, light, meshing, saves) is in
-[AGENTS.md](../AGENTS.md#kurizon-client-where-things-live) and [architecture.md](architecture.md). Every vanilla
+[AGENTS.md](../AGENTS.md#rustxcraft-client-where-things-live) and [architecture.md](architecture.md). Every vanilla
 comparison is a harness in `tools/` ([parity-workflow.md](parity-workflow.md)).

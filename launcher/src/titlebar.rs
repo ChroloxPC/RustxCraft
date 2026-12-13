@@ -2,7 +2,7 @@
 //! server-side decorations use the platform's native chrome.
 use crate::theme::Theme;
 use gpui::{Div, TitlebarOptions, Window};
-use kurizon_launcher::backend::Appearance;
+use rustxcraft_launcher::backend::Appearance;
 
 /// Whether the launcher draws its own title bar and needs the native chrome to be transparent.
 #[cfg(not(target_os = "linux"))]
@@ -85,7 +85,7 @@ pub fn render(theme: &Theme, window: &Window) -> Option<Div> {
         .child(mark(16., theme))
         .child(
             blocks::pixel(13., FontWeight::MEDIUM)
-                .child(kurizon_launcher::i18n::tr("RustxCraft Launcher")),
+                .child(rustxcraft_launcher::i18n::tr("RustxCraft Launcher")),
         );
 
     let mut bar = div()
@@ -464,7 +464,7 @@ mod windows {
             .child(mark(16., theme))
             .child(
                 blocks::pixel(13., FontWeight::MEDIUM)
-                    .child(kurizon_launcher::i18n::tr("RustxCraft Launcher")),
+                    .child(rustxcraft_launcher::i18n::tr("RustxCraft Launcher")),
             );
         Some(
             div()

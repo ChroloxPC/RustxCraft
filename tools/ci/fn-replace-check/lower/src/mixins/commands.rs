@@ -1,4 +1,4 @@
 fn observe_commands() {
     static SEEN: std::sync::Once = std::sync::Once::new();
-    SEEN.call_once(|| fnr_lower::note("HEAD Hub::set_mod_commands (kurizon_client_lib)"));
+    SEEN.call_once(|| fnr_lower::note("HEAD Hub::set_mod_commands (rustxcraft_client_lib)"));
 }

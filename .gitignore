@@ -15,7 +15,7 @@
 /run/
 /logs/
 /dist/
-/mods/kurizon/build/
+/mods/rustxcraft/build/
 /saves/
 /backups/
 /tools/logs/
@@ -24,17 +24,17 @@
 /options.txt
 /command_history.txt
 /debug-profile.json
-/kurizon.txt
-/kurizon-graphics.txt
-/kurizon-controller.txt
-/kurizon-extras.txt
-/kurizon-player.txt
+/rustxcraft.txt
+/rustxcraft-graphics.txt
+/rustxcraft-controller.txt
+/rustxcraft-extras.txt
+/rustxcraft-player.txt
 /servers.dat
 /screenshots/
-/.kurizon-cache/
+/.rustxcraft-cache/
 # The same cache real-Game tests write, from the crate's own directory.
-/crates/kurizon-client/.kurizon-cache/
-/crates/kurizon-client/kurizon-player.txt
+/crates/rustxcraft-client/.rustxcraft-cache/
+/crates/rustxcraft-client/rustxcraft-player.txt
 /crash-reports/
 /debug/
 

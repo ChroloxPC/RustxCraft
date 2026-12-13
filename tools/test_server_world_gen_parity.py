@@ -7,7 +7,7 @@ preset: `flat`, `minecraft:normal`, or a name it can't find, which it warns abou
 lakes and features; a layer that doesn't parse is left out and logged, and settings without layers fall back
 to the preset's classic ones) and `generate-structures`.
 
-Each case starts vanilla's server and Kurizon's (`kurizon-client --dedicated --nogui`) in a new folder, waits
+Each case starts vanilla's server and RustxCraft's (`rustxcraft-client --dedicated --nogui`) in a new folder, waits
 for `Done` and stops them. Compared exactly: the world's `data/minecraft/world_gen_settings.dat`, tag types
 included, and the warnings and errors logged while the world's settings are read (the `Worker-Main` lines;
 the worker's number is left out). In a world without structures (`generate-structures=false`), also what
@@ -15,7 +15,7 @@ the worker's number is left out). In a world without structures (`generate-struc
 finds none) and how many of the saved chunks hold structure starts or references (none:
 ChunkStatusTasks.generateStructureStarts does nothing).
 
-Kurizon generates the normal, flat, amplified, large-biome and single-biome presets:
+RustxCraft generates the normal, flat, amplified, large-biome and single-biome presets:
 `debug_all_block_states` isn't tested.
 """
 import json
@@ -134,31 +134,31 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    subprocess.run(fast_bins.command('kurizon-client'), cwd=lab.ROOT,
+    subprocess.run(fast_bins.command('rustxcraft-client'), cwd=lab.ROOT,
                    check=True, capture_output=True)
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'],
                                                   cwd=lab.ROOT, text=True))
-    binary = Path(metadata['target_directory']) / 'fast' / ('kurizon-client.exe' if os.name == 'nt' else 'kurizon-client')
+    binary = Path(metadata['target_directory']) / 'fast' / ('rustxcraft-client.exe' if os.name == 'nt' else 'rustxcraft-client')
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     vanilla_server = ['java', '-Xmx2g', '-Duser.timezone=UTC', '-cp', dependencies, 'net.minecraft.server.Main',
                       'nogui']
-    kurizon_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
-    vanilla, kurizon = [], []
+    rustxcraft_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
+    vanilla, rustxcraft = [], []
     for case in CASES:
         vanilla += run_case('vanilla', vanilla_server, build, case)
-        kurizon += run_case('kurizon', kurizon_server, build, case)
+        rustxcraft += run_case('rustxcraft', rustxcraft_server, build, case)
     (build / 'vanilla.txt').write_text('\n'.join(vanilla) + '\n', encoding='utf-8')
-    (build / 'kurizon.txt').write_text('\n'.join(kurizon) + '\n', encoding='utf-8')
-    if vanilla != kurizon:
+    (build / 'rustxcraft.txt').write_text('\n'.join(rustxcraft) + '\n', encoding='utf-8')
+    if vanilla != rustxcraft:
         import difflib
-        diff = '\n'.join(difflib.unified_diff(vanilla, kurizon, 'vanilla', 'kurizon', n=2, lineterm=''))
-        raise AssertionError(f'world settings differ (see {build}/vanilla.txt and kurizon.txt):\n' + diff[:6000])
+        diff = '\n'.join(difflib.unified_diff(vanilla, rustxcraft, 'vanilla', 'rustxcraft', n=2, lineterm=''))
+        raise AssertionError(f'world settings differ (see {build}/vanilla.txt and rustxcraft.txt):\n' + diff[:6000])
     if not any('minecraft:flat' in l for l in vanilla) or not any(l.startswith('ERROR: ') for l in vanilla):
         raise AssertionError(f'vanilla made no flat world or logged no error (see {build})')
     lab.write_json(report, dict(
         schema=1, minecraft=lock['minecraft']['version'], platform=platform.platform(),
         java=subprocess.check_output(['java', '--version'], text=True).splitlines()[0],
-        cases=list(CASES), lines=len(vanilla), output_sha256=lab.digest(build / 'kurizon.txt', 'sha256'),
+        cases=list(CASES), lines=len(vanilla), output_sha256=lab.digest(build / 'rustxcraft.txt', 'sha256'),
         scope='a new dedicated-server world: level-type (flat, normal, amplified, large_biomes, '
               'single_biome_surface, unknown), a flat world\'s generator-settings, generate-structures, as '
               'world_gen_settings.dat and the lines logged; without structures, locate structure\'s replies and '

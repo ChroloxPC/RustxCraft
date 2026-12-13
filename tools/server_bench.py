@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Server benchmark: the same bots on Kurizon's server and on vanilla 26.3's (docs/server.md, section 9).
+"""Server benchmark: the same bots on RustxCraft's server and on vanilla 26.3's (docs/server.md, section 9).
 
 Every run starts a fresh server from the same server.properties (seed, view and simulation distance 10,
-offline, creative so the bots can fly), waits for `Done`, lets `kurizon-bots` join one a second, warms up,
+offline, creative so the bots can fly), waits for `Done`, lets `rustxcraft-bots` join one a second, warms up,
 then measures for a while:
 
 - MSPT (average, P50, P95, P99) from each server's own `/tick query`, asked every 5 seconds on the console:
-  vanilla's ServerTickRateManager numbers, which Kurizon reproduces, so both measure themselves the same way;
+  vanilla's ServerTickRateManager numbers, which RustxCraft reproduces, so both measure themselves the same way;
 - RSS and CPU of the server's whole process tree, once a second;
 - chunks the bots receive per second (new terrain while the `explore` bots fly outwards), chunks sent again
   while a bot still held them, and the moves the server refused (pull-backs; "moved too quickly" and
   "moved wrongly" lines);
 - the start time to `Done`, and every bot that failed to join or was dropped.
 
-    python3 tools/server_bench.py --servers kurizon,vanilla --bots 1,10,25 --behaviour walk,explore
+    python3 tools/server_bench.py --servers rustxcraft,vanilla --bots 1,10,25 --behaviour walk,explore
 
 The bots can run on another machine, so they don't take the server's CPU: `--bots-via 'ssh macmini'` with
-`--bots-bin` naming kurizon-bots there and `--connect` the address it reaches this machine at. `--nice 19`
+`--bots-bin` naming rustxcraft-bots there and `--connect` the address it reaches this machine at. `--nice 19`
 runs every server at the lowest priority (a shared machine). The explore bots fly as fast as each server
 sends them chunks, so a faster server gets more terrain to generate; `--explore-speed` slows them to a rate
 both servers keep up with, for equal work. After the runs, the work table compares the servers at each bot
@@ -24,8 +24,8 @@ count: chunks sent and new chunks generated a second, against the busiest server
 than 10 % apart isn't a fair comparison of its tick times.
 
 The vanilla side runs the pinned server jar from tools/lab.py prepare (your own copy). It needs Java 25. The
-Kurizon side runs target/release/kurizon-server with the engine beside it; build both first:
-    cargo build --release -p kurizon-game --bin kurizon-client -p kurizon-server -p kurizon-bots
+RustxCraft side runs target/release/rustxcraft-server with the engine beside it; build both first:
+    cargo build --release -p rustxcraft-game --bin rustxcraft-client -p rustxcraft-server -p rustxcraft-bots
 
 Two more Java servers, both dev-only downloads into .local/server-bench/jars (never committed or shipped):
 - `paper`: Paper's newest build for the pinned version, from PaperMC's download API, checked against the
@@ -36,7 +36,7 @@ Two more Java servers, both dev-only downloads into .local/server-bench/jars (ne
   tools/benchmark-deps/mods.lock.json (and Fabric API only if Lithium asks for it), checked against the lock's SHA-512.
 Both run with the same heap as vanilla (`--heap`).
 
-`--profile[=ARGS]` has Kurizon record its measure window with `kurizon-report ARGS` and attaches the run's record with `kurizon-perf attach` (docs/hosting.md).
+`--profile[=ARGS]` has RustxCraft record its measure window with `rustxcraft-report ARGS` and attaches the run's record with `rustxcraft-perf attach` (docs/hosting.md).
 
 `--spread N` measures a server whose players are spread out (#11755): once the bots are in, the console teleports
 each to a random point in an N × N square centred on the spawn, as high above it as the bots fly, before the
@@ -77,11 +77,11 @@ except ImportError:
 
 ROOT = lab.ROOT
 EXE = '.exe' if os.name == 'nt' else ''
-# Where kurizon-server and kurizon-bots are (the engine is found beside kurizon-server or on the PATH).
-BIN = Path(os.environ.get('KURIZON_BENCH_BIN', ROOT / 'target/release'))
+# Where rustxcraft-server and rustxcraft-bots are (the engine is found beside rustxcraft-server or on the PATH).
+BIN = Path(os.environ.get('RUSTXCRAFT_BENCH_BIN', ROOT / 'target/release'))
 
-PERF = BIN / f'kurizon-perf{EXE}'
-# The longest window kurizon-report records.
+PERF = BIN / f'rustxcraft-perf{EXE}'
+# The longest window rustxcraft-report records.
 REPORT_MAX_SECONDS = 600
 # What a run's record is called inside the capture it is attached to.
 RUN_RECORD = 'server-bench-run'
@@ -187,7 +187,7 @@ class Server:
         self.log.close()
 
 
-# The line every server logs once it is up: vanilla, Fabric and Kurizon `[time] [Server thread/INFO]: Done (`,
+# The line every server logs once it is up: vanilla, Fabric and RustxCraft `[time] [Server thread/INFO]: Done (`,
 # Paper `[time INFO]: Done (`.
 DONE = r'INFO\]: Done \('
 # Pumpkin's, once it listens.
@@ -206,7 +206,7 @@ def paper_jar():
     lock, _ = lab.config()
     version = lock['minecraft']['version']
     request = urllib.request.Request(PAPER_API.format(version=version),
-                                     headers={'User-Agent': 'kurizon-server-bench (github.com/kurizon-rust/kurizon)'})
+                                     headers={'User-Agent': 'rustxcraft-server-bench (github.com/rustxcraft-rust/rustxcraft)'})
     with urllib.request.urlopen(request, timeout=30) as response:
         build = json.load(response)
     download = build['downloads']['server:default']
@@ -395,7 +395,7 @@ def server_command(kind, directory, args):
             (directory / name).parent.mkdir(parents=True, exist_ok=True)
             (directory / name).write_text(pumpkin_config(text, args.port, args) if '[networking.java]' in text else text)
         return [args.pumpkin]
-    server = BIN / f'kurizon-server{EXE}'
+    server = BIN / f'rustxcraft-server{EXE}'
     subprocess.run([server, '--dir', directory, 'import', directory / 'server.properties'], check=True,
                    capture_output=True)
     toml = directory / 'server.toml'
@@ -418,7 +418,7 @@ def server_command(kind, directory, args):
 
 def report_line(seconds, extra=''):
     """The console line that records the measure window; the game ends a report at REPORT_MAX_SECONDS."""
-    return ' '.join(['kurizon-report', str(min(seconds, REPORT_MAX_SECONDS)), *extra.split()])
+    return ' '.join(['rustxcraft-report', str(min(seconds, REPORT_MAX_SECONDS)), *extra.split()])
 
 
 def saved_capture(lines, directory):
@@ -430,15 +430,15 @@ def saved_capture(lines, directory):
 
 
 def attach_run(capture, record, directory, run=subprocess.run):
-    """Adds the run's record to the capture as an attachment, with kurizon-perf."""
+    """Adds the run's record to the capture as an attachment, with rustxcraft-perf."""
     body = directory / 'run-record.json'
     body.write_text(json.dumps(record))
     run([PERF, 'attach', capture, '--name', RUN_RECORD, '--body', body], check=True, capture_output=True, text=True)
 
 
 def start_profile(server, kind, args):
-    """Has Kurizon's console record the measure window; true when it was asked to (only Kurizon writes captures)."""
-    if args.profile is None or kind != 'kurizon':
+    """Has RustxCraft's console record the measure window; true when it was asked to (only RustxCraft writes captures)."""
+    if args.profile is None or kind != 'rustxcraft':
         return False
     server.console(report_line(args.seconds, args.profile))
     return True
@@ -456,19 +456,19 @@ def finish_profile(server, directory, result, run=subprocess.run):
 
 
 def flag_count(directory):
-    """The lines of Kurizon's anticheat log: one a flag (none when it is off)."""
+    """The lines of RustxCraft's anticheat log: one a flag (none when it is off)."""
     log = directory / 'logs/anticheat.log'
     return len(log.read_text().splitlines()) if log.exists() else 0
 
 
 def bots_command(args):
-    """kurizon-bots here, or through `--bots-via` (for example `ssh macmini`) on another machine."""
+    """rustxcraft-bots here, or through `--bots-via` (for example `ssh macmini`) on another machine."""
     if args.bots_via:
-        return [*args.bots_via.split(), args.bots_bin or 'kurizon-bots']
-    return [args.bots_bin or BIN / f'kurizon-bots{EXE}']
+        return [*args.bots_via.split(), args.bots_bin or 'rustxcraft-bots']
+    return [args.bots_bin or BIN / f'rustxcraft-bots{EXE}']
 
 
-# How far above the spawn the bots fly: kurizon-bots' default --height (--ground passes 0; fight bots keep the
+# How far above the spawn the bots fly: rustxcraft-bots' default --height (--ground passes 0; fight bots keep the
 # spawn's height). --spread puts them there, as high as they fly at the spawn: lower, a hill would bury them and
 # the server refuse their moves.
 BOT_HEIGHT = 24
@@ -476,7 +476,7 @@ BOT_HEIGHT = 24
 
 def drain(stream, keep=40):
     """Reads a process's stream to its end on a thread of its own, so the process never blocks on a full pipe
-    (kurizon-bots' stderr), and keeps its last `keep` lines to explain a failure. Returns the lines and the
+    (rustxcraft-bots' stderr), and keeps its last `keep` lines to explain a failure. Returns the lines and the
     thread, which ends with the stream."""
     tail = collections.deque(maxlen=keep)
     thread = threading.Thread(target=lambda: tail.extend(line.rstrip('\n') for line in stream), daemon=True)
@@ -493,7 +493,7 @@ def spread_points(bots, size, seed):
 
 
 def bots_status(lines):
-    """From kurizon-bots' stdout so far: the first bot's spawn position and the bots online and failed in the
+    """From rustxcraft-bots' stdout so far: the first bot's spawn position and the bots online and failed in the
     latest second's line."""
     spawn, online, failed = None, 0, 0
     for line in lines:
@@ -510,7 +510,7 @@ def bots_status(lines):
 
 def spread(server, bot_lines, bots, size, seed, wait, height=0):
     """Teleports Bot0, Bot1... to their spread points around the first bot's spawn, `height` blocks above it,
-    once kurizon-bots says every bot is online or failed, or after `wait` seconds. A bot takes a far teleport as
+    once rustxcraft-bots says every bot is online or failed, or after `wait` seconds. A bot takes a far teleport as
     its position and the new centre of its walk, not as a pull-back. Returns how many bots were online."""
     deadline = time.time() + wait
     while True:
@@ -627,7 +627,7 @@ def run_once(kind, bots, behaviour, args, out):
         time.sleep(0.5)
         errors_read.join(timeout=5)
         if bot_process.returncode and bot_errors:
-            # Why kurizon-bots stopped, or which bots failed.
+            # Why rustxcraft-bots stopped, or which bots failed.
             result['bots_stderr'] = list(bot_errors)
         measured, rest = [], []
         for line in list(bot_lines):
@@ -638,7 +638,7 @@ def run_once(kind, bots, behaviour, args, out):
             if isinstance(sample, dict) and 't' in sample:
                 measured.append(sample)
             elif isinstance(sample, dict) and set(sample) == {'spawn'}:
-                # The first bot's spawn position (kurizon-bots prints it for perf_bench --server-bots).
+                # The first bot's spawn position (rustxcraft-bots prints it for perf_bench --server-bots).
                 continue
             else:
                 rest.append(line)
@@ -733,7 +733,7 @@ def versions(kinds):
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    parser.add_argument('--servers', default='kurizon,vanilla', help='kurizon, vanilla, paper, fabric (Lithium), pumpkin')
+    parser.add_argument('--servers', default='rustxcraft,vanilla', help='rustxcraft, vanilla, paper, fabric (Lithium), pumpkin')
     parser.add_argument('--bots', default='1,10,25,50')
     parser.add_argument('--behaviour', default='walk,explore', help='one pass per behaviour (comma-separated)')
     parser.add_argument('--join-every', type=float, default=1.0)
@@ -745,7 +745,7 @@ def parse_args(argv=None):
                         help='blocks a second the explore bots fly (default: the bots\' 22, as fast as chunks '
                              'come); a speed both servers keep up with makes the explore pass equal work')
     parser.add_argument('--gamerule', default='',
-                        help="more game rules for both servers, 'name=value,...' (locator_bar=false: Kurizon has "
+                        help="more game rules for both servers, 'name=value,...' (locator_bar=false: RustxCraft has "
                              "no locator bar yet)")
     parser.add_argument('--entities', default='', metavar='ITEMS,CARTS,MOBS',
                         help='fill the level with this many dropped items, minecarts and chickens once the bots are in')
@@ -756,20 +756,20 @@ def parse_args(argv=None):
     parser.add_argument('--out', type=Path, default=None, help='the report (JSON)')
     parser.add_argument('--nice', type=int, default=0, help='run the servers under nice -n N')
     parser.add_argument('--dab', action='store_true',
-                        help="turn Kurizon's mob AI throttling on (server.toml [entities] dab); Kurizon only")
+                        help="turn RustxCraft's mob AI throttling on (server.toml [entities] dab); RustxCraft only")
     parser.add_argument('--farm', type=int, default=0,
                         help='summon this many mobs ~100 blocks from the spawn, away from the bots (the DAB fixture)')
     parser.add_argument('--anticheat', action='store_true',
-                        help="turn Kurizon's anticheat on (server.toml [anticheat]); its flags are counted")
+                        help="turn RustxCraft's anticheat on (server.toml [anticheat]); its flags are counted")
     parser.add_argument('--ground', action='store_true',
                         help='a flat survival world, the bots walking on its ground and saying so in every move '
                              "(what the anticheat's ground check judges)")
     parser.add_argument('--bots-via', default='', help="a command prefix to run the bots elsewhere ('ssh host')")
-    parser.add_argument('--bots-bin', default='', help='kurizon-bots (on the --bots-via machine)')
+    parser.add_argument('--bots-bin', default='', help='rustxcraft-bots (on the --bots-via machine)')
     parser.add_argument('--connect', default='127.0.0.1', help='the address the bots reach the server at')
     parser.add_argument('--pumpkin', type=Path, default=None, help='the Pumpkin binary (--servers pumpkin)')
     parser.add_argument('--profile', nargs='?', const='', default=None, metavar='ARGS',
-                        help="record Kurizon's measure window with kurizon-report (ARGS: its flags, as "
+                        help="record RustxCraft's measure window with rustxcraft-report (ARGS: its flags, as "
                              "--profile=--no-samples) and attach the run's record to the capture")
     parser.add_argument('--repeat', type=int, default=1,
                         help='rounds: every server and bot count once per round, the servers alternated')
@@ -795,7 +795,7 @@ def main():
                     runs.append(result)
                     print(json.dumps(result), flush=True)
     report = {
-        'kind': 'kurizon-server-benchmark',
+        'kind': 'rustxcraft-server-benchmark',
         'date': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),
         'machine': {'system': platform.system(), 'machine': platform.machine(), 'cpus': os.cpu_count()},
         'commit': subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip(),

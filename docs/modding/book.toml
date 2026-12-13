@@ -1,6 +1,6 @@
 [book]
-title = "Modding Kurizon"
-description = "Guide and reference for making Kurizon mods: content, native and WebAssembly"
+title = "Modding RustxCraft"
+description = "Guide and reference for making RustxCraft mods: content, native and WebAssembly"
 language = "en"
 src = "src"
 
@@ -65,9 +65,9 @@ before = ["links"]
 [output.html]
 default-theme = "light"
 preferred-dark-theme = "coal"
-additional-css = ["theme/kurizon.css"]
-git-repository-url = "https://github.com/kurizon-rust/kurizon"
-edit-url-template = "https://github.com/kurizon-rust/kurizon/edit/main/docs/modding/{path}"
+additional-css = ["theme/rustxcraft.css"]
+git-repository-url = "https://github.com/rustxcraft-rust/rustxcraft"
+edit-url-template = "https://github.com/rustxcraft-rust/rustxcraft/edit/main/docs/modding/{path}"
 
 # The how-to groups are long: show each part's top chapters, open one to see its pages.
 [output.html.fold]

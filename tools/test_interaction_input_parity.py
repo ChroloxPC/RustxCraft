@@ -55,12 +55,12 @@ def main():
         "Includes passing entity interactions over solid blocks: only the held "
         "item may be tried afterward. "
         "Game-mode side effects and world simulation are controlled fixtures.",
-        sources=[lab.ROOT / "crates/kurizon-client-input/src/interaction_input.rs",
-                 lab.ROOT / "crates/kurizon-client/src/game/network/remote/mod.rs",
-                 lab.ROOT / "crates/kurizon-client/src/game/network/remote/input.rs",
-                 lab.ROOT / "crates/kurizon-client/src/game/network/remote/use_prediction.rs",
-                 lab.ROOT / "crates/kurizon-client/src/game/items/hand.rs",
-                 lab.ROOT / "mods/kurizon/src/test/java/dev/kurizonlab/parity/ParityData.java"])
+        sources=[lab.ROOT / "crates/rustxcraft-client-input/src/interaction_input.rs",
+                 lab.ROOT / "crates/rustxcraft-client/src/game/network/remote/mod.rs",
+                 lab.ROOT / "crates/rustxcraft-client/src/game/network/remote/input.rs",
+                 lab.ROOT / "crates/rustxcraft-client/src/game/network/remote/use_prediction.rs",
+                 lab.ROOT / "crates/rustxcraft-client/src/game/items/hand.rs",
+                 lab.ROOT / "mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/ParityData.java"])
 
 
 if __name__ == "__main__":

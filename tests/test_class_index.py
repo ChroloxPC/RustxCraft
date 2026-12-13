@@ -150,12 +150,12 @@ class VanillaMapTests(unittest.TestCase):
             "net/minecraft/world/level/Level", "net/minecraft/server/level/ServerLevel"})
 
     def test_probe_modules(self):
-        sources = {"crates/kurizon-world/src/food.rs", "crates/kurizon-world/src/level/mod.rs",
-                   "crates/kurizon-world/src/level/tick.rs"}
-        text = "use kurizon_world::food::FoodData;\nuse kurizon_world::level::tick::{a, b};\nuse crate::level;\n"
-        self.assertEqual(vanilla_map.module_files("crates/kurizon-world/examples/p.rs", text, sources),
-                         {"crates/kurizon-world/src/food.rs", "crates/kurizon-world/src/level/tick.rs",
-                          "crates/kurizon-world/src/level/mod.rs"})
+        sources = {"crates/rustxcraft-world/src/food.rs", "crates/rustxcraft-world/src/level/mod.rs",
+                   "crates/rustxcraft-world/src/level/tick.rs"}
+        text = "use rustxcraft_world::food::FoodData;\nuse rustxcraft_world::level::tick::{a, b};\nuse crate::level;\n"
+        self.assertEqual(vanilla_map.module_files("crates/rustxcraft-world/examples/p.rs", text, sources),
+                         {"crates/rustxcraft-world/src/food.rs", "crates/rustxcraft-world/src/level/tick.rs",
+                          "crates/rustxcraft-world/src/level/mod.rs"})
         self.assertEqual(vanilla_map.probe_files("run(['food_fixture'])", {"food_fixture": "e.rs", "food": "f.rs"}),
                          {"food_fixture": "e.rs"})
         self.assertEqual(vanilla_map.harness_name("tools/test_food_parity.py"), "food")

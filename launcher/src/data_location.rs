@@ -31,7 +31,7 @@ struct Location {
 
 pub fn bootstrap_path() -> Result<PathBuf> {
     // Portable installs and tests can keep their location pointer separate from the user profile.
-    if let Some(path) = std::env::var_os("KURIZON_LAUNCHER_LOCATION_FILE").filter(|p| !p.is_empty())
+    if let Some(path) = std::env::var_os("RUSTXCRAFT_LAUNCHER_LOCATION_FILE").filter(|p| !p.is_empty())
     {
         return pointer_path(Path::new(&path));
     }
@@ -39,12 +39,12 @@ pub fn bootstrap_path() -> Result<PathBuf> {
         return Ok(test_home().join("location.json"));
     }
     dirs::config_dir()
-        .map(|p| p.join("kurizon-launcher-location").join("location.json"))
+        .map(|p| p.join("rustxcraft-launcher-location").join("location.json"))
         .ok_or_else(|| "Cannot locate the platform configuration folder for location.json".into())
 }
 
 /// Where the library's own tests keep the launcher's and the game's data (`launcher`, `game`,
-/// `location.json` inside) unless `KURIZON_LAUNCHER_HOME` or `KURIZON_HOME` name another:
+/// `location.json` inside) unless `RUSTXCRAFT_LAUNCHER_HOME` or `RUSTXCRAFT_HOME` name another:
 /// never a player's install. A fixed path, not an environment change, so it holds from the
 /// first call on any thread, and a test that runs its own binary again shares it.
 ///
@@ -53,7 +53,7 @@ pub fn bootstrap_path() -> Result<PathBuf> {
 /// compares under one spelling.
 pub fn test_home() -> PathBuf {
     let temp = std::env::temp_dir();
-    crate::backend::plain(temp.canonicalize().unwrap_or(temp)).join("kurizon-launcher-lib-tests")
+    crate::backend::plain(temp.canonicalize().unwrap_or(temp)).join("rustxcraft-launcher-lib-tests")
 }
 
 fn overridden(name: &str) -> bool {
@@ -61,7 +61,7 @@ fn overridden(name: &str) -> bool {
 }
 
 fn has_override() -> bool {
-    overridden("KURIZON_LAUNCHER_HOME") || overridden("KURIZON_HOME")
+    overridden("RUSTXCRAFT_LAUNCHER_HOME") || overridden("RUSTXCRAFT_HOME")
 }
 
 /// Roots resolved once per process. `retry` clears it so a repaired location is read again.
@@ -95,9 +95,9 @@ pub fn configured_roots() -> Result<Option<Roots>> {
     }
     // A unit test never reaches the player's real folders: unless it points at a location file
     // of its own, its roots are this test process's, under the temporary folder.
-    if cfg!(test) && !overridden("KURIZON_LAUNCHER_LOCATION_FILE") {
+    if cfg!(test) && !overridden("RUSTXCRAFT_LAUNCHER_LOCATION_FILE") {
         let home =
-            std::env::temp_dir().join(format!("kurizon-launcher-test-{}", std::process::id()));
+            std::env::temp_dir().join(format!("rustxcraft-launcher-test-{}", std::process::id()));
         return Ok(Some(Roots {
             launcher: home.join("launcher"),
             game: home.join("game"),
@@ -106,7 +106,7 @@ pub fn configured_roots() -> Result<Option<Roots>> {
     }
     let mut slot = location();
     if slot.is_none() {
-        let resolved = if overridden("KURIZON_LAUNCHER_HOME") && overridden("KURIZON_HOME") {
+        let resolved = if overridden("RUSTXCRAFT_LAUNCHER_HOME") && overridden("RUSTXCRAFT_HOME") {
             Ok(None)
         } else {
             match bootstrap_path() {
@@ -211,7 +211,7 @@ pub fn linked_data_folder_target() -> Option<PathBuf> {
 /// copied or removed; the next process opens the same data through its real path.
 pub fn use_real_data_folder() -> Result<()> {
     if has_override() {
-        return Err("Data folders are set by KURIZON_LAUNCHER_HOME or KURIZON_HOME".into());
+        return Err("Data folders are set by RUSTXCRAFT_LAUNCHER_HOME or RUSTXCRAFT_HOME".into());
     }
     use_real_at(&bootstrap_path()?)
 }
@@ -331,7 +331,7 @@ pub fn resolve_at(bootstrap: &Path) -> Result<Option<Roots>> {
 /// Hold until process exit. Workers must enter before acquiring this shared lease.
 /// Override-based isolated runs do not touch the user's bootstrap lock.
 pub fn acquire_startup_lock() -> Result<Option<File>> {
-    if overridden("KURIZON_LAUNCHER_HOME") && overridden("KURIZON_HOME") {
+    if overridden("RUSTXCRAFT_LAUNCHER_HOME") && overridden("RUSTXCRAFT_HOME") {
         Ok(None)
     } else {
         acquire_lock_at(&bootstrap_path()?).map(Some)
@@ -395,7 +395,7 @@ pub fn migrate_current_with_prepare(
     prepare: impl FnOnce(&Roots, &Roots) -> Result<()>,
 ) -> Result<Roots> {
     if has_override() {
-        return Err("Unset KURIZON_LAUNCHER_HOME and KURIZON_HOME before moving data".into());
+        return Err("Unset RUSTXCRAFT_LAUNCHER_HOME and RUSTXCRAFT_HOME before moving data".into());
     }
     let bootstrap = bootstrap_path()?;
     let deadline = Instant::now() + Duration::from_secs(10);
@@ -439,7 +439,7 @@ pub fn migrate_with_prepare(
 /// A migration's exclusive lock, released before its file closes. A child process spawned while
 /// it is held, by any thread, has a copy of the descriptor until its exec, and closing ours alone
 /// would leave the lock taken through that copy: the next migration would read "Cannot lock"
-/// (#18138). `kurizon_platform::mod_package::locks::Locked` releases its locks the same way.
+/// (#18138). `rustxcraft_platform::mod_package::locks::Locked` releases its locks the same way.
 struct MigrationLease(File);
 
 impl MigrationLease {
@@ -702,7 +702,7 @@ pub fn kept_note(dir: &Path, ours: Option<&Path>) -> Option<String> {
             .collect::<Vec<_>>()
             .join(", ");
         crate::i18n::trf(
-            "Kurizon left these folders in {target} as they were: {folders}",
+            "RustxCraft left these folders in {target} as they were: {folders}",
             &[
                 ("target", &dir.display().to_string()),
                 ("folders", &folders),
@@ -754,7 +754,7 @@ fn reserve_build_folder(source: &Roots, target: &Path, bootstrap: &Path) -> Resu
             continue;
         }
         let Ok(folder) = tempfile::Builder::new()
-            .prefix("kurizon-build-")
+            .prefix("rustxcraft-build-")
             .tempdir_in(&parent)
         else {
             continue;
@@ -969,7 +969,7 @@ fn tool_safe(path: &Path) -> Result<()> {
             .is_some_and(|s| s.is_ascii() && !s.bytes().any(|b| b.is_ascii_whitespace()))
     {
         return Err(crate::i18n::trf(
-            "Windows build tools cannot use the build folder \"{path}\" because its full path contains spaces, other whitespace, or non-ASCII characters. Choose an empty destination whose full path uses English letters, numbers, underscores or hyphens, for example D:\\Kurizon_Data. Check every parent folder too.",
+            "Windows build tools cannot use the build folder \"{path}\" because its full path contains spaces, other whitespace, or non-ASCII characters. Choose an empty destination whose full path uses English letters, numbers, underscores or hyphens, for example D:\\RustxCraft_Data. Check every parent folder too.",
             &[("path", &path.display().to_string())],
         ));
     }

@@ -1,9 +1,9 @@
-"""Scripted placement of arismoko/kurizon#2533 additions; --moves performs only approved helper moves."""
+"""Scripted placement of arismoko/rustxcraft#2533 additions; --moves performs only approved helper moves."""
 import argparse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / 'crates/kurizon-client/src'
+SRC = ROOT / 'crates/rustxcraft-client/src'
 
 
 def change(path, old, new):
@@ -40,12 +40,12 @@ def append_impl(path, body, target="Game<'_>"):
 
 def additions():
     game = SRC / 'game.rs'
-    change(game, '    local_player_residency: kurizon_client::join_seq::residency::member::Member,\n', '')
-    change(game, '    knots: kurizon_client::join_seq::JoinList<leads::Knot>,\n', '')
-    change(game, '    /// Journal-fed residency across active and parked server dimensions.\n    entity_residency: Box<RefCell<kurizon_client::join_seq::residency::table::EntityTable>>,', '    resident_entities: resident_state::ResidentEntities,')
+    change(game, '    local_player_residency: rustxcraft_client::join_seq::residency::member::Member,\n', '')
+    change(game, '    knots: rustxcraft_client::join_seq::JoinList<leads::Knot>,\n', '')
+    change(game, '    /// Journal-fed residency across active and parked server dimensions.\n    entity_residency: Box<RefCell<rustxcraft_client::join_seq::residency::table::EntityTable>>,', '    resident_entities: resident_state::ResidentEntities,')
     change(game, '            local_player_residency: Default::default(),\n', '')
     change(game, '            knots: Default::default(),\n', '')
-    change(game, '            entity_residency: Box::new(RefCell::new(\n                kurizon_client::join_seq::residency::table::EntityTable::new(Default::default()),\n            )),', '            resident_entities: Default::default(),')
+    change(game, '            entity_residency: Box::new(RefCell::new(\n                rustxcraft_client::join_seq::residency::table::EntityTable::new(Default::default()),\n            )),', '            resident_entities: Default::default(),')
     for path in [game, *sorted((SRC / 'game').rglob('*.rs'))]:
         text = path.read_text()
         for old, new in [('.entity_residency', '.resident_entities.table'), ('.local_player_residency', '.resident_entities.local_player'), ('.knots', '.resident_entities.knots')]:
@@ -57,27 +57,27 @@ def additions():
 use super::*;
 #[derive(Default)]
 pub(super) struct ResidentEntities {
-    pub table: Box<RefCell<kurizon_client::join_seq::residency::table::EntityTable>>,
-    pub local_player: kurizon_client::join_seq::residency::member::Member,
-    pub knots: kurizon_client::join_seq::JoinList<leads::Knot>,
+    pub table: Box<RefCell<rustxcraft_client::join_seq::residency::table::EntityTable>>,
+    pub local_player: rustxcraft_client::join_seq::residency::member::Member,
+    pub knots: rustxcraft_client::join_seq::JoinList<leads::Knot>,
 }
 ''')
     # EntityTable has no Default: initialize its single journal explicitly.
     change(state, '#[derive(Default)]\n', '')
     append_impl(state, '''    fn default() -> Self {
         Self {
-            table: Box::new(RefCell::new(kurizon_client::join_seq::residency::table::EntityTable::new(Default::default()))),
+            table: Box::new(RefCell::new(rustxcraft_client::join_seq::residency::table::EntityTable::new(Default::default()))),
             local_player: Default::default(), knots: Default::default(),
         }
     }
 ''', 'Default for ResidentEntities')
     dragon = SRC / 'game/mobs/dragon.rs'
     change(dragon, 'mod save_lending;\n', 'mod save_lending;\n#[path = "dragon/residency.rs"]\nmod residency;\n')
-    change(dragon, 'pub(in crate::game) struct Dragon {\n    /// Entity-owned registration metadata; content clones are detached.\n    pub(super) attachment_lifetime: kurizon_mod_runtime::attachments::AttachmentLifetime,', 'pub(in crate::game) struct Dragon {\n    pub(super) residency: residency::DragonResidency,')
+    change(dragon, 'pub(in crate::game) struct Dragon {\n    /// Entity-owned registration metadata; content clones are detached.\n    pub(super) attachment_lifetime: rustxcraft_mod_runtime::attachments::AttachmentLifetime,', 'pub(in crate::game) struct Dragon {\n    pub(super) residency: residency::DragonResidency,')
     change(dragon, '    pub(super) part_uuids: [[i32; 4]; 8],\n', '')
     change(dragon, '    pub(super) fn new(position: Vec3, yaw: f32, seed: i64) -> Self {\n        Self {\n            attachment_lifetime: Default::default(),', '    pub(super) fn new(position: Vec3, yaw: f32, seed: i64) -> Self {\n        Self {\n            residency: Default::default(),')
-    change(dragon, "            // Parts construct their own entity random; these UUID draws never\n            // advance the level's or dragon's ongoing stream.\n            part_uuids: std::array::from_fn(|_| {\n                kurizon_client::save::insecure_uuid(&mut random_source::entity())\n            }),\n", '')
-    change(dragon, 'kurizon_mod_runtime::impl_attachment_lifetime!(Breath, Dragon);', 'kurizon_mod_runtime::impl_attachment_lifetime!(Breath);')
+    change(dragon, "            // Parts construct their own entity random; these UUID draws never\n            // advance the level's or dragon's ongoing stream.\n            part_uuids: std::array::from_fn(|_| {\n                rustxcraft_client::save::insecure_uuid(&mut random_source::entity())\n            }),\n", '')
+    change(dragon, 'rustxcraft_mod_runtime::impl_attachment_lifetime!(Breath, Dragon);', 'rustxcraft_mod_runtime::impl_attachment_lifetime!(Breath);')
     body = function(dragon, 'resident_dragon_part', remove=False)
     delegate = body[:body.index('{') + 1] + '\n        self.resident_dragon_part_source(id)\n    }\n'
     change(dragon, body, delegate)
@@ -88,7 +88,7 @@ pub(super) struct ResidentEntities {
     child.write_text('''//! Dragon-owned identity and attachment metadata.
 use super::*;
 pub(in crate::game) struct DragonResidency {
-    pub(super) lifetime: kurizon_mod_runtime::attachments::AttachmentLifetime,
+    pub(super) lifetime: rustxcraft_mod_runtime::attachments::AttachmentLifetime,
     pub(in crate::game) part_uuids: [[i32; 4]; 8],
 }
 impl Default for DragonResidency {
@@ -96,12 +96,12 @@ impl Default for DragonResidency {
         Self {
             lifetime: Default::default(),
             // Independent entity streams, never the level or dragon's ongoing RNG.
-            part_uuids: std::array::from_fn(|_| kurizon_client::save::insecure_uuid(&mut random_source::entity())),
+            part_uuids: std::array::from_fn(|_| rustxcraft_client::save::insecure_uuid(&mut random_source::entity())),
         }
     }
 }
-impl kurizon_mod_runtime::attachments::HasAttachmentLifetime for Dragon {
-    fn attachment_lifetime(&mut self) -> &mut kurizon_mod_runtime::attachments::AttachmentLifetime {
+impl rustxcraft_mod_runtime::attachments::HasAttachmentLifetime for Dragon {
+    fn attachment_lifetime(&mut self) -> &mut rustxcraft_mod_runtime::attachments::AttachmentLifetime {
         &mut self.residency.lifetime
     }
 }

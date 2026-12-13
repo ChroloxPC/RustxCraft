@@ -1,21 +1,21 @@
 # Build times
 
-`tools/build_times.py` measures how long Kurizon takes to build, the same way on any checkout, so that two
-machines or two commits can be compared. It exists for [#3916](https://github.com/kurizon-rust/kurizon/issues/3916)
+`tools/build_times.py` measures how long RustxCraft takes to build, the same way on any checkout, so that two
+machines or two commits can be compared. It exists for [#3916](https://github.com/rustxcraft-rust/rustxcraft/issues/3916)
 (a leaner codebase that builds faster): the crate split needs a number before and a number after.
 It only measures. It does not change the build.
 
 ## What it measures
 
-Every build is the one a developer runs, `cargo build --locked -p kurizon-game --profile <profile> --timings`
-(the game and `kurizon-ctl`), in a target folder of its own.
+Every build is the one a developer runs, `cargo build --locked -p rustxcraft-game --profile <profile> --timings`
+(the game and `rustxcraft-ctl`), in a target folder of its own.
 
 - **Cold:** a build from an empty target folder, for the `dev` and `fast` profiles. Its timings page gives the
   time of each crate and the critical path: the chain of units, each one waiting for the one before it, that
   ended last. Shortening any other unit does not shorten the build.
 - **Nothing changed:** the same build again. This is the least any build costs.
-- **Incremental:** a one-line change in one file of `kurizon-world`, `kurizon-client-render`,
-  `kurizon-client` (`game.rs`, the game binary) and `kurizon-items` (a small crate low in the tree), then
+- **Incremental:** a one-line change in one file of `rustxcraft-world`, `rustxcraft-client-render`,
+  `rustxcraft-client` (`game.rs`, the game binary) and `rustxcraft-items` (a small crate low in the tree), then
   the build. The report lists the crates cargo recompiled and the slowest of them.
 
 ## Run it
@@ -23,7 +23,7 @@ Every build is the one a developer runs, `cargo build --locked -p kurizon-game -
 ```sh
 python3 tools/build_times.py run                       # everything: 20 to 40 minutes
 python3 tools/build_times.py run --profiles dev        # one profile
-python3 tools/build_times.py run --only incremental --crates kurizon-items --profiles dev   # a quick check
+python3 tools/build_times.py run --only incremental --crates rustxcraft-items --profiles dev   # a quick check
 python3 tools/build_times.py run --only cold --profiles dev
 ```
 
@@ -42,7 +42,7 @@ Before you run it:
   came from. `CARGO_TARGET_DIR` is not used: the tool builds in `.local/build-times/target-<profile>` and
   leaves yours alone. It only ever empties a folder it made itself, and never `target/`.
 - `--repeats 3` runs each incremental measurement three times and reports the median.
-- `--file kurizon-items=crates/kurizon-items/src/enchant.rs` edits another file. Any crate of the workspace
+- `--file rustxcraft-items=crates/rustxcraft-items/src/enchant.rs` edits another file. Any crate of the workspace
   can go in `--crates`; one that is not in the game's dependencies is reported as not recompiled.
 
 ## The edit
@@ -99,35 +99,35 @@ and of 2 (Windows) or 1 (Linux) for `fast`.
 |---|---|---|---|---|
 | Cold | 106.6 | 99.9 | 235.6 | 184.7 |
 | Nothing changed | 0.4 | 0.2 | 0.4 | 0.2 |
-| Edit in `kurizon-world` (`level/mod.rs`) | 21.4 | 22.0 | 29.5 | 60.5 |
-| Edit in `kurizon-client-render` (`gfx.rs`) | 15.8 | 12.2 | 78.3 | 51.6 |
-| Edit in `kurizon-client` (`game.rs`) | 14.4 | 10.6 | 92.3 | 60.6 |
-| Edit in `kurizon-items` (`items.rs`) | 23.1 | 19.0 | 127.5 | 83.8 |
+| Edit in `rustxcraft-world` (`level/mod.rs`) | 21.4 | 22.0 | 29.5 | 60.5 |
+| Edit in `rustxcraft-client-render` (`gfx.rs`) | 15.8 | 12.2 | 78.3 | 51.6 |
+| Edit in `rustxcraft-client` (`game.rs`) | 14.4 | 10.6 | 92.3 | 60.6 |
+| Edit in `rustxcraft-items` (`items.rs`) | 23.1 | 19.0 | 127.5 | 83.8 |
 | Crates recompiled by those four edits | 9, 2, 1, 3 | the same | the same | the same |
 
-Crates recompiled: an edit in `kurizon-world` recompiles `kurizon-world` and the eight crates above it
-(`kurizon-items`, `kurizon-protocol`, `kurizon-command`, `kurizon-client-core`, `kurizon-client-input`,
-`kurizon-server-files`, `kurizon-client-render` and `kurizon-client`); one in `kurizon-items` recompiles it,
-`kurizon-client-render` and `kurizon-client`; one in `kurizon-client-render` recompiles it and `kurizon-client`;
-one in `game.rs` only `kurizon-client`.
+Crates recompiled: an edit in `rustxcraft-world` recompiles `rustxcraft-world` and the eight crates above it
+(`rustxcraft-items`, `rustxcraft-protocol`, `rustxcraft-command`, `rustxcraft-client-core`, `rustxcraft-client-input`,
+`rustxcraft-server-files`, `rustxcraft-client-render` and `rustxcraft-client`); one in `rustxcraft-items` recompiles it,
+`rustxcraft-client-render` and `rustxcraft-client`; one in `rustxcraft-client-render` recompiles it and `rustxcraft-client`;
+one in `game.rs` only `rustxcraft-client`.
 
 What the cold build's timings page shows (`dev`, Windows):
 
 - 361 units. The critical path starts with `proc-macro2`, `quote` and `syn`, goes through the `windows` crates
-  (`windows` itself 20 s), `wgpu-hal` (7 s), `wgpu-core` (7 s) and `kurizon-client-render` (14 s), and ends with
-  `kurizon-client` the library (21 s, from second 50 to 72) and then `kurizon-client` the binary (35 s, from 72
-  to 107). Beside the library only `kurizon-client-render` runs, for its last 4 s; beside the binary nothing runs
-  but `kurizon-ctl` for 3 s. A third of the build is one rustc on one crate.
-- The crates that cost most compiler time added up: `kurizon-client` 60 s, `windows` 35 s, `kurizon-world` 27 s,
-  `naga` 17 s, `windows-sys` 15 s, `ash` 15 s, `kurizon-client-render` 14 s.
-- In `fast`, `kurizon-client` costs 160 s added up, `kurizon-world` 67 s, `windows` 57 s, `naga` 54 s,
-  `kurizon-client-render` 34 s. The critical path is nearly the same chain, longer: `windows` 33 s, `wgpu-hal` 31 s,
-  `wgpu-core` 27 s, `kurizon-client-render` 34 s, the library 43 s, the binary 114 s.
+  (`windows` itself 20 s), `wgpu-hal` (7 s), `wgpu-core` (7 s) and `rustxcraft-client-render` (14 s), and ends with
+  `rustxcraft-client` the library (21 s, from second 50 to 72) and then `rustxcraft-client` the binary (35 s, from 72
+  to 107). Beside the library only `rustxcraft-client-render` runs, for its last 4 s; beside the binary nothing runs
+  but `rustxcraft-ctl` for 3 s. A third of the build is one rustc on one crate.
+- The crates that cost most compiler time added up: `rustxcraft-client` 60 s, `windows` 35 s, `rustxcraft-world` 27 s,
+  `naga` 17 s, `windows-sys` 15 s, `ash` 15 s, `rustxcraft-client-render` 14 s.
+- In `fast`, `rustxcraft-client` costs 160 s added up, `rustxcraft-world` 67 s, `windows` 57 s, `naga` 54 s,
+  `rustxcraft-client-render` 34 s. The critical path is nearly the same chain, longer: `windows` 33 s, `wgpu-hal` 31 s,
+  `wgpu-core` 27 s, `rustxcraft-client-render` 34 s, the library 43 s, the binary 114 s.
 
 Which edit is used changes the incremental numbers (`dev`, Windows, 2 runs each, 3 for `middle`; in `items.rs`
 `middle` is the `top` edit, see above):
 
-| Edit | `kurizon-world` | `kurizon-client-render` | `kurizon-client` | `kurizon-items` |
+| Edit | `rustxcraft-world` | `rustxcraft-client-render` | `rustxcraft-client` | `rustxcraft-items` |
 |---|---|---|---|---|
 | `touch` (no change to the bytes) | 19.2 | 14.6 | 8.7 | 14.9 |
 | `append` (comment on the last line) | 19.2 | 14.9 | 9.0 | 15.1 |

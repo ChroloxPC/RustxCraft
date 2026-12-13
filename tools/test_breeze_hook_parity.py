@@ -35,9 +35,9 @@ def main():
     sources = [Path(__file__), lab.ROOT / 'tools/lab.py', lab.ROOT / 'tools/oracle_harness.py',
                lab.ROOT / 'tools/test_rust_parity.py', lab.ROOT / 'tools/integration_env.py',
                lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock',
-               lab.ROOT / 'crates/kurizon-client/src/game/items/fishing.rs',
-               lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaBreezeHookOracle.java',
-               lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/ParityData.java']
+               lab.ROOT / 'crates/rustxcraft-client/src/game/items/fishing.rs',
+               lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaBreezeHookOracle.java',
+               lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/ParityData.java']
     hashes = base.source_hashes(sources)
     rows = list(cases())
     inputs = build / 'inputs.txt'
@@ -47,10 +47,10 @@ def main():
                                                      {'client': client}, libraries, lock['minecraft']['java_major'])
     harness.java_run(build, classes, dependencies, 'VanillaBreezeHookOracle',
                      [inputs, build / 'client.txt'], 'client')
-    with tempfile.TemporaryDirectory(prefix='kurizon-breeze-hook-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='rustxcraft-breeze-hook-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(KURIZON_BREEZE_HOOK_INPUT=str(inputs), KURIZON_BREEZE_HOOK_OUTPUT=str(build / 'rust.txt'))
-        harness.run_logged(['cargo', 'test', '--locked', '-p', 'kurizon-client', '--lib',
+        env.update(RUSTXCRAFT_BREEZE_HOOK_INPUT=str(inputs), RUSTXCRAFT_BREEZE_HOOK_OUTPUT=str(build / 'rust.txt'))
+        harness.run_logged(['cargo', 'test', '--locked', '-p', 'rustxcraft-client', '--lib',
                             'game::fishing::tests::breeze_hook_parity_fixture', '--', '--exact', '--ignored'],
                            build, 'rust', env=env)
     matched = harness.compare(build / 'client.txt', build / 'rust.txt', len(rows))

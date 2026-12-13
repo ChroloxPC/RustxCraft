@@ -103,7 +103,7 @@ def complete(found):
                     and isinstance(group.get('seeds'), list) and all(type(seed) is int for seed in group['seeds'])
                     and isinstance(group.get('where'), list) and group['where']
                     # One seed's place: the seed, its command, and (what `cluster` reads) its differences, each
-                    # a named field with vanilla's value and Kurizon's. The values are of any kind: text of a tag,
+                    # a named field with vanilla's value and RustxCraft's. The values are of any kind: text of a tag,
                     # nothing where one engine has no such field, two lists' lengths, a witness's results.
                     and all(isinstance(where, list) and where and type(where[0]) is int
                             and (len(where) < 3 or isinstance(where[2], list)
@@ -154,7 +154,7 @@ def slices(args):
         # A session of its own: a slice stopped at the limit takes its harness, game and oracle with it.
         process = subprocess.Popen(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
                                    env={**{name: value for name, value in os.environ.items() if name not in STEP_FILES},
-                                        'KURIZON_HOME': str(work / 'home')})
+                                        'RUSTXCRAFT_HOME': str(work / 'home')})
         running.append((first, work, log, process))
     deadline, lost, ended = time.monotonic() + args.limit, [], {}
     for first, work, log, process in running:
@@ -211,12 +211,12 @@ def cluster(signature, where):
     kind = 'value'
     first = where[2][0] if len(where) > 2 and where[2] and isinstance(where[2][0], list) else None
     if first and len(first) > 2:
-        field, vanilla, kurizon = first[:3]
+        field, vanilla, rustxcraft = first[:3]
         number = re.compile(r'(-?[\d.]+?)(?:\.0)?[bsLfd]?')
-        if vanilla is None or kurizon is None:
-            kind = 'only kurizon' if vanilla is None else 'only vanilla'
-        elif (isinstance(vanilla, str) and isinstance(kurizon, str) and number.fullmatch(vanilla)
-              and number.fullmatch(kurizon) and number.fullmatch(vanilla)[1] == number.fullmatch(kurizon)[1]):
+        if vanilla is None or rustxcraft is None:
+            kind = 'only rustxcraft' if vanilla is None else 'only vanilla'
+        elif (isinstance(vanilla, str) and isinstance(rustxcraft, str) and number.fullmatch(vanilla)
+              and number.fullmatch(rustxcraft) and number.fullmatch(vanilla)[1] == number.fullmatch(rustxcraft)[1]):
             kind = 'tag type'
     return f'{family}|{subject}|{re.sub(r"[\[(]\d+[\])]", "[]", str(field))}|{kind}'
 
@@ -278,7 +278,7 @@ def main():
     run_slices.add_argument('--slices', type=int, default=8)
     run_slices.add_argument('--shrink-rounds', type=int, default=0)
     run_slices.add_argument('--ordinary', action='store_true')
-    run_slices.add_argument('--binary', type=Path, required=True, help='the built Kurizon game')
+    run_slices.add_argument('--binary', type=Path, required=True, help='the built RustxCraft game')
     run_slices.add_argument('--out', type=Path, required=True)
     run_slices.add_argument('--limit', type=int, default=4200, help='seconds before a slice is stopped')
     args = parser.parse_args()
@@ -287,7 +287,7 @@ def main():
     merged = merge(args.logs)
     print(json.dumps({'totals': merged['totals'], 'counted': merged['counted'], 'lost': merged['lost'],
                       'distinct': len(merged['groups'])}))
-    print('clusters (family, step, field, how it differs): seeds, then one seed with its command, vanilla, Kurizon')
+    print('clusters (family, step, field, how it differs): seeds, then one seed with its command, vanilla, RustxCraft')
     for key, members in merged['clusters'].items():
         print(f'{len(members):5d}  {key}  seeds {sorted({m[0] for m in members})[:6]}')
         print(f'         {json.dumps(members[0])[:400]}')

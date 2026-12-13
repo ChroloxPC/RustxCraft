@@ -6,7 +6,7 @@ of the jukebox that started a dance (`jukeboxPos`) while the allay dances, and a
 from that position (or with none kept); `aiStep` also ends it every 20 ticks when that jukebox is out of
 reach or gone. A playing jukebox posts `jukebox_play` again every 20 ticks of its song.
 
-A vanilla dedicated server and Kurizon's each serve a fresh flat world; a vanilla-codec client
+A vanilla dedicated server and RustxCraft's each serve a fresh flat world; a vanilla-codec client
 (VanillaProtocolClient, allay-dance mode: AllayDanceTranscript) joins and records, in arrival order and per
 console phase, every entity data value sent for the scene's allays and every level event. With the ticks
 frozen the console walls two allays (AI on, fixed UUIDs) into glass cells:
@@ -234,7 +234,7 @@ def timelines(result):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--binary', type=Path, help='prebuilt Kurizon game (otherwise build fast)')
+    parser.add_argument('--binary', type=Path, help='prebuilt RustxCraft game (otherwise build fast)')
     parser.add_argument('--out', type=Path, default=lab.LOCAL / 'allay-jukebox-source-parity')
     parser.add_argument('--vanilla-only', action='store_true', help='run only the vanilla server')
     args = parser.parse_args()
@@ -243,30 +243,30 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     classes = out / 'classes'
     classes.mkdir(exist_ok=True)
-    source = lab.ROOT / 'mods/kurizon/src/test/java'
+    source = lab.ROOT / 'mods/rustxcraft/src/test/java'
     cp = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none',
                     '-sourcepath', source, '-cp', cp, '-d', classes,
-                    source / 'dev/kurizonlab/parity/VanillaProtocolClient.java'], check=True)
+                    source / 'dev/rustxcraftlab/parity/VanillaProtocolClient.java'], check=True)
     client = ['java', '-Xmx1g', '-cp', str(classes) + os.pathsep + cp,
-              'dev.kurizonlab.parity.VanillaProtocolClient']
+              'dev.rustxcraftlab.parity.VanillaProtocolClient']
     commands = {'vanilla': ['java', '-Xmx2g', '-cp', cp, 'net.minecraft.server.Main', 'nogui']}
     if not args.vanilla_only:
         if args.binary:
             binary = args.binary.resolve(strict=True)
         else:
-            subprocess.run(fast_bins.command('kurizon-client'), cwd=lab.ROOT, check=True)
+            subprocess.run(fast_bins.command('rustxcraft-client'), cwd=lab.ROOT, check=True)
             metadata = json.loads(subprocess.check_output(
                 ['cargo', 'metadata', '--no-deps', '--format-version', '1'], cwd=lab.ROOT, text=True))
             binary = Path(metadata['target_directory']) / 'fast' / (
-                'kurizon-client.exe' if os.name == 'nt' else 'kurizon-client')
-        commands['kurizon'] = [binary, '--resources', lab.RESOURCES.resolve(), '--dedicated', '--nogui']
+                'rustxcraft-client.exe' if os.name == 'nt' else 'rustxcraft-client')
+        commands['rustxcraft'] = [binary, '--resources', lab.RESOURCES.resolve(), '--dedicated', '--nogui']
     results = {label: run_side(label, command, client, out) for label, command in commands.items()}
     derived = {label: timelines(result) for label, result in results.items()}
     for label, result in results.items():
         lab.write_json(out / f'{label}-records.json', result)
     lab.write_json(out / 'timelines.json', derived)
-    if 'kurizon' not in derived:
+    if 'rustxcraft' not in derived:
         print(json.dumps(derived['vanilla'], indent=1))
         return
     # Admission: each server sent every start (1010) and stop (1011) vanilla sent after the setup, in its
@@ -275,9 +275,9 @@ def main():
     for label in derived:
         missing = [e for e in wanted if e not in derived[label]['diag-level']]
         assert not missing, (label, 'jukebox events not sent', missing)
-    keys = sorted(set(derived['vanilla']) | set(derived['kurizon']))
-    differences = {key: {'vanilla': derived['vanilla'].get(key), 'kurizon': derived['kurizon'].get(key)}
-                   for key in keys if derived['vanilla'].get(key) != derived['kurizon'].get(key)}
+    keys = sorted(set(derived['vanilla']) | set(derived['rustxcraft']))
+    differences = {key: {'vanilla': derived['vanilla'].get(key), 'rustxcraft': derived['rustxcraft'].get(key)}
+                   for key in keys if derived['vanilla'].get(key) != derived['rustxcraft'].get(key)}
     # Diagnostics are reported, never failed on.
     for key in [k for k in differences if k.startswith('diag-')]:
         print(f'diagnostic difference: {key}', flush=True)

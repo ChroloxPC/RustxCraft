@@ -68,29 +68,29 @@ class AreaTests(unittest.TestCase):
     def test_paths(self):
         cases = {
             "launcher/src/main.rs": "launcher",
-            "crates/kurizon-world/src/worldgen/structure/mod.rs": "worldgen",
-            "crates/kurizon-client/src/mobs/ai.rs": "mobs",
-            "crates/kurizon-client/src/game/mobs/wither.rs": "mobs",
-            "crates/kurizon-client-render/src/gfx/cull.rs": "rendering",
-            "crates/kurizon-client-render/src/terrain.wgsl": "rendering",
-            "crates/kurizon-client/src/game/interface/dedicated/status.rs": "server",
-            "crates/kurizon-server-files/src/lib.rs": "server",
-            "crates/kurizon-client/src/lan/hub.rs": "multiplayer",
-            "crates/kurizon-client/src/game/network/remote_vehicles.rs": "multiplayer",
-            "crates/kurizon-protocol/src/packets/play.rs": "multiplayer",
-            "crates/kurizon-mod-package/src/lib.rs": "mods",
-            "crates/kurizon-client/src/game/native_hooks/mod.rs": "mods",
-            "crates/kurizon-world/src/datafix/v3.rs": "saves",
-            "crates/kurizon-client/src/game/administration/commands/admin.rs": "commands",
-            "crates/kurizon-command/src/args.rs": "commands",
-            "crates/kurizon-client-render/src/sound_engine.rs": "audio",
-            "crates/kurizon-client-render/src/streaming.rs": "chunks",
-            "crates/kurizon-world/src/level/redstone.rs": "blocks",
-            "crates/kurizon-client/src/title/worlds.rs": "ui",
-            "crates/kurizon-client-render/src/options_ui.rs": "ui",
+            "crates/rustxcraft-world/src/worldgen/structure/mod.rs": "worldgen",
+            "crates/rustxcraft-client/src/mobs/ai.rs": "mobs",
+            "crates/rustxcraft-client/src/game/mobs/wither.rs": "mobs",
+            "crates/rustxcraft-client-render/src/gfx/cull.rs": "rendering",
+            "crates/rustxcraft-client-render/src/terrain.wgsl": "rendering",
+            "crates/rustxcraft-client/src/game/interface/dedicated/status.rs": "server",
+            "crates/rustxcraft-server-files/src/lib.rs": "server",
+            "crates/rustxcraft-client/src/lan/hub.rs": "multiplayer",
+            "crates/rustxcraft-client/src/game/network/remote_vehicles.rs": "multiplayer",
+            "crates/rustxcraft-protocol/src/packets/play.rs": "multiplayer",
+            "crates/rustxcraft-mod-package/src/lib.rs": "mods",
+            "crates/rustxcraft-client/src/game/native_hooks/mod.rs": "mods",
+            "crates/rustxcraft-world/src/datafix/v3.rs": "saves",
+            "crates/rustxcraft-client/src/game/administration/commands/admin.rs": "commands",
+            "crates/rustxcraft-command/src/args.rs": "commands",
+            "crates/rustxcraft-client-render/src/sound_engine.rs": "audio",
+            "crates/rustxcraft-client-render/src/streaming.rs": "chunks",
+            "crates/rustxcraft-world/src/level/redstone.rs": "blocks",
+            "crates/rustxcraft-client/src/title/worlds.rs": "ui",
+            "crates/rustxcraft-client-render/src/options_ui.rs": "ui",
             "docs/api/shaders.md": "website",
             "roadmap/roadmap.toml": "website",
-            "crates/kurizon-client/assets/kurizon/lang/en_us.json": "translations",
+            "crates/rustxcraft-client/assets/rustxcraft/lang/en_us.json": "translations",
             "launcher/lang/de.json": "translations",
             "crowdin.yml": "translations",
             ".github/crowdin-approved.yml": "translations",
@@ -103,22 +103,22 @@ class AreaTests(unittest.TestCase):
             self.assertEqual(pl.area_of(path), area, path)
 
     def test_no_area(self):
-        for path in ("tools/parity.py", "crates/kurizon-client/src/game.rs", "Cargo.lock", "docs/README.md",
-                     "mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaMobOracle.java",
-                     "crates/kurizon-client/examples/mob_ai_probe.rs"):
+        for path in ("tools/parity.py", "crates/rustxcraft-client/src/game.rs", "Cargo.lock", "docs/README.md",
+                     "mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaMobOracle.java",
+                     "crates/rustxcraft-client/examples/mob_ai_probe.rs"):
             self.assertIsNone(pl.area_of(path), path)
 
     def test_biggest_three_with_a_tenth_each(self):
-        files = [("launcher/src/a.rs", 50), ("crates/kurizon-client/src/mobs/a.rs", 30),
-                 ("crates/kurizon-command/src/a.rs", 10), ("crates/kurizon-client-render/src/audio.rs", 9),
+        files = [("launcher/src/a.rs", 50), ("crates/rustxcraft-client/src/mobs/a.rs", 30),
+                 ("crates/rustxcraft-command/src/a.rs", 10), ("crates/rustxcraft-client-render/src/audio.rs", 9),
                  ("tools/x.py", 1)]
         self.assertEqual(pl.areas(files), ["launcher", "mobs", "commands"])
         self.assertEqual(pl.areas([("tools/x.py", 95), ("launcher/src/a.rs", 5)]), [])
         self.assertEqual(pl.areas([]), [])
 
     def test_a_lang_file_beside_code_adds_translations(self):
-        files = [("crates/kurizon-client/src/mobs/a.rs", 40),
-                 ("crates/kurizon-client/assets/kurizon/lang/en_us.json", 10)]
+        files = [("crates/rustxcraft-client/src/mobs/a.rs", 40),
+                 ("crates/rustxcraft-client/assets/rustxcraft/lang/en_us.json", 10)]
         self.assertEqual(pl.areas(files), ["mobs", "translations"])
 
     def test_files_count_on_push_not_on_edit(self):
@@ -182,7 +182,7 @@ class SizeTests(unittest.TestCase):
     def test_counted_is_pr_readys_rule(self):
         for path in ("crates/a/src/lib.rs", "docs/a.md", "README.md", "tests/test_a.py", "crates/a/tests/it.rs",
                      "crates/a/src/test/x.rs", "tools/test_a_parity.py", "test_root.py", "tools/ci/pr_labels.py",
-                     "Cargo.lock", "mods/kurizon/src/test/java/A.java", "crates/a/src/tests.rs", "attest/a.rs"):
+                     "Cargo.lock", "mods/rustxcraft/src/test/java/A.java", "crates/a/src/tests.rs", "attest/a.rs"):
             self.assertEqual(pl.counted(path), pr_ready.reviewed(path), path)
 
     def test_one_size_replaces_the_old(self):

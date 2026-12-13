@@ -49,10 +49,10 @@ def main():
             raise RuntimeError((build / (name + '.log')).read_text()[-4000:])
 
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-cp', dependencies, '-d', classes,
-         lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaTranslucencyOracle.java'], 'compile-java')
+         lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaTranslucencyOracle.java'], 'compile-java')
     vanilla, rust = build / 'vanilla.jsonl', build / 'rust.jsonl'
-    run(['java', '-cp', str(classes) + os.pathsep + dependencies, 'dev.kurizonlab.parity.VanillaTranslucencyOracle', inputs, vanilla], 'vanilla')
-    run(['cargo', 'run', '--quiet', '--locked', '--profile', args.profile, '-p', 'kurizon-client-lib', '--example', 'client_probe', '--', 'translucency_fixture', inputs, rust], 'rust')
+    run(['java', '-cp', str(classes) + os.pathsep + dependencies, 'dev.rustxcraftlab.parity.VanillaTranslucencyOracle', inputs, vanilla], 'vanilla')
+    run(['cargo', 'run', '--quiet', '--locked', '--profile', args.profile, '-p', 'rustxcraft-client-lib', '--example', 'client_probe', '--', 'translucency_fixture', inputs, rust], 'rust')
     expected = [json.loads(line) for line in vanilla.read_text().splitlines()]
     actual = [json.loads(line) for line in rust.read_text().splitlines()]
     assert len(expected) == len(actual), 'case count differs'

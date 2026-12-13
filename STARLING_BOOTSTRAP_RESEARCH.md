@@ -2,7 +2,7 @@
 
 **Project:** RustxCraft  
 **Creator / Developer:** chrolo  
-**Inspected Upstream:** `starling-client/starling` (`f7104d9e49`, branch `starling`) vs `sparker2k9/Kurizon` (`01340c10`, branch `main`)
+**Inspected Upstream:** `starling-client/starling` (`f7104d9e49`, branch `starling`) vs `sparker2k9/RustxCraft` (`01340c10`, branch `main`)
 
 ---
 
@@ -12,10 +12,10 @@ Reverse-engineering `starling-client/starling` establishes two crucial facts:
 
 1. **Starling does not pull game files from an unofficial or pirated mirror.**
    - `crates/starling-account/src/files.rs` fetches Minecraft: Java Edition `26.3` strictly from Mojang's official infrastructure (`https://piston-meta.mojang.com` and `https://resources.download.minecraft.net`), cryptographically pinned against `research-lock.json`.
-   - Unlike Kurizon (`launcher/src/backend.rs` + `launcher/src/account.rs`), Starling does **not** gate Mojang downloads behind a Microsoft ownership check (`entitlements/mcstore`). In `crates/horizon-client/src/accounts.rs::download_files()`, both signed-in Microsoft users and offline-profile users can trigger official resource acquisition and local preparation.
+   - Unlike RustxCraft (`launcher/src/backend.rs` + `launcher/src/account.rs`), Starling does **not** gate Mojang downloads behind a Microsoft ownership check (`entitlements/mcstore`). In `crates/horizon-client/src/accounts.rs::download_files()`, both signed-in Microsoft users and offline-profile users can trigger official resource acquisition and local preparation.
 2. **Starling's multiplayer difference is profile & launch-policy separation, not protocol forgery.**
-   - Both Starling (`horizon-client`) and Kurizon (`kurizon-client`) share the underlying Horizon networking login loop (`net.rs`): when a server's `LoginHello` packet has `should_authenticate == false` (an offline-mode / cracked / LAN server), the client skips Mojang's `joinServer` session call and proceeds with encryption and login. When `should_authenticate == true` (online-mode server), an authenticated Microsoft session is required.
-   - Kurizon's launcher (`launcher/src/account.rs`, `launcher/src/developer_offline.rs`) intentionally blocked launching without an owning Microsoft account and restricted offline mode to `--developer-single-player` (which `crates/kurizon-client/src/game/interface/developer_launch.rs` rejects for `--server` and LAN hosting).
+   - Both Starling (`horizon-client`) and RustxCraft (`rustxcraft-client`) share the underlying Horizon networking login loop (`net.rs`): when a server's `LoginHello` packet has `should_authenticate == false` (an offline-mode / cracked / LAN server), the client skips Mojang's `joinServer` session call and proceeds with encryption and login. When `should_authenticate == true` (online-mode server), an authenticated Microsoft session is required.
+   - RustxCraft's launcher (`launcher/src/account.rs`, `launcher/src/developer_offline.rs`) intentionally blocked launching without an owning Microsoft account and restricted offline mode to `--developer-single-player` (which `crates/rustxcraft-client/src/game/interface/developer_launch.rs` rejects for `--server` and LAN hosting).
    - Starling (`crates/starling-account/src/profiles.rs`) maintains explicit `Player::Account(Account)` and `Player::Offline(String)` profiles, never forging `AuthSession` for offline players, allowing offline profiles to play single-player, LAN, and offline-mode servers (`online-mode=false`).
 
 ---
@@ -71,7 +71,7 @@ From the parsed version JSON (`Value`), Starling queues `Item { url, path, sha1,
 - `.starling` is **not** a proprietary binary container format; it is a file extension alias registered on Android for universal ZIP/PNG content sharing (`AndroidManifest.xml` lines 67-80).
 - `import::classify()` identifies content by inspecting magic bytes and ZIP entry layout (at archive root `""` or single top-level directory `"<dir>/"`):
   1. **Skin (`Kind::Skin`)**: PNG magic header (`\x89PNG\r\n\x1a\n`).
-  2. **Prepared Resources (`Kind::Resources`)**: contains `horizon-resources.json` (in RustxCraft: `kurizon-resources.json` or `horizon-resources.json`).
+  2. **Prepared Resources (`Kind::Resources`)**: contains `horizon-resources.json` (in RustxCraft: `rustxcraft-resources.json` or `horizon-resources.json`).
   3. **Native Mod (`Kind::NativeMod`)**: contains `horizon-native.json` or `.hmod`/`horizon-mod.toml` with native library metadata.
   4. **Mod (`Kind::Mod`)**: `.hmod` or `horizon-mod.toml`.
   5. **World (`Kind::World`)**: contains `level.dat` (extracted to `saves/`, skipping `session.lock`).
@@ -81,13 +81,13 @@ From the parsed version JSON (`Value`), Starling queues `Item { url, path, sha1,
 
 ---
 
-## 3. Comparison: Kurizon vs Starling
+## 3. Comparison: RustxCraft vs Starling
 
-| Capability | Kurizon (`sparker2k9/Kurizon`) | Starling (`starling-client/starling`) | RustxCraft Target Design |
+| Capability | RustxCraft (`sparker2k9/RustxCraft`) | Starling (`starling-client/starling`) | RustxCraft Target Design |
 |---|---|---|---|
-| **Rust Engine (26.3)** | Full Windows/macOS/Linux engine (`kurizon-client`, `kurizon-server`, DX12/Vulkan `wgpu`, shaders, mods) | Android port (`horizon-client`, GLES/Vulkan, touch HUD) | Retain Kurizon's native Windows engine |
+| **Rust Engine (26.3)** | Full Windows/macOS/Linux engine (`rustxcraft-client`, `rustxcraft-server`, DX12/Vulkan `wgpu`, shaders, mods) | Android port (`horizon-client`, GLES/Vulkan, touch HUD) | Retain RustxCraft's native Windows engine |
 | **Mojang Download Engine** | `launcher/src/mojang.rs` + `downloads.rs` (16 parallel files, HTTP/2/range chunks, retries, SHA-1) | `starling-account/src/files.rs` (4 threads, `client.jar` + `server.jar` + libs + assets) | Unified `rustxcraft-resources` (16-worker + range-capable or pooled HTTP, includes `server.jar`, works without owner gate) |
 | **Owner Gate on Downloads/Play** | Strict owner gate blocks download & non-developer play | Allows Mojang download & offline play without MS account | Separate concerns: MS ownership verified for MS accounts; official Mojang bootstrap & offline profiles allowed for offline-mode/LAN |
 | **Offline Profiles & Multiplayer** | Removed offline profiles; `--developer-single-player` blocks `--server` & LAN | `Player::Offline(name)` works on single-player, LAN, & `online-mode=false` servers | `rustxcraft-accounts` supports `Microsoft` (CredMan) + `Offline` profiles; launcher passes `--name` without `--developer-single-player` |
-| **Resource Swap & Cleanup** | Writes directly to `.local/kurizon-client/<version>` | Atomic `.starling-previous` swap + temp JRE & raw download pruning | Atomic `.rustxcraft-previous` swap + configurable temp JRE & raw cache cleanup |
+| **Resource Swap & Cleanup** | Writes directly to `.local/rustxcraft-client/<version>` | Atomic `.starling-previous` swap + temp JRE & raw download pruning | Atomic `.rustxcraft-previous` swap + configurable temp JRE & raw cache cleanup |
 | **Archive Import** | Launcher modpack/MRPACK/pack import | Universal `.starling`/`.zip`/`.png` classifier (`import.rs`) | Clean-room `importer` in `rustxcraft-resources` supporting `.starling`, `.zip`, `.hmod`, `.mrpack`, `.png` (excluding Android GPU driver zips) |

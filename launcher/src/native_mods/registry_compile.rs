@@ -10,7 +10,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const SHARED: &str = "kurizon_registry_deps";
+const SHARED: &str = "rustxcraft_registry_deps";
 
 fn sibling_link_args() -> Vec<String> {
     if cfg!(target_os = "linux") {
@@ -106,9 +106,9 @@ fn stage_shared_libraries(
             .unwrap_or("src/lib.rs");
         let entry = path
             .with_file_name(lib_path)
-            .with_file_name("__kurizon_entry.rs");
+            .with_file_name("__rustxcraft_entry.rs");
         let alias = (0..)
-            .map(|index| format!("__kurizon_registry_deps_{index}"))
+            .map(|index| format!("__rustxcraft_registry_deps_{index}"))
             .find(|alias| {
                 let used = |table: &toml::Table| {
                     table
@@ -327,7 +327,7 @@ pub(super) fn compile(
                 let entry = root
                     .parent()
                     .ok_or(tr("Invalid library root"))?
-                    .join("__kurizon_entry.rs");
+                    .join("__rustxcraft_entry.rs");
                 fs::write(
                     &entry,
                     prebuilt::library_entry(
@@ -342,7 +342,7 @@ pub(super) fn compile(
                 .map_err(|e| e.to_string())?;
                 let mut source = fs::read_to_string(&root).map_err(|e| e.to_string())?;
                 prebuilt::check_entry_root(&source, id)?;
-                source.push_str("\n#[allow(unsafe_code)]\n#[path = \"__kurizon_entry.rs\"] mod __kurizon_entry;\n");
+                source.push_str("\n#[allow(unsafe_code)]\n#[path = \"__rustxcraft_entry.rs\"] mod __rustxcraft_entry;\n");
                 fs::write(root, source).map_err(|e| e.to_string())?;
             }
             fs::write(path, manifest.to_string()).map_err(|e| e.to_string())?;
@@ -368,7 +368,7 @@ pub(super) fn compile(
                 .crates
                 .iter()
                 .map(String::as_str)
-                .chain(["kurizon_client"])
+                .chain(["rustxcraft_client"])
             {
                 let path = prebuilt::facade_library(&deps, name, &sdk)?;
                 prebuilt::refuse_closure_rlib(id, name, &path)?;
@@ -447,7 +447,7 @@ pub(super) fn compile(
             let externs: BTreeMap<_, _> =
                 super::patch::sdk_externs(game, &sdk)?.into_iter().collect();
             for (krate, path) in &externs {
-                prebuilt::refuse_closure_rlib("kurizon_patch", krate, path)?;
+                prebuilt::refuse_closure_rlib("rustxcraft_patch", krate, path)?;
             }
             bindings.insert(
                 dir,
@@ -481,10 +481,10 @@ pub(super) fn compile(
         .map(|patch| patch.installs.as_slice())
         .unwrap_or(&[]);
     let mut entry =
-        prebuilt::library_entry(&template, &[], sdk.commit(), "kurizon_patch", "0", installs);
+        prebuilt::library_entry(&template, &[], sdk.commit(), "rustxcraft_patch", "0", installs);
     entry.push_str(prebuilt::PATCH_HOST_LINK);
     fs::write(out.join("src/lib.rs"), entry).map_err(|e| e.to_string())?;
-    let mut manifest = toml::toml! { [package] name = "kurizon_patch" version = "0.0.0" edition = "2024" [lib] crate-type = ["dylib"] [workspace] resolver = "2" };
+    let mut manifest = toml::toml! { [package] name = "rustxcraft_patch" version = "0.0.0" edition = "2024" [lib] crate-type = ["dylib"] [workspace] resolver = "2" };
     manifest
         .get_mut("workspace")
         .and_then(toml::Value::as_table_mut)
@@ -570,7 +570,7 @@ pub(super) fn compile(
     let mut externs = prebuilt::wrapper_externs(&deps)?;
     externs.insert("mod_vocab".into(), prebuilt::library(&deps, "mod_vocab")?);
     for (name, path) in &externs {
-        prebuilt::refuse_closure_rlib("kurizon_patch", name, path)?;
+        prebuilt::refuse_closure_rlib("rustxcraft_patch", name, path)?;
     }
     let mut link_args = Vec::new();
     if cfg!(target_os = "linux") {
@@ -604,7 +604,7 @@ pub(super) fn compile(
         .arg("--message-format=json-render-diagnostics");
     // Cargo's per-crate timings (`target/cargo-timings/`), for the check that measures where a
     // registry build's time goes; a player's kept build folder doesn't collect them.
-    if std::env::var_os("KURIZON_NATIVE_CARGO_TIMINGS").is_some() {
+    if std::env::var_os("RUSTXCRAFT_NATIVE_CARGO_TIMINGS").is_some() {
         command.arg("--timings");
     }
     let wrapper = compiler_plan(rust, game, bindings);
@@ -629,9 +629,9 @@ pub(super) fn compile(
         return Err(error);
     }
     let binary = game.join("bin").join(if cfg!(windows) {
-        "kurizon-client.exe"
+        "rustxcraft-client.exe"
     } else {
-        "kurizon-client"
+        "rustxcraft-client"
     });
     let release = target_dir.join(rust.host.target).join("release");
     let mut runtime = prebuilt::runtime_libraries(rust, &sdk, game)?;
@@ -654,9 +654,9 @@ pub(super) fn compile(
         super::library_record::stamp(&library, sdk.commit(), SHARED, "0", true)?;
         runtime.push(library);
     }
-    let library = release.join(prebuilt::dylib_name("kurizon_patch"));
-    super::library_record::validate_exports(&library, "kurizon_patch")?;
-    super::library_record::stamp(&library, sdk.commit(), "kurizon_patch", "0", true)?;
+    let library = release.join(prebuilt::dylib_name("rustxcraft_patch"));
+    super::library_record::validate_exports(&library, "rustxcraft_patch")?;
+    super::library_record::stamp(&library, sdk.commit(), "rustxcraft_patch", "0", true)?;
     runtime.push(library);
     for library in outputs.runtime(&metadata.runtime_packages()?, target_dir)? {
         if let Some(existing) = runtime
@@ -813,7 +813,7 @@ mod tests {
             "{}",
             String::from_utf8_lossy(&built.stderr)
         );
-        let engine = game.join("deps/libkurizon_client-fixture.rmeta");
+        let engine = game.join("deps/librustxcraft_client-fixture.rmeta");
         let engine_source = scratch.path().join("engine.rs");
         fs::write(
             &engine_source,
@@ -823,7 +823,7 @@ mod tests {
         let built = Command::new(rust.rustc())
             .args([
                 "--crate-name",
-                "kurizon_client",
+                "rustxcraft_client",
                 "--crate-type",
                 "rlib",
                 "--edition",
@@ -850,14 +850,14 @@ mod tests {
         let facade = scratch.path().join("facade");
         fs::create_dir_all(&facade).unwrap();
         let source = facade.join("lib.rs");
-        fs::write(&source, "pub use kurizon_client::Game;").unwrap();
+        fs::write(&source, "pub use rustxcraft_client::Game;").unwrap();
         let mut plan = compiler_plan(
             &rust,
             &game,
             BTreeMap::from([(
                 facade.clone(),
                 registry_rustc::Bindings {
-                    externs: BTreeMap::from([("kurizon_client".into(), engine)]),
+                    externs: BTreeMap::from([("rustxcraft_client".into(), engine)]),
                     link_args: vec![],
                 },
             )]),
@@ -895,13 +895,13 @@ mod tests {
         for name in [
             "mod_api",
             "mod_vocab",
-            "kurizon_mod_package",
-            "kurizon_mod_host",
+            "rustxcraft_mod_package",
+            "rustxcraft_mod_host",
         ] {
             let source = scratch.path().join(format!("{name}.rs"));
             fs::write(
                 &source,
-                if name == "kurizon_mod_host" {
+                if name == "rustxcraft_mod_host" {
                     "pub fn main_with() {}"
                 } else {
                     ""
@@ -932,7 +932,7 @@ mod tests {
                 String::from_utf8_lossy(&result.stderr)
             );
         }
-        fs::write(game.join(prebuilt::TEMPLATE), "fn main() { kurizon_mod_host::main_with(); }\n/* MOD_ENTRIES */\n/* MOD_SLOTS */\n/* BUILT_MODS */\n").unwrap();
+        fs::write(game.join(prebuilt::TEMPLATE), "fn main() { rustxcraft_mod_host::main_with(); }\n/* MOD_ENTRIES */\n/* MOD_SLOTS */\n/* BUILT_MODS */\n").unwrap();
         let template = api::template(&game.join(prebuilt::TEMPLATE)).unwrap();
         let wrapper = scratch.path().join("wrapper");
         fs::create_dir_all(wrapper.join("src")).unwrap();
@@ -975,7 +975,7 @@ mod tests {
             .get_mut(&wrapper)
             .unwrap()
             .externs
-            .remove("kurizon_mod_host");
+            .remove("rustxcraft_mod_host");
         let (program, arguments) = wrapper_plan
             .arguments(wrapper_args, Some(wrapper), scratch.path())
             .unwrap();
@@ -995,10 +995,10 @@ mod tests {
     fn real_sdk_registry_compile() {
         let required =
             |name| PathBuf::from(std::env::var_os(name).expect("explicit fixture path required"));
-        let game = required("KURIZON_TEST_REGISTRY_SDK");
-        let folder = required("KURIZON_TEST_REGISTRY_MOD");
-        let out = required("KURIZON_TEST_REGISTRY_OUT");
-        let adapter = required("KURIZON_TEST_REGISTRY_ADAPTER");
+        let game = required("RUSTXCRAFT_TEST_REGISTRY_SDK");
+        let folder = required("RUSTXCRAFT_TEST_REGISTRY_MOD");
+        let out = required("RUSTXCRAFT_TEST_REGISTRY_OUT");
+        let adapter = required("RUSTXCRAFT_TEST_REGISTRY_ADAPTER");
         let bundles = super::super::bundles(&folder).unwrap();
         let projects: Vec<_> = bundles
             .iter()
@@ -1018,7 +1018,7 @@ mod tests {
             .collect();
         let resolution = dependencies::resolve(&inputs).unwrap();
         let rust = crate::rust_toolchain::install(|_| {}).unwrap();
-        let approve = std::env::var_os("KURIZON_TEST_REGISTRY_DECLINE").is_none();
+        let approve = std::env::var_os("RUSTXCRAFT_TEST_REGISTRY_DECLINE").is_none();
         let result = compile(
             &rust,
             &game,

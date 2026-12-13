@@ -28,7 +28,7 @@ def listing(*lines):
     return ns.read_reviewers("".join((f"{IDS[l.lower()]} {l}" if l.lower() in IDS else l) + "\n" for l in lines))
 
 
-def pr(n, head="h", state="open", files=("crates/kurizon-world/src/lib.rs",), base="main"):
+def pr(n, head="h", state="open", files=("crates/rustxcraft-world/src/lib.rs",), base="main"):
     return ns.PullRequest(n, state, f"{head}{n}", f"Fix {n}", f"dev{n}", base, list(files))
 
 
@@ -46,7 +46,7 @@ class CommandTests(unittest.TestCase):
 
     def run_command(self, body, author=ns.OWNER):
         answers = []
-        env = {"GITHUB_REPOSITORY": "kurizon-rust/kurizon", "ISSUE": "1", "AUTHOR": author,
+        env = {"GITHUB_REPOSITORY": "rustxcraft-rust/rustxcraft", "ISSUE": "1", "AUTHOR": author,
                "AUTHOR_ID": str(IDS.get(author.lower(), 9999)), "BODY": body, "COMMENT_URL": "", "GH_TOKEN": "token"}
         with mock.patch.dict(os.environ, env), \
                 mock.patch.object(ns, "load_state", return_value=({"prs": [], "blocked": []}, "", None)), \
@@ -75,7 +75,7 @@ class NoReviewNeededTests(unittest.TestCase):
     def test_a_guarded_file_is_still_refused(self):
         for text in ("/nightly add 1", "/nightly dry-run 1"):
             with self.assertRaisesRegex(ns.Refused, "only the council merges"):
-                run({}, text, "kacpherek", pr(1, files=["crates/kurizon-world/src/lib.rs", ".github/CODEOWNERS"]))
+                run({}, text, "kacpherek", pr(1, files=["crates/rustxcraft-world/src/lib.rs", ".github/CODEOWNERS"]))
 
     def test_the_other_guards_stay(self):
         with self.assertRaisesRegex(ns.Refused, "not main"):
@@ -216,12 +216,12 @@ class WorkflowIdTests(unittest.TestCase):
 
 class RefusalTests(unittest.TestCase):
     def test_what_codeowners_guards_is_refused(self):
-        for path in (".github/workflows/x.yml", "tools/ci/nightly.py", "crates/kurizon-release-sign/src/lib.rs",
-                     "crates/kurizon-server/src/update.rs", "launcher/src/backend.rs", "launcher/links.json",
+        for path in (".github/workflows/x.yml", "tools/ci/nightly.py", "crates/rustxcraft-release-sign/src/lib.rs",
+                     "crates/rustxcraft-server/src/update.rs", "launcher/src/backend.rs", "launcher/links.json",
                      "launcher/src/signed.rs", "tools/release_train.py"):
             self.assertTrue(ns.guarded(path, PATTERNS), path)
-        for path in ("crates/kurizon-client/src/game.rs", "launcher/src/main.rs", "tools/ci.py", "docs/x.md",
-                     "crates/kurizon-server/src/main.rs"):
+        for path in ("crates/rustxcraft-client/src/game.rs", "launcher/src/main.rs", "tools/ci.py", "docs/x.md",
+                     "crates/rustxcraft-server/src/main.rs"):
             self.assertFalse(ns.guarded(path, PATTERNS), path)
         self.assertTrue(ns.guarded("tools/ci/x.py", ns.guarded_patterns("")))  # even without CODEOWNERS
 
@@ -229,13 +229,13 @@ class RefusalTests(unittest.TestCase):
         # Siblings of the single files CODEOWNERS named first: they verify SDKs, install the launcher's own
         # update, resolve what is downloaded, or set how the release archives are built.
         for path in ("launcher/src/backend/release_selection.rs", "launcher/src/update_handoff.rs",
-                     "launcher/src/native_mods/sdk_cache.rs", "crates/cargo-kurizon-mod/src/sdk_fetch.rs",
+                     "launcher/src/native_mods/sdk_cache.rs", "crates/cargo-rustxcraft-mod/src/sdk_fetch.rs",
                      "xtask/src/main.rs", ".cargo/config.toml"):
             self.assertTrue(ns.guarded(path, ns.guarded_patterns("")), path)  # even if CODEOWNERS lost it
             # The real CODEOWNERS names the council for it: read here, apart from the fallback list.
             owned = [line.split() for line in (ROOT / ".github/CODEOWNERS").read_text().splitlines()
                      if line.strip() and not line.lstrip().startswith("#")]
-            self.assertTrue(any(owners[1:] == ["@kurizon-rust/council"] and (
+            self.assertTrue(any(owners[1:] == ["@rustxcraft-rust/council"] and (
                 path == owners[0].lstrip("/") or (owners[0].endswith("/") and path.startswith(owners[0].lstrip("/"))))
                 for owners in owned), f"CODEOWNERS gives {path} no council rule")
         for path in ("launcher/src/backend/settings.rs", "launcher/src/nightly.rs"):

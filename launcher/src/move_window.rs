@@ -12,10 +12,10 @@ use gpui::{
     div, prelude::*, px, size, App, Bounds, Context, QuitMode, Render, Window, WindowBounds,
     WindowHandle, WindowOptions,
 };
-use kurizon_launcher::backend::Appearance;
-use kurizon_launcher::i18n::{tr, trf};
-use kurizon_launcher::relocation::{Progress, Step, Worker};
-use kurizon_launcher::themes::Accent;
+use rustxcraft_launcher::backend::Appearance;
+use rustxcraft_launcher::i18n::{tr, trf};
+use rustxcraft_launcher::relocation::{Progress, Step, Worker};
+use rustxcraft_launcher::themes::Accent;
 use std::cell::{Cell, RefCell};
 use std::io::Write;
 use std::path::PathBuf;
@@ -134,7 +134,7 @@ fn open(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             is_resizable: false,
-            app_id: Some("kurizon-launcher".into()),
+            app_id: Some("rustxcraft-launcher".into()),
             ..Default::default()
         },
         |window, cx| {
@@ -169,7 +169,7 @@ impl Render for MoveWindow {
             .flex()
             .flex_col()
             .gap(px(12.))
-            .child(text(night::TITLE, c(n.ink)).child(tr("Moving Kurizon's data").to_string()))
+            .child(text(night::TITLE, c(n.ink)).child(tr("Moving RustxCraft's data").to_string()))
             .children(self.target.as_ref().map(|target| {
                 text(theme::MICRO, c(n.muted))
                     .font_family(theme::MONO)

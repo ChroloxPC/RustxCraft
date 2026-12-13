@@ -59,11 +59,11 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    paths = ['crates/kurizon-world/src/snbt_text.rs', 'crates/kurizon-world/src/datafix/json.rs',
-             'crates/kurizon-core/src/nbt.rs', 'crates/kurizon-core/src/java_number.rs',
-             'crates/kurizon-world/examples/probe/main.rs',
-             'crates/kurizon-world/examples/probe/float_text_fixture.rs',
-             'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaFloatTextOracle.java',
+    paths = ['crates/rustxcraft-world/src/snbt_text.rs', 'crates/rustxcraft-world/src/datafix/json.rs',
+             'crates/rustxcraft-core/src/nbt.rs', 'crates/rustxcraft-core/src/java_number.rs',
+             'crates/rustxcraft-world/examples/probe/main.rs',
+             'crates/rustxcraft-world/examples/probe/float_text_fixture.rs',
+             'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaFloatTextOracle.java',
              'tools/test_float_text_parity.py']
     sources = [lab.ROOT / path for path in paths]
     hashes = base.source_hashes(sources)
@@ -73,8 +73,8 @@ def main():
     classes, dependencies, _ = h.compile_oracle(build, 'VanillaFloatTextOracle',
         {'client': jars['server']}, libraries, lock['minecraft']['java_major'])
     h.java_run(build, classes, dependencies, 'VanillaFloatTextOracle', [inputs, build / 'java.txt'], 'java')
-    # The release world_probe every other kurizon-world harness builds, so CI reuses it.
-    h.run_logged(['cargo', 'build', '--profile', 'fast', '--locked', '-p', 'kurizon-world',
+    # The release world_probe every other rustxcraft-world harness builds, so CI reuses it.
+    h.run_logged(['cargo', 'build', '--profile', 'fast', '--locked', '-p', 'rustxcraft-world',
                   '--example', 'world_probe'], build, 'compile-rust')
     metadata = json.loads(subprocess.check_output(
         ['cargo', 'metadata', '--no-deps', '--format-version', '1'], cwd=lab.ROOT))

@@ -5,7 +5,7 @@ use super::*;
 impl Launcher {
     /// The chip's two lines: the name that plays, and how.
     pub(super) fn who_plays(&self) -> (String, &'static str) {
-        if let Some(offline) = kurizon_launcher::offline_profiles::active_offline_name() {
+        if let Some(offline) = rustxcraft_launcher::offline_profiles::active_offline_name() {
             return (offline, tr("Offline profile"));
         }
         match self.accounts.selected() {
@@ -16,13 +16,13 @@ impl Launcher {
 
     pub(super) fn play_as(&mut self, uuid: &str) {
         if let Some(offline_name) = uuid.strip_prefix("offline:") {
-            if let Err(e) = kurizon_launcher::offline_profiles::select_offline(offline_name) {
+            if let Err(e) = rustxcraft_launcher::offline_profiles::select_offline(offline_name) {
                 self.sign_in_state = Some(SignInState::Done(Err(e)));
             }
             self.account_menu = false;
             return;
         }
-        kurizon_launcher::offline_profiles::clear_active_offline();
+        rustxcraft_launcher::offline_profiles::clear_active_offline();
         let mut accounts = Accounts::load();
         let done = accounts.play_as(uuid).and_then(|()| accounts.save());
         match done {
@@ -40,7 +40,7 @@ impl Launcher {
             .iter()
             .map(|a| (a.uuid.clone(), a.name.clone(), tr("Microsoft")))
             .collect();
-        if let Ok((offline, _)) = kurizon_launcher::offline_profiles::list_offline() {
+        if let Ok((offline, _)) = rustxcraft_launcher::offline_profiles::list_offline() {
             for profile in offline {
                 out.push((
                     format!("offline:{}", profile.name),
@@ -58,7 +58,7 @@ impl Launcher {
             return None;
         }
         let t = self.theme;
-        let now = kurizon_launcher::offline_profiles::active_offline_name()
+        let now = rustxcraft_launcher::offline_profiles::active_offline_name()
             .map(|n| format!("offline:{n}"))
             .or_else(|| self.accounts.selected().map(|a| a.uuid.clone()));
         let mut menu = div()

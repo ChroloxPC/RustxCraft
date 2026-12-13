@@ -9,7 +9,7 @@ sources) and selects them over the prepared vanilla resources. The Java oracle
 and MultiPackResourceManager and asks what each reload listener reads: which
 pack a file comes from, translations (ClientLanguage), sound events
 (SoundManager.prepare), font providers (FontManager) and atlas sources
-(SpriteSourceList). examples/probe/pack_resources_fixture builds Kurizon's resource
+(SpriteSourceList). examples/probe/pack_resources_fixture builds RustxCraft's resource
 view for the same selection (packs::resources) and reads it without extracting
 archive entries. Every answer must agree.
 """
@@ -43,38 +43,38 @@ def packs(folder):
         "assets/minecraft/textures/block/granite.png": b"alpha granite",
         "alpha_now/assets/minecraft/textures/block/dirt.png": b"alpha overlay dirt",
         "alpha_old/assets/minecraft/textures/block/sand.png": b"old overlay sand",
-        "assets/minecraft/lang/en_us.json": {"block.minecraft.stone": "Alpha Stone", "kurizon.k1": "A1",
-                                             "kurizon.k2": "A2"},
+        "assets/minecraft/lang/en_us.json": {"block.minecraft.stone": "Alpha Stone", "rustxcraft.k1": "A1",
+                                             "rustxcraft.k2": "A2"},
         "assets/minecraft/sounds.json": {
-            "kurizon.test": {"subtitle": "subtitles.kurizon.a", "sounds": ["kurizon/a1"]},
-            "block.stone.break": {"sounds": [{"name": "kurizon/a2", "weight": 2}]},
-            "kurizon.ref": {"sounds": [{"name": "kurizon.test", "type": "event"}]}},
-        "assets/minecraft/sounds/kurizon/a1.ogg": b"a1",
-        "assets/minecraft/sounds/kurizon/a2.ogg": b"a2",
+            "rustxcraft.test": {"subtitle": "subtitles.rustxcraft.a", "sounds": ["rustxcraft/a1"]},
+            "block.stone.break": {"sounds": [{"name": "rustxcraft/a2", "weight": 2}]},
+            "rustxcraft.ref": {"sounds": [{"name": "rustxcraft.test", "type": "event"}]}},
+        "assets/minecraft/sounds/rustxcraft/a1.ogg": b"a1",
+        "assets/minecraft/sounds/rustxcraft/a2.ogg": b"a2",
         "assets/minecraft/font/default.json": {"providers": [{"type": "space", "advances": {" ": 9}}]},
-        "assets/minecraft/atlases/blocks.json": {"sources": [{"type": "single", "resource": "kurizon:block/a"}]},
-        "assets/kurizon/lang/en_us.json": {"kurizon.ns": "Alpha namespace"},
+        "assets/minecraft/atlases/blocks.json": {"sources": [{"type": "single", "resource": "rustxcraft:block/a"}]},
+        "assets/rustxcraft/lang/en_us.json": {"rustxcraft.ns": "Alpha namespace"},
     })
     beta = folder / "beta-src"
     write(beta, {
         "pack.mcmeta": {"pack": {"description": "beta", **FORMAT},
                         "filter": {"block": [{"namespace": "minecraft", "path": "textures/block/stone\\.png"}]}},
         "assets/minecraft/textures/block/granite.png": b"beta granite",
-        "assets/minecraft/lang/en_us.json": {"kurizon.k1": "B1"},
+        "assets/minecraft/lang/en_us.json": {"rustxcraft.k1": "B1"},
         "assets/minecraft/sounds.json": {
-            "kurizon.test": {"replace": True, "subtitle": "subtitles.kurizon.b",
-                             "sounds": ["kurizon/b1", {"name": "kurizon/a1", "weight": 3}]},
-            "block.stone.break": {"sounds": ["kurizon/missing"]}},
-        "assets/minecraft/sounds/kurizon/b1.ogg": b"b1",
+            "rustxcraft.test": {"replace": True, "subtitle": "subtitles.rustxcraft.b",
+                             "sounds": ["rustxcraft/b1", {"name": "rustxcraft/a1", "weight": 3}]},
+            "block.stone.break": {"sounds": ["rustxcraft/missing"]}},
+        "assets/minecraft/sounds/rustxcraft/b1.ogg": b"b1",
         "assets/minecraft/font/default.json": {"providers": [{"type": "space", "advances": {" ": 4}},
                                                              {"type": "space", "advances": {" ": 5}}]},
-        "assets/minecraft/atlases/blocks.json": {"sources": [{"type": "single", "resource": "kurizon:block/b"}]},
+        "assets/minecraft/atlases/blocks.json": {"sources": [{"type": "single", "resource": "rustxcraft:block/b"}]},
     })
     # Gamma: a sounds.json Gson rejects (a bad entry) is skipped whole.
     write(folder / "Gamma", {
         "pack.mcmeta": {"pack": {"description": "gamma", **FORMAT}},
-        "assets/minecraft/sounds.json": {"kurizon.test": {"sounds": ["kurizon/a1"]}, "bad": 3},
-        "assets/minecraft/lang/en_us.json": {"kurizon.k2": "G2"},
+        "assets/minecraft/sounds.json": {"rustxcraft.test": {"sounds": ["rustxcraft/a1"]}, "bad": 3},
+        "assets/minecraft/lang/en_us.json": {"rustxcraft.k2": "G2"},
     })
     with zipfile.ZipFile(folder / "Beta.zip", "w") as z:
         for path in sorted(beta.rglob("*")):
@@ -91,12 +91,12 @@ QUERIES = [
     "file minecraft:textures/block/oak_planks.png",
     "lang block.minecraft.stone",
     "lang block.minecraft.dirt",
-    "lang kurizon.k1",
-    "lang kurizon.k2",
-    "lang kurizon.ns",
+    "lang rustxcraft.k1",
+    "lang rustxcraft.k2",
+    "lang rustxcraft.ns",
     "lang menu.singleplayer",
-    "sound kurizon.test",
-    "sound kurizon.ref",
+    "sound rustxcraft.test",
+    "sound rustxcraft.ref",
     "sound block.stone.break",
     "sound block.stone.place",
     "font minecraft:default",
@@ -127,9 +127,9 @@ def main():
         harness.differential(f"resource-pack-parity-{index}", "VanillaPackResourcesOracle",
                                     "pack_resources_fixture", make,
                                     "Pack discovery, overlays, filters and the resource stacks vanilla merges.",
-                                    sources=[lab.ROOT / "crates/kurizon-client-render/src/packs.rs",
-                                             lab.ROOT / "crates/kurizon-client-render/src/sound_events.rs",
-                                             lab.ROOT / "crates/kurizon-client-core/src/lang.rs"])
+                                    sources=[lab.ROOT / "crates/rustxcraft-client-render/src/packs.rs",
+                                             lab.ROOT / "crates/rustxcraft-client-render/src/sound_events.rs",
+                                             lab.ROOT / "crates/rustxcraft-client-core/src/lang.rs"])
         total += len(QUERIES)
     print(f"{total} resource pack queries match the pinned client over {len(SELECTIONS)} selections")
 

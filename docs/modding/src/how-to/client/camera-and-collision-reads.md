@@ -31,11 +31,11 @@ back with `player_selected_slot` on the local player. Native and wasm mods use t
 `ClientHost::clipboard_text()` reads the system clipboard (`KeyboardHandler.getClipboard`, empty text when it
 holds none) and `ClientHost::set_clipboard_text(text)` writes it (`setClipboard`; empty text copies nothing). Both
 work only while the game handles a key, mouse or typed-text event, from the window or from the control socket
-(`kurizon-ctl key`, `mouse`, `type` and its clicks): a key, mouse or screen hook that fires inside one, such as
+(`rustxcraft-ctl key`, `mouse`, `type` and its clicks): a key, mouse or screen hook that fires inside one, such as
 Ctrl+V into a mod's own field. At any other moment (a tick, a frame, a packet) the read is `None` and the write
 is `false` with nothing copied, so no mod reaches the clipboard without the player doing something. Both are
 `None` and `false` on a server, and take `&self`, so a screen hook can call them. Vanilla's `KeyboardHandler`
-has no such rule: Kurizon adds it.
+has no such rule: RustxCraft adds it.
 
 ## Camera snapshots and perspective
 
@@ -89,7 +89,7 @@ not send a packet.
 
 ## Viewed levels
 
-A server can open other levels for a client to view besides the one the player is in (`kurizon:levels`,
+A server can open other levels for a client to view besides the one the player is in (`rustxcraft:levels`,
 as Immersive Portals' `ClientWorldLoader` keeps a `ClientLevel` per dimension). On a client,
 `host.level("minecraft:the_nether")` also returns a handle for each such level while the server keeps it
 open. Its block reads read the viewed level's own world, never the player's: `block_state`, `block`,
@@ -188,7 +188,7 @@ These read the local player as the client sees it. They take no mod-controlled n
   spectator). Entries come in the overlay's order (`getPlayerInfos`: list order, spectators last,
   team name, name) and stop at the 80 it draws. Header and footer are `None` when empty. It is what
   this client has been sent and changes as the server updates the list; `None` outside a world.
-  There is no NeoForge call for this: it is Kurizon's own read.
+  There is no NeoForge call for this: it is RustxCraft's own read.
 - `ClientHost::client_session().client_waypoints()` is the locator bar's tracked waypoints:
   `ClientWaypoints { entries }`. Each `ClientWaypointEntry` has the waypoint's `id` (`Uuid` for
   a player's waypoint, `Name` for a named one), its `target` (`Block`, `Chunk`, `Azimuth` or

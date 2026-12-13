@@ -135,28 +135,28 @@ def validate_reference(records):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--binary', type=Path, help='prebuilt Kurizon server (otherwise build fast)')
+    parser.add_argument('--binary', type=Path, help='prebuilt RustxCraft server (otherwise build fast)')
     parser.add_argument('--out', type=Path, default=lab.LOCAL / 'conversion-water-save-parity')
     args = parser.parse_args()
     lock, jars, libraries = base.verify_artifacts()
     if args.binary:
         binary = args.binary.resolve(strict=True)
     else:
-        subprocess.run(fast_bins.command('kurizon-client'), cwd=lab.ROOT, check=True)
+        subprocess.run(fast_bins.command('rustxcraft-client'), cwd=lab.ROOT, check=True)
         metadata = json.loads(subprocess.check_output(
             ['cargo', 'metadata', '--no-deps', '--format-version', '1'], cwd=lab.ROOT, text=True))
         binary = Path(metadata['target_directory']) / 'fast' / (
-            'kurizon-client.exe' if os.name == 'nt' else 'kurizon-client')
+            'rustxcraft-client.exe' if os.name == 'nt' else 'rustxcraft-client')
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     cp = os.pathsep.join(map(str, [jars['server'], *libraries]))
     commands = {'vanilla': ['java', '-Xmx2g', '-cp', cp, 'net.minecraft.server.Main', 'nogui'],
-                'kurizon': [binary, '--resources', lab.RESOURCES.resolve(), '--dedicated', '--nogui']}
+                'rustxcraft': [binary, '--resources', lab.RESOURCES.resolve(), '--dedicated', '--nogui']}
     results = {label: run_side(command, out, label) for label, command in commands.items()}
-    expected, actual = results['vanilla'], results['kurizon']
+    expected, actual = results['vanilla'], results['rustxcraft']
     assert len(expected) == len(actual) == 100
     validate_reference(expected)
-    failures = [{'vanilla': v, 'kurizon': h} for v, h in zip(expected, actual) if v != h]
+    failures = [{'vanilla': v, 'rustxcraft': h} for v, h in zip(expected, actual) if v != h]
     groups = {}
     for group in ('primary', 'family'):
         total = sum(row['group'] == group for row in expected)

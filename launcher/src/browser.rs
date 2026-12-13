@@ -1,30 +1,30 @@
 //! The mod browser's sources: search Modrinth (CurseForge support is coming soon) for what
-//! Kurizon loads, say how well each result runs, and download a file only after its checksum
+//! RustxCraft loads, say how well each result runs, and download a file only after its checksum
 //! matches (docs/mod-browser.md).
 //!
-//! Offered: Java mods (Fabric, NeoForge, Forge), whose content Kurizon ports and whose jar is
+//! Offered: Java mods (Fabric, NeoForge, Forge), whose content RustxCraft ports and whose jar is
 //! checked before install ([`java`]), modpacks (imported and ported), resource packs
 //! (`resourcepacks/`) and data packs (into a world, [`installed::install_datapack`]). Java code
-//! itself doesn't run in Kurizon (docs/modding/src/how-to/content-mods.md).
+//! itself doesn't run in RustxCraft (docs/modding/src/how-to/content-mods.md).
 pub mod curseforge;
 pub mod details;
 pub mod download;
-pub mod kurizon;
+pub mod rustxcraft;
 pub mod images;
 pub mod installed;
 pub mod java;
 pub mod java_instance;
 pub mod modrinth;
 
-pub use kurizon_platform::mod_package::install_lock::{lock_home, try_lock_home, HomeLockGuard};
+pub use rustxcraft_platform::mod_package::install_lock::{lock_home, try_lock_home, HomeLockGuard};
 
 use serde::{Deserialize, Serialize};
 
-/// The Minecraft version Kurizon plays: the pinned version, so a port's regenerated
-/// `crates/kurizon-core/src/version.rs` moves it with everything else (docs/version-ports.md).
-pub const GAME: &str = kurizon_platform::version::VERSION_ID;
+/// The Minecraft version RustxCraft plays: the pinned version, so a port's regenerated
+/// `crates/rustxcraft-core/src/version.rs` moves it with everything else (docs/version-ports.md).
+pub const GAME: &str = rustxcraft_platform::version::VERSION_ID;
 
-/// What a project is, as far as Kurizon is concerned.
+/// What a project is, as far as RustxCraft is concerned.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Kind {
@@ -32,7 +32,7 @@ pub enum Kind {
     Modpack,
     /// A Java mod: its content is ported ([`java`]).
     Mod,
-    /// A native Kurizon shader pack (`.hshader`) or an Iris/OptiFine shader pack.
+    /// A native RustxCraft shader pack (`.hshader`) or an Iris/OptiFine shader pack.
     Shader,
     /// A data pack: it goes into one world's `datapacks/` (`crate::datapacks`).
     DataPack,
@@ -74,8 +74,8 @@ impl Kind {
 pub enum SourceId {
     Modrinth,
     CurseForge,
-    /// Kurizon's own registry of reviewed mods, modpacks and resource packs ([`kurizon`]).
-    Kurizon,
+    /// RustxCraft's own registry of reviewed mods, modpacks and resource packs ([`rustxcraft`]).
+    RustxCraft,
 }
 
 impl SourceId {
@@ -83,29 +83,29 @@ impl SourceId {
         match self {
             SourceId::Modrinth => "Modrinth",
             SourceId::CurseForge => "CurseForge",
-            SourceId::Kurizon => "Kurizon",
+            SourceId::RustxCraft => "RustxCraft",
         }
     }
 
     /// The source a list names after the author ("from {source}") for project `id`: Modrinth and
-    /// CurseForge always, Kurizon's registry only for Kurizon's own projects
-    /// ([`kurizon::official`]), so a contributor's project reads "by <author>" alone.
+    /// CurseForge always, RustxCraft's registry only for RustxCraft's own projects
+    /// ([`rustxcraft::official`]), so a contributor's project reads "by <author>" alone.
     pub fn shown_for(self, id: &str) -> Option<&'static str> {
         match self {
-            SourceId::Kurizon if !kurizon::is_official(id) => None,
+            SourceId::RustxCraft if !rustxcraft::is_official(id) => None,
             _ => Some(self.label()),
         }
     }
 }
 
-/// How well a project runs in Kurizon.
+/// How well a project runs in RustxCraft.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Support {
-    /// Made for the version Kurizon plays, and Kurizon reads everything it uses.
+    /// Made for the version RustxCraft plays, and RustxCraft reads everything it uses.
     Works,
     /// It loads, with the limit said.
     Partial(String),
-    /// It can't run in Kurizon: never offered for install.
+    /// It can't run in RustxCraft: never offered for install.
     No(String),
 }
 
@@ -186,7 +186,7 @@ pub struct FileRef {
     pub name: String,
     pub size: u64,
     pub sha512: Option<String>,
-    /// What Kurizon's registry lists.
+    /// What RustxCraft's registry lists.
     pub sha256: Option<String>,
     pub sha1: Option<String>,
     pub primary: bool,
@@ -304,16 +304,16 @@ pub trait Source: Send + Sync {
 
 /// What the launcher says wherever CurseForge would be.
 pub const CURSEFORGE_SOON: &str = "CurseForge support is coming soon.";
-/// What another source answers for shader packs: Kurizon's own are on its registry only.
-pub const SHADERS_ON_KURIZON: &str =
-    "Kurizon's shader packs are on Kurizon's registry: pick Kurizon.";
+/// What another source answers for shader packs: RustxCraft's own are on its registry only.
+pub const SHADERS_ON_RUSTXCRAFT: &str =
+    "RustxCraft's shader packs are on RustxCraft's registry: pick RustxCraft.";
 const SHADER_LOADERS: [&str; 2] = ["iris", "optifine"];
 
-/// The sources this launcher uses: Modrinth and Kurizon's registry. CurseForge support is coming
+/// The sources this launcher uses: Modrinth and RustxCraft's registry. CurseForge support is coming
 /// soon: its API needs a paid key, so no search or install goes to it; `curseforge` is kept for
 /// then.
 pub fn sources() -> Vec<Box<dyn Source>> {
-    vec![Box::new(modrinth::Modrinth), Box::new(kurizon::Registry)]
+    vec![Box::new(modrinth::Modrinth), Box::new(rustxcraft::Registry)]
 }
 
 /// The source of that id, when this launcher can use it.
@@ -321,14 +321,14 @@ pub fn source(id: SourceId) -> Option<Box<dyn Source>> {
     sources().into_iter().find(|s| s.id() == id)
 }
 
-/// How well a project of `kind` made for `game_versions` and `loaders` runs in Kurizon.
+/// How well a project of `kind` made for `game_versions` and `loaders` runs in RustxCraft.
 pub fn support(kind: Kind, game_versions: &[String], loaders: &[String]) -> Support {
-    if loaders.iter().any(|l| l == kurizon::LOADER) {
-        // Made for Kurizon and reviewed: it runs when it is for the version Kurizon plays.
+    if loaders.iter().any(|l| l == rustxcraft::LOADER) {
+        // Made for RustxCraft and reviewed: it runs when it is for the version RustxCraft plays.
         return match newest_release(game_versions)
             .filter(|_| !game_versions.iter().any(|v| v == GAME))
         {
-            Some(other) => Support::No(format!("Made for Kurizon on {other}.")),
+            Some(other) => Support::No(format!("Made for RustxCraft on {other}.")),
             None => Support::Works,
         };
     }
@@ -347,7 +347,7 @@ pub fn support(kind: Kind, game_versions: &[String], loaders: &[String]) -> Supp
                 });
             }
             if loaders.iter().any(|l| matches!(l.as_str(), "modded" | "core-shaders")) {
-                warnings.push(tr("Core shaders or modded features in this pack may not work in Kurizon.").into());
+                warnings.push(tr("Core shaders or modded features in this pack may not work in RustxCraft.").into());
             }
             if warnings.is_empty() {
                 Support::Works
@@ -356,10 +356,10 @@ pub fn support(kind: Kind, game_versions: &[String], loaders: &[String]) -> Supp
             }
         }
         Kind::Modpack => {
-            Support::Partial("Kurizon runs the mods it can port, from your own downloads.".into())
+            Support::Partial("RustxCraft runs the mods it can port, from your own downloads.".into())
         }
         Kind::Shader => Support::Partial(
-            crate::i18n::tr("Kurizon's shader loader can open Iris and OptiFine packs. Some effects may differ.").into(),
+            crate::i18n::tr("RustxCraft's shader loader can open Iris and OptiFine packs. Some effects may differ.").into(),
         ),
         Kind::DataPack => {
             let made_for = match newest_release(game_versions) {
@@ -375,7 +375,7 @@ pub fn support(kind: Kind, game_versions: &[String], loaders: &[String]) -> Supp
             } else if !game_versions.iter().any(|v| portable_version(v)) {
                 let newest = newest_release(game_versions).unwrap_or("an unknown version");
                 Support::No(format!(
-                    "Made for {newest}: Kurizon ports mods made for 1.21 and later."
+                    "Made for {newest}: RustxCraft ports mods made for 1.21 and later."
                 ))
             } else {
                 Support::Partial(
@@ -386,11 +386,11 @@ pub fn support(kind: Kind, game_versions: &[String], loaders: &[String]) -> Supp
     }
 }
 
-/// What a data pack does in Kurizon today, said before install; the install says it for the
+/// What a data pack does in RustxCraft today, said before install; the install says it for the
 /// pack's own files (`crate::datapacks::coverage`).
 pub fn datapack_support() -> &'static str {
     crate::i18n::tr(
-        "Kurizon runs a data pack's functions, function tags, predicates, item modifiers, recipes, loot tables, advancements, villager trades, damage types, most tags and most worldgen (biomes, features, structures, dimensions). Other files, such as world presets, are not read yet.",
+        "RustxCraft runs a data pack's functions, function tags, predicates, item modifiers, recipes, loot tables, advancements, villager trades, damage types, most tags and most worldgen (biomes, features, structures, dimensions). Other files, such as world presets, are not read yet.",
     )
 }
 
@@ -429,7 +429,7 @@ pub fn pick(kind: Kind, versions: &[Version], everything: bool) -> Option<&Versi
         .filter(|v| v.blocked.is_none() && v.file().is_some());
     if versions
         .iter()
-        .any(|v| v.loaders.iter().any(|l| l == kurizon::LOADER))
+        .any(|v| v.loaders.iter().any(|l| l == rustxcraft::LOADER))
     {
         return usable.find(|v| v.game_versions.iter().any(|g| g == GAME));
     }

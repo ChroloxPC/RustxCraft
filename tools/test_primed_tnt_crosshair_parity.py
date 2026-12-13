@@ -26,7 +26,7 @@ ORDERS = ('tnt_first', 'charge_first')
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--resources', type=Path,
-                        default=Path(os.environ.get('KURIZON_TEST_RESOURCES', lab.RESOURCES)))
+                        default=Path(os.environ.get('RUSTXCRAFT_TEST_RESOURCES', lab.RESOURCES)))
     parser.add_argument('--output', type=Path, default=lab.LOCAL / 'primed-tnt-crosshair-parity')
     args = parser.parse_args()
     build = args.output.resolve()
@@ -37,7 +37,7 @@ def main():
     classes, dependencies, oracle = harness.compile_oracle(
         build, ORACLE, jars, baking.client_libraries(), lock['minecraft']['java_major'])
     sources = [Path(__file__), oracle, *(
-        lab.ROOT / 'crates/kurizon-client/src/game' / source for source in [
+        lab.ROOT / 'crates/rustxcraft-client/src/game' / source for source in [
             'network/remote_vehicles.rs', 'network/remote/interaction_actions.rs',
             'network/remote/interaction_prediction.rs', 'network/remote/primed_tnt_crosshair_tests.rs',
             'entities/tnt.rs', 'items/hand.rs'
@@ -48,9 +48,9 @@ def main():
     harness.java_run(build, classes, dependencies, ORACLE, [expected], 'java')
 
     with (build / 'rust.log').open('w', encoding='utf-8') as log:
-        subprocess.run(['cargo', 'test', '--locked', '-p', 'kurizon-client', '--lib',
+        subprocess.run(['cargo', 'test', '--locked', '-p', 'rustxcraft-client', '--lib',
                         TEST, '--', '--exact', '--ignored', '--nocapture'],
-                       cwd=lab.ROOT, env=lab.game_env(KURIZON_TEST_RESOURCES=args.resources.resolve()),
+                       cwd=lab.ROOT, env=lab.game_env(RUSTXCRAFT_TEST_RESOURCES=args.resources.resolve()),
                        stdout=log, stderr=subprocess.STDOUT, check=True, timeout=3600)
     output = (build / 'rust.log').read_text(encoding='utf-8')
     lines = [line.removeprefix(PREFIX) for line in output.splitlines() if line.startswith(PREFIX)]

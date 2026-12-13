@@ -7,7 +7,7 @@ through (`Entity.applyEffectsFromBlocks`), bubble columns among them: a projecti
 charge a piston lifts through a bubble column climbs it this way (the Orbital Skybender's reading column). An arrow
 gets it too: the piston's push runs the same `applyEffectsFromBlocks` whatever the arrow's own tick does.
 
-A vanilla dedicated server and Kurizon's each load a copy of one flat world vanilla generated first. Ticking is
+A vanilla dedicated server and RustxCraft's each load a copy of one flat world vanilla generated first. Ticking is
 frozen. An upward piston in the floor lifts a stone under a snowball with no gravity, no motion and a fall distance of
 5, floating over the stone's east edge; the snowball's box reaches into a one-block bubble column (soul sand under it,
 glass around and over it) in the next column. A second lane has no bubble column; two more lanes do the same with an
@@ -119,17 +119,17 @@ def proves(vanilla):
 
 
 def main():
-    lock, build, vanilla_server, kurizon_server, _client = locator.sides(NAME)
+    lock, build, vanilla_server, rustxcraft_server, _client = locator.sides(NAME)
     world = locator.generate_world(vanilla_server, build)
     vanilla = run('vanilla', vanilla_server, world, build)
     (build / 'vanilla.txt').write_text('\n'.join(vanilla) + '\n', encoding='utf-8')
     why = proves(vanilla)
     if why:
         raise AssertionError(f'vanilla is no proof: {why}:\n' + '\n'.join(vanilla))
-    kurizon = run('kurizon', kurizon_server, world, build)
-    (build / 'kurizon.txt').write_text('\n'.join(kurizon) + '\n', encoding='utf-8')
-    if vanilla != kurizon:
-        differ = [f'- {v}\n+ {h}' for v, h in zip(vanilla, kurizon) if v != h]
+    rustxcraft = run('rustxcraft', rustxcraft_server, world, build)
+    (build / 'rustxcraft.txt').write_text('\n'.join(rustxcraft) + '\n', encoding='utf-8')
+    if vanilla != rustxcraft:
+        differ = [f'- {v}\n+ {h}' for v, h in zip(vanilla, rustxcraft) if v != h]
         raise AssertionError(f'{len(differ)} lines differ from vanilla:\n' + '\n'.join(differ[:20]))
     print(f'piston projectile bubble: {len(vanilla)} lines identical')
 

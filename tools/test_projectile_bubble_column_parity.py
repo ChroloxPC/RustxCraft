@@ -7,7 +7,7 @@ throwables (`ThrowableProjectile.tick`), the fireballs and wind charges (`Abstra
 shulker bullets get it through the `applyEffectsFromBlocks` of their tick, a throwable also on its first tick
 before gravity (`handleFirstTickBubbleColumn`).
 
-A vanilla dedicated server and Kurizon's each load a copy of one flat world vanilla generated first. Soul sand
+A vanilla dedicated server and RustxCraft's each load a copy of one flat world vanilla generated first. Soul sand
 under two pools of water four deep makes two upward bubble columns, left to form with ticking on. Ticking is then
 frozen and a snowball with no gravity and a small fireball with no acceleration, both still, are summoned at the bottom
 of one column each; the servers are stepped and after every step each projectile's exact Pos and Motion are read with
@@ -104,17 +104,17 @@ def proves(vanilla):
 
 
 def main():
-    lock, build, vanilla_server, kurizon_server, _client = locator.sides(NAME)
+    lock, build, vanilla_server, rustxcraft_server, _client = locator.sides(NAME)
     world = locator.generate_world(vanilla_server, build)
     vanilla = run('vanilla', vanilla_server, world, build)
     (build / 'vanilla.txt').write_text('\n'.join(vanilla) + '\n', encoding='utf-8')
     why = proves(vanilla)
     if why:
         raise AssertionError(f'vanilla is no proof: {why}:\n' + '\n'.join(vanilla))
-    kurizon = run('kurizon', kurizon_server, world, build)
-    (build / 'kurizon.txt').write_text('\n'.join(kurizon) + '\n', encoding='utf-8')
-    if vanilla != kurizon:
-        differ = [f'- {v}\n+ {h}' for v, h in zip(vanilla, kurizon) if v != h]
+    rustxcraft = run('rustxcraft', rustxcraft_server, world, build)
+    (build / 'rustxcraft.txt').write_text('\n'.join(rustxcraft) + '\n', encoding='utf-8')
+    if vanilla != rustxcraft:
+        differ = [f'- {v}\n+ {h}' for v, h in zip(vanilla, rustxcraft) if v != h]
         raise AssertionError(f'{len(differ)} lines differ from vanilla:\n' + '\n'.join(differ[:20]))
     print(f'projectile bubble column: {len(vanilla)} lines identical')
 

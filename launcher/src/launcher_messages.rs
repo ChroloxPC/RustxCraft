@@ -6,7 +6,7 @@ impl Launcher {
         let mut changed = false;
         // A game said which shader API it serves: the packs judged by the launcher's own line
         // while it was asked are judged again.
-        let answers = kurizon_launcher::game_shader_api::answers();
+        let answers = rustxcraft_launcher::game_shader_api::answers();
         if answers != self.shader_answers {
             self.shader_answers = answers;
             self.game_packs.stale();
@@ -36,7 +36,7 @@ impl Launcher {
                         self.perf.record_since("launcher.release_list_ms", checked);
                     }
                     if let Ok(list) = &r {
-                        kurizon_launcher::nightly::note_published(list);
+                        rustxcraft_launcher::nightly::note_published(list);
                         // Nightlies of one day are ordered by when they came out, known now.
                         self.installed = backend::installed();
                     }
@@ -44,7 +44,7 @@ impl Launcher {
                     self.notes.clear();
                 }
                 Msg::ReleasesFromNetwork(list) => {
-                    kurizon_launcher::nightly::note_published(&list);
+                    rustxcraft_launcher::nightly::note_published(&list);
                     self.installed = backend::installed();
                     self.stable_failed = None;
                     self.releases = Load::Ready(list);
@@ -116,7 +116,7 @@ impl Launcher {
                     self.starting_client = None;
                     self.starting_instance = None;
                     let stop = self.pre_launch_stop.take();
-                    let cmd = kurizon_launcher::launch::unless_stopped(cmd, stop.as_deref());
+                    let cmd = rustxcraft_launcher::launch::unless_stopped(cmd, stop.as_deref());
                     let spawned = cmd.and_then(|(cmd, vars)| {
                         self.client_vars = vars;
                         backend::spawn(Job::Client, cmd, self.tx.clone())
@@ -155,7 +155,7 @@ impl Launcher {
                     self.starting_client = None;
                     self.starting_instance = None;
                     let stop = self.pre_launch_stop.take();
-                    match kurizon_launcher::launch::unless_stopped(*prepared, stop.as_deref()) {
+                    match rustxcraft_launcher::launch::unless_stopped(*prepared, stop.as_deref()) {
                         Ok(cmd) => {
                             self.client_home = cmd.get_current_dir().map(|d| d.to_path_buf());
                             match backend::spawn(Job::Client, cmd, self.tx.clone()) {
@@ -200,14 +200,14 @@ impl Launcher {
                     match result {
                         Ok(()) => {
                             if as_update.is_some()
-                                && kurizon_launcher::nightly::date_of(&tag).is_some()
+                                && rustxcraft_launcher::nightly::date_of(&tag).is_some()
                             {
                                 if let Err(e) = backend::mark_auto_installed(&tag) {
                                     eprintln!("Could not mark updated Nightly {tag}: {e}");
                                 }
                             }
-                            if self.updates.kurizon.as_ref().is_some_and(|r| r.tag == tag) {
-                                self.updates.kurizon = None;
+                            if self.updates.rustxcraft.as_ref().is_some_and(|r| r.tag == tag) {
+                                self.updates.rustxcraft = None;
                             }
                             let before: Vec<String> = self
                                 .installed
@@ -231,15 +231,15 @@ impl Launcher {
                             // selection follows the newest. Home's Stable update never moves it.
                             let instance = (for_instance || stable.is_some()).then(|| {
                                 stable.is_none()
-                                    && kurizon_launcher::instances::list().iter().any(|i| {
+                                    && rustxcraft_launcher::instances::list().iter().any(|i| {
                                         i.java.is_none()
                                             && i.channel
-                                                == kurizon_launcher::instances::Channel::Nightly
+                                                == rustxcraft_launcher::instances::Channel::Nightly
                                             && i.version.as_deref() == Some(tag.as_str())
                                     })
                             });
                             let saved = if let Some(target) = manual_target {
-                                match kurizon_launcher::instances::finish_manual_install(
+                                match rustxcraft_launcher::instances::finish_manual_install(
                                     &target, &tag,
                                 ) {
                                     Ok(()) => {
@@ -390,7 +390,7 @@ impl Launcher {
                     };
                     self.self_update = match result {
                         Ok(staged) => {
-                            kurizon_launcher::update_handoff::set_pending(staged);
+                            rustxcraft_launcher::update_handoff::set_pending(staged);
                             SelfUpdate::Ready(version)
                         }
                         Err(e) => SelfUpdate::Failed(e),
@@ -499,7 +499,7 @@ impl Launcher {
                                 }
                                 if let Some(i) = instances::list().into_iter().find(|i| i.id == id)
                                 {
-                                    kurizon_launcher::launch::run_after_exit(
+                                    rustxcraft_launcher::launch::run_after_exit(
                                         &i.launch, &i.home, &vars,
                                     );
                                 }
@@ -509,7 +509,7 @@ impl Launcher {
                             let home = self.client_home.clone().unwrap_or_else(backend::game_home);
                             let since = self.client_started.take();
                             let report =
-                                kurizon_launcher::refusals::crash_report(leases_refused, || {
+                                rustxcraft_launcher::refusals::crash_report(leases_refused, || {
                                     since
                                         .and_then(|since| backend::crash_report_since(&home, since))
                                 });
@@ -523,7 +523,7 @@ impl Launcher {
                             self.api_notice.replace(None);
                             if let Some((crashed, api)) = switched {
                                 let line = format!(
-                                    "Kurizon launcher: the {crashed} renderer crashed while starting in {}, so graphicsApi was switched from auto to {api}",
+                                    "RustxCraft launcher: the {crashed} renderer crashed while starting in {}, so graphicsApi was switched from auto to {api}",
                                     home.display()
                                 );
                                 // Windows only, as the record and the notice are.
@@ -536,7 +536,7 @@ impl Launcher {
                                     );
                                 }
                                 self.client_error = Some(trf(
-                                    "Kurizon's {crashed} renderer crashed while starting on this \
+                                    "RustxCraft's {crashed} renderer crashed while starting on this \
                                      graphics card, so the game now uses {api}. Press Play to \
                                      start it again. Video Settings > Graphics API switches back.",
                                     &[("crashed", crashed), ("api", api)],

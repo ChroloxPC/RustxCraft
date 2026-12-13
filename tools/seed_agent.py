@@ -1,7 +1,7 @@
-"""Randoms that repeat between vanilla and Kurizon (docs/parity-workflow.md, "Randoms that repeat").
+"""Randoms that repeat between vanilla and RustxCraft (docs/parity-workflow.md, "Randoms that repeat").
 
-`java_option(work, release)` builds the oracle JVM's agent (mods/kurizon/src/test/.../SeedAgent.java) into
-work/seed-agent.jar and returns its -javaagent option; `ENV` is Kurizon's switch. A harness script's
+`java_option(work, release)` builds the oracle JVM's agent (mods/rustxcraft/src/test/.../SeedAgent.java) into
+work/seed-agent.jar and returns its -javaagent option; `ENV` is RustxCraft's switch. A harness script's
 `sync_randoms` step then sets the uniquifier, the entity-id counter and the level's random in both engines.
 """
 import shutil
@@ -14,9 +14,9 @@ try:
 except ImportError:
     import lab
 
-SOURCE = lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/SeedAgent.java'
-ENV = {'KURIZON_TEST_SEEDS': '1'}
-MANIFEST = 'Manifest-Version: 1.0\r\nPremain-Class: dev.kurizonlab.parity.SeedAgent\r\n\r\n'
+SOURCE = lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/SeedAgent.java'
+ENV = {'RUSTXCRAFT_TEST_SEEDS': '1'}
+MANIFEST = 'Manifest-Version: 1.0\r\nPremain-Class: dev.rustxcraftlab.parity.SeedAgent\r\n\r\n'
 # A fixed date: the same classes make the same jar, which tools/parity_shim.py hashes as an oracle input.
 STAMP = (1980, 1, 1, 0, 0, 0)
 

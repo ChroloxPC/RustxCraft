@@ -1,5 +1,5 @@
-//! Whether a native mod fits the Kurizon the player plays, said before it is installed, so a
-//! mod made for another Kurizon is no surprise at build time. A mod made for another build is
+//! Whether a native mod fits the RustxCraft the player plays, said before it is installed, so a
+//! mod made for another RustxCraft is no surprise at build time. A mod made for another build is
 //! built when everything it uses is unchanged in the instance's build (SDK design §10); the
 //! build tests it, since that needs the mod's own files.
 use crate::i18n::{tr, trf};
@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-/// The Kurizon the selected instance plays: the commit its game was compiled from.
+/// The RustxCraft the selected instance plays: the commit its game was compiled from.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Plays {
     pub revision: String,
@@ -18,13 +18,13 @@ pub struct Plays {
 /// How a native mod fits [`Plays`].
 #[derive(Clone, Debug, PartialEq)]
 pub enum Fit {
-    /// It was made for the Kurizon the player plays.
+    /// It was made for the RustxCraft the player plays.
     Fits,
     /// It was made for another build: the build tests whether it fits.
     OtherRevision { pin: String },
 }
 
-/// How a mod made for commit `pin` fits the Kurizon played.
+/// How a mod made for commit `pin` fits the RustxCraft played.
 pub fn fit(pin: &str, plays: &Plays) -> Fit {
     if pin == plays.revision {
         Fit::Fits
@@ -36,13 +36,13 @@ pub fn fit(pin: &str, plays: &Plays) -> Fit {
 /// What the player reads about `fit`.
 pub fn describe(fit: &Fit, plays: &Plays) -> String {
     match fit {
-        Fit::Fits => tr("Made for the Kurizon you play").to_owned(),
+        Fit::Fits => tr("Made for the RustxCraft you play").to_owned(),
         Fit::OtherRevision { pin } => {
             let pin = native_mods::sdk_cache::known_name(pin);
             // A version not known here has no name to give: say only that it differs.
             match native_mods::sdk_cache::name_of(&plays.revision) {
                 None => trf(
-                    "Made for {pin}, not the Kurizon you play. Building checks whether it fits your game: it does when nothing it uses changed.",
+                    "Made for {pin}, not the RustxCraft you play. Building checks whether it fits your game: it does when nothing it uses changed.",
                     &[("pin", &pin)],
                 ),
                 Some(yours) => trf(
@@ -69,7 +69,7 @@ fn cached(cache: &Known, key: &CacheKey) -> Option<Option<Plays>> {
         .map(|(_, plays)| plays.clone())
 }
 
-/// The Kurizon `instance` plays; None for a Java instance, when nothing is installed, or when
+/// The RustxCraft `instance` plays; None for a Java instance, when nothing is installed, or when
 /// its release doesn't say its build id.
 pub fn plays(instance: &Instance) -> Option<Plays> {
     if instance.java.is_some() {
@@ -77,7 +77,7 @@ pub fn plays(instance: &Instance) -> Option<Plays> {
     }
     let version = instance.resolve_version(None).ok()?;
     // Read the build record before consulting the cache so a rebuild's answer follows it.
-    let native_revision = native_mods::about(&version).map(|about| about.kurizon);
+    let native_revision = native_mods::about(&version).map(|about| about.rustxcraft);
     let key = (version.clone(), native_revision.clone());
     let known = cached(PLAYS.lock().unwrap().get_or_insert_default(), &key);
     if let Some(plays) = known {
@@ -140,7 +140,7 @@ mod tests {
         assert_eq!(fit(OTHER, &p), Fit::OtherRevision { pin: OTHER.into() });
         let said = describe(&fit(OTHER, &p), &p);
         assert!(
-            said.starts_with("Made for another Kurizon version, not the Kurizon you play."),
+            said.starts_with("Made for another RustxCraft version, not the RustxCraft you play."),
             "{said}"
         );
     }

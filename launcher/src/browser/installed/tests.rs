@@ -113,7 +113,7 @@ impl Fake {
 }
 
 fn home(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("kurizon-installed-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("rustxcraft-installed-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).unwrap();
     dir
@@ -182,11 +182,11 @@ fn resource_pack_update_reviews_the_version_it_will_install() {
     let work = ports.join("cozy");
     fs::create_dir_all(&work).unwrap();
     fs::create_dir_all(ports.join("downloads")).unwrap();
-    let manifest = kurizon_port_pack::import::Pack {
+    let manifest = rustxcraft_port_pack::import::Pack {
         name: "Cozy".into(),
         ..Default::default()
     };
-    kurizon_port_pack::pipeline::write_json(&work.join("pack.json"), &manifest).unwrap();
+    rustxcraft_port_pack::pipeline::write_json(&work.join("pack.json"), &manifest).unwrap();
     let home = &work.join("home");
     let mut fake = Fake::default();
     fake.add(project("pack", Kind::ResourcePack));
@@ -456,7 +456,7 @@ fn java_mods_are_ported_turned_on_refused_on_clashes_and_removed() {
     let done = install(&fake, &fake.project("ruby").unwrap(), false, &home, NONE).unwrap();
     assert_eq!(done.len(), 1, "the library isn't installed");
     let entry = &done[0];
-    assert_eq!(entry.file, "kurizon-mods/ruby");
+    assert_eq!(entry.file, "rustxcraft-mods/ruby");
     assert_eq!(entry.verdict.as_deref(), Some("Works"));
     assert!(
         entry
@@ -467,9 +467,9 @@ fn java_mods_are_ported_turned_on_refused_on_clashes_and_removed() {
         entry.skipped
     );
     assert!(entry.namespaces.contains(&"ruby".to_owned()));
-    assert!(home.join("kurizon-mods/ruby/kurizon-mod.toml").is_file());
+    assert!(home.join("rustxcraft-mods/ruby/rustxcraft-mod.toml").is_file());
     assert_eq!(
-        fs::read_to_string(home.join("kurizon-mods.txt")).unwrap(),
+        fs::read_to_string(home.join("rustxcraft-mods.txt")).unwrap(),
         "mod.ruby:true\n"
     );
     // The jar isn't kept, its check is.
@@ -479,13 +479,13 @@ fn java_mods_are_ported_turned_on_refused_on_clashes_and_removed() {
 
     let clash = install(&fake, &fake.project("gem").unwrap(), false, &home, NONE).unwrap_err();
     assert!(clash.contains("shares its id or namespace"), "{clash}");
-    assert!(!home.join("kurizon-mods/gem").exists());
+    assert!(!home.join("rustxcraft-mods/gem").exists());
 
     let removed = remove(&home, "ruby").unwrap();
     assert_eq!(removed.kind, Kind::Mod);
-    assert!(!home.join("kurizon-mods/ruby").exists());
+    assert!(!home.join("rustxcraft-mods/ruby").exists());
     assert_eq!(
-        fs::read_to_string(home.join("kurizon-mods.txt")).unwrap(),
+        fs::read_to_string(home.join("rustxcraft-mods.txt")).unwrap(),
         ""
     );
     fs::remove_dir_all(&home).unwrap();
@@ -530,19 +530,19 @@ fn a_cached_refusal_of_a_hyphenated_id_is_checked_again() {
     let dir = home.join("mod-browser/checks-1").join(&sha[..40]);
     let jar_path = home.join("a-b.jar");
     fs::write(&jar_path, &jar).unwrap();
-    let mut old = kurizon_port_pack::check::check(&jar_path, &dir).unwrap();
+    let mut old = rustxcraft_port_pack::check::check(&jar_path, &dir).unwrap();
     let _ = fs::remove_dir_all(dir.join("carry"));
-    old.verdict = kurizon_port_pack::check::Verdict::No;
+    old.verdict = rustxcraft_port_pack::check::Verdict::No;
     old.summary = "Can't be carried over: mod id \"a-b\" is not [a-z0-9_]{1,64}: rename it before carrying over".into();
     fs::write(dir.join("check.json"), serde_json::to_string(&old).unwrap()).unwrap();
     let file = fake.versions.lock().unwrap()["ab"][0].files[0].clone();
     assert!(super::super::java::cached(&home, &file).is_none());
 
     let done = install(&fake, &fake.project("ab").unwrap(), false, &home, NONE).unwrap();
-    assert_eq!(done[0].file, "kurizon-mods/a_b");
+    assert_eq!(done[0].file, "rustxcraft-mods/a_b");
     assert_eq!(done[0].verdict.as_deref(), Some("Works"));
     assert!(home
-        .join("kurizon-mods/a_b/assets/a-b/blockstates/chair.json")
+        .join("rustxcraft-mods/a_b/assets/a-b/blockstates/chair.json")
         .is_file());
 
     // Any other cached refusal stands.
@@ -552,14 +552,14 @@ fn a_cached_refusal_of_a_hyphenated_id_is_checked_again() {
     fs::remove_dir_all(&home).unwrap();
 }
 
-/// A valid `.hmod` at `kurizon-mods/.backup.hmod` whose manifest says mod id `a_b`: the game
+/// A valid `.hmod` at `rustxcraft-mods/.backup.hmod` whose manifest says mod id `a_b`: the game
 /// finds it by its manifest, not its name.
 fn backup_archive(home: &Path) {
     use std::io::Write;
-    let path = home.join("kurizon-mods/.backup.hmod");
+    let path = home.join("rustxcraft-mods/.backup.hmod");
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     let mut zip = zip::ZipWriter::new(fs::File::create(&path).unwrap());
-    zip.start_file("kurizon-mod.toml", zip::write::SimpleFileOptions::default())
+    zip.start_file("rustxcraft-mod.toml", zip::write::SimpleFileOptions::default())
         .unwrap();
     zip.write_all(
         b"id = \"a_b\"
@@ -572,12 +572,12 @@ capabilities = [\"registries\"]
     )
     .unwrap();
     zip.finish().unwrap();
-    let found = kurizon_platform::mod_package::find(&home.join("kurizon-mods"));
+    let found = rustxcraft_platform::mod_package::find(&home.join("rustxcraft-mods"));
     assert_eq!(found, std::slice::from_ref(&path));
-    let package = kurizon_platform::mod_package::Package::read(&path).unwrap();
+    let package = rustxcraft_platform::mod_package::Package::read(&path).unwrap();
     assert_eq!(package.manifest.id, "a_b");
     fs::write(
-        home.join("kurizon-mods.txt"),
+        home.join("rustxcraft-mods.txt"),
         "mod.a_b:true
 ",
     )
@@ -594,9 +594,9 @@ fn a_hyphenated_id_that_another_installed_mod_has_is_refused() {
         refused.contains("Another mod already uses the id a_b"),
         "{refused}"
     );
-    assert!(!home.join("kurizon-mods/a_b").exists());
+    assert!(!home.join("rustxcraft-mods/a_b").exists());
     assert_eq!(
-        fs::read_to_string(home.join("kurizon-mods.txt")).unwrap(),
+        fs::read_to_string(home.join("rustxcraft-mods.txt")).unwrap(),
         "mod.a_b:true
 "
     );
@@ -609,10 +609,10 @@ fn an_install_interrupted_before_publishing_can_be_retried() {
     let home = home("hyphen-retry");
     let (fake, _) = hyphenated_mod();
     // What a failed move into place leaves: the staging copy, with its manifest.
-    let part = home.join("kurizon-mods/.a_b.part");
+    let part = home.join("rustxcraft-mods/.a_b.part");
     fs::create_dir_all(&part).unwrap();
     fs::write(
-        part.join("kurizon-mod.toml"),
+        part.join("rustxcraft-mod.toml"),
         "id = \"a_b\"
 name = \"a-b\"
 version = \"1.0\"
@@ -622,18 +622,18 @@ capabilities = [\"registries\"]
 ",
     )
     .unwrap();
-    let found = kurizon_platform::mod_package::find(&home.join("kurizon-mods"));
+    let found = rustxcraft_platform::mod_package::find(&home.join("rustxcraft-mods"));
     assert_eq!(found, std::slice::from_ref(&part));
     assert_eq!(
-        kurizon_platform::mod_package::Package::read(&part)
+        rustxcraft_platform::mod_package::Package::read(&part)
             .unwrap()
             .manifest
             .id,
         "a_b"
     );
     let done = install(&fake, &fake.project("ab").unwrap(), false, &home, NONE).unwrap();
-    assert_eq!(done[0].file, "kurizon-mods/a_b");
-    assert!(home.join("kurizon-mods/a_b/kurizon-mod.toml").is_file());
+    assert_eq!(done[0].file, "rustxcraft-mods/a_b");
+    assert!(home.join("rustxcraft-mods/a_b/rustxcraft-mod.toml").is_file());
     assert!(!part.exists());
     fs::remove_dir_all(&home).unwrap();
 }
@@ -664,10 +664,10 @@ fn a_refused_install_installs_none_of_its_dependencies() {
         refused.contains("Another mod already uses the id a_b"),
         "{refused}"
     );
-    assert!(!home.join("kurizon-mods/ruby").exists());
-    assert!(!home.join("kurizon-mods/a_b").exists());
+    assert!(!home.join("rustxcraft-mods/ruby").exists());
+    assert!(!home.join("rustxcraft-mods/a_b").exists());
     assert_eq!(
-        fs::read_to_string(home.join("kurizon-mods.txt")).unwrap(),
+        fs::read_to_string(home.join("rustxcraft-mods.txt")).unwrap(),
         "mod.a_b:true
 "
     );
@@ -767,7 +767,7 @@ fn data_packs_go_into_a_world_when_something_in_them_runs() {
         .unwrap();
     assert_eq!(
         refused,
-        "Pack terrain would change nothing in Kurizon yet: Kurizon doesn't read its 1 worldgen \
+        "Pack terrain would change nothing in RustxCraft yet: RustxCraft doesn't read its 1 worldgen \
          world preset."
     );
     // A pack of only recipes, or only worldgen, now does something.

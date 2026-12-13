@@ -1,6 +1,6 @@
-# Operations: running Kurizon by hand
+# Operations: running RustxCraft by hand
 
-How the Kurizon Team and the council keep Kurizon working when no AI agent is running and the maintainer's machines
+How the RustxCraft Team and the council keep RustxCraft working when no AI agent is running and the maintainer's machines
 are off. Each section says what normally happens by itself, who can do it by hand, and what to do when it breaks.
 How decisions are made is in [GOVERNANCE.md](../GOVERNANCE.md); how a change reaches players is in
 [release-flow.md](release-flow.md). This page only says how to operate them.
@@ -9,12 +9,12 @@ How decisions are made is in [GOVERNANCE.md](../GOVERNANCE.md); how a change rea
 
 | Who | Can |
 | --- | --- |
-| **Kurizon Team** (GitHub team `kurizon-team`, write access) | Review, label and merge pull requests; approve a fork's workflow runs; re-run failed jobs; start workflows by hand (`gh workflow run`); add `release-blocker` to an issue; merge in kurizon-mods (form pull requests too) and upload its `staging` files |
+| **RustxCraft Team** (GitHub team `rustxcraft-team`, write access) | Review, label and merge pull requests; approve a fork's workflow runs; re-run failed jobs; start workflows by hand (`gh workflow run`); add `release-blocker` to an issue; merge in rustxcraft-mods (form pull requests too) and upload its `staging` files |
 | **Trusted reviewers** (`.github/trusted-reviewers.txt`) | `/nightly`, `/close`, `/reopen`, `/label`, `/unlabel`, `/unclaim` by comment ([release-flow.md](release-flow.md#trusted-reviewers)) |
 | **Merge reviewers** (`.github/merge-reviewers.txt`) | `/merge` by comment on someone else's pull request, inside the folders and until the day their line names ([release-flow.md](release-flow.md#merge-reviewers)) |
 | **Council** (🏛️ Council on Discord) | Decide by poll (`/vote`, `/poll start`); emergency actions (GOVERNANCE.md 4.6) |
 | **Organisation owners** (Ludovic and rdbtCVS since 2026-11-11, council poll P28) | Repository variables and secrets (`SELF_HOSTED_CI`, `RELEASES_PAUSED`), branch protection, adding people to GitHub teams, merging past a missing review, the security advisories |
-| **Code owners** (`.github/CODEOWNERS`: the team `kurizon-rust/council`, P35) | Approve pull requests that touch `.github/`, `tools/ci/`, the release, signing and update code |
+| **Code owners** (`.github/CODEOWNERS`: the team `rustxcraft-rust/council`, P35) | Approve pull requests that touch `.github/`, `tools/ci/`, the release, signing and update code |
 
 The organisation has two owners since the council's poll P28, so the last two rows no longer wait for one person.
 
@@ -70,11 +70,11 @@ is waiting, and closes it once the runners are back.
 
 | Runner label | What waits | What to do |
 | --- | --- | --- |
-| `kurizon-light` (bots) | Triage and claim commands, labels, overlap notes, the Mojang check | An organisation owner sets `SELF_HOSTED_CI` to `off` (Settings → Secrets and variables → Actions → Variables). Then everything runs on GitHub |
-| `kurizon-checks` | `verify` of pull requests ending in 0, approved forks' included | Same switch (`off` or `light`), then re-run the waiting checks. Forks' pull requests see no repository variable, so they wait for these runners |
-| `kurizon-game` | A pull request's own parity job | It isn't required: merge on `verify`, and label pull requests that touch gameplay `needs-proof` |
-| `kurizon-parity-main` | parity-main on main | Nothing can be done on GitHub. Nightlies wait for the last commit it passed on |
-| `kurizon-nightly`, `kurizon-release` | The Nightly's and the launcher's macOS builds | Nothing can be done on GitHub. No Nightly or launcher release until the Mac is back |
+| `rustxcraft-light` (bots) | Triage and claim commands, labels, overlap notes, the Mojang check | An organisation owner sets `SELF_HOSTED_CI` to `off` (Settings → Secrets and variables → Actions → Variables). Then everything runs on GitHub |
+| `rustxcraft-checks` | `verify` of pull requests ending in 0, approved forks' included | Same switch (`off` or `light`), then re-run the waiting checks. Forks' pull requests see no repository variable, so they wait for these runners |
+| `rustxcraft-game` | A pull request's own parity job | It isn't required: merge on `verify`, and label pull requests that touch gameplay `needs-proof` |
+| `rustxcraft-parity-main` | parity-main on main | Nothing can be done on GitHub. Nightlies wait for the last commit it passed on |
+| `rustxcraft-nightly`, `rustxcraft-release` | The Nightly's and the launcher's macOS builds | Nothing can be done on GitHub. No Nightly or launcher release until the Mac is back |
 
 What keeps working without them: `verify` and merging, triage and labels (once `SELF_HOSTED_CI=off`), Kira, the
 website, the mods registry and its checks, the official server.
@@ -89,7 +89,7 @@ version file the game is pinned to. If its text says the jars are unchanged, a p
 from the issue into `research-lock.json` fixes it. New players can't prepare the game until a Nightly with that fix
 is out, so label that pull request `release-now` (or ask the council to) once it merged.
 
-## The mods registry (kurizon-rust/kurizon-mods)
+## The mods registry (rustxcraft-rust/rustxcraft-mods)
 
 - **Submissions from the website** arrive as pull requests authored by `ludovic111` (the registry's account). A
   Team member reviews the mod (what it does, its licence, no sign-in or token handling, no Mojang files; see
@@ -109,12 +109,12 @@ Kira runs on Ludovic's home server (ludothinkpad, behind a Cloudflare Tunnel) an
   thread.
 - **Switches anyone on staff can use:** `/kira-ai off|on` (AI answers), the triage pause.
 - **Polls:** `/vote question:` (council members) starts a 24-hour poll; `/poll start` for the other kinds. The
-  results are in #polls-and-decisions and in `https://mcp.playkurizon.dev/decisions.json`.
+  results are in #polls-and-decisions and in `https://mcp.playrustxcraft.dev/decisions.json`.
 - **If Kira is down:** only the account holder can reach the host today. Post in #council so someone tells him.
 
 ## The official server
 
-The server (play.playkurizon.dev) runs on its host's panel, not on the maintainer's machines, and keeps running the
+The server (play.playrustxcraft.dev) runs on its host's panel, not on the maintainer's machines, and keeps running the
 engine it has. Engine updates, backups and disk clean-ups are done by people with panel access; who has it, and the
 steps, are in the council's private notes. Players' reports go to #mod-chat as usual. If the server is down, a
 council member tells the panel holders and the host.
@@ -129,7 +129,7 @@ council member tells the panel holders and the host.
 
 ## Who to ask
 
-- Code and merges: the Kurizon Team, in #kurizon-team.
+- Code and merges: the RustxCraft Team, in #rustxcraft-team.
 - Decisions: the council, by poll.
 - Accounts (GitHub organisation, Discord ownership, the home server, the server panel, domains): the account holders; the
   list is in GOVERNANCE.md section 11.

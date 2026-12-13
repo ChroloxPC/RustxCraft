@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """An item teleported into another level from a dedicated server's console, against vanilla's.
 
-A vanilla dedicated server and Kurizon's (`kurizon-client --dedicated --nogui`) each serve a copy of one flat
+A vanilla dedicated server and RustxCraft's (`rustxcraft-client --dedicated --nogui`) each serve a copy of one flat
 world vanilla generated first. With no player online, the console force-loads the chunk at 0, 0 of the Overworld
 and of the Nether, clears the air there, and summons a floating stick item (a fixed UUID, no gravity, moving) in
 the Overworld. It then runs `execute in minecraft:the_nether run tp @e[type=minecraft:item] 0.5 100 0.5`:
@@ -92,17 +92,17 @@ def main():
     report = build / 'report.json'
     report.unlink(missing_ok=True)
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
-    subprocess.run(fast_bins.command('kurizon-client'),
+    subprocess.run(fast_bins.command('rustxcraft-client'),
                    cwd=lab.ROOT, check=True, capture_output=True)
-    binary = lab.cargo_target() / 'fast' / ('kurizon-client.exe' if os.name == 'nt' else 'kurizon-client')
+    binary = lab.cargo_target() / 'fast' / ('rustxcraft-client.exe' if os.name == 'nt' else 'rustxcraft-client')
     vanilla_server = ['java', '-Xmx2g', '-Duser.timezone=UTC', '-cp', dependencies, 'net.minecraft.server.Main', 'nogui']
-    kurizon_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
+    rustxcraft_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
     world = generate_world(vanilla_server, build)
     vanilla = run_side('vanilla', vanilla_server, build, world)
-    kurizon = run_side('kurizon', kurizon_server, build, world)
+    rustxcraft = run_side('rustxcraft', rustxcraft_server, build, world)
     normal = lambda s: re.sub(r'\s+', ' ', s).strip()
-    problems = [f'{step}: {command}\n  vanilla: {vanilla[step, command]}\n  kurizon: {kurizon[step, command]}'
-                for step, command in vanilla if normal(vanilla[step, command]) != normal(kurizon[step, command])]
+    problems = [f'{step}: {command}\n  vanilla: {vanilla[step, command]}\n  rustxcraft: {rustxcraft[step, command]}'
+                for step, command in vanilla if normal(vanilla[step, command]) != normal(rustxcraft[step, command])]
     if problems:
         raise AssertionError('the item teleport differs:\n' + '\n'.join(problems))
     if 'passed' not in vanilla[('after', f'execute in {LEVELS[1]} if entity {ITEM}')]:

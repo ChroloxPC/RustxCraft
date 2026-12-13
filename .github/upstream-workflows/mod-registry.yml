@@ -1,17 +1,17 @@
 name: mod-registry
-# The submission service is its own workspace (crates/kurizon-mod-registry), so the checks job doesn't build
-# it: this one does, when it or kurizon-mod-package (the checks it shares with the launcher and the game) changes.
+# The submission service is its own workspace (crates/rustxcraft-mod-registry), so the checks job doesn't build
+# it: this one does, when it or rustxcraft-mod-package (the checks it shares with the launcher and the game) changes.
 on:
   push:
     branches: [main]
     paths:
-      - 'crates/kurizon-mod-package/**'
-      - 'crates/kurizon-mod-registry/**'
+      - 'crates/rustxcraft-mod-package/**'
+      - 'crates/rustxcraft-mod-registry/**'
       - '.github/workflows/mod-registry.yml'
   pull_request:
     paths:
-      - 'crates/kurizon-mod-package/**'
-      - 'crates/kurizon-mod-registry/**'
+      - 'crates/rustxcraft-mod-package/**'
+      - 'crates/rustxcraft-mod-registry/**'
       - '.github/workflows/mod-registry.yml'
 permissions:
   contents: read
@@ -20,16 +20,16 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   check:
-    # Our checks runners (label kurizon-checks, docs/ci-runners.md); SELF_HOSTED_CI=light or off: GitHub's. A fork's
+    # Our checks runners (label rustxcraft-checks, docs/ci-runners.md); SELF_HOSTED_CI=light or off: GitHub's. A fork's
     # pull request sees no repository variable, so it always runs on GitHub's (it would wait for the CI VPS when it is down).
     runs-on: >-
       ${{ vars.SELF_HOSTED_CI != 'off' && vars.SELF_HOSTED_CI != 'light' &&
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
-      fromJSON('["self-hosted", "linux", "kurizon-checks"]') || 'blacksmith-4vcpu-ubuntu-2404' }}
+      fromJSON('["self-hosted", "linux", "rustxcraft-checks"]') || 'blacksmith-4vcpu-ubuntu-2404' }}
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: crates/kurizon-mod-registry
+        working-directory: crates/rustxcraft-mod-registry
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
@@ -37,7 +37,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         if: (runner.environment == 'github-hosted' || startsWith(runner.name, 'blacksmith-'))
         with:
-          workspaces: crates/kurizon-mod-registry
+          workspaces: crates/rustxcraft-mod-registry
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo +stable fmt --check
       - run: cargo +stable clippy --all-targets --locked -- -D warnings

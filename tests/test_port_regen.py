@@ -57,7 +57,7 @@ class PinTests(unittest.TestCase):
 
 
 class CompileErrorTests(unittest.TestCase):
-    OUTPUT = """/x/mods/kurizon/src/test/java/dev/kurizonlab/parity/ParityData.java:45: error: cannot find symbol
+    OUTPUT = """/x/mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/ParityData.java:45: error: cannot find symbol
         var context = TagLoader.buildUpdatedLookups(layers.getAccessForLoading(RegistryLayer.WORLD), staticTags);
                                                                                             ^
   symbol:   variable WORLD

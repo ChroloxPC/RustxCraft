@@ -1,5 +1,5 @@
 //! RustxCraft Resource Manager: official Mojang bootstrap, Windows paths, temporary Java
-//! runtime management, `kurizon-prepare` execution, atomic activation, and `.starling` import.
+//! runtime management, `rustxcraft-prepare` execution, atomic activation, and `.starling` import.
 
 pub mod activation;
 pub mod downloader;
@@ -33,11 +33,11 @@ pub struct BootstrapOptions {
     /// Whether to remove temporary Mojang Java runtimes downloaded specifically for preparation.
     pub cleanup_temp_java: bool,
     /// Whether to prune raw downloaded Mojang files (`versions/`, `libraries/`, `assets/`) after
-    /// prepared resources pass `kurizon-prepare::check`.
+    /// prepared resources pass `rustxcraft-prepare::check`.
     pub prune_raw_after_prepare: bool,
     /// Optional concurrency override for downloads.
     pub concurrency: usize,
-    /// Re-run download/prepare even if target already passes `kurizon-prepare::check`.
+    /// Re-run download/prepare even if target already passes `rustxcraft-prepare::check`.
     pub force: bool,
 }
 
@@ -69,11 +69,11 @@ pub struct BootstrapSummary {
 
 /// Executes the complete Windows-ready official resource pipeline:
 /// 1. Reads `research-lock.json` pins.
-/// 2. Short-circuits if `target` already passes `kurizon_prepare::check` (unless `force` is set).
+/// 2. Short-circuits if `target` already passes `rustxcraft_prepare::check` (unless `force` is set).
 /// 3. Downloads & verifies client JAR, server JAR, libraries/natives, log config, asset index, and assets.
 /// 4. Resolves Java 25 (or temporarily downloads Mojang's runtime).
-/// 5. Runs `kurizon_prepare::prepare` + `kurizon_prepare::sounds` into staging.
-/// 6. Verifies completeness via `kurizon_prepare::check` and atomically activates the resources.
+/// 5. Runs `rustxcraft_prepare::prepare` + `rustxcraft_prepare::sounds` into staging.
+/// 6. Verifies completeness via `rustxcraft_prepare::check` and atomically activates the resources.
 /// 7. Cleans up temporary Java (and optionally raw Mojang downloads).
 pub fn bootstrap_and_prepare(
     options: &BootstrapOptions,
@@ -88,7 +88,7 @@ pub fn bootstrap_and_prepare(
         .clone()
         .unwrap_or_else(|| paths.version_resources(&pins.version));
     if !options.force
-        && kurizon_prepare::check(&options.repo_root, &target).is_ok_and(|gaps| gaps.is_empty())
+        && rustxcraft_prepare::check(&options.repo_root, &target).is_ok_and(|gaps| gaps.is_empty())
     {
         log(&format!(
             "Prepared resources already complete at {}",
@@ -129,7 +129,7 @@ pub fn bootstrap_and_prepare(
         .map_err(|e| format!("Invalid {}: {e}", downloaded.version_json.display()))?;
     let java_component = version_json["javaVersion"]["component"].as_str();
 
-    let needs_compiler = !kurizon_prepare::exporters::available(&options.repo_root);
+    let needs_compiler = !rustxcraft_prepare::exporters::available(&options.repo_root);
     let resolved_java = resolve_java_runtime(
         i64::from(pins.java_major),
         needs_compiler,
@@ -152,7 +152,7 @@ pub fn bootstrap_and_prepare(
         .map_err(|e| format!("{}: {e}", staging_output.display()))?;
 
     let prep_result = (|| -> Result<(), String> {
-        let prep_opts = kurizon_prepare::Options {
+        let prep_opts = rustxcraft_prepare::Options {
             root: options.repo_root.clone(),
             import: true,
             minecraft_dir: Some(paths.minecraft_dir.clone()),
@@ -161,8 +161,8 @@ pub fn bootstrap_and_prepare(
             inputs: Default::default(),
             output: Some(staging_output.clone()),
         };
-        let made = kurizon_prepare::prepare(&prep_opts, log)?;
-        let _ = kurizon_prepare::add_assets(
+        let made = rustxcraft_prepare::prepare(&prep_opts, log)?;
+        let _ = rustxcraft_prepare::add_assets(
             "sounds",
             &options.repo_root,
             Some(&made),
@@ -170,7 +170,7 @@ pub fn bootstrap_and_prepare(
             &Default::default(),
             log,
         )?;
-        let gaps = kurizon_prepare::check(&options.repo_root, &made)?;
+        let gaps = rustxcraft_prepare::check(&options.repo_root, &made)?;
         if !gaps.is_empty() {
             return Err(format!(
                 "Prepared resources failed integrity check: {}",
@@ -214,7 +214,7 @@ pub fn bootstrap_and_prepare(
 /// Ensures raw official Mojang files (version JSON, client JAR, server JAR, libraries/natives,
 /// asset index, and assets) for the pinned version in `lock_dir` exist and pass SHA-1 checks
 /// inside `minecraft_dir`. Intended for offline-profile launcher preparation flows before
-/// `kurizon_prepare` executes.
+/// `rustxcraft_prepare` executes.
 pub fn ensure_raw_minecraft(
     lock_dir: &Path,
     minecraft_dir: &Path,
@@ -240,10 +240,10 @@ pub fn ensure_raw_minecraft(
     )
 }
 
-/// Validates an existing prepared resource folder using `kurizon_prepare::check`.
+/// Validates an existing prepared resource folder using `rustxcraft_prepare::check`.
 pub fn verify_prepared_resources(
     repo_root: &Path,
     resources_dir: &Path,
 ) -> Result<Vec<String>, String> {
-    kurizon_prepare::check(repo_root, resources_dir)
+    rustxcraft_prepare::check(repo_root, resources_dir)
 }

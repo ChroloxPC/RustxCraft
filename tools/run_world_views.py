@@ -20,25 +20,25 @@ def main():
     args = parser.parse_args()
     target = prebuilt_game.ROOT / "target" / "world-views"
     staged = prebuilt_game.stage(target)
-    crate = staged / "crates/kurizon-client-render"
+    crate = staged / "crates/rustxcraft-client-render"
     shutil.copy2(crate / "fixtures/world_views.rs",
                  crate / "examples/world_views.rs")
     if args.check_only:
-        subprocess.run(["cargo", "check", "-p", "kurizon-client-render", "--example", "world_views"],
+        subprocess.run(["cargo", "check", "-p", "rustxcraft-client-render", "--example", "world_views"],
                        cwd=staged, env=lab.game_env(CARGO_TARGET_DIR=target / "build"), check=True)
         return
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="homes-", dir=target) as home:
         homes = {}
-        for name in ("KURIZON_HOME", "KURIZON_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_RUNTIME_DIR",
-                     "KURIZON_LAUNCHER_TRASH", "KURIZON_LAUNCHER_CLIPBOARD", "KURIZON_LAUNCHER_DESKTOP"):
+        for name in ("RUSTXCRAFT_HOME", "RUSTXCRAFT_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_RUNTIME_DIR",
+                     "RUSTXCRAFT_LAUNCHER_TRASH", "RUSTXCRAFT_LAUNCHER_CLIPBOARD", "RUSTXCRAFT_LAUNCHER_DESKTOP"):
             path = Path(home) / name
             path.mkdir(mode=0o700)
             homes[name] = str(path)
         env = lab.game_env(CARGO_TARGET_DIR=target / "build", **homes)
         subprocess.run(["cargo", "run", "--profile", "release" if args.bench else "dev", "-p",
-                        "kurizon-client-render", "--example", "world_views", "--", str(output),
+                        "rustxcraft-client-render", "--example", "world_views", "--", str(output),
                         *(["--bench"] if args.bench else ["--celestial"] if args.celestial else [])],
                        cwd=staged, env=env, check=True)
 

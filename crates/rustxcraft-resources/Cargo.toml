@@ -11,7 +11,7 @@ description = "Clean-room Windows-first Mojang game resource bootstrap, Java run
 workspace = true
 
 [dependencies]
-kurizon-prepare = { path = "../kurizon-prepare" }
+rustxcraft-prepare = { path = "../rustxcraft-prepare" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha1 = "0.10"

@@ -28,16 +28,16 @@ impl Launcher {
             if tag.is_empty() {
                 "Minecraft"
             } else {
-                "Kurizon"
+                "RustxCraft"
             },
             |i| i.name.as_str(),
         );
         let mut what = vec![format!("Minecraft: Java Edition {game}")];
         if !tag.is_empty() {
             what.push(format!(
-                "Kurizon {}",
-                kurizon_launcher::nightly::label(tag)
-                    .or_else(|| kurizon_launcher::build_import::label(tag))
+                "RustxCraft {}",
+                rustxcraft_launcher::nightly::label(tag)
+                    .or_else(|| rustxcraft_launcher::build_import::label(tag))
                     .unwrap_or_else(|| tag.trim_start_matches('v').to_string())
             ));
         }
@@ -121,14 +121,14 @@ impl Launcher {
             .children(instance.map(|i| {
                 shell::text(night::UI, c(n.ink_soft)).child(instances_page::played_line(i))
             }));
-        // A Java instance (no Kurizon tag) isn't offered Kurizon's updates; a Stable one is offered
+        // A Java instance (no RustxCraft tag) isn't offered RustxCraft's updates; a Stable one is offered
         // its channel's build, as in the glass look.
         let stable = self
             .selected_instance()
-            .is_some_and(|i| i.channel == kurizon_launcher::instances::Channel::Stable);
+            .is_some_and(|i| i.channel == rustxcraft_launcher::instances::Channel::Stable);
         let offer = match stable {
             true => self.stable_update(tag),
-            false => self.updates.kurizon.clone().filter(|_| !tag.is_empty()),
+            false => self.updates.rustxcraft.clone().filter(|_| !tag.is_empty()),
         };
         if let Some(release) = offer.clone() {
             let installing = self.installing.as_ref().filter(|(t, _)| *t == release.tag);
@@ -213,7 +213,7 @@ impl Launcher {
         hero
     }
 
-    /// Play, then what else the instance offers: its version (Kurizon), its mods, its folder.
+    /// Play, then what else the instance offers: its version (RustxCraft), its mods, its folder.
     /// `ready`: prepared, or a Java instance (its game comes with Play).
     pub(super) fn home_actions(&self, ready: bool, java: bool, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
@@ -268,7 +268,7 @@ impl Launcher {
                     action("download-cancel", Action::Quiet, &t)
                         .child(label(tr("Cancel").to_string()))
                         .on_click(|_, _, _| {
-                            kurizon_launcher::mojang::CANCEL.store(true, Ordering::Relaxed)
+                            rustxcraft_launcher::mojang::CANCEL.store(true, Ordering::Relaxed)
                         })
                 }));
         }
@@ -302,8 +302,8 @@ impl Launcher {
         };
         match play_press(
             ready,
-            if kurizon_launcher::developer_offline::selected()
-                || kurizon_launcher::offline_profiles::active_offline_name().is_some()
+            if rustxcraft_launcher::developer_offline::selected()
+                || rustxcraft_launcher::offline_profiles::active_offline_name().is_some()
             {
                 Some(true)
             } else {
@@ -346,7 +346,7 @@ impl Launcher {
                         }))
                 }),
             )
-            // Kurizon's versions don't apply to a Java instance.
+            // RustxCraft's versions don't apply to a Java instance.
             .children((!java).then(|| self.picker(cx)))
             .child(
                 action("home-mods", Action::Quiet, &t)
@@ -366,7 +366,7 @@ impl Launcher {
             }))
     }
 
-    /// The card beside the hero, for a Kurizon version: a line from a release's notes, and
+    /// The card beside the hero, for a RustxCraft version: a line from a release's notes, and
     /// joining a friend with their invite code.
     pub(super) fn home_card(&self, tag: &str, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
@@ -401,8 +401,8 @@ impl Launcher {
                         .relative()
                         .font_weight(FontWeight::BOLD)
                         .child(
-                            kurizon_launcher::nightly::label(tag)
-                                .or_else(|| kurizon_launcher::build_import::label(tag))
+                            rustxcraft_launcher::nightly::label(tag)
+                                .or_else(|| rustxcraft_launcher::build_import::label(tag))
                                 .unwrap_or_else(|| tag.trim_start_matches('v').to_string()),
                         ),
                 )
@@ -473,7 +473,7 @@ impl Launcher {
                 cx.notify();
             }));
         let field = line_edit::mouse(field, cx, |this| &mut this.friend_code);
-        let valid = kurizon_friends::invite::parse(self.friend_code.text()).is_some();
+        let valid = rustxcraft_friends::invite::parse(self.friend_code.text()).is_some();
         let mut join =
             action("join-friend", Action::Raised, &t).child(label(tr("Join").to_string()));
         if can_play && valid {
@@ -501,7 +501,7 @@ impl Launcher {
         if getting_ready_preview() {
             return Some(Duration::from_secs(70));
         }
-        let Some((done, total)) = kurizon_launcher::mojang::progress() else {
+        let Some((done, total)) = rustxcraft_launcher::mojang::progress() else {
             self.download_seen = None;
             return None;
         };
@@ -619,17 +619,17 @@ impl Launcher {
     }
 }
 
-/// `KURIZON_LAUNCHER_PAGE=getting-ready` opens Home as if Play had been pressed on a version that
+/// `RUSTXCRAFT_LAUNCHER_PAGE=getting-ready` opens Home as if Play had been pressed on a version that
 /// downloads from Mojang, a third of the way through: for screenshots, nothing runs.
 pub(super) fn getting_ready_preview() -> bool {
     static PREVIEW: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *PREVIEW
-        .get_or_init(|| std::env::var("KURIZON_LAUNCHER_PAGE").as_deref() == Ok("getting-ready"))
+        .get_or_init(|| std::env::var("RUSTXCRAFT_LAUNCHER_PAGE").as_deref() == Ok("getting-ready"))
 }
 
 /// The download under way, files done of how many.
 fn download_progress() -> Option<(usize, usize)> {
-    kurizon_launcher::mojang::progress().or_else(|| getting_ready_preview().then_some((1754, 5160)))
+    rustxcraft_launcher::mojang::progress().or_else(|| getting_ready_preview().then_some((1754, 5160)))
 }
 
 /// The time `total - done` files take at the pace of `done - from` in `spent`: none for the

@@ -10,7 +10,7 @@ function of the same file. A function starts one when its body:
   process; a `use ... as` alias of one counts too);
 - calls a function of the same file that starts one (bare, `self.`, `Self::`, `super::` or `Type::`), until nothing
   changes.
-Starting a process on a loaded machine can take ten times its measured time (cargo-kurizon-mod's internals test:
+Starting a process on a loaded machine can take ten times its measured time (cargo-rustxcraft-mod's internals test:
 0.5 s measured, 5.47 s on the runner), so the daily run, not `verify`, runs these tests. Move one with
 `#[ignore = "daily"]` and its row, `python3 tools/ci/move_to_daily.py apply LIST`, reason `child-process`.
 
@@ -41,8 +41,8 @@ COMMAND = re.compile(r"\bCommand\b")
 # Kept unblanked by rust_tests.functions(keep=...), so `#[cfg(target_os = "windows")]` is seen.
 WINDOWS = frozenset({"windows"})
 WINDOWS_ONLY = re.compile(r"#\s*\[\s*cfg\s*\(\s*(?:windows|target_os\s*=\s*\"windows\")\s*\)\s*\]")
-# The crates/kurizon-client tree also builds kurizon-client-lib (its [lib] path reaches into it).
-SHARED = {"crates/kurizon-client": ("kurizon-client", "kurizon-client-lib")}
+# The crates/rustxcraft-client tree also builds rustxcraft-client-lib (its [lib] path reaches into it).
+SHARED = {"crates/rustxcraft-client": ("rustxcraft-client", "rustxcraft-client-lib")}
 
 
 def spawn_names(path=SPAWNS):

@@ -1,6 +1,6 @@
 //! Function replacement (fn-replace): `[[native.mixin]]` rows built against the prebuilt game, with no
 //! game rebuild. Each function the rows target is copied out of the pinned source into one patch
-//! crate (`kurizon_mod_api_gen::patch`), kurizon-mixins applies every mod's rows to those copies
+//! crate (`rustxcraft_mod_api_gen::patch`), rustxcraft-mixins applies every mod's rows to those copies
 //! in one pass (one combined copy per function, in the tool's order), rustc compiles the crate
 //! against the prebuilt game and the mods, and the generated `main` installs each copy through
 //! its point's replacement slot. What can't take this route is refused by name; nothing here
@@ -8,16 +8,16 @@
 use super::{api, prebuilt::Identity, Bundle};
 use crate::i18n::trf;
 use crate::rust_toolchain::Toolchain;
-use kurizon_platform::mod_build::api_gen;
+use rustxcraft_platform::mod_build::api_gen;
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 /// The patch crates' name (a lower game crate's is `<name>_<crate>`): the copies' ids and the library entry's
-/// `--extern` use it. It is not `kurizon_patch`, the name of the library built from them: a library and a crate
+/// `--extern` use it. It is not `rustxcraft_patch`, the name of the library built from them: a library and a crate
 /// it links with one crate name are indistinguishable to rustc (E0519), and a registry workspace refuses two
 /// packages of one name.
-pub(super) const CRATE: &str = "kurizon_patched";
+pub(super) const CRATE: &str = "rustxcraft_patched";
 
 /// The compiled patch crates, `(crate name, rlib)`, and the installation result expressions the
 /// generated `main` installs.
@@ -56,7 +56,7 @@ fn target_refusal(
     )
 }
 
-/// Removes what a previous run staged at `path`: `kurizon-mixins apply` refuses an `--out` that
+/// Removes what a previous run staged at `path`: `rustxcraft-mixins apply` refuses an `--out` that
 /// already exists, and a stale directory must not pass for this run's output. A symlink is removed
 /// as the link itself, never followed into the directory it names.
 fn clear_output_dir(path: &Path) -> Result<(), String> {
@@ -120,7 +120,7 @@ fn extras(bundles: &[&Bundle]) -> Result<api_gen::patch::Extras, String> {
             extras.bridges.push(api_gen::patch::Bridge {
                 id: format!("{id}:{}", bridge.id),
                 method: format!(
-                    "__kurizon_mixins_{}_{}",
+                    "__rustxcraft_mixins_{}_{}",
                     normalize(id),
                     normalize(&bridge.id)
                 ),
@@ -231,11 +231,11 @@ pub(super) fn build(
 pub(super) fn sdk_externs(game: &Path, sdk: &Identity) -> Result<Vec<(String, PathBuf)>, String> {
     let deps = game.join("deps");
     let mut externs = vec![(
-        "kurizon_client".to_owned(),
-        super::prebuilt::library(&deps, "kurizon_client")?,
+        "rustxcraft_client".to_owned(),
+        super::prebuilt::library(&deps, "rustxcraft_client")?,
     )];
     for krate in sdk.facade_crates() {
-        if krate != "kurizon_client" {
+        if krate != "rustxcraft_client" {
             externs.push((
                 krate.to_owned(),
                 super::prebuilt::facade_library(&deps, krate, sdk)?,
@@ -249,7 +249,7 @@ impl Prepared<'_> {
     /// The build log's line for this mixin build.
     pub(super) fn log(&self) -> Result<(), String> {
         super::append_log(&trf(
-            "Function replacement: {count} functions patched by {rows} mixins, without rebuilding the game (copy {copy} ms, kurizon-mixins {tool} ms, compile {compile} ms, total {total} ms)",
+            "Function replacement: {count} functions patched by {rows} mixins, without rebuilding the game (copy {copy} ms, rustxcraft-mixins {tool} ms, compile {compile} ms, total {total} ms)",
             &[
                 ("count", &self.count.to_string()),
                 ("rows", &self.rows.to_string()),
@@ -267,10 +267,10 @@ impl Prepared<'_> {
 /// replaces or redirects a filled loop's entry (anything but `HEAD` and `RETURN`, which compose
 /// around the loop), are refused by name.
 fn loop_slots(game: &Path, bundles: &[&Bundle]) -> Result<Vec<api_gen::patch::LoopSlots>, String> {
-    use kurizon_platform::mod_package::manifest::mixin::Kind;
+    use rustxcraft_platform::mod_package::manifest::mixin::Kind;
     let rows: Vec<(
         &Bundle,
-        &kurizon_platform::mod_package::manifest::loops::Loop,
+        &rustxcraft_platform::mod_package::manifest::loops::Loop,
     )> = bundles
         .iter()
         .flat_map(|bundle| bundle.native().r#loop.iter().map(move |row| (*bundle, row)))
@@ -283,7 +283,7 @@ fn loop_slots(game: &Path, bundles: &[&Bundle]) -> Result<Vec<api_gen::patch::Lo
     }
     let published = match fs::read_to_string(&path) {
         Ok(text) => {
-            kurizon_platform::mod_package::build_data::read::<Loops>(api_gen::loops::FILE, &text)
+            rustxcraft_platform::mod_package::build_data::read::<Loops>(api_gen::loops::FILE, &text)
                 .map_err(|e| format!("{}: {e}", path.display()))?
                 .1
                 .loops
@@ -388,7 +388,7 @@ fn function_index(game: &Path, commit: &str) -> Result<api_gen::functions::Funct
         )
     })?;
     let (build, index): (_, api_gen::functions::FunctionIndex) =
-        kurizon_platform::mod_package::build_data::read(FILE, &text)
+        rustxcraft_platform::mod_package::build_data::read(FILE, &text)
             .map_err(|e| format!("E_MIXIN_INDEX: {e}"))?;
     if build.commit != commit {
         return Err(format!(
@@ -406,7 +406,7 @@ fn check_overwrite_fingerprints(
     bundles: &[&Bundle],
     index: &api_gen::functions::FunctionIndex,
 ) -> Result<(), String> {
-    use kurizon_platform::mod_package::manifest::mixin::Kind;
+    use rustxcraft_platform::mod_package::manifest::mixin::Kind;
     let mut refusals = Vec::new();
     for bundle in bundles {
         for mixin in &bundle.native().mixin {
@@ -528,7 +528,7 @@ pub(super) fn prepare<'a>(
         .iter()
         .map(|p| (p.target.as_str(), p.id.as_str()))
         .collect();
-    // The workspace kurizon-mixins plans against: one patch crate per game crate with copies.
+    // The workspace rustxcraft-mixins plans against: one patch crate per game crate with copies.
     let workspace = out.join("patch-workspace");
     clear_output_dir(&workspace)?;
     let write = |path: PathBuf, text: &str| {
@@ -561,7 +561,7 @@ pub(super) fn prepare<'a>(
                 .collect::<String>()
         ),
     )?;
-    write(workspace.join(".kurizon-revision"), sdk.commit())?;
+    write(workspace.join(".rustxcraft-revision"), sdk.commit())?;
     for (name, lib) in &generated.libs {
         let package = workspace.join(name);
         fs::create_dir_all(package.join("src")).map_err(|e| e.to_string())?;
@@ -583,7 +583,7 @@ pub(super) fn prepare<'a>(
         let mut rows = bundle.native().mixin.clone();
         for row in &mut rows {
             row.target = ids[row.target.as_str()].to_owned();
-            // Launcher-checked pin; kurizon-mixins does not accept a `fingerprint` key.
+            // Launcher-checked pin; rustxcraft-mixins does not accept a `fingerprint` key.
             row.fingerprint = None;
         }
         let mut manifest = toml::Table::new();
@@ -597,7 +597,7 @@ pub(super) fn prepare<'a>(
         manifest.insert(
             "compatibility".into(),
             toml::Value::Table(toml::Table::from_iter([(
-                "kurizon_revision".into(),
+                "rustxcraft_revision".into(),
                 sdk.commit().to_owned().into(),
             )])),
         );
@@ -606,7 +606,7 @@ pub(super) fn prepare<'a>(
             toml::Value::try_from(&rows).map_err(|e| e.to_string())?,
         );
         write(
-            dir.join("kurizon-mixin.toml"),
+            dir.join("rustxcraft-mixin.toml"),
             &toml::to_string(&manifest).map_err(|e| e.to_string())?,
         )?;
     }
@@ -733,13 +733,13 @@ mod refusal_tests {
         std::fs::write(
             game.path().join("functions.json"),
             format!(
-                r#"{{"schema":1,"build":{{"commit":"{commit}"}},"crates":{{"kurizon_client":{{"library":"kurizon_client","modules":{{"kurizon_client::game":[]}}}}}},"functions":{{"kurizon_client::game::f":{{"module":"kurizon_client::not a path!","file":"crates/kurizon-client/src/game.rs","span":[0,1],"signature_hash":"","sha256":""}}}},"refused":{{}}}}"#
+                r#"{{"schema":1,"build":{{"commit":"{commit}"}},"crates":{{"rustxcraft_client":{{"library":"rustxcraft_client","modules":{{"rustxcraft_client::game":[]}}}}}},"functions":{{"rustxcraft_client::game::f":{{"module":"rustxcraft_client::not a path!","file":"crates/rustxcraft-client/src/game.rs","span":[0,1],"signature_hash":"","sha256":""}}}},"refused":{{}}}}"#
             ),
         )
         .unwrap();
         let error = super::function_index(game.path(), &commit).unwrap_err();
         assert!(
-            error.starts_with("E_MIXIN_INDEX: functions.json: function `kurizon_client::game::f` is in `kurizon_client::not a path!`"),
+            error.starts_with("E_MIXIN_INDEX: functions.json: function `rustxcraft_client::game::f` is in `rustxcraft_client::not a path!`"),
             "{error}"
         );
     }
@@ -753,7 +753,7 @@ mod refusal_tests {
         // The patch library's entry module hands its installs to the loader, which passes them
         // to the startup gate before any mod's entries are registered.
         let template =
-            include_str!("../../../crates/kurizon-client/src/native_mod_entry.rs.template");
+            include_str!("../../../crates/rustxcraft-client/src/native_mod_entry.rs.template");
         let installs = template.find("fn installs()").unwrap();
         assert!(template[installs..].find("/* MOD_REDIRECTS */").is_some());
     }
@@ -778,15 +778,15 @@ mod refusal_tests {
 
     #[test]
     fn overwrite_fingerprint_pin_matches_or_prints_current_fingerprint() {
-        use kurizon_platform::mod_package::manifest::{mixin, Manifest};
+        use rustxcraft_platform::mod_package::manifest::{mixin, Manifest};
         let current = "b".repeat(64);
         let stale = "a".repeat(64);
         let mut index = super::api_gen::functions::FunctionIndex::default();
         index.functions.insert(
-            "kurizon_client::game::Game::tick".into(),
+            "rustxcraft_client::game::Game::tick".into(),
             super::api_gen::functions::Function {
-                module: "kurizon_client::game".into(),
-                file: "crates/kurizon-client/src/game.rs".into(),
+                module: "rustxcraft_client::game".into(),
+                file: "crates/rustxcraft-client/src/game.rs".into(),
                 span: [0, 10],
                 signature_hash: "sig".into(),
                 sha256: current.clone(),
@@ -794,13 +794,13 @@ mod refusal_tests {
         );
         let bundle_with = |fingerprint: Option<String>| {
             let text = format!(
-                "id='sample'\nname='Sample'\nversion='1.0.0'\napi='0.2'\ncapabilities=['registries']\n[native]\ngame='26.3'\nkurizon='{0}'\nmixins='{0}'\n",
+                "id='sample'\nname='Sample'\nversion='1.0.0'\napi='0.2'\ncapabilities=['registries']\n[native]\ngame='26.3'\nrustxcraft='{0}'\nmixins='{0}'\n",
                 "c".repeat(40)
             );
             let mut manifest = Manifest::parse(&text).unwrap();
             manifest.native.as_mut().unwrap().mixin.push(mixin::Mixin {
                 id: "replace_tick".into(),
-                target: "kurizon_client::game::Game::tick".into(),
+                target: "rustxcraft_client::game::Game::tick".into(),
                 kind: mixin::Kind::Overwrite,
                 helper: "src/tick.rs".into(),
                 fingerprint,

@@ -1,7 +1,7 @@
-<!-- Generated from crates/kurizon-client/src/game/runtime/launch_api.rs; a test fails when this file is out of date. Update it with: KURIZON_WRITE_DOCS=1 cargo test -p kurizon-client --lib launch_api -->
+<!-- Generated from crates/rustxcraft-client/src/game/runtime/launch_api.rs; a test fails when this file is out of date. Update it with: RUSTXCRAFT_WRITE_DOCS=1 cargo test -p rustxcraft-client --lib launch_api -->
 # Launch API reference
 
-What `kurizon-client` promises a launcher that starts it, Launch API 0.1.1. The guide: [launch.md](launch.md); stability and versions: [stability.md](stability.md).
+What `rustxcraft-client` promises a launcher that starts it, Launch API 0.1.1. The guide: [launch.md](launch.md); stability and versions: [stability.md](stability.md).
 
 ## Options
 
@@ -10,10 +10,10 @@ Any other option is refused with exit code 2, so ask `--launch-api` before passi
 | Option | What it does |
 | --- | --- |
 | `--developer-single-player` | Restricts this run to account-free single-player: no session loading, external connections or LAN hosting. Not a sandbox for native mods. |
-| `--resources DIR` | The prepared resources (kurizon-prepare's output). Default: `resources` beside the executable, else `.local/kurizon-client/26.3`. |
-| `--game-dir DIR` | The game folder: `saves/`, `options.txt`, `resourcepacks/`, `kurizon-mods/`, `screenshots/`. Created when missing. Default: the working directory. `--gameDir` is the same. |
-| `--home DIR` | Logs (`logs/latest.log`) and crash reports (`crash-reports/`). Default: `KURIZON_HOME`, else `kurizon` in the platform data folder. |
-| `--player-dir DIR` | One player's own files, for several games playing in one game folder at the same time: `options.txt` and the settings beside it, `logs/`, `crash-reports/`, `kurizon-player.txt`, `servers.dat`, `hotbar.nbt`, `screenshots/`. Saves, packs, mods and their config, the chat's command history and Play with Friends' relay settings stay in the game folder. A relative path is taken from the folder the game starts in. Created when missing. Default: the game folder, and `--home` for logs. `kurizon-ctl logs` and the launcher read `--home`'s logs. |
+| `--resources DIR` | The prepared resources (rustxcraft-prepare's output). Default: `resources` beside the executable, else `.local/rustxcraft-client/26.3`. |
+| `--game-dir DIR` | The game folder: `saves/`, `options.txt`, `resourcepacks/`, `rustxcraft-mods/`, `screenshots/`. Created when missing. Default: the working directory. `--gameDir` is the same. |
+| `--home DIR` | Logs (`logs/latest.log`) and crash reports (`crash-reports/`). Default: `RUSTXCRAFT_HOME`, else `rustxcraft` in the platform data folder. |
+| `--player-dir DIR` | One player's own files, for several games playing in one game folder at the same time: `options.txt` and the settings beside it, `logs/`, `crash-reports/`, `rustxcraft-player.txt`, `servers.dat`, `hotbar.nbt`, `screenshots/`. Saves, packs, mods and their config, the chat's command history and Play with Friends' relay settings stay in the game folder. A relative path is taken from the folder the game starts in. Created when missing. Default: the game folder, and `--home` for logs. `rustxcraft-ctl logs` and the launcher read `--home`'s logs. |
 | `--width N` | The window's starting width (default 1280). |
 | `--height N` | The window's starting height (default 720). |
 | `--fullscreen` | Opens the window fullscreen, whatever `options.txt` says; `options.txt` is not changed. |
@@ -25,7 +25,7 @@ Any other option is refused with exit code 2, so ask `--launch-api` before passi
 
 ## `--launch-api`
 
-Prints one JSON object on stdout and exits 0. `kurizon` is the build's version; readers ignore fields they don't know.
+Prints one JSON object on stdout and exits 0. `rustxcraft` is the build's version; readers ignore fields they don't know.
 
 ```json
 {
@@ -64,7 +64,7 @@ Prints one JSON object on stdout and exits 0. `kurizon` is the build's version; 
       "schema": 1
     }
   },
-  "crash_report_line": "Kurizon: crash report saved to ",
+  "crash_report_line": "RustxCraft: crash report saved to ",
   "exit_codes": [
     0,
     1,
@@ -72,7 +72,7 @@ Prints one JSON object on stdout and exits 0. `kurizon` is the build's version; 
     101,
     75
   ],
-  "kurizon": "<version>",
+  "rustxcraft": "<version>",
   "launch_api": "0.1.1",
   "minecraft": "26.3",
   "options": [
@@ -142,6 +142,6 @@ Prints one JSON object on stdout and exits 0. `kurizon` is the build's version; 
 | 1 | The game stopped on an error. A crash report was saved. |
 | 2 | The command line was refused: an unknown option, a missing or bad value. No crash report. |
 | 101 | The game panicked. A crash report was saved. |
-| 75 | A dedicated server saved and stopped on `/restart`: kurizon-server starts it again. |
+| 75 | A dedicated server saved and stopped on `/restart`: rustxcraft-server starts it again. |
 
-When a crash report is saved, the last line on stderr is `Kurizon: crash report saved to` followed by the report's path.
+When a crash report is saved, the last line on stderr is `RustxCraft: crash report saved to` followed by the report's path.

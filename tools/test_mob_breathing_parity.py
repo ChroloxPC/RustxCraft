@@ -2,7 +2,7 @@
 """Compare actual Cow.baseTick air supply and drowning health with pinned vanilla.
 
 Java controls eye immersion and active effect queries, then runs the real breathing
-and health-damage path until tickEffects. Kurizon runs production base_tick with
+and health-damage path until tickEffects. RustxCraft runs production base_tick with
 prepared fluid tables and real block/effect state. Covers dry air, water and bubble
 columns (including opposite eye/feet blocks), all Water Breathing/Conduit Power/Breath of the Nautilus combinations,
 and air values around full supply and the drowning threshold. Full fluid movement,
@@ -21,7 +21,7 @@ except ImportError:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--resources', type=Path,
-                        default=Path(os.environ.get('KURIZON_TEST_RESOURCES', lab.RESOURCES)))
+                        default=Path(os.environ.get('RUSTXCRAFT_TEST_RESOURCES', lab.RESOURCES)))
     args = parser.parse_args()
     resources = args.resources.resolve()
     if not (resources / 'entity-types.json').is_file():
@@ -31,18 +31,18 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    java_root = lab.ROOT / 'mods/kurizon/src/test/java'
-    oracle = java_root / 'dev/kurizonlab/parity/VanillaMobBreathingOracle.java'
+    java_root = lab.ROOT / 'mods/rustxcraft/src/test/java'
+    oracle = java_root / 'dev/rustxcraftlab/parity/VanillaMobBreathingOracle.java'
     sources = [Path(__file__), oracle, lab.ROOT / 'tools/lab.py',
                lab.ROOT / 'tools/oracle_harness.py', lab.ROOT / 'tools/test_rust_parity.py',
                lab.ROOT / 'tools/integration_env.py', lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock',
-               lab.ROOT / 'crates/kurizon-client/src/mobs.rs',
-               lab.ROOT / 'crates/kurizon-client/src/breathing.rs',
-               lab.ROOT / 'crates/kurizon-client/src/mobs/ai.rs',
-               lab.ROOT / 'crates/kurizon-client/src/mobs/living.rs',
-               lab.ROOT / 'crates/kurizon-client/src/mobs/world.rs',
-               java_root / 'dev/kurizonlab/parity/ParityData.java',
-               java_root / 'dev/kurizonlab/parity/VanillaBlockUpdateOracle.java']
+               lab.ROOT / 'crates/rustxcraft-client/src/mobs.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/breathing.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/mobs/ai.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/mobs/living.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/mobs/world.rs',
+               java_root / 'dev/rustxcraftlab/parity/ParityData.java',
+               java_root / 'dev/rustxcraftlab/parity/VanillaBlockUpdateOracle.java']
     hashes = base.source_hashes(sources)
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
@@ -52,15 +52,15 @@ def main():
                        build, 'compile-java')
     harness.run_logged(['java', '-Xmx512M', '-Djava.awt.headless=true', '-cp',
                         str(classes) + os.pathsep + dependencies,
-                        'dev.kurizonlab.parity.VanillaMobBreathingOracle', build / 'server.txt'],
+                        'dev.rustxcraftlab.parity.VanillaMobBreathingOracle', build / 'server.txt'],
                        build, 'server')
-    with tempfile.TemporaryDirectory(prefix='kurizon-mob-breathing-') as scratch:
+    with tempfile.TemporaryDirectory(prefix='rustxcraft-mob-breathing-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)
-        env.update(KURIZON_TEST_RESOURCES=str(resources),
-                   KURIZON_MOB_BREATHING_OUTPUT=str(build / 'rust.txt'))
+        env.update(RUSTXCRAFT_TEST_RESOURCES=str(resources),
+                   RUSTXCRAFT_MOB_BREATHING_OUTPUT=str(build / 'rust.txt'))
         env.setdefault('CARGO_BUILD_JOBS', '1')
         env.setdefault('RUST_TEST_THREADS', '2')
-        harness.run_logged(['cargo', 'test', '--locked', '-p', 'kurizon-client-lib', '--lib',
+        harness.run_logged(['cargo', 'test', '--locked', '-p', 'rustxcraft-client-lib', '--lib',
                             'mobs::ai::breathing_effect_tests::breathing_effects_and_bubble_columns_preserve_mob_air',
                             '--', '--exact', '--ignored'], build, 'rust', env=env)
     matched = harness.compare(build / 'server.txt', build / 'rust.txt', 280)

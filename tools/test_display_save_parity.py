@@ -116,7 +116,7 @@ def main():
         else:
             matches = want == got
         if not matches:
-            differences.append({'row': index, 'vanilla': want, 'kurizon': got})
+            differences.append({'row': index, 'vanilla': want, 'rustxcraft': got})
     report = {'records': len(vanilla), 'passed': len(vanilla) - len(differences),
               'comparison': 'typed SNBT compounds and exact command records',
               'differences': differences}

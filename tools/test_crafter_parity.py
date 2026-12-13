@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare vanilla's crafter with Kurizon's, one redstone-triggered craft per case.
+"""Compare vanilla's crafter with RustxCraft's, one redstone-triggered craft per case.
 
 A crafter at the origin, in one of its twelve orientations, holds a grid
 filled from a random vanilla crafting recipe (any recipe of the datapack, the
@@ -9,8 +9,8 @@ hopper, barrel, dropper, furnace, shulker box, another crafter with its own
 grid and disabled slots, sometimes nearly full), a solid block, water or air.
 Vanilla `CrafterBlock.dispenseFrom` runs over the headless level of the block
 update oracle (`VanillaDispenserOracle`), followed by a few
-`CrafterBlockEntity.serverTick`s; Kurizon runs its game glue in a headless
-game (`KURIZON_DISPENSE_FIXTURE`). Both print block changes (the crafting
+`CrafterBlockEntity.serverTick`s; RustxCraft runs its game glue in a headless
+game (`RUSTXCRAFT_DISPENSE_FIXTURE`). Both print block changes (the crafting
 flag set and cleared), every container's contents, each crafter's animation
 ticks, triggered flag, comparator signal and disabled slots, the items shot
 out with their motion, level events, sounds and the level random.
@@ -232,7 +232,7 @@ def main():
         args.count = 4000
     lock, jars, libraries = base.verify_artifacts()
     facts = h.load_facts()
-    resources = lab.LOCAL / 'kurizon-client' / lock['minecraft']['version']
+    resources = lab.LOCAL / 'rustxcraft-client' / lock['minecraft']['version']
     items = json.loads((resources / 'items.json').read_text())
     recipes = Recipes(resources)
     work = lab.LOCAL / 'crafter-parity'
@@ -242,15 +242,15 @@ def main():
     classes = work / 'classes'
     classes.mkdir(exist_ok=True)
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
-    java_root = lab.ROOT / 'mods/kurizon/src/test/java'
+    java_root = lab.ROOT / 'mods/rustxcraft/src/test/java'
     d.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-sourcepath', str(java_root), '-nowarn',
-           '-cp', dependencies, '-d', str(classes), str(java_root / 'dev/kurizonlab/parity/VanillaDispenserOracle.java')])
-    d.run(['java', '-Xmx3G', '-cp', str(classes) + os.pathsep + dependencies, 'dev.kurizonlab.parity.VanillaDispenserOracle',
+           '-cp', dependencies, '-d', str(classes), str(java_root / 'dev/rustxcraftlab/parity/VanillaDispenserOracle.java')])
+    d.run(['java', '-Xmx3G', '-cp', str(classes) + os.pathsep + dependencies, 'dev.rustxcraftlab.parity.VanillaDispenserOracle',
            str(resources), str(work / 'cases.jsonl'), str(work / 'native.txt')])
-    d.run([*fast_bins.command('kurizon-client'), '-q'], cwd=lab.ROOT,
+    d.run([*fast_bins.command('rustxcraft-client'), '-q'], cwd=lab.ROOT,
           env={**os.environ, 'CARGO_BUILD_JOBS': os.environ.get('CARGO_BUILD_JOBS', '3')})
-    d.run([str(lab.cargo_target() / 'fast/kurizon-client'), '--resources', str(resources)], cwd=work,
-          env=lab.game_env(KURIZON_DISPENSE_FIXTURE=f'{work / "cases.jsonl"},{work / "rust.txt"}'))
+    d.run([str(lab.cargo_target() / 'fast/rustxcraft-client'), '--resources', str(resources)], cwd=work,
+          env=lab.game_env(RUSTXCRAFT_DISPENSE_FIXTURE=f'{work / "cases.jsonl"},{work / "rust.txt"}'))
     ignore = tuple(prefix + ' ' for prefix in args.ignore.split(',') if prefix) + ('D ',)
     native = h.split_cases((work / 'native.txt').read_text(), ignore)
     rust = h.split_cases((work / 'rust.txt').read_text(), ignore)

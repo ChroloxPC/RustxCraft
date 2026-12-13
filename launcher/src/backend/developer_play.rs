@@ -36,7 +36,7 @@ pub fn client_as(tag: &str, who: Option<&str>) -> Result<Command, String> {
     }
     play_step("checking the game's assets");
     complete_assets(tag);
-    crate::browser::kurizon::before_play(&game_home());
+    crate::browser::rustxcraft::before_play(&game_home());
     let mut cmd = client_command(tag);
     if let Some(session) = session {
         if let Some(file) = session.file {

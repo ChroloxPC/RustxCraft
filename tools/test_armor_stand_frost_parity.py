@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Armor-stand Frost Walker through real vanilla and Kurizon servers.
+"""Armor-stand Frost Walker through real vanilla and RustxCraft servers.
 
 Count frozen water after equipment changes, movement, landing and piston
 pushes. Negative controls keep equipment in the wrong slot, change an

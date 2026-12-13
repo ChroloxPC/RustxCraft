@@ -11,13 +11,13 @@ from unittest import mock
 from tools import check_layers, merge_base
 
 CONFIG = {
-    "may_depend": {"engine": ["engine"], "platform": ["engine", "platform"], "kurizon": ["platform", "kurizon"]},
+    "may_depend": {"engine": ["engine"], "platform": ["engine", "platform"], "rustxcraft": ["platform", "rustxcraft"]},
     "crates": {
         "core": "engine",
         "game": "engine",
         "mod-api": "platform",
-        "cosmetics": "kurizon",
-        "launcher": "kurizon",
+        "cosmetics": "rustxcraft",
+        "launcher": "rustxcraft",
         "xtask": "tool",
     },
     "allowed": [],
@@ -77,21 +77,21 @@ class CheckLayersTests(unittest.TestCase):
         problems, notes = run(package("mod-api", "core"), package("launcher", "mod-api", "cosmetics"))
         self.assertEqual((problems, notes), ([], []))
 
-    def test_engine_may_not_depend_on_platform_or_kurizon(self):
+    def test_engine_may_not_depend_on_platform_or_rustxcraft(self):
         problems, _ = run(package("game", "mod-api", "cosmetics"))
         self.assertEqual(len(problems), 2)
         self.assertTrue(any("game -> mod-api: engine may not depend on platform" in p for p in problems))
         self.assertTrue(all("docs/layers.md#engine" in p for p in problems))
 
-    def test_platform_may_not_depend_on_kurizon(self):
+    def test_platform_may_not_depend_on_rustxcraft(self):
         problems, _ = run(package("mod-api", "cosmetics"))
         self.assertIn("docs/layers.md#platform", problems[0])
 
-    def test_kurizon_uses_the_platform_not_the_engine(self):
-        # The Kurizon layer builds against the platform's public API, so it can live in its own repository.
+    def test_rustxcraft_uses_the_platform_not_the_engine(self):
+        # The RustxCraft layer builds against the platform's public API, so it can live in its own repository.
         problems, _ = run(package("launcher", "game"))
-        self.assertIn("launcher -> game: kurizon may not depend on engine", problems[0])
-        self.assertIn("docs/layers.md#kurizon", problems[0])
+        self.assertIn("launcher -> game: rustxcraft may not depend on engine", problems[0])
+        self.assertIn("docs/layers.md#rustxcraft", problems[0])
 
     def test_an_allowed_exception_passes(self):
         self.assertEqual(run(package("game", "cosmetics"), allowed=["game -> cosmetics"]), ([], []))
@@ -121,7 +121,7 @@ class CheckLayersTests(unittest.TestCase):
 
     def test_a_new_dependency_target_excuses_nothing(self):
         base = {"crates": CONFIG["crates"], "allowed": []}
-        problems, _ = run(package("game", "shop"), allowed=["game -> shop"], base=base, crates={"shop": "kurizon"})
+        problems, _ = run(package("game", "shop"), allowed=["game -> shop"], base=base, crates={"shop": "rustxcraft"})
         self.assertIn("added to 'allowed'", problems[0])
 
     def test_unknown_crate_fails(self):
@@ -282,7 +282,7 @@ class CheckLayersTests(unittest.TestCase):
                 self.assertEqual(graph, {"game": {"cosmetics"}, "cosmetics": set()})
                 problems, _ = check_layers.check(CONFIG, graph)
                 self.assertEqual(len(problems), 1, problems)
-                self.assertIn("game -> cosmetics: engine may not depend on kurizon", problems[0])
+                self.assertIn("game -> cosmetics: engine may not depend on rustxcraft", problems[0])
 
     def test_a_renamed_registry_dep_resolves_to_its_package(self):
         packages = cargo_packages(rename="renamed-dep")
@@ -357,7 +357,7 @@ class CheckLayersTests(unittest.TestCase):
             packages = check_layers.workspace_packages(config)
         self.assertEqual(check_layers.edges(packages), {"game": {"cosmetics"}})
         problems, _ = check_layers.check(CONFIG, check_layers.edges(packages))
-        self.assertTrue(any("game -> cosmetics: engine may not depend on kurizon" in p for p in problems), problems)
+        self.assertTrue(any("game -> cosmetics: engine may not depend on rustxcraft" in p for p in problems), problems)
 
 
 class UpstreamLayerRestorationTests(unittest.TestCase):
@@ -368,7 +368,7 @@ class UpstreamLayerRestorationTests(unittest.TestCase):
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.name", "Fixture")
         self.git("config", "user.email", "fixture@example.invalid")
-        self.config = dict(CONFIG, crates=dict(CONFIG["crates"], cosmetic="kurizon"))
+        self.config = dict(CONFIG, crates=dict(CONFIG["crates"], cosmetic="rustxcraft"))
         self.base_config = dict(self.config, crates={k: v for k, v in self.config["crates"].items() if k != "cosmetics"})
         (self.root / "tools").mkdir()
         (self.root / "tools/layers.json").write_text(json.dumps(self.base_config))
@@ -388,7 +388,7 @@ class UpstreamLayerRestorationTests(unittest.TestCase):
         self.git("commit", "-q", "-m", "fork")
         self.git("merge", "-q", "--no-edit", "upstream")
         for patch in (mock.patch.object(merge_base, "ROOT", self.root),
-                      mock.patch.dict(os.environ, {"KURIZON_UPSTREAM_URL": str(remote)})):
+                      mock.patch.dict(os.environ, {"RUSTXCRAFT_UPSTREAM_URL": str(remote)})):
             patch.start()
             self.addCleanup(patch.stop)
 
@@ -396,7 +396,7 @@ class UpstreamLayerRestorationTests(unittest.TestCase):
         return subprocess.run(["git", *args], cwd=self.root, check=True,
                               capture_output=True, text=True).stdout
 
-    def problems(self, edge, layer="kurizon"):
+    def problems(self, edge, layer="rustxcraft"):
         upstream, errors = merge_base.verified_sync_config(self.base, "tools/layers.json")
         self.assertEqual(errors, [])
         config = dict(self.config, allowed=[edge], crates=dict(self.config["crates"], cosmetics=layer))
@@ -470,14 +470,14 @@ class PullRequestMergeTests(unittest.TestCase):
             (root / "work.txt").write_text("b\n")
             run("commit", "-q", "-am", "unrelated change")
             run("checkout", "-q", "main")
-            (root / "tools/layers.json").write_text(json.dumps({"allowed": ["core -> kurizon"]}))
+            (root / "tools/layers.json").write_text(json.dumps({"allowed": ["core -> rustxcraft"]}))
             run("commit", "-q", "-am", "main allows an exception")
             run("checkout", "-q", "--detach", "main")
             run("merge", "-q", "--no-ff", "-m", "merge work", "work")
             with mock.patch.object(check_layers, "ROOT", root), mock.patch.object(merge_base, "ROOT", root):
                 merged, error = merge_base.pull_request_base(base, True)
                 self.assertIsNone(error)
-                self.assertEqual(check_layers.base_config(merged), {"allowed": ["core -> kurizon"]})
+                self.assertEqual(check_layers.base_config(merged), {"allowed": ["core -> rustxcraft"]})
                 self.assertEqual(check_layers.base_config(base), {"allowed": []})
                 run("checkout", "-q", "work")
                 self.assertEqual(merge_base.pull_request_base(base, True)[1],

@@ -29,8 +29,8 @@ jobs:
     # the skipped runs of ordinary comments must not cancel a waiting one.
     concurrency:
       group: claim-${{ github.event.issue.number }}
-    # One of our small runners (kurizon-light), out of GitHub's pool: main's script only (docs/ci-runners.md).
-    runs-on: ${{ vars.SELF_HOSTED_CI != 'off' && fromJSON('["self-hosted", "linux", "kurizon-light"]') || 'blacksmith-2vcpu-ubuntu-2404' }}
+    # One of our small runners (rustxcraft-light), out of GitHub's pool: main's script only (docs/ci-runners.md).
+    runs-on: ${{ vars.SELF_HOSTED_CI != 'off' && fromJSON('["self-hosted", "linux", "rustxcraft-light"]') || 'blacksmith-2vcpu-ubuntu-2404' }}
     timeout-minutes: 5
     permissions:
       contents: read
@@ -58,9 +58,9 @@ jobs:
           REPO: ${{ github.repository }}
         run: python3 tools/ci/claim_command.py command
   release:
-    if: github.event_name != 'issue_comment' && github.repository == 'kurizon-rust/kurizon'
-    # One of our small runners (kurizon-light), out of GitHub's pool: main's script only (docs/ci-runners.md).
-    runs-on: ${{ vars.SELF_HOSTED_CI != 'off' && fromJSON('["self-hosted", "linux", "kurizon-light"]') || 'blacksmith-2vcpu-ubuntu-2404' }}
+    if: github.event_name != 'issue_comment' && github.repository == 'rustxcraft-rust/rustxcraft'
+    # One of our small runners (rustxcraft-light), out of GitHub's pool: main's script only (docs/ci-runners.md).
+    runs-on: ${{ vars.SELF_HOSTED_CI != 'off' && fromJSON('["self-hosted", "linux", "rustxcraft-light"]') || 'blacksmith-2vcpu-ubuntu-2404' }}
     timeout-minutes: 10
     permissions:
       contents: read

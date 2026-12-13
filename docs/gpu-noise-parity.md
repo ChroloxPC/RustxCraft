@@ -2,16 +2,16 @@
 
 > **These probes are not in this checkout.** `density_program_probe`,
 > `wgpu_perlin_probe` and `tools/perlin_spirv_probe.sh` live in
-> [#19144](https://github.com/kurizon-rust/kurizon/pull/19144), and
-> [#19146](https://github.com/kurizon-rust/kurizon/issues/19146) is the task
+> [#19144](https://github.com/rustxcraft-rust/rustxcraft/pull/19144), and
+> [#19146](https://github.com/rustxcraft-rust/rustxcraft/issues/19146) is the task
 > that ports the rung-2 part to `main`. The commands below become runnable only
 > once those files and their example registrations exist here.
 
 Run the WGSL comparison with:
 
 ```sh
-LIBGL_ALWAYS_SOFTWARE=1 WGPU_ADAPTER_NAME=llvmpipe cargo run -p kurizon-client-lib --example wgpu_perlin_probe
-LIBGL_ALWAYS_SOFTWARE=1 WGPU_ADAPTER_NAME=llvmpipe cargo run -p kurizon-client-lib --example density_program_probe
+LIBGL_ALWAYS_SOFTWARE=1 WGPU_ADAPTER_NAME=llvmpipe cargo run -p rustxcraft-client-lib --example wgpu_perlin_probe
+LIBGL_ALWAYS_SOFTWARE=1 WGPU_ADAPTER_NAME=llvmpipe cargo run -p rustxcraft-client-lib --example density_program_probe
 ```
 
 The probe uses a deterministic set of 60,000 coordinates. Rust computes the
@@ -64,7 +64,7 @@ to contract or reassociate. The passthrough probe removes the translator:
 tools/perlin_spirv_probe.sh
 ```
 
-It assembles `crates/kurizon-client/examples/spv/perlin_ladder.spvasm` with
+It assembles `crates/rustxcraft-client/examples/spv/perlin_ladder.spvasm` with
 `spirv-as`, submits it through
 `device.create_shader_module_passthrough` (`Features::PASSTHROUGH_SHADERS`,
 Vulkan only), and prints the adapter, driver, the f32
@@ -91,11 +91,11 @@ only when the `base` table is 0/60,000 on every rung.
 Run the narrower stages independently:
 
 ```sh
-cargo run -p kurizon-client-lib --example wgpu_lattice_probe
-cargo run -p kurizon-client-lib --example wgpu_density_interp_probe
-cargo run -p kurizon-client-lib --example wgpu_density_graph_probe
-cargo run -p kurizon-client-lib --example wgpu_sqrt_probe
-cargo run -p kurizon-client-lib --example wgpu_adapter_inventory
+cargo run -p rustxcraft-client-lib --example wgpu_lattice_probe
+cargo run -p rustxcraft-client-lib --example wgpu_density_interp_probe
+cargo run -p rustxcraft-client-lib --example wgpu_density_graph_probe
+cargo run -p rustxcraft-client-lib --example wgpu_sqrt_probe
+cargo run -p rustxcraft-client-lib --example wgpu_adapter_inventory
 ```
 
 The lattice probe checks f32 coordinate stages and the permutation/gradient
@@ -119,7 +119,7 @@ are specific to the tested adapter and sample set.
 
 ## Density-program IR ladder
 
-`kurizon_core::density::program::DensityProgram` is an additive prototype. Its
+`rustxcraft_core::density::program::DensityProgram` is an additive prototype. Its
 CPU evaluator and WGSL code generator are exercised by `density_program_probe`.
 `DensityCompiler::export_to_program` now exports a limited definition subset;
 the IR is not used by production world generation. The detailed graph inventory,

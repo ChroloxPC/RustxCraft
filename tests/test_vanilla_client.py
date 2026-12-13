@@ -106,14 +106,14 @@ class BinaryTests(unittest.TestCase):
     def test_a_built_program_is_found_with_or_without_exe(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            (folder / "kurizon-client.exe").touch()
+            (folder / "rustxcraft-client.exe").touch()
             # Only lab's os.name: pathlib keeps this machine's path flavour.
             with mock.patch.object(lab, "os", SimpleNamespace(name="nt")):
-                self.assertEqual(lab.binary(folder, "kurizon-client"), folder / "kurizon-client.exe")
-                (folder / "kurizon-client").touch()
-                self.assertEqual(lab.binary(folder, "kurizon-client"), folder / "kurizon-client")
+                self.assertEqual(lab.binary(folder, "rustxcraft-client"), folder / "rustxcraft-client.exe")
+                (folder / "rustxcraft-client").touch()
+                self.assertEqual(lab.binary(folder, "rustxcraft-client"), folder / "rustxcraft-client")
             with mock.patch.object(lab, "os", SimpleNamespace(name="posix")):
-                self.assertEqual(lab.binary(folder, "kurizon-ctl"), folder / "kurizon-ctl")
+                self.assertEqual(lab.binary(folder, "rustxcraft-ctl"), folder / "rustxcraft-ctl")
 
 
 if __name__ == "__main__":

@@ -15,14 +15,14 @@ from tools.ci import nightly_set as ns
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 11, 23, 12, tzinfo=timezone.utc)
-URL = "https://github.com/kurizon-rust/kurizon/pull/5#issuecomment-1"
+URL = "https://github.com/rustxcraft-rust/rustxcraft/pull/5#issuecomment-1"
 HEAD, BASE, MERGE = "a" * 40, "c" * 40, "d" * 40
 ENTRY = "MQE_test"
 APP_BOT_ID = 14673881
 ENQUEUED = "2026-11-23T12:00:00Z"
 REVIEWER, AUTHOR, OTHER = ns.Actor("duzzl", 301), ns.Actor("dev", 302), ns.Actor("kacpherek", 101)
-GUARDED = ns.guarded_patterns("/.github/ @kurizon-rust/council\n/launcher/src/backend.rs @kurizon-rust/council\n")
-LIST = mc.read_grants("301 duzzl until 2026-12-20 /crates/kurizon-client/ /tools/test_*_parity.py\n")
+GUARDED = ns.guarded_patterns("/.github/ @rustxcraft-rust/council\n/launcher/src/backend.rs @rustxcraft-rust/council\n")
+LIST = mc.read_grants("301 duzzl until 2026-12-20 /crates/rustxcraft-client/ /tools/test_*_parity.py\n")
 
 
 def approval(by=REVIEWER, state="APPROVED", commit=HEAD):
@@ -43,7 +43,7 @@ def pull(**changes):
 
 
 class Fake:
-    def __init__(self, pr=None, files=(("crates/kurizon-client/src/game.rs", None),), verify=("success",), past=(),
+    def __init__(self, pr=None, files=(("crates/rustxcraft-client/src/game.rs", None),), verify=("success",), past=(),
                  queue_error=None, later=None, applied=None):
         self.pr = pull() if pr is None else pr
         self.later = later  # the pull request as a second read finds it; None: unchanged
@@ -100,9 +100,9 @@ class ParseTests(unittest.TestCase):
 
 class ListTests(unittest.TestCase):
     def test_a_line_names_account_day_and_folders(self):
-        grants = mc.read_grants("# trial\n301 duzzl until 2026-12-20 /crates/kurizon-world/ /docs/  # added by x\n")
+        grants = mc.read_grants("# trial\n301 duzzl until 2026-12-20 /crates/rustxcraft-world/ /docs/  # added by x\n")
         self.assertEqual([(g.id, g.login, g.until.isoformat(), g.paths) for g in grants.lines],
-                         [(301, "duzzl", "2026-12-20", ("/crates/kurizon-world/", "/docs/"))])
+                         [(301, "duzzl", "2026-12-20", ("/crates/rustxcraft-world/", "/docs/"))])
         self.assertFalse(grants.paused)
         self.assertEqual(grants.skipped, [])
 
@@ -154,11 +154,11 @@ class WhoTests(unittest.TestCase):
         self.assertEqual(api.reads, 2)
 
     def test_a_second_live_grant_does_not_keep_the_expired_folders(self):
-        grants = mc.read_grants("301 duzzl until 2026-12-20 /crates/kurizon-client/\n"
-                                "301 duzzl until 2026-12-21 /crates/kurizon-world/\n")
+        grants = mc.read_grants("301 duzzl until 2026-12-20 /crates/rustxcraft-client/\n"
+                                "301 duzzl until 2026-12-21 /crates/rustxcraft-world/\n")
         last_day = datetime(2026, 12, 20, 23, 59, tzinfo=timezone.utc)
-        api = Fake(files=[("crates/kurizon-world/src/nbt.rs", None)],
-                   applied=[("crates/kurizon-client/src/game.rs", None)])
+        api = Fake(files=[("crates/rustxcraft-world/src/nbt.rs", None)],
+                   applied=[("crates/rustxcraft-client/src/game.rs", None)])
         self.refused("outside the folders", api=api, grants=grants,
                      now=last_day, later=last_day + timedelta(minutes=1))
 
@@ -168,18 +168,18 @@ class WhoTests(unittest.TestCase):
         self.assertEqual(api.compared, [])
 
     def test_a_day_more_than_a_month_away_grants_nothing_yet(self):
-        far = mc.read_grants("301 duzzl until 2027-06-01 /crates/kurizon-client/\n")
+        far = mc.read_grants("301 duzzl until 2027-06-01 /crates/rustxcraft-client/\n")
         self.refused("more than 31 days", grants=far)
         self.assertEqual(len(do(grants=far, now=datetime(2027, 5, 1, tzinfo=timezone.utc))[1].queued), 1)
 
     def test_a_new_line_extends_an_ended_one(self):
-        both = mc.read_grants("301 duzzl until 2026-10-01 /docs/\n301 duzzl until 2026-12-20 /crates/kurizon-client/\n")
+        both = mc.read_grants("301 duzzl until 2026-10-01 /docs/\n301 duzzl until 2026-12-20 /crates/rustxcraft-client/\n")
         self.assertEqual(len(do(grants=both)[1].queued), 1)
         # The ended line's folders ended with it.
         self.refused("outside the folders", grants=both, api=Fake(files=[("docs/x.md", None)]))
 
     def test_paused_stops_every_reviewer(self):
-        self.refused("paused", grants=mc.read_grants("301 duzzl until 2026-12-20 /crates/kurizon-client/\npaused\n"))
+        self.refused("paused", grants=mc.read_grants("301 duzzl until 2026-12-20 /crates/rustxcraft-client/\npaused\n"))
 
     def test_without_the_apps_token_nothing_is_queued(self):
         self.refused("isn't switched on", switched_on=False)
@@ -299,24 +299,24 @@ class FilesTests(unittest.TestCase):
         self.assertEqual(api.queued, [])
 
     def test_every_file_is_in_the_reviewers_folders(self):
-        inside = [("crates/kurizon-client/src/game/mobs/wither.rs", None), ("tools/test_mob_ai_parity.py", None)]
+        inside = [("crates/rustxcraft-client/src/game/mobs/wither.rs", None), ("tools/test_mob_ai_parity.py", None)]
         api = do(Fake(pull(changed_files=2), files=inside))[1]
         self.assertEqual(len(api.queued), 1)
         # Read between the two commits the queue takes, not from the branch, which can move meanwhile.
         self.assertEqual(api.compared, [(BASE, HEAD), (BASE, MERGE)])
-        self.refused("`crates/kurizon-world/src/nbt.rs`, outside the folders",
-                     inside + [("crates/kurizon-world/src/nbt.rs", None)])
-        self.refused("outside the folders", [("crates/kurizon-client-render/src/gfx.rs", None)])
+        self.refused("`crates/rustxcraft-world/src/nbt.rs`, outside the folders",
+                     inside + [("crates/rustxcraft-world/src/nbt.rs", None)])
+        self.refused("outside the folders", [("crates/rustxcraft-client-render/src/gfx.rs", None)])
         self.refused("outside the folders", [("tools/parity.py", None)])
 
     def test_a_folder_or_file_pattern_covers_no_more_than_it_names(self):
-        paths = ["/crates/kurizon-client/", "/tools/test_*_parity.py", "/docs/a.md", "/crates/kurizon-w*/"]
-        for path in ("crates/kurizon-client/src/x.rs", "tools/test_mob_ai_parity.py", "docs/a.md",
-                     "crates/kurizon-world/src/nbt.rs"):
+        paths = ["/crates/rustxcraft-client/", "/tools/test_*_parity.py", "/docs/a.md", "/crates/rustxcraft-w*/"]
+        for path in ("crates/rustxcraft-client/src/x.rs", "tools/test_mob_ai_parity.py", "docs/a.md",
+                     "crates/rustxcraft-world/src/nbt.rs"):
             self.assertTrue(mc.covers(path, paths), path)
-        for path in ("crates/kurizon-client-render/src/x.rs", "crates/kurizon-client", "Crates/kurizon-client/x.rs",
+        for path in ("crates/rustxcraft-client-render/src/x.rs", "crates/rustxcraft-client", "Crates/rustxcraft-client/x.rs",
                      "tools/test_a_parity.py/evil.py", "tools/test_a/b_parity.py", "docs/a.md/x", "docs/a.mdx",
-                     "tools/ci/test_x_parity.py", "x/crates/kurizon-client/y.rs"):
+                     "tools/ci/test_x_parity.py", "x/crates/rustxcraft-client/y.rs"):
             self.assertFalse(mc.covers(path, paths), path)
 
     def test_a_files_name_cannot_write_into_the_answer(self):
@@ -326,12 +326,12 @@ class FilesTests(unittest.TestCase):
 
     def test_a_file_moved_out_of_another_folder_counts_there_too(self):
         self.refused("`launcher/src/main.rs`, outside the folders",
-                     [("crates/kurizon-client/src/moved.rs", "launcher/src/main.rs")])
+                     [("crates/rustxcraft-client/src/moved.rs", "launcher/src/main.rs")])
 
     def test_main_renaming_a_file_out_of_scope_holds_the_applied_diff(self):
-        api = Fake(files=[("crates/kurizon-client/src/lan/conn.rs", None)],
-                   applied=[("crates/kurizon-world/src/lan/conn.rs", None)])
-        with self.assertRaisesRegex(mc.Refused, "`crates/kurizon-world/src/lan/conn.rs`, outside the folders"):
+        api = Fake(files=[("crates/rustxcraft-client/src/lan/conn.rs", None)],
+                   applied=[("crates/rustxcraft-world/src/lan/conn.rs", None)])
+        with self.assertRaisesRegex(mc.Refused, "`crates/rustxcraft-world/src/lan/conn.rs`, outside the folders"):
             do(api)
         self.assertEqual(api.queued, [])
 
@@ -351,13 +351,13 @@ class FilesTests(unittest.TestCase):
                      grants=everything)
 
     def test_a_list_github_cut_short_is_refused(self):
-        self.refused("didn't list every file", [("crates/kurizon-client/src/game.rs", None)], count=2)
-        self.refused("didn't list every file", [("crates/kurizon-client/src/game.rs", None)] * mc.MAX_FILES)
+        self.refused("didn't list every file", [("crates/rustxcraft-client/src/game.rs", None)], count=2)
+        self.refused("didn't list every file", [("crates/rustxcraft-client/src/game.rs", None)] * mc.MAX_FILES)
         self.refused("didn't list every file", [], count=0)
 
 
 class MergeGroupTests(unittest.TestCase):
-    INSIDE = Path("crates/kurizon-client/src/game/blocks/block.rs")
+    INSIDE = Path("crates/rustxcraft-client/src/game/blocks/block.rs")
     OUTSIDE = Path("unowned/block.rs")
 
     def setUp(self):
@@ -366,8 +366,8 @@ class MergeGroupTests(unittest.TestCase):
         mc.git("config", "user.name", "Fixture")
         mc.git("config", "user.email", "fixture@example.invalid")
         mc.git("config", "commit.gpgSign", "false")
-        self.write(mc.GRANTS, "301 duzzl until 2026-12-20 /crates/kurizon-client/src/game/blocks/\n")
-        self.write(ns.CODEOWNERS, "/.github/ @kurizon-rust/council\n")
+        self.write(mc.GRANTS, "301 duzzl until 2026-12-20 /crates/rustxcraft-client/src/game/blocks/\n")
+        self.write(ns.CODEOWNERS, "/.github/ @rustxcraft-rust/council\n")
         self.write(self.INSIDE, "contents\n")
         self.base = self.commit()
         self.api = mock.Mock()
@@ -423,7 +423,7 @@ class MergeGroupTests(unittest.TestCase):
         self.write(self.OUTSIDE, "ordinary bot edit\n")
         entry = self.entry(self.commit(), bot_id=APP_BOT_ID + 1)
         self.api.queue_entries.return_value = (self.base, [entry])
-        env = {"REPO": "kurizon-rust/kurizon", "BASE_SHA": self.base, "HEAD_SHA": entry.squash}
+        env = {"REPO": "rustxcraft-rust/rustxcraft", "BASE_SHA": self.base, "HEAD_SHA": entry.squash}
         with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(mc, "Api", return_value=self.api), \
                 redirect_stdout(io.StringIO()):
             self.assertEqual(mc.verify_merge_group(), 0)
@@ -447,12 +447,12 @@ class MergeGroupTests(unittest.TestCase):
             self.check(self.entry(self.commit()))
 
     def test_expired_grant_fails_the_group_subcommand(self):
-        self.write(mc.GRANTS, "301 duzzl until 2026-11-22 /crates/kurizon-client/src/game/blocks/\n")
+        self.write(mc.GRANTS, "301 duzzl until 2026-11-22 /crates/rustxcraft-client/src/game/blocks/\n")
         self.base = self.commit()
         self.write(self.INSIDE, "updated\n")
         head = self.commit()
         self.api.queue_entries.return_value = (self.base, [self.entry(head)])
-        env = {"REPO": "kurizon-rust/kurizon", "BASE_SHA": self.base, "HEAD_SHA": head,
+        env = {"REPO": "rustxcraft-rust/rustxcraft", "BASE_SHA": self.base, "HEAD_SHA": head,
                "MERGE_APP_BOT_ID": str(APP_BOT_ID)}
         with mock.patch.dict(os.environ, env), mock.patch.object(mc, "Api", return_value=self.api), \
                 mock.patch.object(mc.sys, "stderr", new_callable=io.StringIO) as err:
@@ -530,7 +530,7 @@ class AnswerTests(unittest.TestCase):
     """What GitHub answers, read into the pull request the rules judge."""
 
     def test_enqueue_reply_must_identify_the_configured_app_bot(self):
-        api = mc.Api("kurizon-rust/kurizon", "app-token", APP_BOT_ID)
+        api = mc.Api("rustxcraft-rust/rustxcraft", "app-token", APP_BOT_ID)
         for bot_id in (APP_BOT_ID, APP_BOT_ID + 1):
             reply = {"data": {"enqueuePullRequest": {"mergeQueueEntry": {
                 "id": ENTRY, "enqueuer": {"databaseId": bot_id}}}}}
@@ -546,7 +546,7 @@ class AnswerTests(unittest.TestCase):
         comments = [{"author": {}, "body": queued_answer(actor=OTHER), "createdAt": ENQUEUED},
                     {"author": {"databaseId": 136622811}, "body": queued_answer(actor=OTHER), "createdAt": ENQUEUED},
                     {"author": {"databaseId": mc.ACTIONS_BOT}, "body": queued_answer(), "createdAt": ENQUEUED}]
-        api = mc.Api("kurizon-rust/kurizon")
+        api = mc.Api("rustxcraft-rust/rustxcraft")
         entry = mc.QueueEntry(ENTRY, 5, HEAD, BASE, MERGE, APP_BOT_ID, ENQUEUED)
         page = {"nodes": comments, "pageInfo": {"hasPreviousPage": False}}
         with mock.patch.object(api, "repository", return_value={"pr5": {"comments": page}}):
@@ -560,7 +560,7 @@ class AnswerTests(unittest.TestCase):
         newest_page = {"nodes": [newer] * 30, "pageInfo": {"hasPreviousPage": True, "startCursor": "page-2"}}
         older_page = {"nodes": [old_reply, receipt, newer],
                       "pageInfo": {"hasPreviousPage": True, "startCursor": "page-3"}}
-        api = mc.Api("kurizon-rust/kurizon")
+        api = mc.Api("rustxcraft-rust/rustxcraft")
         with mock.patch.object(api, "repository", side_effect=[{"pr5": {"comments": p}}
                                                                for p in (newest_page, older_page)]) as read:
             self.assertEqual(api.delegation_answers([entry]), {5: [queued_answer()]})
@@ -574,7 +574,7 @@ class AnswerTests(unittest.TestCase):
                            '{"body":"🤖 Merge: refused, x (asked by @duzzl)","created_at":"2026-11-23T10:00:00Z"}',
                            '{"body":"%s","created_at":"2026-11-20T09:00:00Z"}' % done.replace('"', '\\"')])
         with mock.patch.object(mc.ns, "gh", return_value=lines):  # the script's own import of nightly_set
-            self.assertEqual(mc.merges_by(mc.Api("kurizon-rust/kurizon"), REVIEWER, NOW), 1)
+            self.assertEqual(mc.merges_by(mc.Api("rustxcraft-rust/rustxcraft"), REVIEWER, NOW), 1)
 
     def test_a_ready_pull_request_reads_as_one(self):
         self.assertEqual(mc.read_pull(answer()), pull())
@@ -623,7 +623,7 @@ class CommandTests(unittest.TestCase):
 
     def run_command(self, body, author=REVIEWER, token="app-token", api=None):
         api = api or Fake()
-        env = {"REPO": "kurizon-rust/kurizon", "ISSUE": "5", "AUTHOR": author.login, "AUTHOR_ID": str(author.id),
+        env = {"REPO": "rustxcraft-rust/rustxcraft", "ISSUE": "5", "AUTHOR": author.login, "AUTHOR_ID": str(author.id),
                "BODY": body, "COMMENT_URL": URL, "GH_TOKEN": "token", "MERGE_TOKEN": token,
                "MERGE_APP_BOT_ID": str(APP_BOT_ID)}
         self.api_token = None
@@ -673,7 +673,7 @@ class CommandTests(unittest.TestCase):
     def test_githubs_answer_in_another_shape_still_gets_a_reply(self):
         api = Fake()
         api.pull = lambda n: mc.read_pull({"data": {"repository": {"pullRequest": {"id": "PR_1"}}}})
-        env = {"REPO": "kurizon-rust/kurizon", "ISSUE": "5", "AUTHOR": "duzzl", "AUTHOR_ID": "301", "BODY": "/merge",
+        env = {"REPO": "rustxcraft-rust/rustxcraft", "ISSUE": "5", "AUTHOR": "duzzl", "AUTHOR_ID": "301", "BODY": "/merge",
                "MERGE_TOKEN": "app-token", "MERGE_APP_BOT_ID": str(APP_BOT_ID)}
         with mock.patch.dict(os.environ, env), mock.patch.object(mc, "Api", lambda repo, token, bot_id: api), \
                 mock.patch.object(mc, "read_grants", lambda text: LIST), \

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare options.txt loading and saving, and the key mapping table, with the
 pinned client: every file is loaded through the real Options.load and written
-back with Options.save. The Rust probe normalizes Kurizon's intentional 33..128
+back with Options.save. The Rust probe normalizes RustxCraft's intentional 33..128
 render-distance extension to vanilla's default; a Rust slider/persistence
 regression covers the extended range."""
 from pathlib import Path
@@ -184,13 +184,13 @@ def main():
              'fields, lenient Gson parsing and syntax-error aborts, key mappings (names, scancode-number forms, unbinding), '
              'sound volumes, model parts, line endings, the OPTIONS data fixers across version boundaries, and the '
              'KeyMapping table (order, defaults, categories, toggle mappings). Does not cover option screens or '
-             'runtime side effects of setting an option. Kurizon render distances 33..128 are normalized to vanilla\'s '
+             'runtime side effects of setting an option. RustxCraft render distances 33..128 are normalized to vanilla\'s '
              'default by options_probe; the slider/persistence unit regression checks that intentional extension.')
     harness.differential(
         'rust-options-parity', 'VanillaOptionsOracle', 'options_probe', make_cases, scope,
-        sources=[lab.ROOT / 'crates/kurizon-client-render/src/options_file.rs', lab.ROOT / 'crates/kurizon-client-render/src/options_fixes.rs',
-                 lab.ROOT / 'crates/kurizon-client-render/src/java_text.rs', lab.ROOT / 'crates/kurizon-core/src/java_number.rs', lab.ROOT / 'crates/kurizon-client-input/src/key_names.rs',
-                 lab.ROOT / 'crates/kurizon-client-input/src/keybinds.rs'])
+        sources=[lab.ROOT / 'crates/rustxcraft-client-render/src/options_file.rs', lab.ROOT / 'crates/rustxcraft-client-render/src/options_fixes.rs',
+                 lab.ROOT / 'crates/rustxcraft-client-render/src/java_text.rs', lab.ROOT / 'crates/rustxcraft-core/src/java_number.rs', lab.ROOT / 'crates/rustxcraft-client-input/src/key_names.rs',
+                 lab.ROOT / 'crates/rustxcraft-client-input/src/keybinds.rs'])
 
 
 if __name__ == '__main__':

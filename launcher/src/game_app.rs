@@ -1,6 +1,6 @@
 //! The game's app bundle on macOS. Started as a bare executable, the game shows in the Dock and
-//! in Cmd+Tab as "kurizon-client" with the generic executable icon (winit's window icon does
-//! nothing there). So the launcher starts it from a small Kurizon.app inside its version folder:
+//! in Cmd+Tab as "rustxcraft-client" with the generic executable icon (winit's window icon does
+//! nothing there). So the launcher starts it from a small RustxCraft.app inside its version folder:
 //! the Info.plist names it and the icon is the launcher's own. The programs inside are hard links
 //! to the version's, so the bundle takes no disk space and the release's signature is untouched.
 use std::fs;
@@ -10,31 +10,31 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 /// The bundle's folder in a version folder.
-pub const APP: &str = "Kurizon.app";
+pub const APP: &str = "RustxCraft.app";
 
-/// The game, then kurizon-ctl, which the game looks for beside itself (Copy Connection Details).
-const PROGRAMS: [&str; 2] = ["kurizon-client", "kurizon-ctl"];
+/// The game, then rustxcraft-ctl, which the game looks for beside itself (Copy Connection Details).
+const PROGRAMS: [&str; 2] = ["rustxcraft-client", "rustxcraft-ctl"];
 
-const ICON: &[u8] = include_bytes!("../../packaging/icons/kurizon.icns");
+const ICON: &[u8] = include_bytes!("../../packaging/icons/rustxcraft.icns");
 
-/// Its own identifier, so macOS keeps it apart from the launcher (dev.kurizon.launcher); the
+/// Its own identifier, so macOS keeps it apart from the launcher (dev.rustxcraft.launcher); the
 /// games category lets macOS turn Game Mode on when it plays full screen.
 const INFO_PLIST: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>Kurizon</string>
+	<string>RustxCraft</string>
 	<key>CFBundleExecutable</key>
-	<string>kurizon-client</string>
+	<string>rustxcraft-client</string>
 	<key>CFBundleIconFile</key>
-	<string>kurizon</string>
+	<string>rustxcraft</string>
 	<key>CFBundleIdentifier</key>
-	<string>dev.kurizon.game</string>
+	<string>dev.rustxcraft.game</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Kurizon</string>
+	<string>RustxCraft</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>LSApplicationCategoryType</key>
@@ -51,7 +51,7 @@ const INFO_PLIST: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 /// microphone for voice chat; without the key macOS would kill the game instead of asking).
 const MIC_DESCRIPTION: &str = "__MIC_DESCRIPTION__";
 
-/// Brings `version`'s Kurizon.app up to date and returns the game's program inside it. A program
+/// Brings `version`'s RustxCraft.app up to date and returns the game's program inside it. A program
 /// replaced in the version folder (a reinstall, a build copied over) is linked again.
 pub fn ensure(version: &Path) -> io::Result<PathBuf> {
     let contents = version.join(APP).join("Contents");
@@ -68,10 +68,10 @@ pub fn ensure(version: &Path) -> io::Result<PathBuf> {
         1,
     );
     write_if_changed(&contents.join("Info.plist"), plist.as_bytes())?;
-    write_if_changed(&contents.join("Resources/kurizon.icns"), ICON)?;
+    write_if_changed(&contents.join("Resources/rustxcraft.icns"), ICON)?;
     for (i, name) in PROGRAMS.into_iter().enumerate() {
         let (from, to) = (version.join(name), programs.join(name));
-        // Releases before kurizon-ctl shipped have only the game.
+        // Releases before rustxcraft-ctl shipped have only the game.
         if i > 0 && !from.exists() {
             continue;
         }
@@ -82,7 +82,7 @@ pub fn ensure(version: &Path) -> io::Result<PathBuf> {
     }
     // Native and wasm builds read their companions beside current_exe(), including on a reused
     // bundle.
-    for name in ["native-mods.json", "kurizon-wasm-std.wasm"] {
+    for name in ["native-mods.json", "rustxcraft-wasm-std.wasm"] {
         let (from, to) = (version.join(name), programs.join(name));
         match fs::metadata(&from) {
             Ok(_) if !same_file(&from, &to) => {
@@ -93,7 +93,7 @@ pub fn ensure(version: &Path) -> io::Result<PathBuf> {
             Err(e) => return Err(e),
         }
     }
-    for name in ["native-data", "native-content", "kurizon-native-mods"] {
+    for name in ["native-data", "native-content", "rustxcraft-native-mods"] {
         sync_native_directory(version, &programs, name)?;
     }
     for entry in fs::read_dir(version)? {
@@ -190,31 +190,31 @@ mod tests {
 
     fn native_version(name: &str) -> PathBuf {
         let version =
-            std::env::temp_dir().join(format!("kurizon-game-app-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("rustxcraft-game-app-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&version);
         fs::create_dir_all(&version).unwrap();
-        fs::write(version.join("kurizon-client"), "unchanged signed game").unwrap();
+        fs::write(version.join("rustxcraft-client"), "unchanged signed game").unwrap();
         version
     }
 
     #[test]
     fn runtime_libraries_and_packages_follow_reinstalls() {
         let version = native_version("runtime");
-        let library = version.join("libkurizon_mod_host.dylib");
+        let library = version.join("librustxcraft_mod_host.dylib");
         fs::write(&library, b"old").unwrap();
         fs::write(version.join("libstd-test.dylib"), b"std").unwrap();
-        fs::write(version.join("libkurizon_client.dylib"), b"game").unwrap();
+        fs::write(version.join("librustxcraft_client.dylib"), b"game").unwrap();
         fs::write(version.join("libexample.dylib"), b"mod").unwrap();
-        fs::create_dir_all(version.join("kurizon-native-mods/example")).unwrap();
+        fs::create_dir_all(version.join("rustxcraft-native-mods/example")).unwrap();
         let program = ensure(&version).unwrap();
-        let bundled = program.with_file_name("libkurizon_mod_host.dylib");
+        let bundled = program.with_file_name("librustxcraft_mod_host.dylib");
         assert!(same_file(&library, &bundled));
         assert!(program.with_file_name("libstd-test.dylib").exists());
-        assert!(program.with_file_name("libkurizon_client.dylib").exists());
+        assert!(program.with_file_name("librustxcraft_client.dylib").exists());
         // A mod's library is found beside the bundled executable too.
         assert!(program.with_file_name("libexample.dylib").exists());
         assert!(program
-            .with_file_name("kurizon-native-mods/example")
+            .with_file_name("rustxcraft-native-mods/example")
             .is_dir());
         fs::remove_file(&library).unwrap();
         fs::write(&library, b"new").unwrap();
@@ -222,13 +222,13 @@ mod tests {
         assert_eq!(fs::read(&bundled).unwrap(), b"new");
         fs::remove_file(&library).unwrap();
         fs::rename(
-            version.join("kurizon-native-mods"),
+            version.join("rustxcraft-native-mods"),
             version.join("old-mods"),
         )
         .unwrap();
         ensure(&version).unwrap();
         assert!(!bundled.exists());
-        assert!(!program.with_file_name("kurizon-native-mods").exists());
+        assert!(!program.with_file_name("rustxcraft-native-mods").exists());
         fs::remove_dir_all(version).unwrap();
     }
 
@@ -251,7 +251,7 @@ mod tests {
         assert_eq!(fs::read(&bundled).unwrap(), second);
         assert_eq!(fs::read(&receipt).unwrap(), second);
         assert_eq!(fs::read(version.join("old-receipt")).unwrap(), first);
-        assert!(same_file(&program, &version.join("kurizon-client")));
+        assert!(same_file(&program, &version.join("rustxcraft-client")));
         assert_eq!(fs::read(&program).unwrap(), b"unchanged signed game");
 
         fs::remove_file(&receipt).unwrap();
@@ -263,16 +263,16 @@ mod tests {
     #[test]
     fn wasm_std_is_linked_into_bundle_follows_atomic_replace_and_is_removed_when_absent() {
         let version = native_version("wasm-std");
-        let wasm_std = version.join("kurizon-wasm-std.wasm");
+        let wasm_std = version.join("rustxcraft-wasm-std.wasm");
         let first = b"\0asm\x01\0\0\0first";
         let second = b"\0asm\x01\0\0\0second";
         fs::write(&wasm_std, first).unwrap();
 
         let program = ensure(&version).unwrap();
-        let bundled = program.with_file_name("kurizon-wasm-std.wasm");
+        let bundled = program.with_file_name("rustxcraft-wasm-std.wasm");
         assert_eq!(
             bundled,
-            version.join("Kurizon.app/Contents/MacOS/kurizon-wasm-std.wasm")
+            version.join("RustxCraft.app/Contents/MacOS/rustxcraft-wasm-std.wasm")
         );
         assert!(same_file(&wasm_std, &bundled));
         assert_eq!(fs::read(&bundled).unwrap(), first);
@@ -367,7 +367,7 @@ mod tests {
     fn unexpected_bundle_directory_is_preserved_and_reports_an_error() {
         let version = native_version("unexpected");
         fs::create_dir_all(version.join("native-data")).unwrap();
-        let unexpected = version.join("Kurizon.app/Contents/MacOS/native-data");
+        let unexpected = version.join("RustxCraft.app/Contents/MacOS/native-data");
         fs::create_dir_all(&unexpected).unwrap();
         fs::write(unexpected.join("keep"), b"user file").unwrap();
         assert_eq!(
@@ -376,7 +376,7 @@ mod tests {
         );
         assert_eq!(fs::read(unexpected.join("keep")).unwrap(), b"user file");
         assert_eq!(
-            fs::read(version.join("kurizon-client")).unwrap(),
+            fs::read(version.join("rustxcraft-client")).unwrap(),
             b"unchanged signed game"
         );
         fs::remove_dir_all(version).unwrap();
@@ -386,7 +386,7 @@ mod tests {
     fn receipt_install_errors_do_not_overwrite_a_directory_or_the_source() {
         let version = native_version("receipt-error");
         fs::write(version.join("native-mods.json"), b"receipt").unwrap();
-        let unexpected = version.join("Kurizon.app/Contents/MacOS/native-mods.json");
+        let unexpected = version.join("RustxCraft.app/Contents/MacOS/native-mods.json");
         fs::create_dir_all(&unexpected).unwrap();
         fs::write(unexpected.join("keep"), b"user file").unwrap();
         assert!(ensure(&version).is_err());
@@ -400,24 +400,24 @@ mod tests {
 
     #[test]
     fn the_bundle_links_the_version_programs_and_follows_a_replaced_one() {
-        let version = std::env::temp_dir().join(format!("kurizon-game-app-{}", std::process::id()));
+        let version = std::env::temp_dir().join(format!("rustxcraft-game-app-{}", std::process::id()));
         let _ = fs::remove_dir_all(&version);
         fs::create_dir_all(&version).unwrap();
-        fs::write(version.join("kurizon-client"), "game 1").unwrap();
-        fs::write(version.join("kurizon-ctl"), "ctl").unwrap();
+        fs::write(version.join("rustxcraft-client"), "game 1").unwrap();
+        fs::write(version.join("rustxcraft-ctl"), "ctl").unwrap();
 
         let program = ensure(&version).unwrap();
         assert_eq!(
             program,
-            version.join("Kurizon.app/Contents/MacOS/kurizon-client")
+            version.join("RustxCraft.app/Contents/MacOS/rustxcraft-client")
         );
-        assert!(same_file(&program, &version.join("kurizon-client")));
+        assert!(same_file(&program, &version.join("rustxcraft-client")));
         assert!(same_file(
-            &version.join("Kurizon.app/Contents/MacOS/kurizon-ctl"),
-            &version.join("kurizon-ctl")
+            &version.join("RustxCraft.app/Contents/MacOS/rustxcraft-ctl"),
+            &version.join("rustxcraft-ctl")
         ));
-        let plist = fs::read_to_string(version.join("Kurizon.app/Contents/Info.plist")).unwrap();
-        assert!(plist.contains("<string>Kurizon</string>"));
+        let plist = fs::read_to_string(version.join("RustxCraft.app/Contents/Info.plist")).unwrap();
+        assert!(plist.contains("<string>RustxCraft</string>"));
         // The mic prompt macOS needs before a native mod may open the microphone: a key with a
         // nonempty localized value, not the placeholder the template ships with.
         let (_, rest) = plist
@@ -433,13 +433,13 @@ mod tests {
         assert!(!value.is_empty());
         assert!(!plist.contains("__MIC_DESCRIPTION__"));
         assert_eq!(
-            fs::read(version.join("Kurizon.app/Contents/Resources/kurizon.icns")).unwrap(),
+            fs::read(version.join("RustxCraft.app/Contents/Resources/rustxcraft.icns")).unwrap(),
             ICON
         );
 
         // A new build copied over the version's game: the bundle runs it, not the old one.
-        fs::remove_file(version.join("kurizon-client")).unwrap();
-        fs::write(version.join("kurizon-client"), "game 2").unwrap();
+        fs::remove_file(version.join("rustxcraft-client")).unwrap();
+        fs::write(version.join("rustxcraft-client"), "game 2").unwrap();
         assert_eq!(
             fs::read_to_string(ensure(&version).unwrap()).unwrap(),
             "game 2"
@@ -448,15 +448,15 @@ mod tests {
     }
 
     #[test]
-    fn a_version_without_kurizon_ctl_still_gets_its_bundle() {
+    fn a_version_without_rustxcraft_ctl_still_gets_its_bundle() {
         let version =
-            std::env::temp_dir().join(format!("kurizon-game-app-old-{}", std::process::id()));
+            std::env::temp_dir().join(format!("rustxcraft-game-app-old-{}", std::process::id()));
         let _ = fs::remove_dir_all(&version);
         fs::create_dir_all(&version).unwrap();
-        fs::write(version.join("kurizon-client"), "game").unwrap();
+        fs::write(version.join("rustxcraft-client"), "game").unwrap();
         assert!(ensure(&version).unwrap().exists());
         assert!(!version
-            .join("Kurizon.app/Contents/MacOS/kurizon-ctl")
+            .join("RustxCraft.app/Contents/MacOS/rustxcraft-ctl")
             .exists());
         fs::remove_dir_all(&version).unwrap();
     }
@@ -464,7 +464,7 @@ mod tests {
     #[test]
     fn a_version_without_the_game_has_no_bundle_program() {
         let version =
-            std::env::temp_dir().join(format!("kurizon-game-app-none-{}", std::process::id()));
+            std::env::temp_dir().join(format!("rustxcraft-game-app-none-{}", std::process::id()));
         let _ = fs::remove_dir_all(&version);
         fs::create_dir_all(&version).unwrap();
         assert!(ensure(&version).is_err());

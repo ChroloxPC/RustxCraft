@@ -22,11 +22,11 @@ for arg in "${classify_args[@]}"; do
   previous=$arg
 done
 command=("$@")
-if [ -n "${KURIZON_TEST_RUSTC_WRAPPER:-}" ]; then
-  command=("$KURIZON_TEST_RUSTC_WRAPPER" "$@")
+if [ -n "${RUSTXCRAFT_TEST_RUSTC_WRAPPER:-}" ]; then
+  command=("$RUSTXCRAFT_TEST_RUSTC_WRAPPER" "$@")
 fi
-if $test_unit && { [ "$crate_name" = kurizon_client ] || [ "$crate_name" = kurizon_client_lib ]; }; then
+if $test_unit && { [ "$crate_name" = rustxcraft_client ] || [ "$crate_name" = rustxcraft_client_lib ]; }; then
   # Keep the lock in flock's parent, not in compiler/cache daemon descendants.
-  exec flock -x -o "${RUNNER_TEMP:?}/kurizon-lib-test-compile.lock" "${command[@]}"
+  exec flock -x -o "${RUNNER_TEMP:?}/rustxcraft-lib-test-compile.lock" "${command[@]}"
 fi
 exec "${command[@]}"

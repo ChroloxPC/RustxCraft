@@ -16,5 +16,5 @@ unset CARGO_ENCODED_RUSTFLAGS
 export RUSTFLAGS="-C target-cpu=native"
 echo "$(rustc --version)"
 echo "runtime: profile release, thin LTO, codegen-units 1, target-cpu=native"
-cargo build --locked --release -p kurizon-game
-echo "built binary: kurizon-client"
+cargo build --locked --release -p rustxcraft-game
+echo "built binary: rustxcraft-client"

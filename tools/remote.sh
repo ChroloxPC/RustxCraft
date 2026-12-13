@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Run a command on a Linux build host (default playkurizon) at a worktree's commit, and get its output back.
+# Run a command on a Linux build host (default playrustxcraft) at a worktree's commit, and get its output back.
 #
 #   tools/remote.sh [--host H] [--name N] [--cpus LIST] [--exclusive] [--jobs J] <worktree> <command...>
-#   tools/remote.sh .claude/worktrees/my-fix cargo test -p kurizon-world --lib
+#   tools/remote.sh .claude/worktrees/my-fix cargo test -p rustxcraft-world --lib
 #   tools/remote.sh . python3 tools/parity.py food light
 #   tools/remote.sh --cpus 0-3 --exclusive . python3 tools/perf_bench.py   # a benchmark: CPUs 0-3 to itself
 #   tools/remote.sh --list                          # checkouts on the host, their size and last use
@@ -14,12 +14,12 @@
 # commit over it, so only what changed rebuilds (sccache shares the registry crates between names). One run per
 # name at a time. The command runs in bash at the checkout's root, niced in the host's CI slice, with the host's
 # toolchains, a virtual screen and scratch homes for the game and launcher. .local/ links to the host's vanilla
-# data; a command that runs harnesses (it names parity, lan_e2e or kurizon-prepare) also gets .local/kurizon-client,
+# data; a command that runs harnesses (it names parity, lan_e2e or rustxcraft-prepare) also gets .local/rustxcraft-client,
 # prepared as CI prepares it (tools/ci/vanilla-data.sh). Output streams back and is kept in ~/remote-work/<name>.logs/.
 # What the command leaves running is stopped when it ends; stopping this script stops the command on the host.
 # The exit status is the command's.
 #
-# CPUs: playkurizon's CI runner has CPUs 4-7 (a systemd drop-in pins it, docs/release-flow.md), so runs here get
+# CPUs: playrustxcraft's CI runner has CPUs 4-7 (a systemd drop-in pins it, docs/release-flow.md), so runs here get
 # 0-3 by default and never slow a pull request's parity job. A run holds its CPU set's lock shared; --exclusive (a
 # benchmark: name it with --cpus and say so in its pull request) holds it alone, so it starts only when no other run
 # uses those CPUs, and the others wait for it to end. --cpus 4-7 or all compete with CI: only when it is idle.
@@ -28,7 +28,7 @@
 # and never treat a result from it as a CI result.
 set -euo pipefail
 
-host=playkurizon name="" jobs="" cpus=0-3 exclusive=0
+host=playrustxcraft name="" jobs="" cpus=0-3 exclusive=0
 usage() { sed -n '2,9s/^# \{0,1\}//p' "$0" >&2; exit 2; }
 while [ $# -gt 0 ]; do
   case $1 in
@@ -69,7 +69,7 @@ printf 'name=%q sha=%q jobs=%q cpus=%q exclusive=%q command=%q\n' "$name" "$sha"
 cat <<'REMOTE'
 set -euo pipefail
 if [ "$cpus" = all ]; then pin=(); jobs=${jobs:-$(nproc)}; else pin=(taskset -c "$cpus"); jobs=${jobs:-$(taskset -c "$cpus" nproc)}; fi
-runner=~/.actions-runners/kurizon
+runner=~/.actions-runners/rustxcraft
 if [ -e "$runner/paused" ]; then echo "remote.sh: this host is paused ($runner/paused)" >&2; exit 75; fi
 set -a; . "$runner/.env"; set +a
 export PATH="$(cat "$runner/.path")" DISPLAY=":$(cat "$runner/display")" RUSTC_WRAPPER="$(command -v sccache || true)"
@@ -87,7 +87,7 @@ elif ! flock -s -n 8; then
   flock -s 8
 fi
 if [ ! -d "$name/.git" ]; then
-  git clone -q --filter=blob:none --no-checkout https://github.com/kurizon-rust/kurizon "$name" 8>&- 9>&-
+  git clone -q --filter=blob:none --no-checkout https://github.com/rustxcraft-rust/rustxcraft "$name" 8>&- 9>&-
 fi
 cd "$name"
 # The lock's descriptor stays out of everything started here (8>&- 9>&-): a daemon one of them starts (sccache's server,
@@ -95,21 +95,21 @@ cd "$name"
 git fetch -q --no-tags origin "$sha" 8>&- 9>&-
 git checkout -q --force --detach "$sha"
 git clean -qfd -e /target -e /.local
-# The host's vanilla data, linked as CI's runner links it; for harnesses also .local/kurizon-client, prepared by
+# The host's vanilla data, linked as CI's runner links it; for harnesses also .local/rustxcraft-client, prepared by
 # this commit's own preparer (once per preparer version, kept beside the data and shared by every name).
-if [[ $command =~ parity|lan_e2e|kurizon-prepare ]]; then
-  RUNNER_WORKSPACE=$(dirname "$KURIZON_SHARED_SOURCE") RUNNER_TEMP=$(mktemp -d) bash tools/ci/vanilla-data.sh >&2 8>&- 9>&-
+if [[ $command =~ parity|lan_e2e|rustxcraft-prepare ]]; then
+  RUNNER_WORKSPACE=$(dirname "$RUSTXCRAFT_SHARED_SOURCE") RUNNER_TEMP=$(mktemp -d) bash tools/ci/vanilla-data.sh >&2 8>&- 9>&-
 else
   mkdir -p .local
   for d in minecraft tools datagen; do
-    if [ -e "$KURIZON_SHARED_SOURCE/$d" ]; then ln -sfn "$KURIZON_SHARED_SOURCE/$d" ".local/$d"; fi
+    if [ -e "$RUSTXCRAFT_SHARED_SOURCE/$d" ]; then ln -sfn "$RUSTXCRAFT_SHARED_SOURCE/$d" ".local/$d"; fi
   done
 fi
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
-export KURIZON_HOME=$scratch/game KURIZON_LAUNCHER_HOME=$scratch/launcher XDG_DATA_HOME=$scratch/data \
-  XDG_CONFIG_HOME=$scratch/config KURIZON_NO_AUDIO=1 KURIZON_LAUNCHER_NO_SELF_UPDATE=1
-mkdir -p "$KURIZON_HOME" "$KURIZON_LAUNCHER_HOME" "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" ../"$name.logs"
+export RUSTXCRAFT_HOME=$scratch/game RUSTXCRAFT_LAUNCHER_HOME=$scratch/launcher XDG_DATA_HOME=$scratch/data \
+  XDG_CONFIG_HOME=$scratch/config RUSTXCRAFT_NO_AUDIO=1 RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE=1
+mkdir -p "$RUSTXCRAFT_HOME" "$RUSTXCRAFT_LAUNCHER_HOME" "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" ../"$name.logs"
 log=../"$name.logs/$(date -u +%Y%m%dT%H%M%SZ)-${sha:0:9}.log"
 echo "remote.sh: $(hostname) at ${sha:0:9} in ~/remote-work/$name, CPUs $cpus, -j $jobs; log ~/remote-work/${log#../}" >&2
 # The command runs in a scope of its own, stopped with everything in it once the command is done (a game or a
@@ -121,7 +121,7 @@ session=$PPID
   < /dev/null > /dev/null 2>&1 8>&- 9>&- &
 watcher=$!
 status=0
-systemd-run --user --scope --quiet --slice=kurizon-ci.slice --unit="$unit" \
+systemd-run --user --scope --quiet --slice=rustxcraft-ci.slice --unit="$unit" \
   "${pin[@]}" nice -n 10 bash -c "$command" 2>&1 < /dev/null 8>&- 9>&- | tee "$log" || status=${PIPESTATUS[0]}
 kill "$watcher" 2>/dev/null || true
 systemctl --user stop "$unit" 2>/dev/null || true

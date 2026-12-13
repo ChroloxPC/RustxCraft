@@ -47,7 +47,7 @@ def make_cases(build):
 def close(a, b):
     """Lines equal but for doubles within 1e-12 relative error. The motion is
     Gaussian, and MarsagliaPolarGaussian calls Math.log, which HotSpot's x86-64
-    intrinsic rounds a unit apart from the platform libm kurizon_core::jmath
+    intrinsic rounds a unit apart from the platform libm rustxcraft_core::jmath
     uses for a small fraction of arguments."""
     ta, tb = a.split(), b.split()
     if len(ta) != len(tb):
@@ -72,9 +72,9 @@ def main():
     report.unlink(missing_ok=True)
     sources = [lab.ROOT / p for p in [
         'tools/test_entity_particles_parity.py', 'tools/oracle_harness.py', 'tools/test_rust_parity.py', 'tools/lab.py',
-        f'mods/kurizon/src/test/java/dev/kurizonlab/parity/{oracle}.java', 'Cargo.toml', 'Cargo.lock',
-        'crates/kurizon-client/Cargo.toml', 'crates/kurizon-client-render/src/particles.rs',
-        f'crates/kurizon-client/examples/probe/{probe}.rs', 'crates/kurizon-core/src/random.rs']]
+        f'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/{oracle}.java', 'Cargo.toml', 'Cargo.lock',
+        'crates/rustxcraft-client/Cargo.toml', 'crates/rustxcraft-client-render/src/particles.rs',
+        f'crates/rustxcraft-client/examples/probe/{probe}.rs', 'crates/rustxcraft-core/src/random.rs']]
     tested = base.source_hashes(sources)
     cases_path, units = make_cases(build)
     classes, dependencies, _ = harness.compile_oracle(build, oracle, jars, baking.client_libraries(),

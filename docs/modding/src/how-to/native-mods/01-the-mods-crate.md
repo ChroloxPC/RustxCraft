@@ -1,6 +1,6 @@
 # The mod's crate
 
-The root `Cargo.toml` and `src/` form the mod's crate. It depends on `kurizon-mod-api` (lib
+The root `Cargo.toml` and `src/` form the mod's crate. It depends on `rustxcraft-mod-api` (lib
 `mod_api`), never directly on the game. The launcher supplies the pinned SDK and declared
 [mod dependencies](../../concepts/dependencies.md).
 
@@ -13,14 +13,14 @@ changes the native build's cache identity.
 Generate it explicitly after choosing your registry dependencies:
 
 ```sh
-kurizon-launcher native-lock path/to/mod
+rustxcraft-launcher native-lock path/to/mod
 # To deliberately resolve fresh pins and replace an existing lock:
-kurizon-launcher native-lock path/to/mod --update-lock
+rustxcraft-launcher native-lock path/to/mod --update-lock
 ```
 
 The launcher consumes this **registry dependency lock** during staging. Ordinary Cargo may not
 resolve the original pinned SDK declaration offline. The command creates an inert copy
-of the manifests, removes only SDK dependencies naming the exact pinned Kurizon repository and
+of the manifests, removes only SDK dependencies naming the exact pinned RustxCraft repository and
 revision, and resolves registry metadata. It does not copy or execute mod sources, build scripts
 or proc macros. It does not modify the original manifests or Cargo configuration. Existing pins
 are not replaced without `--update-lock`; a refused input leaves the existing lock untouched.
@@ -74,12 +74,12 @@ restrictions do not trigger a source fallback.
 
 A mod may split its code into local crates inside its folder, under `src/` (the package carries only `.rs` and
 `.toml` files there), joined to the root crate by path dependencies. Their manifests follow the same rules, and
-none of them may hold `[workspace]`. A local crate may depend on `kurizon-mod-api` and `kurizon-mod-points` itself,
+none of them may hold `[workspace]`. A local crate may depend on `rustxcraft-mod-api` and `rustxcraft-mod-points` itself,
 naming the mod's one SDK copy from its own folder:
 
 ```toml
 # src/engine/Cargo.toml
-kurizon-mod-api = { path = "../../.kurizon/sdk/api/crates/kurizon-mod-api" }
+rustxcraft-mod-api = { path = "../../.rustxcraft/sdk/api/crates/rustxcraft-mod-api" }
 ```
 
 The launcher takes that dependency out and compiles the crate against the pinned SDK's libraries, as it does the
@@ -88,7 +88,7 @@ crate, the SDK comes with its pinned features: asking for others (`features`, or
 refused under `E_NATIVE_FEATURES`. The SDK is always there, so a local crate can't make it `optional` either: no
 feature can switch it off. A proc-macro crate runs on the build machine, where the SDK's libraries don't
 link, so it may not name the SDK at all: keep the API calls in the crates its macros expand into.
-`kurizon-internals` is the root crate's alone: the facade is generated for the mod's crate. A mod with local
+`rustxcraft-internals` is the root crate's alone: the facade is generated for the mod's crate. A mod with local
 crates builds with Cargo against the SDK, the route registry dependencies take.
 
 ## Build restrictions

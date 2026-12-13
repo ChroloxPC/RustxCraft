@@ -4,7 +4,7 @@
 Java (VanillaFinalizeSpawnOracle) creates each case's mobs on a stand-in
 ServerLevel and runs vanilla's finalizeSpawn with a seeded level random (what
 finalizeSpawn reads through level.getRandom()) and seeded entity randoms; Rust
-(finalize_spawn_fixture) runs kurizon_client::mobs::finalize on the same case.
+(finalize_spawn_fixture) runs rustxcraft_client::mobs::finalize on the same case.
 Cases cover every mob type, every spawn reason, peaceful to hard, game times,
 inhabited times and moon phases (the local difficulty and its special
 multiplier), packs sharing group data, biomes (variants, villager types,
@@ -117,9 +117,9 @@ def main():
         lab.prepare()
     lock, jars, libraries = base.verify_artifacts()
     resources = lab.RESOURCES
-    oracle = lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaFinalizeSpawnOracle.java'
-    sources = [oracle, Path(__file__), lab.ROOT / 'crates/kurizon-client/examples/probe/finalize_spawn_fixture.rs',
-               lab.ROOT / 'crates/kurizon-client/src/mobs/finalize.rs']
+    oracle = lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaFinalizeSpawnOracle.java'
+    sources = [oracle, Path(__file__), lab.ROOT / 'crates/rustxcraft-client/examples/probe/finalize_spawn_fixture.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/mobs/finalize.rs']
     tested = base.source_hashes([s for s in sources if s.exists()])
     inputs = build / 'inputs.txt'
     cases = corpus()
@@ -136,10 +136,10 @@ def main():
             except subprocess.CalledProcessError:
                 log.flush()
                 raise SystemExit(f'{name} failed:\n' + path.read_text(errors='replace')[-4000:])
-    run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-sourcepath', str(lab.ROOT / 'mods/kurizon/src/test/java'),
+    run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-sourcepath', str(lab.ROOT / 'mods/rustxcraft/src/test/java'),
          '-cp', str(jars['server']) + os.pathsep + deps, '-d', classes, oracle], 'compile-java')
     run(['java', '-Xmx3G', '-cp', os.pathsep.join([str(classes), str(jars['server']), deps]),
-         'dev.kurizonlab.parity.VanillaFinalizeSpawnOracle', inputs, build / 'server.txt'], 'server')
+         'dev.rustxcraftlab.parity.VanillaFinalizeSpawnOracle', inputs, build / 'server.txt'], 'server')
     vanilla = (build / 'server.txt').read_text().splitlines()
     errors = [l for l in vanilla if ' error ' in l]
     if errors:
@@ -148,7 +148,7 @@ def main():
         print(f'{len(vanilla)} oracle lines')
         return
     halloween = vanilla[0].split()[1]
-    run(['cargo', 'build', '--profile', 'fast', '-p', 'kurizon-client-lib', '--example', 'client_probe'], 'compile-rust')
+    run(['cargo', 'build', '--profile', 'fast', '-p', 'rustxcraft-client-lib', '--example', 'client_probe'], 'compile-rust')
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'], cwd=lab.ROOT, text=True))
     binary = Path(metadata['target_directory']) / 'fast/examples/client_probe'
     run([binary, 'finalize_spawn_fixture', resources, inputs, build / 'rust.txt', halloween], 'rust')

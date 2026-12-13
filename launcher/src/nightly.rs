@@ -1,6 +1,6 @@
-//! Nightly (docs/release-flow.md): the only build Kurizon ships since 2026-10-28, main plus the pull
+//! Nightly (docs/release-flow.md): the only build RustxCraft ships since 2026-10-28, main plus the pull
 //! requests the trusted reviewers picked, published as the `nightly` pre-release a few times a day.
-//! Every launcher installs it as its update (`backend::kurizon_update`), as its own version
+//! Every launcher installs it as its update (`backend::rustxcraft_update`), as its own version
 //! `nightly-<date>-<commit>`, beside the player's worlds, which it never touches. Its checksums must
 //! be signed for the nightly channel (`signed::build_digest`).
 //!
@@ -8,7 +8,7 @@
 //! that instance, and its worlds, stay, and keep following the Nightly.
 use crate::backend::{self, Release};
 use crate::instances::{self, Channel};
-use kurizon_release_sign::NIGHTLY;
+use rustxcraft_release_sign::NIGHTLY;
 
 /// The id of the instance (its folder in `instances/`) the opt-in Nightly played in.
 pub const INSTANCE: &str = "nightly";
@@ -215,7 +215,7 @@ pub struct StableBuild {
     pub week: Option<String>,
 }
 
-/// The last game release before Kurizon shipped only Nightlies (docs/release-flow.md, "Nightly
+/// The last game release before RustxCraft shipped only Nightlies (docs/release-flow.md, "Nightly
 /// channel"). It and every older tag stay full releases on GitHub, so `releases/latest` keeps
 /// pointing at a game build for servers, but they are too old to be Stable.
 const LAST_BEFORE_NIGHTLIES: &str = "v0.2.97";
@@ -352,7 +352,7 @@ pub(crate) fn legacy_stable_latest(installed: &[String], selected: Option<&str>)
         .or_else(|| newest(installed, |tag| date_of(tag).is_some()))
 }
 
-/// The installed build a Kurizon instance on Latest plays for its channel.
+/// The installed build a RustxCraft instance on Latest plays for its channel.
 pub fn latest_for(
     channel: Channel,
     installed: &[String],
@@ -397,7 +397,7 @@ mod tests {
             body: String::new(),
             date: String::new(),
             time: String::new(),
-            asset: asset.then(|| ("kurizon.tar.gz".into(), 1)),
+            asset: asset.then(|| ("rustxcraft.tar.gz".into(), 1)),
             prerelease: false,
             nightly: nightly.then(|| "nightly".into()),
         }
@@ -584,7 +584,7 @@ mod tests {
             body: String::new(),
             date: date.into(),
             time: String::new(),
-            asset: Some(("https://example/kurizon.zip".into(), 1)),
+            asset: Some(("https://example/rustxcraft.zip".into(), 1)),
             prerelease: true,
             nightly: None,
         }
@@ -599,7 +599,7 @@ mod tests {
         assert_eq!(date_of(&version_of(&r)), Some("2026-10-28"));
         assert_eq!(date_of("v0.2.95"), None);
         assert_eq!(date_of("nightly"), None);
-        assert!(kurizon_release_sign::is_nightly(&version_of(&r)));
+        assert!(rustxcraft_release_sign::is_nightly(&version_of(&r)));
     }
 
     #[test]

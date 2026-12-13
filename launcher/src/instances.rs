@@ -1,13 +1,13 @@
 //! Instances: separate game folders, each with its own worlds, options and packs.
 //!
 //! Nothing that exists moves. The game's home (`backend::game_home`) stays the default instance,
-//! "Kurizon", with its saves and options where they are. Imported modpacks (`ports/<pack>/home/`)
-//! and registry modpacks (`kurizon-packs/<id>/home/`) are instances too, played from their own
+//! "RustxCraft", with its saves and options where they are. Imported modpacks (`ports/<pack>/home/`)
+//! and registry modpacks (`rustxcraft-packs/<id>/home/`) are instances too, played from their own
 //! folders as before. New instances get `instances/<slug>/` in the game's home. What the player
 //! chooses about an instance (its name, icon, group) is kept in `instances.json` in the
 //! launcher's data folder, so renaming one never moves a folder.
 use crate::backend;
-use crate::browser::kurizon::pack as registry_pack;
+use crate::browser::rustxcraft::pack as registry_pack;
 use crate::launch::Launch;
 use crate::{modpacks, nightly};
 use serde::{Deserialize, Serialize};
@@ -19,9 +19,9 @@ use std::process::Command;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// The default instance's id: the game's home itself.
-pub const DEFAULT: &str = "kurizon";
+pub const DEFAULT: &str = "rustxcraft";
 const FILE: &str = "instances.json";
-const IDENTITY: &str = ".kurizon-instance-id";
+const IDENTITY: &str = ".rustxcraft-instance-id";
 /// Where new instances live, in the game's home.
 const OWN: &str = "instances";
 
@@ -33,7 +33,7 @@ pub enum Kind {
     Own,
     /// An imported Java modpack (modpacks.rs).
     Port,
-    /// A modpack from Kurizon's registry.
+    /// A modpack from RustxCraft's registry.
     Pack,
 }
 
@@ -87,7 +87,7 @@ pub const PICTURE: &str = "icon.png";
 
 /// The most an instance's picture file may weigh: a photo, not a film.
 pub const MAX_PICTURE_FILE: u64 = 64 << 20;
-/// The most a small settings text (options.txt, kurizon-graphics.txt) may weigh; real ones are
+/// The most a small settings text (options.txt, rustxcraft-graphics.txt) may weigh; real ones are
 /// kilobytes.
 pub const MAX_TEXT_FILE: u64 = 4 << 20;
 /// The most a world's level.dat may weigh, as stored (gzip); real ones are kilobytes.
@@ -202,7 +202,7 @@ pub struct Meta {
     pub icon: Option<Icon>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub group: Option<String>,
-    /// The Kurizon version this instance plays, kept when newer ones are installed. None follows
+    /// The RustxCraft version this instance plays, kept when newer ones are installed. None follows
     /// its channel's Latest.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub version: Option<String>,
@@ -229,10 +229,10 @@ pub struct Meta {
     /// What runs around the game: a pre-launch command, a wrapper, variables (`launch`).
     #[serde(default, skip_serializing_if = "Launch::is_empty")]
     pub launch: Launch,
-    /// Set for a Minecraft: Java Edition instance: it plays the real game, not Kurizon.
+    /// Set for a Minecraft: Java Edition instance: it plays the real game, not RustxCraft.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub java: Option<JavaGame>,
-    /// A Java instance's own settings while it plays Kurizon, back when it plays Java again
+    /// A Java instance's own settings while it plays RustxCraft, back when it plays Java again
     /// ([`switch`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub java_kept: Option<JavaGame>,
@@ -338,7 +338,7 @@ pub(crate) fn lock_store(data: &Path) -> Result<fs::File, String> {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Instance {
-    /// `kurizon`, an own instance's folder name, `port:<pack>` or `pack:<id>`.
+    /// `rustxcraft`, an own instance's folder name, `port:<pack>` or `pack:<id>`.
     pub id: String,
     pub name: String,
     pub kind: Kind,
@@ -348,7 +348,7 @@ pub struct Instance {
     pub home: PathBuf,
     pub icon: Option<Icon>,
     pub group: Option<String>,
-    /// Its pinned Kurizon version, if any (`Meta::version`).
+    /// Its pinned RustxCraft version, if any (`Meta::version`).
     pub version: Option<String>,
     /// Which builds it follows when it keeps no version.
     pub channel: Channel,
@@ -363,20 +363,20 @@ pub struct Instance {
 }
 
 impl Instance {
-    /// Ok when it plays Kurizon; for a Java instance, which starts its own game
-    /// (`backend::java_game`), that Kurizon's options don't apply to it.
-    fn kurizon(&self) -> Result<(), String> {
+    /// Ok when it plays RustxCraft; for a Java instance, which starts its own game
+    /// (`backend::java_game`), that RustxCraft's options don't apply to it.
+    fn rustxcraft(&self) -> Result<(), String> {
         match &self.java {
             None => Ok(()),
             Some(java) => Err(format!(
-                "{} plays Minecraft {} (Java Edition), not Kurizon: Play starts it, without a \
-                 Kurizon version.",
+                "{} plays Minecraft {} (Java Edition), not RustxCraft: Play starts it, without a \
+                 RustxCraft version.",
                 self.name, java.minecraft
             )),
         }
     }
 
-    /// The Kurizon version it pins when that version isn't in `installed` (deleted while the
+    /// The RustxCraft version it pins when that version isn't in `installed` (deleted while the
     /// window was open, or not installed yet). Such an instance never falls back to another
     /// version: opening its worlds in one could upgrade them.
     pub fn missing_pin(&self, installed: &[String]) -> Option<&str> {
@@ -384,12 +384,12 @@ impl Instance {
         (!installed.iter().any(|t| t == pin)).then_some(pin)
     }
 
-    /// It takes Home's Kurizon update offers: it pins no version and plays Kurizon, not Java (#18394).
-    pub fn follows_kurizon(&self) -> bool {
+    /// It takes Home's RustxCraft update offers: it pins no version and plays RustxCraft, not Java (#18394).
+    pub fn follows_rustxcraft(&self) -> bool {
         self.version.is_none() && self.java.is_none()
     }
 
-    /// The installed build this Kurizon instance plays. A missing pin cannot fall back.
+    /// The installed build this RustxCraft instance plays. A missing pin cannot fall back.
     pub fn installed_version(
         &self,
         installed: &[String],
@@ -406,14 +406,14 @@ impl Instance {
 
     /// The installed version it plays: an explicit CLI request, its pin, or its channel's Latest.
     pub fn resolve_version(&self, requested: Option<&str>) -> Result<String, String> {
-        self.kurizon()?;
+        self.rustxcraft()?;
         if let Some(tag) = requested {
             return backend::resolve_version(Some(tag));
         }
         let installed = backend::installed();
         if let Some(pinned) = self.missing_pin(&installed) {
             return Err(crate::i18n::trf(
-                "{instance} plays {version}, which is not installed: install it, or kurizon-launcher instance version \"{instance}\" latest",
+                "{instance} plays {version}, which is not installed: install it, or rustxcraft-launcher instance version \"{instance}\" latest",
                 &[("instance", &self.name), ("version", pinned)],
             ));
         }
@@ -423,7 +423,7 @@ impl Instance {
     }
 }
 
-/// The instances, by the default game home and the launcher's data folder: Kurizon first, then
+/// The instances, by the default game home and the launcher's data folder: RustxCraft first, then
 /// by group and name.
 pub fn list() -> Vec<Instance> {
     list_in(&backend::game_home(), &backend::data_dir())
@@ -445,7 +445,7 @@ fn list_in(game_home: &Path, data: &Path) -> Vec<Instance> {
         };
         match forget_missing() {
             Ok(saved) => store = saved,
-            Err(e) => eprintln!("Kurizon: instances.json is not saved: {e}"),
+            Err(e) => eprintln!("RustxCraft: instances.json is not saved: {e}"),
         }
     }
     list_with_store(game_home, own.unwrap_or_default(), &store)
@@ -487,7 +487,7 @@ fn list_with_store(game_home: &Path, own: Vec<String>, store: &Store) -> Vec<Ins
         own,
         store,
         modpacks::listed_in(&game_home.join("ports")),
-        registry_pack::list_in(&game_home.join("kurizon-packs")),
+        registry_pack::list_in(&game_home.join("rustxcraft-packs")),
     )
 }
 
@@ -497,7 +497,7 @@ fn list_checked_with_store(game_home: &Path, store: &Store) -> Result<Vec<Instan
         own_folders(game_home)?.unwrap_or_default(),
         store,
         modpacks::listed_checked_in(&game_home.join("ports"))?,
-        registry_pack::list_checked_in(&game_home.join("kurizon-packs"))?,
+        registry_pack::list_checked_in(&game_home.join("rustxcraft-packs"))?,
     ))
 }
 
@@ -511,7 +511,7 @@ fn list_with_packs(
     let mut out = vec![instance_at(
         store,
         DEFAULT.into(),
-        "Kurizon".into(),
+        "RustxCraft".into(),
         Kind::Default,
         game_home.to_path_buf(),
         game_home.to_path_buf(),
@@ -659,11 +659,11 @@ fn find_in(all: &[Instance], query: &str) -> Result<Instance, String> {
         .or_else(|| all.iter().find(|i| i.name.eq_ignore_ascii_case(q)))
         .or_else(|| all.iter().find(|i| bare(&i.id) == q))
         .cloned()
-        .ok_or_else(|| format!("No instance {q}: kurizon-launcher instance list shows them"))
+        .ok_or_else(|| format!("No instance {q}: rustxcraft-launcher instance list shows them"))
 }
 
 /// Moves an instance's folder to the Trash (where the player can get it back, worlds and all)
-/// and forgets it: its choices, and the selection when Play started it. Kurizon's own instance,
+/// and forgets it: its choices, and the selection when Play started it. RustxCraft's own instance,
 /// the game's home, stays.
 pub fn delete(query: &str) -> Result<Instance, String> {
     let (gone, saved) = delete_with_selection(query)?;
@@ -714,7 +714,7 @@ fn delete_in(
     Ok(instance)
 }
 
-/// The instance Play starts: the one picked in the launcher, else Kurizon.
+/// The instance Play starts: the one picked in the launcher, else RustxCraft.
 pub fn selected() -> Instance {
     selected_with(&backend::Settings::load())
 }
@@ -879,7 +879,7 @@ fn used_versions(
     // A launcher's old selection can still be the only record of which build a world used.
     if !settings.instance_versions_migrated {
         if let Some(tag) = &settings.selected {
-            used.push((tag.clone(), crate::i18n::tr("Kurizon").into()));
+            used.push((tag.clone(), crate::i18n::tr("RustxCraft").into()));
         }
     }
     Ok(used.into_iter())
@@ -935,7 +935,7 @@ fn absorb_held_selection_in(
     let mut store = Store::load(data)?;
     let instances = list_checked_with_store(game_home, &store)?;
     let mut changed = false;
-    for instance in instances.into_iter().filter(Instance::follows_kurizon) {
+    for instance in instances.into_iter().filter(Instance::follows_rustxcraft) {
         let old = match instance.channel {
             Channel::Stable => {
                 nightly::legacy_stable_latest(installed, old_selection.map(String::as_str))
@@ -967,7 +967,7 @@ pub fn select(query: &str) -> Result<Instance, String> {
 }
 
 /// The game's cache folder in each instance; the game rebuilds it on start.
-const GAME_CACHE: &str = ".kurizon-cache";
+const GAME_CACHE: &str = ".rustxcraft-cache";
 
 /// Where the game makes its cache under `game_home`: directly in each instance's home, never
 /// deeper, since a world may carry the same name. Every instance, port and pack folder counts,
@@ -990,7 +990,7 @@ pub(crate) fn game_caches(game_home: &Path) -> Vec<PathBuf> {
     std::iter::once(game_home.to_path_buf())
         .chain(children(game_home.join(OWN)))
         .chain(children(game_home.join("ports")).map(|w| modpacks::profile_home(&w)))
-        .chain(children(game_home.join("kurizon-packs")).map(|w| registry_pack::home(&w)))
+        .chain(children(game_home.join("rustxcraft-packs")).map(|w| registry_pack::home(&w)))
         .map(|home| home.join(GAME_CACHE))
         .collect()
 }
@@ -1001,7 +1001,7 @@ const NOT_COPIED: &[&str] = &[
     OWN,
     IDENTITY,
     "ports",
-    "kurizon-packs",
+    "rustxcraft-packs",
     "logs",
     "crash-reports",
     "sessions",
@@ -1013,7 +1013,7 @@ const NOT_COPIED: &[&str] = &[
 
 /// Files of the player, not of one instance, that a new instance starts with: the keys and video
 /// settings, and the offline name (so the player stays the same player in its worlds).
-const PLAYER_FILES: &[&str] = &["options.txt", "kurizon-player.txt"];
+const PLAYER_FILES: &[&str] = &["options.txt", "rustxcraft-player.txt"];
 
 /// Creates an instance named `name`: empty but for the player's options and offline name, or a
 /// copy of `from`'s game folder (its worlds, options and packs). Nothing of `from` changes.
@@ -1028,7 +1028,7 @@ pub fn create(name: &str, from: Option<&str>) -> Result<Instance, String> {
     )
 }
 
-/// Creates a Kurizon instance with its pin. The version is checked under the same lock as
+/// Creates a RustxCraft instance with its pin. The version is checked under the same lock as
 /// deletion, before any files are copied or the instance is published.
 pub fn create_with_installation(
     name: &str,
@@ -1330,14 +1330,14 @@ pub fn play_time(played: Duration) -> String {
 /// player's answers that hold everywhere follow it in: data collection and No AI as the
 /// launcher has them, and options.txt and the offline name when it has none yet.
 pub fn apply(cmd: &mut Command, instance: &Instance) -> Result<(), String> {
-    instance.kurizon()?;
+    instance.rustxcraft()?;
     match instance.kind {
         Kind::Default => return Ok(()),
         Kind::Own => {
             fs::create_dir_all(&instance.home)
                 .map_err(|e| format!("{}: {e}", instance.home.display()))?;
             cmd.current_dir(&instance.home)
-                .env("KURIZON_HOME", &instance.home);
+                .env("RUSTXCRAFT_HOME", &instance.home);
         }
         Kind::Port | Kind::Pack => modpacks::apply_profile(cmd, &instance.work)?,
     }
@@ -1351,15 +1351,15 @@ fn follow_player(game_home: &Path, home: &Path) {
             let _ = fs::copy(game_home.join(f), home.join(f));
         }
     }
-    let consent = kurizon_telemetry::consent::Consent::path(game_home);
+    let consent = rustxcraft_telemetry::consent::Consent::path(game_home);
     if consent.is_file() {
-        let to = kurizon_telemetry::consent::Consent::path(home);
+        let to = rustxcraft_telemetry::consent::Consent::path(home);
         let _ = fs::create_dir_all(to.parent().unwrap());
         let _ = fs::copy(consent, to);
     }
-    let no_ai = kurizon_platform::no_ai::is_on(game_home);
-    if kurizon_platform::no_ai::is_on(home) != no_ai {
-        let _ = kurizon_platform::no_ai::set(home, no_ai);
+    let no_ai = rustxcraft_platform::no_ai::is_on(game_home);
+    if rustxcraft_platform::no_ai::is_on(home) != no_ai {
+        let _ = rustxcraft_platform::no_ai::set(home, no_ai);
     }
 }
 

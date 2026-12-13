@@ -1,14 +1,14 @@
-//! Opt-in data collection from the launcher (`kurizon_telemetry`): the player's answer, what
+//! Opt-in data collection from the launcher (`rustxcraft_telemetry`): the player's answer, what
 //! would be sent, deleting it, bug reports and benchmark uploads, and sending the outbox when
 //! the launcher starts and closes. The window, the CLI and the MCP server all go through here.
 //! Also the live count's side here: what the "I'm playing" ping holds, in words, and reading
-//! how many play now (`kurizon_telemetry::live`).
+//! how many play now (`rustxcraft_telemetry::live`).
 use std::path::{Path, PathBuf};
 
-use kurizon_telemetry::payload::{Bug, Crash, Perf, System, Timings};
-use kurizon_telemetry::scrub::Scrubber;
-use kurizon_telemetry::upload::{self, Flush};
-use kurizon_telemetry::{outbox, Choices, Consent, Item, Kind, Payload, Source};
+use rustxcraft_telemetry::payload::{Bug, Crash, Perf, System, Timings};
+use rustxcraft_telemetry::scrub::Scrubber;
+use rustxcraft_telemetry::upload::{self, Flush};
+use rustxcraft_telemetry::{outbox, Choices, Consent, Item, Kind, Payload, Source};
 
 use crate::{account::Accounts, backend};
 
@@ -20,14 +20,14 @@ pub const SWITCHES: [(Kind, &str, &str, &str); 4] = [
     (
         Kind::Perf,
         "Performance statistics",
-        "How smoothly Kurizon runs on your computer, so slowdowns can be found and fixed.",
+        "How smoothly RustxCraft runs on your computer, so slowdowns can be found and fixed.",
         "After each session: frame-time percentiles and a 14-bucket histogram, tick times, peak memory and startup times, with your machine (OS, CPU and its cores and clocks, memory size, GPU, its memory and driver, drive type, screen size and refresh rate, laptop or desktop, on battery or not) and the settings that change performance.",
     ),
     (
         Kind::Crash,
         "Crash reports",
         "A short report when the game crashes, so the crash can be fixed.",
-        "When the game crashes: the error, where in Kurizon's code it happened, your graphics adapter and settings. No log, no world or server, no user name in paths.",
+        "When the game crashes: the error, where in RustxCraft's code it happened, your graphics adapter and settings. No log, no world or server, no user name in paths.",
     ),
     (
         Kind::Bug,
@@ -39,7 +39,7 @@ pub const SWITCHES: [(Kind, &str, &str, &str); 4] = [
         Kind::Benchmark,
         "Benchmark uploads",
         "Your benchmark results, for the community results page.",
-        "The results of benchmarks you run, for the community results on playkurizon.dev.",
+        "The results of benchmarks you run, for the community results on playrustxcraft.dev.",
     ),
 ];
 
@@ -48,24 +48,24 @@ pub const NEVER: &str = "Never sent: your account name or UUID, world names, ser
 
 /// The anonymous "I'm playing" ping the game sends (Ludovic's decision, 2026-10-22: count
 /// everyone, and tell them). On by default as upstream; this launcher also lets the player turn
-/// it off (`Settings::ping_off`), then starts the game with `KURIZON_NO_HEARTBEAT`. Shown on the
+/// it off (`Settings::ping_off`), then starts the game with `RUSTXCRAFT_NO_HEARTBEAT`. Shown on the
 /// first-run welcome and question, in Settings, and once on the Play page to players who
 /// answered before it existed.
 pub const PING_NAME: &str = "\"I'm playing\" ping";
-pub const PING_SUMMARY: &str = "Tells Kurizon, anonymously, that you're playing, so the launcher can show how many people play right now.";
-pub const PING: &str = "While you play, the game sends an anonymous \"I'm playing\" ping once a minute, so the launcher can show how many people play Kurizon right now. It holds: a random number made when the game starts and forgotten when it closes, the Kurizon version, your OS (Linux, macOS or Windows), and whether you have a world open to LAN or friends. It doesn't hold: your account, your install ID, world or server names, or anything you do in the game, and the server doesn't keep your IP address. It is on unless you turn it off.";
+pub const PING_SUMMARY: &str = "Tells RustxCraft, anonymously, that you're playing, so the launcher can show how many people play right now.";
+pub const PING: &str = "While you play, the game sends an anonymous \"I'm playing\" ping once a minute, so the launcher can show how many people play RustxCraft right now. It holds: a random number made when the game starts and forgotten when it closes, the RustxCraft version, your OS (Linux, macOS or Windows), and whether you have a world open to LAN or friends. It doesn't hold: your account, your install ID, world or server names, or anything you do in the game, and the server doesn't keep your IP address. It is on unless you turn it off.";
 
 /// The game sends the [`PING`] unless the player turned it off (`Settings::ping_off`).
 pub fn ping_only_if_allowed(cmd: &mut std::process::Command, allowed: bool) {
     if !allowed {
-        cmd.env("KURIZON_NO_HEARTBEAT", "1");
+        cmd.env("RUSTXCRAFT_NO_HEARTBEAT", "1");
     }
 }
 
-/// How many play Kurizon now (exact), if the server says.
+/// How many play RustxCraft now (exact), if the server says.
 pub fn playing_now() -> Option<u64> {
-    let endpoint = kurizon_telemetry::endpoint()?;
-    kurizon_telemetry::live::fetch(&endpoint)
+    let endpoint = rustxcraft_telemetry::endpoint()?;
+    rustxcraft_telemetry::live::fetch(&endpoint)
         .ok()
         .map(|count| count.playing)
 }
@@ -81,12 +81,12 @@ pub fn stats_url(website: &str) -> Option<String> {
 /// Sends [`playing_now`] to the window as `Msg::Playing` now and every minute, on its own
 /// thread. Nothing at all when sending is turned off.
 pub fn watch_playing(tx: std::sync::mpsc::Sender<backend::Msg>) {
-    if kurizon_telemetry::endpoint().is_none() {
+    if rustxcraft_telemetry::endpoint().is_none() {
         return;
     }
     std::thread::spawn(move || {
         while tx.send(backend::Msg::Playing(playing_now())).is_ok() {
-            std::thread::sleep(kurizon_telemetry::live::INTERVAL);
+            std::thread::sleep(rustxcraft_telemetry::live::INTERVAL);
         }
     });
 }
@@ -110,10 +110,10 @@ fn official_server() -> String {
 
 /// A server's players by its server-list status ping, as the game's Multiplayer list sends it
 /// (through the address's SRV record), with a 3-second timeout. None when it doesn't answer.
-pub fn server_players(address: &str) -> Option<kurizon_telemetry::server_status::Players> {
-    let (host, port) = kurizon_telemetry::server_status::split_address(address)?;
-    let (host, port) = kurizon_platform::protocol::server_redirect(&host, port);
-    kurizon_telemetry::server_status::players_at(
+pub fn server_players(address: &str) -> Option<rustxcraft_telemetry::server_status::Players> {
+    let (host, port) = rustxcraft_telemetry::server_status::split_address(address)?;
+    let (host, port) = rustxcraft_platform::protocol::server_redirect(&host, port);
+    rustxcraft_telemetry::server_status::players_at(
         address,
         (&host, port),
         std::time::Duration::from_secs(3),
@@ -128,10 +128,10 @@ pub fn official_players(address: &str) -> Option<u64> {
 }
 
 /// Sends [`official_players`] to the window as `Msg::OfficialPlayers` now and every minute, on
-/// its own thread. Nothing when `KURIZON_TELEMETRY_URL=off` (tests and automated runs) turns the
+/// its own thread. Nothing when `RUSTXCRAFT_TELEMETRY_URL=off` (tests and automated runs) turns the
 /// live count off too.
 pub fn watch_official(tx: std::sync::mpsc::Sender<backend::Msg>) {
-    if kurizon_telemetry::endpoint().is_none() {
+    if rustxcraft_telemetry::endpoint().is_none() {
         return;
     }
     std::thread::spawn(move || {
@@ -141,7 +141,7 @@ pub fn watch_official(tx: std::sync::mpsc::Sender<backend::Msg>) {
             )))
             .is_ok()
         {
-            std::thread::sleep(kurizon_telemetry::live::INTERVAL);
+            std::thread::sleep(rustxcraft_telemetry::live::INTERVAL);
         }
     });
 }
@@ -193,8 +193,8 @@ pub fn preview() -> (String, String) {
             "v2026.10.15",
             Payload::Crash(Crash {
                 system: system.clone(),
-                error: "panicked at crates/kurizon-client/src/game.rs:120:9: …".into(),
-                stack: "kurizon_client::game::Game::tick (crates/kurizon-client/src/game.rs:120:9)"
+                error: "panicked at crates/rustxcraft-client/src/game.rs:120:9: …".into(),
+                stack: "rustxcraft_client::game::Game::tick (crates/rustxcraft-client/src/game.rs:120:9)"
                     .into(),
                 thread: "Render thread".into(),
                 details: vec![("Graphics".into(), "Apple M4 Pro (Metal)".into())],
@@ -211,7 +211,7 @@ pub fn preview() -> (String, String) {
         ),
     ];
     let json = serde_json::to_string_pretty(&serde_json::json!({
-        "schema": kurizon_telemetry::SCHEMA,
+        "schema": rustxcraft_telemetry::SCHEMA,
         "install_id": consent().install_id,
         "items": examples,
     }))
@@ -231,7 +231,7 @@ pub fn with_example_gpu(mut system: System) -> System {
     system.vram_mb = 8192;
     system.driver = "example: 570.86".into();
     system.backend = "Vulkan".into();
-    system.display = Some(kurizon_telemetry::payload::Display {
+    system.display = Some(rustxcraft_telemetry::payload::Display {
         width: 1920,
         height: 1080,
         refresh_hz: 60,
@@ -246,7 +246,7 @@ pub fn with_example_gpu(mut system: System) -> System {
 pub fn delete_my_data() -> Result<String, String> {
     delete_my_data_in(
         &home(),
-        kurizon_telemetry::endpoint(),
+        rustxcraft_telemetry::endpoint(),
         upload::delete_remote,
     )
 }
@@ -264,7 +264,7 @@ fn delete_my_data_in(
         _ if consent.install_id.is_empty() => "Nothing was ever sent from here.",
         None => {
             return Err(
-                "Sending is turned off here (KURIZON_TELEMETRY_URL=off), so the server \
+                "Sending is turned off here (RUSTXCRAFT_TELEMETRY_URL=off), so the server \
                 can't be asked to delete what was sent. Nothing is waiting, and this install keeps \
                 its ID so you can ask again with sending on."
                     .into(),
@@ -391,8 +391,8 @@ pub fn submit(item: &Item) -> Result<String, String> {
     }
     Ok(match send() {
         Flush::Sent { .. } => "Sent. Thank you.".into(),
-        Flush::Nothing if kurizon_telemetry::endpoint().is_none() => {
-            "Kept; sending is turned off here (KURIZON_TELEMETRY_URL=off).".into()
+        Flush::Nothing if rustxcraft_telemetry::endpoint().is_none() => {
+            "Kept; sending is turned off here (RUSTXCRAFT_TELEMETRY_URL=off).".into()
         }
         _ => "Kept; it will be sent the next time the launcher starts.".into(),
     })
@@ -418,7 +418,7 @@ pub fn label(kind: Kind) -> &'static str {
 
 /// Sends what is waiting, if there is a server and the player allows it.
 pub fn send() -> Flush {
-    match kurizon_telemetry::endpoint() {
+    match rustxcraft_telemetry::endpoint() {
         Some(url) => upload::flush(&home(), &url),
         None => Flush::Nothing,
     }
@@ -439,7 +439,7 @@ pub fn status_json() -> serde_json::Value {
         "choices": consent.choices,
         "install_id": consent.install_id,
         "waiting": outbox::pending(&home()).len(),
-        "server": kurizon_telemetry::endpoint(),
+        "server": rustxcraft_telemetry::endpoint(),
         "ping": PING,
     })
 }
@@ -496,13 +496,13 @@ mod tests {
     #[test]
     #[ignore = "asks the live official server"]
     fn official_count_follows_the_srv_record() {
-        let (host, port) = kurizon_platform::protocol::server_redirect(
+        let (host, port) = rustxcraft_platform::protocol::server_redirect(
             crate::server_list::OFFICIAL_ADDRESS,
             25565,
         );
         assert_eq!(
             (host.trim_end_matches('.'), port),
-            ("play.playkurizon.dev", 24454)
+            ("play.playrustxcraft.dev", 24454)
         );
         assert!(official_players(crate::server_list::OFFICIAL_ADDRESS).is_some());
         assert_eq!(official_players(""), None);
@@ -511,12 +511,12 @@ mod tests {
     #[test]
     fn the_stats_page_is_on_the_website() {
         assert_eq!(
-            stats_url("https://playkurizon.dev").as_deref(),
-            Some("https://playkurizon.dev/stats")
+            stats_url("https://playrustxcraft.dev").as_deref(),
+            Some("https://playrustxcraft.dev/stats")
         );
         assert_eq!(
-            stats_url("https://example.org/kurizon/").as_deref(),
-            Some("https://example.org/kurizon/stats")
+            stats_url("https://example.org/rustxcraft/").as_deref(),
+            Some("https://example.org/rustxcraft/stats")
         );
         assert_eq!(stats_url(""), None);
         assert_eq!(stats_url("javascript:alert(1)"), None);
@@ -553,10 +553,10 @@ mod tests {
     fn a_report_log_keeps_the_lines_but_not_the_server_names() {
         let log = "[10:00:00] [Server Connector #1/INFO]: Connecting to my-private-smp.example.com, 25565\n\
             [10:00:01] [Render thread/INFO]: Joining my-private-smp.example.com:25565 as a 1.20.4 server\n\
-            [10:00:02] [Render thread/INFO]: Kurizon: could not join server: Unknown host my-private-smp.example.com: failed to lookup\n\
-            [10:00:03] [Render thread/INFO]: Kurizon: reconnecting to my-private-smp.example.com in 5 s\n\
+            [10:00:02] [Render thread/INFO]: RustxCraft: could not join server: Unknown host my-private-smp.example.com: failed to lookup\n\
+            [10:00:03] [Render thread/INFO]: RustxCraft: reconnecting to my-private-smp.example.com in 5 s\n\
             [10:00:04] [Render thread/INFO]: [CHAT] <Ana> my-private-smp.example.com\n\
-            [10:00:05] [Render thread/INFO]: Kurizon: disconnected: Invalid server address: my-private-smp.example.com:99999\n\
+            [10:00:05] [Render thread/INFO]: RustxCraft: disconnected: Invalid server address: my-private-smp.example.com:99999\n\
             [10:00:06] [Render thread/INFO]: Reloading resource packs\n";
         let kept = report_log(log, &Scrubber::bare());
         assert!(!kept.contains("example.com"), "{kept}");
@@ -584,7 +584,7 @@ mod tests {
     #[test]
     fn deleting_with_sending_off_keeps_the_id_to_ask_again() {
         let home = std::env::temp_dir().join(format!(
-            "kurizon-launcher-delete-my-data-{}",
+            "rustxcraft-launcher-delete-my-data-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&home);
@@ -593,7 +593,7 @@ mod tests {
         consent.save(&home).unwrap();
         let id = consent.install_id.clone();
         let off = delete_my_data_in(&home, None, |_, _| panic!("the server isn't asked"));
-        assert!(off.unwrap_err().contains("KURIZON_TELEMETRY_URL=off"));
+        assert!(off.unwrap_err().contains("RUSTXCRAFT_TELEMETRY_URL=off"));
         assert_eq!(Consent::load(&home).install_id, id);
         let asked = std::cell::Cell::new(false);
         let said = delete_my_data_in(&home, Some("https://example.org".into()), |_, from| {

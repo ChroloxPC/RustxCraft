@@ -1,43 +1,43 @@
 # Agent control API
 
-How a program drives a running game: an AI agent through MCP, a script through `kurizon-ctl`, a test through the
+How a program drives a running game: an AI agent through MCP, a script through `rustxcraft-ctl`, a test through the
 control socket. Design and inventory: [agent-control.md](../agent-control.md); for players:
-[playkurizon.dev/docs/agents](https://playkurizon.dev/docs/agents).
+[playrustxcraft.dev/docs/agents](https://playrustxcraft.dev/docs/agents).
 
 ## Overview
 
 The game listens on a local control socket (a Unix socket, or localhost TCP with a token on Windows), takes one
-command per text line and answers one JSON line. `kurizon-ctl` wraps it: it starts the game, sends commands and
+command per text line and answers one JSON line. `rustxcraft-ctl` wraps it: it starts the game, sends commands and
 serves the same commands as MCP tools. The launcher's MCP server offers them too, as `game_<tool>`.
 
 | | Count |
 | --- | --- |
-| `kurizon-ctl` commands | 96, in 8 groups (session, observe, move and look, act, screens and chat, multiplayer, world and cheats, scripting and benchmarks) |
+| `rustxcraft-ctl` commands | 96, in 8 groups (session, observe, move and look, act, screens and chat, multiplayer, world and cheats, scripting and benchmarks) |
 | MCP tools | 88 (8 commands are CLI only) |
 | Destructive commands (need `--confirm`) | 3 |
-| Command names the game's socket answers | about 160, test hooks included (`kurizon-ctl help --game`) |
+| Command names the game's socket answers | about 160, test hooks included (`rustxcraft-ctl help --game`) |
 
 ## Guide
 
-1. Build `kurizon-ctl` (`cargo build --profile fast -p kurizon-client-lib --bin kurizon-ctl`), then
-   `kurizon-ctl --socket $PWD/ctl.sock launch --world W --creative --wait --resources <prepared files>`.
-2. `kurizon-ctl --socket … state`, `keys`, `turn`, `command`, `screenshot`, `quit`.
-3. For an agent: `kurizon-ctl mcp`, or the launcher's `kurizon-launcher mcp` with `agent-config` to connect a client
+1. Build `rustxcraft-ctl` (`cargo build --profile fast -p rustxcraft-client-lib --bin rustxcraft-ctl`), then
+   `rustxcraft-ctl --socket $PWD/ctl.sock launch --world W --creative --wait --resources <prepared files>`.
+2. `rustxcraft-ctl --socket … state`, `keys`, `turn`, `command`, `screenshot`, `quit`.
+3. For an agent: `rustxcraft-ctl mcp`, or the launcher's `rustxcraft-launcher mcp` with `agent-config` to connect a client
    ([launcher-commands.md](../launcher-commands.md)).
 
 ## Reference
 
-[kurizon-ctl-commands.md](../kurizon-ctl-commands.md), generated from the command table in
-`crates/kurizon-client/src/bin/kurizon-ctl/commands.rs`: every command, its MCP tool and its arguments.
+[rustxcraft-ctl-commands.md](../rustxcraft-ctl-commands.md), generated from the command table in
+`crates/rustxcraft-client/src/bin/rustxcraft-ctl/commands.rs`: every command, its MCP tool and its arguments.
 
 ## Examples
 
-- `tools/agent_control_e2e.py`: starts a game and drives it end to end through `kurizon-ctl` and MCP.
+- `tools/agent_control_e2e.py`: starts a game and drives it end to end through `rustxcraft-ctl` and MCP.
 - `tools/lan_e2e.py`: two games over LAN, both driven through their sockets.
 
 ## Stability
 
-Preview ([stability.md](stability.md)). The commands in `kurizon-ctl`'s table and their MCP tool names are what the
+Preview ([stability.md](stability.md)). The commands in `rustxcraft-ctl`'s table and their MCP tool names are what the
 API offers; the other commands the game's socket answers are test hooks and experimental.
 
 ## Not there yet
@@ -56,6 +56,6 @@ API offers; the other commands the game's socket answers are test hooks and expe
 - 0.1.0: the first numbered line. `hello` answers `protocol`, `release` (the game's version, which MCP `serverInfo`
   carries too) and `features` (the command groups the game serves). Before it the command table and the generated
   reference were the contract.
-- `kurizon-ctl --api 0.1` (a tool change, the protocol stays 0.1.0): calls `hello` before the first command and refuses a
+- `rustxcraft-ctl --api 0.1` (a tool change, the protocol stays 0.1.0): calls `hello` before the first command and refuses a
   game on another line or one without `hello` (exit status 5, `kind: "api"`). `0.1` takes 0.1.x; a full version must
   match exactly.

@@ -17,19 +17,19 @@ mod tests {
     #[test]
     fn package_roots_are_matched_as_path_components() {
         for path in [
-            "/usr/bin/kurizon-launcher",
-            "/nix/store/hash-kurizon/bin/kurizon-launcher",
-            "/app/bin/kurizon-launcher",
+            "/usr/bin/rustxcraft-launcher",
+            "/nix/store/hash-rustxcraft/bin/rustxcraft-launcher",
+            "/app/bin/rustxcraft-launcher",
         ] {
             assert!(package_managed(Path::new(path)), "{path}");
         }
         for path in [
-            "/home/player/Downloads/Kurizon.AppImage",
-            "/usr/local/bin/kurizon-launcher",
-            "/usr-backup/kurizon-launcher",
-            "/nix/storehouse/kurizon-launcher",
-            "/application/kurizon-launcher",
-            "/tmp/.mount_Kurizon/usr/bin/kurizon-launcher",
+            "/home/player/Downloads/RustxCraft.AppImage",
+            "/usr/local/bin/rustxcraft-launcher",
+            "/usr-backup/rustxcraft-launcher",
+            "/nix/storehouse/rustxcraft-launcher",
+            "/application/rustxcraft-launcher",
+            "/tmp/.mount_RustxCraft/usr/bin/rustxcraft-launcher",
         ] {
             assert!(!package_managed(Path::new(path)), "{path}");
         }

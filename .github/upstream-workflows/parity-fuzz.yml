@@ -51,7 +51,7 @@ permissions:
 cache-mode: none
 env:
   # Test runs never reach the telemetry server: no live-count ping, no uploads (docs/telemetry.md).
-  KURIZON_TELEMETRY_URL: "off"
+  RUSTXCRAFT_TELEMETRY_URL: "off"
 
 jobs:
   # Which seeds, on how many runners: no secret and no game data here.
@@ -187,7 +187,7 @@ jobs:
           fi
           { echo "matrix={\"include\":[$include]}"; echo "slices=$total"; } >> "$GITHUB_OUTPUT"
 
-  # Everything Cargo builds, once, from the tested commit: the game and the preparer (kurizon-prepare, which makes the
+  # Everything Cargo builds, once, from the tested commit: the game and the preparer (rustxcraft-prepare, which makes the
   # prepared resources from the data). No secret, no data, no cache: its build scripts run here, where there is
   # nothing of the maintainers' to read. The fuzz jobs run no Cargo; they run what this job uploads, after their step
   # with a secret.
@@ -199,7 +199,7 @@ jobs:
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 60
     env:
-      KURIZON_NO_SCCACHE: "1"
+      RUSTXCRAFT_NO_SCCACHE: "1"
       CARGO_BUILD_JOBS: "16"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -218,11 +218,11 @@ jobs:
       - name: The game in the fast profile, and the preparer
         run: |
           set -euo pipefail
-          mapfile -t build < <(python3 -I -c 'import sys; sys.path.insert(0, "tools"); import fast_bins; print("\n".join(fast_bins.command("kurizon-client")))')
+          mapfile -t build < <(python3 -I -c 'import sys; sys.path.insert(0, "tools"); import fast_bins; print("\n".join(fast_bins.command("rustxcraft-client")))')
           "${build[@]}"
-          cargo build --release --locked -p kurizon-prepare
+          cargo build --release --locked -p rustxcraft-prepare
           mkdir "$RUNNER_TEMP/built"
-          cp target/fast/kurizon-client target/release/kurizon-prepare "$RUNNER_TEMP/built/"
+          cp target/fast/rustxcraft-client target/release/rustxcraft-prepare "$RUNNER_TEMP/built/"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: parity-fuzz-built
@@ -249,14 +249,14 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       # No compiler cache, should a tool of the runner offer one (tools/ci/runner-env.sh): this job compiles nothing.
-      KURIZON_NO_SCCACHE: "1"
+      RUSTXCRAFT_NO_SCCACHE: "1"
       DATASET: 26.3-linux-x64
     steps:
       - name: Folders for the data, outside the checkout
         run: |
           {
-            echo "KURIZON_SHARED_SOURCE=$RUNNER_TEMP/vanilla/shared-local"
-            echo "KURIZON_PREPARED_CACHE=$RUNNER_TEMP/vanilla/prepared"
+            echo "RUSTXCRAFT_SHARED_SOURCE=$RUNNER_TEMP/vanilla/shared-local"
+            echo "RUSTXCRAFT_PREPARED_CACHE=$RUNNER_TEMP/vanilla/prepared"
             echo "PARITY_SHARED=$RUNNER_TEMP/vanilla/parity-shared"
             echo "VANILLA_DATA_CACHE=$RUNNER_TEMP/vanilla-encrypted"
             echo "SEALED=$RUNNER_TEMP/sealed"
@@ -334,7 +334,7 @@ jobs:
             exit 1
           }
           isolated "VANILLA_DATA_DEPLOY_KEY VANILLA_DATA_PASSPHRASE" VANILLA_DATA_CACHE="$VANILLA_DATA_CACHE" -- \
-            "$private/fetch-vanilla-data.sh" "$KURIZON_SHARED_SOURCE" "$DATASET"
+            "$private/fetch-vanilla-data.sh" "$RUSTXCRAFT_SHARED_SOURCE" "$DATASET"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.plan.outputs.head }}
@@ -365,13 +365,13 @@ jobs:
       # The resources, prepared here from the data by the preparer the build job made: no Cargo build beside the data.
       - name: Vanilla data, and resources prepared by the built preparer
         run: |
-          chmod +x "$RUNNER_TEMP/built/kurizon-client" "$RUNNER_TEMP/built/kurizon-prepare"
-          KURIZON_PREPARE_BINARY="$RUNNER_TEMP/built/kurizon-prepare" bash tools/ci/vanilla-data.sh
+          chmod +x "$RUNNER_TEMP/built/rustxcraft-client" "$RUNNER_TEMP/built/rustxcraft-prepare"
+          RUSTXCRAFT_PREPARE_BINARY="$RUNNER_TEMP/built/rustxcraft-prepare" bash tools/ci/vanilla-data.sh
       # The fixed scenarios that must match, once per run: a fuzzer that cannot compare finds nothing and says so here.
       - name: The fuzzer works (smoke)
         if: matrix.runner == 1
         run: |
-          python3 tools/parity_fuzz.py --smoke --binary "$RUNNER_TEMP/built/kurizon-client" \
+          python3 tools/parity_fuzz.py --smoke --binary "$RUNNER_TEMP/built/rustxcraft-client" \
             --work-dir "$GITHUB_WORKSPACE/.local/parity-fuzz-smoke"
       # A slice that found differences is a result, not a failure; the step fails for a slice that compared nothing.
       - name: The slices
@@ -388,7 +388,7 @@ jobs:
           if [ "$ORDINARY" = true ]; then ordinary=(--ordinary); fi
           which=(--seed "$FIRST" --count "$COUNT")
           if [ -n "$SEEDS" ]; then which=(--seeds "$SEEDS"); fi
-          python3 tools/parity_fuzz_probe.py slices --binary "$RUNNER_TEMP/built/kurizon-client" \
+          python3 tools/parity_fuzz_probe.py slices --binary "$RUNNER_TEMP/built/rustxcraft-client" \
             --out "$RUNNER_TEMP/parity-fuzz-results" --family "$FAMILY" "${which[@]}" \
             --shrink-rounds "$SHRINK" "${ordinary[@]}"
       # The upload follows links and takes all it finds. The slices step removes this folder when it starts and makes

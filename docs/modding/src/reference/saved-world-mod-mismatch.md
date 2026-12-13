@@ -5,9 +5,9 @@ whenever one of the world's saved lists exists, including empty and unchanged li
 added mods and `minecraft` are excluded. It fires once per open.
 
 A world records its code mods in `level.dat`'s `fml.LoadingModList` and its content mods in
-`kurizon.ContentModList`, beside the namespaces of the mod block states registered when it was
-saved (`kurizon.BlockNamespaces`) and the game commit that last saved it
-(`kurizon.LastSavedCommit`).
+`rustxcraft.ContentModList`, beside the namespaces of the mod block states registered when it was
+saved (`rustxcraft.BlockNamespaces`) and the game commit that last saved it
+(`rustxcraft.LastSavedCommit`).
 
 ## When a saved mod is missing
 

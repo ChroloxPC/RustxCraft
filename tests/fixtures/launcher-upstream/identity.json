@@ -1,14 +1,14 @@
 {
-  "DISPLAY_NAME": "Kurizon Launcher",
-  "WINDOW_TITLE": "Kurizon Launcher",
-  "DESKTOP_ENTRY": "kurizon-launcher.desktop",
-  "EXECUTABLE": "kurizon-launcher",
-  "WINDOWS_EXECUTABLE": "kurizon-launcher.exe",
-  "APP_ID": "kurizon-launcher",
-  "KEYCHAIN_SERVICE": "dev.playkurizon.launcher",
-  "LOCATION_FOLDER": "kurizon-launcher-location",
-  "LAUNCHER_FOLDER": "kurizon-launcher",
-  "GAME_FOLDER": "kurizon",
-  "UNINSTALL_KEY": "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\KurizonLauncher",
-  "INSTALL_KEY": "Software\\Kurizon\\Launcher"
+  "DISPLAY_NAME": "RustxCraft Launcher",
+  "WINDOW_TITLE": "RustxCraft Launcher",
+  "DESKTOP_ENTRY": "rustxcraft-launcher.desktop",
+  "EXECUTABLE": "rustxcraft-launcher",
+  "WINDOWS_EXECUTABLE": "rustxcraft-launcher.exe",
+  "APP_ID": "rustxcraft-launcher",
+  "KEYCHAIN_SERVICE": "dev.playrustxcraft.launcher",
+  "LOCATION_FOLDER": "rustxcraft-launcher-location",
+  "LAUNCHER_FOLDER": "rustxcraft-launcher",
+  "GAME_FOLDER": "rustxcraft",
+  "UNINSTALL_KEY": "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\RustxCraftLauncher",
+  "INSTALL_KEY": "Software\\RustxCraft\\Launcher"
 }

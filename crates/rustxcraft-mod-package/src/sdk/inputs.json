@@ -1,0 +1,67 @@
+{
+  "routes": {
+    "package": {
+      "program": [
+        "rustxcraft-ctl",
+        "rustxcraft-prepare",
+        "rustxcraft-server",
+        "rustxcraft-wasm-std.wasm"
+      ],
+      "checkout": [
+        "exporters/manifest.json"
+      ]
+    },
+    "package-server": {
+      "program": [
+        "rustxcraft-prepare",
+        "rustxcraft-server",
+        "rustxcraft-wasm-std.wasm"
+      ],
+      "checkout": [
+        "exporters/manifest.json"
+      ]
+    },
+    "api": {
+      "sdk": [
+        "runtime",
+        "api"
+      ]
+    },
+    "engine": {
+      "sdk": [
+        "runtime",
+        "api",
+        "engine"
+      ]
+    }
+  },
+  "how": {
+    "rustxcraft-ctl": "cargo build PROFILE -p rustxcraft-client-lib --bin rustxcraft-ctl",
+    "rustxcraft-prepare": "cargo build PROFILE -p rustxcraft-prepare",
+    "rustxcraft-server": "cargo build PROFILE -p rustxcraft-server",
+    "rustxcraft-wasm-std.wasm": "cargo run --locked -p cargo-rustxcraft-mod -- wasm-std PROGRAM_FOLDER/rustxcraft-wasm-std.wasm",
+    "exporters/manifest.json": "rustxcraft-prepare compile-exporters --root CHECKOUT, then copy its server, client and manifest.json into CHECKOUT/exporters/",
+    "runtime": "the SDK release of the game's exact commit",
+    "api": "the SDK release of the game's exact commit",
+    "engine": "the SDK release of the game's exact commit"
+  },
+  "members": {
+    "runtime": [
+      "rustxcraft-prebuilt.json",
+      "bin/@program:rustxcraft-client",
+      "deps/@dylib:rustxcraft_mod_host",
+      "deps/@dylib:rustxcraft_mod_wasm",
+      "deps/@dylib:mod_api",
+      "deps/@dylib:mod_vocab",
+      "deps/@dylib:mod_points"
+    ],
+    "api": [
+      "native_mod_entry.rs.template",
+      "points.json",
+      "internals.json",
+      "loops.json",
+      "deps/@rmeta:mod_api",
+      "deps/@rmeta:mod_points"
+    ]
+  }
+}

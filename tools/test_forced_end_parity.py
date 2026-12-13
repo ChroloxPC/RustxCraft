@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The End of a dedicated server nobody has entered, force-loaded from the console, against vanilla's.
 
-A vanilla dedicated server and Kurizon's each open a copy of one world vanilla generated (its End not made yet).
+A vanilla dedicated server and RustxCraft's each open a copy of one world vanilla generated (its End not made yet).
 With no player online, the console force-loads the End's main island and its arena. A FORCED ticket keeps its level active
 (`ServerChunkCache.hasActiveTickets`, `TicketType.FORCED`), so the chunks are generated, loaded and ticked
 without a player in the dimension. With nobody in the fight, `EnderDragonFight.tick` neither scans the state nor
@@ -69,17 +69,17 @@ def main():
     build = lab.LOCAL / NAME
     build.mkdir(parents=True, exist_ok=True)
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
-    subprocess.run(fast_bins.command('kurizon-client'), cwd=lab.ROOT,
+    subprocess.run(fast_bins.command('rustxcraft-client'), cwd=lab.ROOT,
                    check=True, capture_output=True)
-    binary = lab.cargo_target() / 'fast' / ('kurizon-client.exe' if os.name == 'nt' else 'kurizon-client')
+    binary = lab.cargo_target() / 'fast' / ('rustxcraft-client.exe' if os.name == 'nt' else 'rustxcraft-client')
     vanilla_server = ['java', '-Xmx2g', '-Duser.timezone=UTC', '-cp', dependencies, 'net.minecraft.server.Main', 'nogui']
-    kurizon_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
+    rustxcraft_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
     world = generate_world(vanilla_server, build)
     vanilla = run_side('vanilla', vanilla_server, build, world)
-    kurizon = run_side('kurizon', kurizon_server, build, world)
+    rustxcraft = run_side('rustxcraft', rustxcraft_server, build, world)
     normal = lambda s: re.sub(r'\s+', ' ', s).strip()
-    problems = [f'{q}\n  vanilla: {vanilla[q]}\n  kurizon: {kurizon[q]}'
-                for q in QUERIES if normal(vanilla[q]) != normal(kurizon[q])]
+    problems = [f'{q}\n  vanilla: {vanilla[q]}\n  rustxcraft: {rustxcraft[q]}'
+                for q in QUERIES if normal(vanilla[q]) != normal(rustxcraft[q])]
     if problems:
         raise AssertionError('the forced End differs:\n' + '\n'.join(problems))
     print(f'forced End: loaded and ticked with nobody in it, no exit portal, as vanilla ({vanilla[QUERIES[0]]})')

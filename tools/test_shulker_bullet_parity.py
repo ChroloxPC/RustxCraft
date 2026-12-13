@@ -61,13 +61,13 @@ def main():
         'the cap of 3). Level.loadedAndEntityCanStandOn(pos, bullet), the test that turns a bullet in flight, over '
         'forty block states with full, partial, hollow, empty and context-dependent collision shapes, with the '
         'bullet below, level with, on and above the block. The bullet\'s own random flight path is not compared.',
-        sources=[lab.ROOT / 'crates/kurizon-client/src/mobs/shulker.rs',
-                 lab.ROOT / 'crates/kurizon-client/src/projectiles.rs',
-                 lab.ROOT / 'crates/kurizon-client-render/src/collisions.rs',
-                 lab.ROOT / 'crates/kurizon-world/src/block_collision.rs',
-                 lab.ROOT / 'crates/kurizon-world/src/collision_context.rs',
-                 lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaBlockUpdateOracle.java',
-                 lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/ParityData.java'])
+        sources=[lab.ROOT / 'crates/rustxcraft-client/src/mobs/shulker.rs',
+                 lab.ROOT / 'crates/rustxcraft-client/src/projectiles.rs',
+                 lab.ROOT / 'crates/rustxcraft-client-render/src/collisions.rs',
+                 lab.ROOT / 'crates/rustxcraft-world/src/block_collision.rs',
+                 lab.ROOT / 'crates/rustxcraft-world/src/collision_context.rs',
+                 lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaBlockUpdateOracle.java',
+                 lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/ParityData.java'])
 
 
 if __name__ == '__main__':

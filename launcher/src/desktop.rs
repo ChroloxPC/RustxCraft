@@ -1,10 +1,10 @@
 //! Linux: the launcher puts itself in the applications menu. It writes
-//! `applications/kurizon-launcher.desktop` (pointing at wherever the binary is now) and Kurizon's
+//! `applications/rustxcraft-launcher.desktop` (pointing at wherever the binary is now) and RustxCraft's
 //! icon into the `hicolor` theme, under `$XDG_DATA_HOME` (`~/.local/share` by default), so no root
-//! is needed; `kurizon.desktop` (hidden from menus) gives the game's window its icon on Wayland.
+//! is needed; `rustxcraft.desktop` (hidden from menus) gives the game's window its icon on Wayland.
 //! A release build writes it when it starts only if there is no entry yet or the one there starts
 //! a program that is gone ([`repair`]), so a development or test build never takes over a working
-//! entry. Turning the Settings switch on (or `kurizon-launcher desktop-entry`) points it at this
+//! entry. Turning the Settings switch on (or `rustxcraft-launcher desktop-entry`) points it at this
 //! binary whatever is there ([`install`]); the switch off and `desktop-entry --remove` take it all
 //! away again.
 use std::ffi::OsStr;
@@ -16,45 +16,45 @@ use std::path::{Path, PathBuf};
 const ICONS: [(&str, &[u8]); 9] = [
     (
         "16x16",
-        include_bytes!("../../packaging/icons/hicolor/16x16/apps/kurizon.png"),
+        include_bytes!("../../packaging/icons/hicolor/16x16/apps/rustxcraft.png"),
     ),
     (
         "24x24",
-        include_bytes!("../../packaging/icons/hicolor/24x24/apps/kurizon.png"),
+        include_bytes!("../../packaging/icons/hicolor/24x24/apps/rustxcraft.png"),
     ),
     (
         "32x32",
-        include_bytes!("../../packaging/icons/hicolor/32x32/apps/kurizon.png"),
+        include_bytes!("../../packaging/icons/hicolor/32x32/apps/rustxcraft.png"),
     ),
     (
         "48x48",
-        include_bytes!("../../packaging/icons/hicolor/48x48/apps/kurizon.png"),
+        include_bytes!("../../packaging/icons/hicolor/48x48/apps/rustxcraft.png"),
     ),
     (
         "64x64",
-        include_bytes!("../../packaging/icons/hicolor/64x64/apps/kurizon.png"),
+        include_bytes!("../../packaging/icons/hicolor/64x64/apps/rustxcraft.png"),
     ),
     (
         "128x128",
-        include_bytes!("../../packaging/icons/hicolor/128x128/apps/kurizon.png"),
+        include_bytes!("../../packaging/icons/hicolor/128x128/apps/rustxcraft.png"),
     ),
     (
         "256x256",
-        include_bytes!("../../packaging/icons/hicolor/256x256/apps/kurizon.png"),
+        include_bytes!("../../packaging/icons/hicolor/256x256/apps/rustxcraft.png"),
     ),
     (
         "512x512",
-        include_bytes!("../../packaging/icons/hicolor/512x512/apps/kurizon.png"),
+        include_bytes!("../../packaging/icons/hicolor/512x512/apps/rustxcraft.png"),
     ),
     (
         "scalable",
-        include_bytes!("../../packaging/icons/hicolor/scalable/apps/kurizon.svg"),
+        include_bytes!("../../packaging/icons/hicolor/scalable/apps/rustxcraft.svg"),
     ),
 ];
 
-const LAUNCHER_ENTRY: &str = "kurizon-launcher.desktop";
-const GAME_ENTRY: &str = "kurizon.desktop";
-const GAME_ENTRY_TEXT: &str = include_str!("../../packaging/linux/kurizon.desktop");
+const LAUNCHER_ENTRY: &str = "rustxcraft-launcher.desktop";
+const GAME_ENTRY: &str = "rustxcraft.desktop";
+const GAME_ENTRY_TEXT: &str = include_str!("../../packaging/linux/rustxcraft.desktop");
 
 /// `$XDG_DATA_HOME`, or `~/.local/share` when it is unset or not absolute (as the spec says).
 pub fn data_home() -> Option<PathBuf> {
@@ -82,18 +82,18 @@ pub fn launcher_entry(exe: &Path) -> String {
     format!(
         "[Desktop Entry]\n\
          Type=Application\n\
-         Name=Kurizon\n\
+         Name=RustxCraft\n\
          GenericName=Game launcher\n\
-         Comment=Install, prepare and play Kurizon, Minecraft: Java Edition {minecraft} rewritten in Rust\n\
+         Comment=Install, prepare and play RustxCraft, Minecraft: Java Edition {minecraft} rewritten in Rust\n\
          Exec={}\n\
          TryExec={}\n\
-         Icon=kurizon\n\
+         Icon=rustxcraft\n\
          Terminal=false\n\
          Categories=Game;\n\
-         StartupWMClass=kurizon-launcher\n",
+         StartupWMClass=rustxcraft-launcher\n",
         quote(exe),
         exe.display(),
-        minecraft = kurizon_platform::version::VANILLA_VERSION,
+        minecraft = rustxcraft_platform::version::VANILLA_VERSION,
     )
 }
 
@@ -111,9 +111,9 @@ fn files(data: &Path, exe: &Path) -> Vec<(PathBuf, Vec<u8>)> {
     ];
     for (size, bytes) in ICONS {
         let name = if size == "scalable" {
-            "kurizon.svg"
+            "rustxcraft.svg"
         } else {
-            "kurizon.png"
+            "rustxcraft.png"
         };
         out.push((
             data.join("icons/hicolor")
@@ -138,7 +138,7 @@ pub fn install_in(data: &Path, exe: &Path) -> io::Result<bool> {
             fs::create_dir_all(dir)?;
         }
         // Written beside and renamed, so a menu never reads half an entry.
-        let temp = path.with_extension("kurizon-tmp");
+        let temp = path.with_extension("rustxcraft-tmp");
         fs::write(&temp, &bytes)?;
         fs::rename(&temp, &path)?;
         wrote = true;
@@ -213,7 +213,7 @@ pub fn needs_repair_in(data: &Path, path: Option<&OsStr>) -> bool {
     }
 }
 
-/// What the entry starts: a distributor's wrapper (`KURIZON_LAUNCHER_DESKTOP_EXEC`) when one is
+/// What the entry starts: a distributor's wrapper (`RUSTXCRAFT_LAUNCHER_DESKTOP_EXEC`) when one is
 /// configured, else the AppImage the launcher runs from (the copy `current_exe` names is inside its
 /// mount, gone once the launcher exits), else the binary at `exe`.
 pub(crate) fn target(exe: &Path) -> PathBuf {
@@ -221,13 +221,13 @@ pub(crate) fn target(exe: &Path) -> PathBuf {
 }
 
 fn target_from(exe: &Path, appimage: Option<&Path>) -> PathBuf {
-    std::env::var_os("KURIZON_LAUNCHER_DESKTOP_EXEC")
+    std::env::var_os("RUSTXCRAFT_LAUNCHER_DESKTOP_EXEC")
         .filter(|path| !path.is_empty())
         .map_or_else(|| appimage.unwrap_or(exe).to_path_buf(), PathBuf::from)
 }
 
 /// Registers the launcher whatever entry is there: for the player turning it on (the Settings
-/// switch, `kurizon-launcher desktop-entry`).
+/// switch, `rustxcraft-launcher desktop-entry`).
 pub fn install(exe: &Path) -> Result<bool, String> {
     let data = data_home().ok_or("No home folder to put the menu entry in.")?;
     install_in(&data, &target(exe)).map_err(|e| format!("{}: {e}", data.display()))
@@ -259,26 +259,26 @@ mod tests {
 
     #[test]
     fn exec_paths_are_quoted() {
-        let entry = launcher_entry(Path::new("/home/a b/Kurizon \"x\"/kurizon-launcher"));
-        assert!(entry.contains("Exec=\"/home/a b/Kurizon \\\"x\\\"/kurizon-launcher\"\n"));
-        assert!(entry.contains("TryExec=/home/a b/Kurizon \"x\"/kurizon-launcher\n"));
-        assert!(entry.contains("Icon=kurizon\n"));
+        let entry = launcher_entry(Path::new("/home/a b/RustxCraft \"x\"/rustxcraft-launcher"));
+        assert!(entry.contains("Exec=\"/home/a b/RustxCraft \\\"x\\\"/rustxcraft-launcher\"\n"));
+        assert!(entry.contains("TryExec=/home/a b/RustxCraft \"x\"/rustxcraft-launcher\n"));
+        assert!(entry.contains("Icon=rustxcraft\n"));
     }
 
     #[test]
     fn installs_follows_a_moved_binary_and_removes() {
-        let data = std::env::temp_dir().join(format!("kurizon-desktop-{}", std::process::id()));
+        let data = std::env::temp_dir().join(format!("rustxcraft-desktop-{}", std::process::id()));
         let _ = fs::remove_dir_all(&data);
-        assert!(install_in(&data, Path::new("/opt/a/kurizon-launcher")).unwrap());
-        assert!(!install_in(&data, Path::new("/opt/a/kurizon-launcher")).unwrap());
-        let png = data.join("icons/hicolor/48x48/apps/kurizon.png");
+        assert!(install_in(&data, Path::new("/opt/a/rustxcraft-launcher")).unwrap());
+        assert!(!install_in(&data, Path::new("/opt/a/rustxcraft-launcher")).unwrap());
+        let png = data.join("icons/hicolor/48x48/apps/rustxcraft.png");
         assert!(fs::read(&png).unwrap().starts_with(b"\x89PNG"));
         assert!(data
-            .join("icons/hicolor/scalable/apps/kurizon.svg")
+            .join("icons/hicolor/scalable/apps/rustxcraft.svg")
             .exists());
-        assert!(install_in(&data, Path::new("/opt/b/kurizon-launcher")).unwrap());
+        assert!(install_in(&data, Path::new("/opt/b/rustxcraft-launcher")).unwrap());
         let entry = fs::read_to_string(data.join("applications").join(LAUNCHER_ENTRY)).unwrap();
-        assert!(entry.contains("Exec=\"/opt/b/kurizon-launcher\""));
+        assert!(entry.contains("Exec=\"/opt/b/rustxcraft-launcher\""));
         remove_in(&data).unwrap();
         assert!(!data.join("applications").join(LAUNCHER_ENTRY).exists());
         assert!(!png.exists());
@@ -288,22 +288,22 @@ mod tests {
 
     #[test]
     fn the_target_is_try_exec_else_the_first_word_of_exec() {
-        let ours = launcher_entry(Path::new("/opt/a b/kurizon \"x\"/kurizon-launcher"));
+        let ours = launcher_entry(Path::new("/opt/a b/rustxcraft \"x\"/rustxcraft-launcher"));
         assert_eq!(
             entry_target(&ours).as_deref(),
-            Some("/opt/a b/kurizon \"x\"/kurizon-launcher")
+            Some("/opt/a b/rustxcraft \"x\"/rustxcraft-launcher")
         );
         let without_try = ours.replace("TryExec=", "X-Old=");
         assert_eq!(
             entry_target(&without_try).as_deref(),
-            Some("/opt/a b/kurizon \"x\"/kurizon-launcher")
+            Some("/opt/a b/rustxcraft \"x\"/rustxcraft-launcher")
         );
-        let wrapper = "[Desktop Entry]\nExec=flatpak run dev.kurizon.Launcher %U\n";
+        let wrapper = "[Desktop Entry]\nExec=flatpak run dev.rustxcraft.Launcher %U\n";
         assert_eq!(entry_target(wrapper).as_deref(), Some("flatpak"));
         // Only the main group counts: an action's Exec is not the launcher.
         let action = "[Desktop Action play]\nExec=/a\n[Desktop Entry]\nExec=/b --x\n";
         assert_eq!(entry_target(action).as_deref(), Some("/b"));
-        assert_eq!(entry_target("[Desktop Entry]\nName=Kurizon\n"), None);
+        assert_eq!(entry_target("[Desktop Entry]\nName=RustxCraft\n"), None);
         assert_eq!(entry_target("[Desktop Entry]\nExec=\nTryExec=\n"), None);
     }
 
@@ -313,11 +313,11 @@ mod tests {
     #[test]
     fn a_start_writes_the_entry_only_when_none_works() {
         let root =
-            std::env::temp_dir().join(format!("kurizon-desktop-repair-{}", std::process::id()));
+            std::env::temp_dir().join(format!("rustxcraft-desktop-repair-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let (data, bin) = (root.join("data"), root.join("bin"));
         fs::create_dir_all(&bin).unwrap();
-        let installed = bin.join("kurizon-launcher");
+        let installed = bin.join("rustxcraft-launcher");
         fs::write(&installed, b"").unwrap();
         let entry = data.join("applications").join(LAUNCHER_ENTRY);
         let path = Some(bin.as_os_str());
@@ -328,7 +328,7 @@ mod tests {
         // Ours works: a build elsewhere leaves it alone.
         assert!(!needs_repair_in(&data, path));
         // So does one another launcher wrote, found on PATH or by its path.
-        fs::write(&entry, "[Desktop Entry]\nExec=kurizon-launcher %U\n").unwrap();
+        fs::write(&entry, "[Desktop Entry]\nExec=rustxcraft-launcher %U\n").unwrap();
         assert!(!needs_repair_in(&data, path));
         assert!(needs_repair_in(&data, None));
         // The program is gone (a deleted target/ folder, a moved binary): write it again.
@@ -336,7 +336,7 @@ mod tests {
         fs::remove_file(&installed).unwrap();
         assert!(needs_repair_in(&data, path));
         // An entry that starts nothing is broken too.
-        fs::write(&entry, "[Desktop Entry]\nName=Kurizon\n").unwrap();
+        fs::write(&entry, "[Desktop Entry]\nName=RustxCraft\n").unwrap();
         assert!(needs_repair_in(&data, path));
         let _ = fs::remove_dir_all(&root);
     }
@@ -345,12 +345,12 @@ mod tests {
     /// when the launcher exits.
     #[test]
     fn an_appimage_entry_starts_the_appimage() {
-        let exe = Path::new("/tmp/.mount_Kurizon123/usr/bin/kurizon-launcher");
-        let appimage = Path::new("/home/a b/Kurizon.AppImage");
+        let exe = Path::new("/tmp/.mount_RustxCraft123/usr/bin/rustxcraft-launcher");
+        let appimage = Path::new("/home/a b/RustxCraft.AppImage");
         assert_eq!(target_from(exe, Some(appimage)), appimage);
         assert_eq!(target_from(exe, None), exe);
         // Quoted, so the space in the player's folder survives.
         assert!(launcher_entry(&target_from(exe, Some(appimage)))
-            .contains("Exec=\"/home/a b/Kurizon.AppImage\"\n"));
+            .contains("Exec=\"/home/a b/RustxCraft.AppImage\"\n"));
     }
 }

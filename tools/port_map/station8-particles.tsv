@@ -1,1 +1,1 @@
-Consumable.hasConsumeParticles	port	crates/kurizon-items/src/item_data.rs::ConsumableComponent::new	has_consume_particles from the stack's consumable component
+Consumable.hasConsumeParticles	port	crates/rustxcraft-items/src/item_data.rs::ConsumableComponent::new	has_consume_particles from the stack's consumable component

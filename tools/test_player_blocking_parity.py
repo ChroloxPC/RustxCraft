@@ -51,25 +51,25 @@ def main():
     cases.write_text(''.join(json.dumps(case) + '\n' for case in corpus()), encoding='utf-8')
     classes = work / 'classes'
     classes.mkdir(exist_ok=True)
-    java_root = lab.ROOT / 'mods/kurizon/src/test/java'
+    java_root = lab.ROOT / 'mods/rustxcraft/src/test/java'
     cp = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none',
                     '-sourcepath', str(java_root), '-cp', cp, '-d', str(classes),
-                    str(java_root / 'dev/kurizonlab/parity/VanillaPlayerBlockingOracle.java')], check=True)
+                    str(java_root / 'dev/rustxcraftlab/parity/VanillaPlayerBlockingOracle.java')], check=True)
     native = work / 'native.txt'
     subprocess.run(['java', '-Xmx512M', '-cp', str(classes) + os.pathsep + cp,
-                    'dev.kurizonlab.parity.VanillaPlayerBlockingOracle', str(cases), str(native)], check=True)
+                    'dev.rustxcraftlab.parity.VanillaPlayerBlockingOracle', str(cases), str(native)], check=True)
     binary = args.binary
     if binary is None:
-        subprocess.run(fast_bins.command('kurizon-client'), cwd=lab.ROOT, check=True)
-        binary = lab.cargo_target() / 'fast' / ('kurizon-client.exe' if os.name == 'nt' else 'kurizon-client')
-    resources = args.resources or lab.LOCAL / 'kurizon-client' / lock['minecraft']['version']
+        subprocess.run(fast_bins.command('rustxcraft-client'), cwd=lab.ROOT, check=True)
+        binary = lab.cargo_target() / 'fast' / ('rustxcraft-client.exe' if os.name == 'nt' else 'rustxcraft-client')
+    resources = args.resources or lab.LOCAL / 'rustxcraft-client' / lock['minecraft']['version']
     rust = work / 'rust.txt'
     rust.unlink(missing_ok=True)
     with tempfile.TemporaryDirectory(prefix='hz-player-blocking-') as game_dir:
         run_game([str(binary.resolve()), '--headless', '--game-dir', game_dir,
                   '--resources', str(resources.resolve())], cwd=game_dir, check=True, timeout=args.timeout,
-                 env=lab.game_env(KURIZON_DISPENSE_FIXTURE=f'{cases.resolve()},{rust.resolve()}'))
+                 env=lab.game_env(RUSTXCRAFT_DISPENSE_FIXTURE=f'{cases.resolve()},{rust.resolve()}'))
     expected = native.read_text(encoding='utf-8').splitlines()
     rust_lines = rust.read_text(encoding='utf-8').splitlines()
     actual = [line for line in rust_lines

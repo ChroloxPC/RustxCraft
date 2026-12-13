@@ -1,28 +1,28 @@
 # Content API
 
-Where another launcher puts content in a Kurizon game folder, how it turns content on and off, and what it checks
+Where another launcher puts content in a RustxCraft game folder, how it turns content on and off, and what it checks
 first. It is the install side of the [Launch API](launch.md). The registry's file it installs from is
-[mod-index.md](mod-index.md). `kurizon-launcher` is the reference implementation. Proposed in
-kurizon-rust/kurizon#10562.
+[mod-index.md](mod-index.md). `rustxcraft-launcher` is the reference implementation. Proposed in
+rustxcraft-rust/rustxcraft#10562.
 
 ## Overview
 
 | | |
 | --- | --- |
 | Level | experimental ([stability.md](stability.md)), with the Launch API |
-| Covers | the folders and files of each kind under `--game-dir`, turning content on and off, when a change applies, what to check before installing, what a build loads (`content` in `kurizon-client --launch-api`) |
-| Not yet | an API for a running game (install while it plays); native mods for a launcher that doesn't build Kurizon |
+| Covers | the folders and files of each kind under `--game-dir`, turning content on and off, when a change applies, what to check before installing, what a build loads (`content` in `rustxcraft-client --launch-api`) |
+| Not yet | an API for a running game (install while it plays); native mods for a launcher that doesn't build RustxCraft |
 
 ## What a build loads
 
-Ask before offering anything: `kurizon-client --launch-api` has `content` ([launch-reference.md](launch-reference.md)).
+Ask before offering anything: `rustxcraft-client --launch-api` has `content` ([launch-reference.md](launch-reference.md)).
 Offer a version only when this build loads it:
 
 | Kind | Loads when | From `content` |
 | --- | --- | --- |
 | Content mod (`.hmod`) | its manifest `api` is listed | `mod.api` |
 | Native mod (`.hmod`) | the game is rebuilt with it for this exact build | `native_mod.exact_build`, `native_mod.rebuild` |
-| Kurizon shader pack (`.hshader`) | its manifest's `schema` and `api` are listed | `shader.schema`, `shader.api` |
+| RustxCraft shader pack (`.hshader`) | its manifest's `schema` and `api` are listed | `shader.schema`, `shader.api` |
 | Resource pack | always; outside `format` it is marked too old or too new, as vanilla marks it | `resourcepack.format` |
 | Data pack | the same | `datapack.format` |
 | Modpack (`.hpack`) | its `format` is this one | `modpack.format` |
@@ -35,9 +35,9 @@ starts and writes them when the player changes a setting.
 
 | Kind | File | Folder | On and off |
 | --- | --- | --- | --- |
-| Content mod | `<id>.hmod`, or a folder with `kurizon-mod.toml` | `kurizon-mods/` | `kurizon-mods.txt`: a `mod.<id>:true` line turns it on. A mod without one is off |
-| Native mod | `<id>.hmod` with `[native]` in `kurizon-mod.toml` | `kurizon-mods/` | runs only in a game built with it: `mod.<id>:true` chooses it for the next build, `mod.<id>:false` turns a built one off |
-| Shader pack | a `.hshader` or a folder with `kurizon-shaders.toml`; a `shaders/`-format `.zip` or folder | `shaderpacks/` | `kurizon-graphics.txt`: `pickedShaderPack:<file or folder name>`, empty for none. A pack's options are in `shaderpacks/<name>.txt` |
+| Content mod | `<id>.hmod`, or a folder with `rustxcraft-mod.toml` | `rustxcraft-mods/` | `rustxcraft-mods.txt`: a `mod.<id>:true` line turns it on. A mod without one is off |
+| Native mod | `<id>.hmod` with `[native]` in `rustxcraft-mod.toml` | `rustxcraft-mods/` | runs only in a game built with it: `mod.<id>:true` chooses it for the next build, `mod.<id>:false` turns a built one off |
+| Shader pack | a `.hshader` or a folder with `rustxcraft-shaders.toml`; a `shaders/`-format `.zip` or folder | `shaderpacks/` | `rustxcraft-graphics.txt`: `pickedShaderPack:<file or folder name>`, empty for none. A pack's options are in `shaderpacks/<name>.txt` |
 | Resource pack | a `.zip` or a folder with `pack.mcmeta` | `resourcepacks/` | `options.txt`: `resourcePacks:["vanilla","file/<name>"]`, lowest priority first, as vanilla's |
 | Data pack | a `.zip` or a folder with `pack.mcmeta` and `data/` | `saves/<world>/datapacks/` | `saves/<world>/datapacks.json`: `{"enabled": [...], "disabled": [...]}`, each `file/<name>` (or `vanilla`). A pack in neither list is on |
 
@@ -46,20 +46,20 @@ starts and writes them when the player changes a setting.
   entity types or world generation loads only at start ([mods.md](../mods.md)).
 - **Loot tables** from enabled data packs are available to `/loot` by namespaced ID. Command completions
   use the server's current tables, including after `/reload` or a data pack selection change.
-- **Native mods** need Kurizon rebuilt with them (kurizon-mixins, [native-mods.md](../native-mods.md)). A launcher
-  that doesn't build Kurizon doesn't offer them.
-- **A modpack** isn't copied into the game folder. A launcher reads its `kurizon-modpack.toml`, installs each mod
+- **Native mods** need RustxCraft rebuilt with them (rustxcraft-mixins, [native-mods.md](../native-mods.md)). A launcher
+  that doesn't build RustxCraft doesn't offer them.
+- **A modpack** isn't copied into the game folder. A launcher reads its `rustxcraft-modpack.toml`, installs each mod
   it lists from the index with the checks below, writes `mod.<id>:true` for those with `on` (the default), and
   copies `overrides/` into the game folder. `overrides/` may hold only what [registry-index.md](../modding/src/reference/registry-index.md#hpack)
   lists, within its size limits.
 
 ## Before installing a file
 
-The checks `kurizon_mod_package::index::check_file` makes, which [registry-index.md](../modding/src/reference/registry-index.md#before-a-file-is-installed)
+The checks `rustxcraft_mod_package::index::check_file` makes, which [registry-index.md](../modding/src/reference/registry-index.md#before-a-file-is-installed)
 specifies. A launcher that installs from the index makes the same ones:
 
 1. **Where it comes from.** An `https://` address of the index's shape: a registry release
-   (`https://github.com/kurizon-rust/kurizon-mods/releases/download/...`) or a release asset of the project's own
+   (`https://github.com/rustxcraft-rust/rustxcraft-mods/releases/download/...`) or a release asset of the project's own
    GitHub repository. Anything else is refused.
 2. **Size and SHA-256.** The size is at most 64 MiB and equals the entry's, and the SHA-256 is the entry's.
    Check both before the file reaches the game folder.
@@ -76,4 +76,4 @@ as [stability.md](stability.md) says.
 
 ## Changelog
 
-- 0.1.0 (with Launch API 0.1.0): this page, and `content` in `kurizon-client --launch-api`.
+- 0.1.0 (with Launch API 0.1.0): this page, and `content` in `rustxcraft-client --launch-api`.

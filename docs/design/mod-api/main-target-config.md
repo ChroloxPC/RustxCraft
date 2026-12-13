@@ -1,6 +1,6 @@
 # Design: main target configuration
 
-Provisional answer to [arismoko/kurizon#869](https://github.com/arismoko/kurizon/issues/869):
+Provisional answer to [arismoko/rustxcraft#869](https://github.com/arismoko/rustxcraft/issues/869):
 configure one renderer-owned main colour attachment and mandatory depth attachment,
 before allocation, through `configure_main_render_target` with `ClientHost`.
 The initial supported change proposed here is adding stencil through a typed
@@ -11,7 +11,7 @@ claim of full NeoForge parity.
 ## Evidence and limits
 
 Vanilla 26.3 was inspected only through `tools/rea_vanilla.py` from
-`/workspace/kurizon`: `class MainTarget` (fully qualified
+`/workspace/rustxcraft`: `class MainTarget` (fully qualified
 `com.mojang.blaze3d.pipeline.MainTarget`), and methods `allocateAttachments`,
 `allocateColorAttachment`, `allocateDepthAttachment`, plus callers of
 `createFrameBuffer`. Allocation asserts the render thread, tries dimensions with
@@ -27,9 +27,9 @@ was inaccessible on 2026-11-09. No NeoForge source or patches were consulted.
 Do not adopt this narrower field set as its full contract: public documentation
 of each field and timing is a prerequisite to approving implementation.
 
-Verified Kurizon owners at this revision (all paths relative to the repository):
+Verified RustxCraft owners at this revision (all paths relative to the repository):
 
-- `crates/kurizon-client-render/src/gfx.rs:2911`: renderer construction;
+- `crates/rustxcraft-client-render/src/gfx.rs:2911`: renderer construction;
   `:3082`: frame configuration selection before pipeline construction.
 - `gfx.rs:5515`: offscreen target helper, single sample, one mip/layer,
   renderer-selected format and usage.

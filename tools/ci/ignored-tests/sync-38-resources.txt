@@ -1,2 +1,2 @@
 # Incoming upstream coverage needing prepared resources or explicit benchmark input.
-kurizon-client-lib lan::entity::send_bench::tracker_send_benchmark KURIZON_SEND_BENCH needs
+rustxcraft-client-lib lan::entity::send_bench::tracker_send_benchmark RUSTXCRAFT_SEND_BENCH needs

@@ -5,10 +5,10 @@
 
 In a scratch game folder, as a player would through the Mods page (its CLI):
 
-1. `kurizon-launcher mods search --kind mod TEXT` finds the mod on Modrinth;
-2. `kurizon-launcher mods check SLUG` downloads its jar (checksum checked) and says Works or Partly;
-3. `kurizon-launcher mods install SLUG` ports it into kurizon-mods/ and turns it on;
-4. the game opens a survival world with it (kurizon-ctl, offscreen), and
+1. `rustxcraft-launcher mods search --kind mod TEXT` finds the mod on Modrinth;
+2. `rustxcraft-launcher mods check SLUG` downloads its jar (checksum checked) and says Works or Partly;
+3. `rustxcraft-launcher mods install SLUG` ports it into rustxcraft-mods/ and turns it on;
+4. the game opens a survival world with it (rustxcraft-ctl, offscreen), and
 5. a ported block item is given, held, and placed: the world then holds the mod's block;
 6. a ported recipe with vanilla ingredients is crafted on a crafting table: the result slot shows
    the mod's item and taking it puts it in the inventory.
@@ -17,10 +17,10 @@ It also times the install and the world's load with the mod against the same wor
 (a ported mod must not slow a game that doesn't use it; this measures what one that does costs).
 Prints one JSON line per step and a summary; exits 1 when a step fails.
 
-Needs the launcher (launcher/target/debug/kurizon-launcher, built with
-`--features gpui_platform/runtime_shaders` on macOS), the game and kurizon-ctl
-(target/fast/kurizon-client, target/fast/kurizon-ctl, or --bin DIR) and the prepared resources in
-.local/kurizon-client/26.3. Downloads from Modrinth.
+Needs the launcher (launcher/target/debug/rustxcraft-launcher, built with
+`--features gpui_platform/runtime_shaders` on macOS), the game and rustxcraft-ctl
+(target/fast/rustxcraft-client, target/fast/rustxcraft-ctl, or --bin DIR) and the prepared resources in
+.local/rustxcraft-client/26.3. Downloads from Modrinth.
 """
 import argparse
 import json
@@ -99,7 +99,7 @@ def resources_loaded(log):
 
 def pick_block(mod):
     """A block the carry declares with its item."""
-    for f in sorted((mod / "data").glob("*/kurizon/block/*.json")):
+    for f in sorted((mod / "data").glob("*/rustxcraft/block/*.json")):
         decl = json.loads(f.read_text())
         if decl.get("item", True):
             return f"{f.parts[-4]}:{f.stem}"
@@ -164,16 +164,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--mod", default="macaws-fences-and-walls", help="Modrinth slug of a Works or Partly mod")
     ap.add_argument("--query", default="macaw", help="the search text that finds it")
-    ap.add_argument("--launcher", default=str(ROOT / "launcher/target/debug/kurizon-launcher"))
-    ap.add_argument("--bin", default=str(ROOT / "target/fast"), help="folder with kurizon-client and kurizon-ctl")
+    ap.add_argument("--launcher", default=str(ROOT / "launcher/target/debug/rustxcraft-launcher"))
+    ap.add_argument("--bin", default=str(ROOT / "target/fast"), help="folder with rustxcraft-client and rustxcraft-ctl")
     ap.add_argument("--resources", default=str(lab.RESOURCES))
     ap.add_argument("--keep", action="store_true", help="keep the scratch game folder")
     args = ap.parse_args()
 
-    home = Path(tempfile.mkdtemp(prefix="kurizon-mod-browser-"))
-    env = lab.game_env(KURIZON_HOME=home, KURIZON_CONTROL=home / "ctl.sock")
+    home = Path(tempfile.mkdtemp(prefix="rustxcraft-mod-browser-"))
+    env = lab.game_env(RUSTXCRAFT_HOME=home, RUSTXCRAFT_CONTROL=home / "ctl.sock")
     launcher = [args.launcher]
-    game = Game(str(lab.binary(Path(args.bin), "kurizon-ctl")), str(lab.binary(Path(args.bin), "kurizon-client")),
+    game = Game(str(lab.binary(Path(args.bin), "rustxcraft-ctl")), str(lab.binary(Path(args.bin), "rustxcraft-client")),
                 args.resources, home, env)
     summary = {"mod": args.mod}
     ok = False
@@ -182,7 +182,7 @@ def main():
         base_home = home / "vanilla"
         base_home.mkdir()
         base = Game(game.ctl, game.client, args.resources, base_home,
-                    dict(env, KURIZON_HOME=str(base_home), KURIZON_CONTROL=str(base_home / "ctl.sock")))
+                    dict(env, RUSTXCRAFT_HOME=str(base_home), RUSTXCRAFT_CONTROL=str(base_home / "ctl.sock")))
         base.socket = str(base_home / "ctl.sock")
         os.chdir(base_home)
         took, _ = base.launch("browser")
@@ -207,11 +207,11 @@ def main():
         run(launcher + ["mods", "install", args.mod], env)
         summary["install_s"] = round(time.monotonic() - start, 2)
         mod_id = check["mod_id"]
-        mod = home / "kurizon-mods" / mod_id
-        on = (home / "kurizon-mods.txt").read_text()
+        mod = home / "rustxcraft-mods" / mod_id
+        on = (home / "rustxcraft-mods.txt").read_text()
         report("install", folder=str(mod.relative_to(home)), turned_on=f"mod.{mod_id}:true" in on,
                seconds=summary["install_s"])
-        if not (mod / "kurizon-mod.toml").is_file() or f"mod.{mod_id}:true" not in on:
+        if not (mod / "rustxcraft-mod.toml").is_file() or f"mod.{mod_id}:true" not in on:
             raise Failed("not installed or not turned on")
 
         os.chdir(home)
@@ -240,7 +240,7 @@ def main():
 
         recipe = pick_recipe(mod, mod_id)
         result = recipe["result"]["id"]
-        # A server command: kurizon-ctl's own setblock changes the client's world only.
+        # A server command: rustxcraft-ctl's own setblock changes the client's world only.
         game("command", f"setblock {x + 2} {y} {z + 2} minecraft:crafting_table")
         cells = grid_cells(recipe)
         game("select", 9)

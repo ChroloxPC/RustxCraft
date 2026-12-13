@@ -1,150 +1,150 @@
-CloudRenderer.getSizeForCloudDistance	skip:java		GPU ring-buffer capacity for the cloud face buffer; Kurizon sizes its vertex buffer from the built mesh
-CloudRenderer.packCellData	inline	crates/kurizon-client-render/src/clouds.rs::Mesh::prepare	cell presence is a bool test on the texture grid; no packed long
-CloudRenderer.isNorthEmpty	inline	crates/kurizon-client-render/src/clouds.rs::Mesh::prepare	neighbour-empty flags passed to face_mask in N,E,S,W order
-CloudRenderer.isEastEmpty	inline	crates/kurizon-client-render/src/clouds.rs::Mesh::prepare	neighbour-empty flags passed to face_mask in N,E,S,W order
-CloudRenderer.isSouthEmpty	inline	crates/kurizon-client-render/src/clouds.rs::Mesh::prepare	neighbour-empty flags passed to face_mask in N,E,S,W order
-CloudRenderer.isWestEmpty	inline	crates/kurizon-client-render/src/clouds.rs::Mesh::prepare	neighbour-empty flags passed to face_mask in N,E,S,W order
-CloudRenderer.render	port	crates/kurizon-client-render/src/gfx.rs::Renderer::draw_frame	gap: minor: one cloud pipeline; fancy vs flat is chosen by the mesh fast flag, not by pipeline
-CloudRenderer.renderOit	port	crates/kurizon-client-render/src/gfx/oit.rs::Oit::render_clouds	the clouds draw through the OIT pipeline there, with their own depth beside the world's
-CloudRenderer.buildMesh	port	crates/kurizon-client-render/src/clouds.rs::Mesh::prepare	cell ring walk via cells(radius), nearest first
-CloudRenderer.tryBuildCell	inline	crates/kurizon-client-render/src/clouds.rs::Mesh::prepare	skip empty cells, then build the cell's faces
-CloudRenderer.encodeFace	inline	crates/kurizon-client-render/src/clouds.rs::Mesh::prepare	3-byte face records replaced by vertex quads
-CloudRenderer.buildExtrudedCell	port	crates/kurizon-client-render/src/clouds.rs::face_mask	top, bottom and side visibility; quads emitted in Mesh::prepare via faces()
-CubeMap.initializeVertices	port	crates/kurizon-client-render/src/gfx/panorama.rs::Panorama::new	24-corner cube; Kurizon draws 36 vertices from the shader in the pipeline built here
-DebugCrosshairRenderer.<init>	skip:debug		F3 3D axis gizmo at the view; Kurizon has no debug crosshair
-DynamicGpuData.reset	skip:other		GPU per-frame ring reset; wgpu staging in Kurizon's Uploads belt
+CloudRenderer.getSizeForCloudDistance	skip:java		GPU ring-buffer capacity for the cloud face buffer; RustxCraft sizes its vertex buffer from the built mesh
+CloudRenderer.packCellData	inline	crates/rustxcraft-client-render/src/clouds.rs::Mesh::prepare	cell presence is a bool test on the texture grid; no packed long
+CloudRenderer.isNorthEmpty	inline	crates/rustxcraft-client-render/src/clouds.rs::Mesh::prepare	neighbour-empty flags passed to face_mask in N,E,S,W order
+CloudRenderer.isEastEmpty	inline	crates/rustxcraft-client-render/src/clouds.rs::Mesh::prepare	neighbour-empty flags passed to face_mask in N,E,S,W order
+CloudRenderer.isSouthEmpty	inline	crates/rustxcraft-client-render/src/clouds.rs::Mesh::prepare	neighbour-empty flags passed to face_mask in N,E,S,W order
+CloudRenderer.isWestEmpty	inline	crates/rustxcraft-client-render/src/clouds.rs::Mesh::prepare	neighbour-empty flags passed to face_mask in N,E,S,W order
+CloudRenderer.render	port	crates/rustxcraft-client-render/src/gfx.rs::Renderer::draw_frame	gap: minor: one cloud pipeline; fancy vs flat is chosen by the mesh fast flag, not by pipeline
+CloudRenderer.renderOit	port	crates/rustxcraft-client-render/src/gfx/oit.rs::Oit::render_clouds	the clouds draw through the OIT pipeline there, with their own depth beside the world's
+CloudRenderer.buildMesh	port	crates/rustxcraft-client-render/src/clouds.rs::Mesh::prepare	cell ring walk via cells(radius), nearest first
+CloudRenderer.tryBuildCell	inline	crates/rustxcraft-client-render/src/clouds.rs::Mesh::prepare	skip empty cells, then build the cell's faces
+CloudRenderer.encodeFace	inline	crates/rustxcraft-client-render/src/clouds.rs::Mesh::prepare	3-byte face records replaced by vertex quads
+CloudRenderer.buildExtrudedCell	port	crates/rustxcraft-client-render/src/clouds.rs::face_mask	top, bottom and side visibility; quads emitted in Mesh::prepare via faces()
+CubeMap.initializeVertices	port	crates/rustxcraft-client-render/src/gfx/panorama.rs::Panorama::new	24-corner cube; RustxCraft draws 36 vertices from the shader in the pipeline built here
+DebugCrosshairRenderer.<init>	skip:debug		F3 3D axis gizmo at the view; RustxCraft has no debug crosshair
+DynamicGpuData.reset	skip:other		GPU per-frame ring reset; wgpu staging in RustxCraft's Uploads belt
 DynamicGpuData.close	skip:other		GPU buffer release; Rust drops the wgpu buffers
-DynamicGpuData.writeTransform	skip:other		per-draw uniform staging; Kurizon writes its uniforms directly with queue writes
-DynamicGpuData.writeChunkSections	port	crates/kurizon-client-render/src/gfx/section_fade.rs::section_instance	the instance step's mantissa carries 1 - visibility while the fade code is 0, read back by terrain.wgsl's instance_visibility; a section fades in over the chunk fade-in (vanilla default 0.75 s)
-DynamicGpuData.writeChunkSectionsInstanced	port	crates/kurizon-client-render/src/gfx/section_fade.rs::section_instance	the same instance record as writeChunkSections: origin, fade code and the fade-in visibility packed into the step
-DynamicGpuData.writeChunkSectionCommands	port	crates/kurizon-client-render/src/gfx.rs::Renderer::draw_frame	IndexedDraw records built and uploaded into the indirect buffer
-DynamicGpuData.ChunkSectionInfo.write	port	crates/kurizon-client-render/src/gfx/section_fade.rs::section_instance	packs the origin, the fade code and the fade-in visibility (1 - visibility in the step's low bits while the fade code is 0)
-DynamicGpuData.IndexedDraw.write	skip:other		indirect draw args; Kurizon keeps them as [u32;5] words uploaded in one copy
-DynamicGpuData.TerrainTransform.write	skip:other		terrain UBO layout; Kurizon's terrain pass uses its own uniforms
-DynamicGpuData.Transform.write	skip:other		std140 layout of the transform UBO; wgpu bindings in Kurizon
+DynamicGpuData.writeTransform	skip:other		per-draw uniform staging; RustxCraft writes its uniforms directly with queue writes
+DynamicGpuData.writeChunkSections	port	crates/rustxcraft-client-render/src/gfx/section_fade.rs::section_instance	the instance step's mantissa carries 1 - visibility while the fade code is 0, read back by terrain.wgsl's instance_visibility; a section fades in over the chunk fade-in (vanilla default 0.75 s)
+DynamicGpuData.writeChunkSectionsInstanced	port	crates/rustxcraft-client-render/src/gfx/section_fade.rs::section_instance	the same instance record as writeChunkSections: origin, fade code and the fade-in visibility packed into the step
+DynamicGpuData.writeChunkSectionCommands	port	crates/rustxcraft-client-render/src/gfx.rs::Renderer::draw_frame	IndexedDraw records built and uploaded into the indirect buffer
+DynamicGpuData.ChunkSectionInfo.write	port	crates/rustxcraft-client-render/src/gfx/section_fade.rs::section_instance	packs the origin, the fade code and the fade-in visibility (1 - visibility in the step's low bits while the fade code is 0)
+DynamicGpuData.IndexedDraw.write	skip:other		indirect draw args; RustxCraft keeps them as [u32;5] words uploaded in one copy
+DynamicGpuData.TerrainTransform.write	skip:other		terrain UBO layout; RustxCraft's terrain pass uses its own uniforms
+DynamicGpuData.Transform.write	skip:other		std140 layout of the transform UBO; wgpu bindings in RustxCraft
 DynamicGpuDataStorageMapped.endFrame	skip:other		GPU ring buffer frame bookkeeping
-DynamicGpuDataStorageMapped.resizeBuffers	skip:other		GPU buffer growth; Kurizon grows its wgpu buffers when a draw needs more space
+DynamicGpuDataStorageMapped.resizeBuffers	skip:other		GPU buffer growth; RustxCraft grows its wgpu buffers when a draw needs more space
 DynamicGpuDataStorageMapped.writeData	skip:other		GPU staging ring for mapped buffers
 DynamicGpuDataStorageMapped.writeDataBatched	skip:other		GPU staging ring for mapped buffers
 DynamicGpuDataStorageMapped.writeDataBatchedMultiple	skip:other		GPU staging ring for mapped buffers
 DynamicGpuDataStorageMapped.close	skip:other		GPU buffer release
-DynamicGpuDataStorageNonMapped.endFrame	skip:other		GPU staging bookkeeping; Kurizon uses queue writes for uploads
+DynamicGpuDataStorageNonMapped.endFrame	skip:other		GPU staging bookkeeping; RustxCraft uses queue writes for uploads
 DynamicGpuDataStorageNonMapped.writeData	skip:other		GPU staging for non-mapped buffers
 DynamicGpuDataStorageNonMapped.resizeBuffers	skip:other		GPU buffer growth
 DynamicGpuDataStorageNonMapped.writeDataBatched	skip:other		GPU staging for non-mapped buffers
 DynamicGpuDataStorageNonMapped.writeDataBatchedMultiple	skip:other		GPU staging for non-mapped buffers
 DynamicGpuDataStorageNonMapped.close	skip:other		GPU buffer release
-EndFlashState.calculateIntensity	port	crates/kurizon-client/src/game/world/end.rs::EndFlash::tick	intensity sine over offset..offset+duration, computed on each tick
-EndFlashState.flashStartedThisTick	inline	crates/kurizon-client/src/game/world/end.rs::EndFlash::tick	sound_in is armed on the same rising edge (intensity above 0, previous at or below 0)
-FaceInfo.Extent.select	skip:data		corner selection; Kurizon's unit-cube corner table PORTAL_FACES in block_entity_render.rs has the same order
-FaceInfo.VertexInfo.select	skip:data		corner selection; Kurizon's unit-cube corner table PORTAL_FACES in block_entity_render.rs has the same order
-FirstPersonHandsAndItemsRenderer.calculateMapTilt	inline	crates/kurizon-client/src/game/blocks/maps/mod.rs::Game::two_handed_map_geometry	tilt computed inline with the calculateMapTilt comment
-FirstPersonHandsAndItemsRenderer.renderPlayerHand	port	crates/kurizon-client/src/game.rs::Game::hand_geometry	empty main hand's arm model with the player skin
-FirstPersonHandsAndItemsRenderer.renderMapHand	port	crates/kurizon-client/src/first_person.rs::map_arm_poses	both arms behind a two-handed map, at the jar's rotations and offsets
-FirstPersonHandsAndItemsRenderer.renderOneHandedMap	port	crates/kurizon-client/src/first_person.rs::one_handed_map_pose	the hand's pose; the arm under it is drawn from map_arm_poses in frame_geometry.rs::Game::hand_geometry
-FirstPersonHandsAndItemsRenderer.renderTwoHandedMap	port	crates/kurizon-client/src/game/blocks/maps/mod.rs::Game::two_handed_map_geometry	gap: player: the arms that hold a two-handed map are not drawn
-FirstPersonHandsAndItemsRenderer.renderMap	port	crates/kurizon-client/src/game/blocks/maps/mod.rs::Game::held_map	map background with its 7-pixel border, then the map contents
-FirstPersonHandsAndItemsRenderer.applyEatTransform	port	crates/kurizon-client/src/first_person.rs::item_pose	ItemPose::Eat: bob and jiggle while eating or drinking
-FirstPersonHandsAndItemsRenderer.applyBrushTransform	port	crates/kurizon-client/src/first_person.rs::brush_transform	the brush sweep while brushing, term for term
-FirstPersonHandsAndItemsRenderer.applyItemArmAttackTransform	port	crates/kurizon-client/src/first_person.rs::item_pose	attack swing rotation in the Swing pose
-FirstPersonHandsAndItemsRenderer.applyItemArmTransform	port	crates/kurizon-client/src/first_person.rs::item_pose	base item-in-arm translation
-FirstPersonHandsAndItemsRenderer.submitHandsWithItems	port	crates/kurizon-client/src/game/frame_geometry.rs::Game::hand_geometry	sway, both hands, empty-hand arm and item pose
-FirstPersonHandsAndItemsRenderer.swingArm	port	crates/kurizon-client/src/first_person.rs::item_pose	attack swing translation and arm rotation
-GameRenderer.<init>	port	crates/kurizon-client-render/src/gfx.rs::Renderer::new	lightmap, hand target, debug crosshair and screen effects are built here
+EndFlashState.calculateIntensity	port	crates/rustxcraft-client/src/game/world/end.rs::EndFlash::tick	intensity sine over offset..offset+duration, computed on each tick
+EndFlashState.flashStartedThisTick	inline	crates/rustxcraft-client/src/game/world/end.rs::EndFlash::tick	sound_in is armed on the same rising edge (intensity above 0, previous at or below 0)
+FaceInfo.Extent.select	skip:data		corner selection; RustxCraft's unit-cube corner table PORTAL_FACES in block_entity_render.rs has the same order
+FaceInfo.VertexInfo.select	skip:data		corner selection; RustxCraft's unit-cube corner table PORTAL_FACES in block_entity_render.rs has the same order
+FirstPersonHandsAndItemsRenderer.calculateMapTilt	inline	crates/rustxcraft-client/src/game/blocks/maps/mod.rs::Game::two_handed_map_geometry	tilt computed inline with the calculateMapTilt comment
+FirstPersonHandsAndItemsRenderer.renderPlayerHand	port	crates/rustxcraft-client/src/game.rs::Game::hand_geometry	empty main hand's arm model with the player skin
+FirstPersonHandsAndItemsRenderer.renderMapHand	port	crates/rustxcraft-client/src/first_person.rs::map_arm_poses	both arms behind a two-handed map, at the jar's rotations and offsets
+FirstPersonHandsAndItemsRenderer.renderOneHandedMap	port	crates/rustxcraft-client/src/first_person.rs::one_handed_map_pose	the hand's pose; the arm under it is drawn from map_arm_poses in frame_geometry.rs::Game::hand_geometry
+FirstPersonHandsAndItemsRenderer.renderTwoHandedMap	port	crates/rustxcraft-client/src/game/blocks/maps/mod.rs::Game::two_handed_map_geometry	gap: player: the arms that hold a two-handed map are not drawn
+FirstPersonHandsAndItemsRenderer.renderMap	port	crates/rustxcraft-client/src/game/blocks/maps/mod.rs::Game::held_map	map background with its 7-pixel border, then the map contents
+FirstPersonHandsAndItemsRenderer.applyEatTransform	port	crates/rustxcraft-client/src/first_person.rs::item_pose	ItemPose::Eat: bob and jiggle while eating or drinking
+FirstPersonHandsAndItemsRenderer.applyBrushTransform	port	crates/rustxcraft-client/src/first_person.rs::brush_transform	the brush sweep while brushing, term for term
+FirstPersonHandsAndItemsRenderer.applyItemArmAttackTransform	port	crates/rustxcraft-client/src/first_person.rs::item_pose	attack swing rotation in the Swing pose
+FirstPersonHandsAndItemsRenderer.applyItemArmTransform	port	crates/rustxcraft-client/src/first_person.rs::item_pose	base item-in-arm translation
+FirstPersonHandsAndItemsRenderer.submitHandsWithItems	port	crates/rustxcraft-client/src/game/frame_geometry.rs::Game::hand_geometry	sway, both hands, empty-hand arm and item pose
+FirstPersonHandsAndItemsRenderer.swingArm	port	crates/rustxcraft-client/src/first_person.rs::item_pose	attack swing translation and arm rotation
+GameRenderer.<init>	port	crates/rustxcraft-client-render/src/gfx.rs::Renderer::new	lightmap, hand target, debug crosshair and screen effects are built here
 GameRenderer.close	skip:other		GPU resource teardown; wgpu drops the renderer's objects
-GameRenderer.checkEntityPostEffect	port	crates/kurizon-client/src/game/network/remote_camera.rs::entity_post_effect	spectating maps creeper to minecraft:creeper, spider and cave spider to minecraft:spider, enderman to minecraft:invert, and a first-person camera clears it
-GameRenderer.processBlurEffect	port	crates/kurizon-client-render/src/menu_blur.rs::MenuBlur::apply	menu background blur pass
-GameRenderer.preloadUiShader	skip:other		GPU pipeline precompile at load; Kurizon builds its pipelines in Renderer::new
-GameRenderer.update	port	crates/kurizon-client-render/src/camera.rs::AvatarBob::update_bob	the frame's requested post-effect list (screen_backgrounds.rs::requested_post_effects: the pack's own end_of_frame chain, then the server's LocalPlayer.postEffects) is run by post_chain.rs::PostEffects::apply
-GameRenderer.extract	skip:other		render-state copy for the vanilla render thread; Kurizon renders from game state
-GameRenderer.preparePostEffects	port	crates/kurizon-client-render/src/post_chain.rs::PostEffects::apply	vanilla post chains are made on first use from the request the game builds
-GameRenderer.applyPostEffects	port	crates/kurizon-client-render/src/post_chain.rs::PostEffects::apply	the same chain runs after the world pass
-GameRenderer.tryTakeScreenshotIfNeeded	port	crates/kurizon-client/src/game/world/saving.rs::Game::tick_world_icon	a local world without an icon requests a 64x64 ScreenshotRequest for saves/<folder>/icon.png once the streamer, uploads and backlog are idle and more than 10 sections are drawn
-GameRenderer.takeAutoScreenshot	inline	crates/kurizon-client/src/game/world/saving.rs::Game::tick_world_icon	the same retry, once a second until the file exists; the path comes from game/world/integrated.rs:485
-GameRenderer.integrate3DHudDepth	inline	crates/kurizon-client-render/src/post_chain.rs::PostEffects::apply	runs with a post chain applied, which is vanilla's consistentDepthRequired condition
-GameRenderer.extractWindow	skip:other		render-state copy of the window size; Kurizon reads the window directly
-GameRenderer.extractOptions	skip:other		render-state copy of options; Kurizon reads settings directly
-GameRenderer.extractCamera	skip:other		render-state copy of camera and fog; Kurizon computes them in camera.rs and fog.rs
-GameRenderer.resetData	inline	crates/kurizon-client/src/game.rs::Game::finish_close_world	boss overlay reset on world close; camera and map-texture resets not verified here
+GameRenderer.checkEntityPostEffect	port	crates/rustxcraft-client/src/game/network/remote_camera.rs::entity_post_effect	spectating maps creeper to minecraft:creeper, spider and cave spider to minecraft:spider, enderman to minecraft:invert, and a first-person camera clears it
+GameRenderer.processBlurEffect	port	crates/rustxcraft-client-render/src/menu_blur.rs::MenuBlur::apply	menu background blur pass
+GameRenderer.preloadUiShader	skip:other		GPU pipeline precompile at load; RustxCraft builds its pipelines in Renderer::new
+GameRenderer.update	port	crates/rustxcraft-client-render/src/camera.rs::AvatarBob::update_bob	the frame's requested post-effect list (screen_backgrounds.rs::requested_post_effects: the pack's own end_of_frame chain, then the server's LocalPlayer.postEffects) is run by post_chain.rs::PostEffects::apply
+GameRenderer.extract	skip:other		render-state copy for the vanilla render thread; RustxCraft renders from game state
+GameRenderer.preparePostEffects	port	crates/rustxcraft-client-render/src/post_chain.rs::PostEffects::apply	vanilla post chains are made on first use from the request the game builds
+GameRenderer.applyPostEffects	port	crates/rustxcraft-client-render/src/post_chain.rs::PostEffects::apply	the same chain runs after the world pass
+GameRenderer.tryTakeScreenshotIfNeeded	port	crates/rustxcraft-client/src/game/world/saving.rs::Game::tick_world_icon	a local world without an icon requests a 64x64 ScreenshotRequest for saves/<folder>/icon.png once the streamer, uploads and backlog are idle and more than 10 sections are drawn
+GameRenderer.takeAutoScreenshot	inline	crates/rustxcraft-client/src/game/world/saving.rs::Game::tick_world_icon	the same retry, once a second until the file exists; the path comes from game/world/integrated.rs:485
+GameRenderer.integrate3DHudDepth	inline	crates/rustxcraft-client-render/src/post_chain.rs::PostEffects::apply	runs with a post chain applied, which is vanilla's consistentDepthRequired condition
+GameRenderer.extractWindow	skip:other		render-state copy of the window size; RustxCraft reads the window directly
+GameRenderer.extractOptions	skip:other		render-state copy of options; RustxCraft reads settings directly
+GameRenderer.extractCamera	skip:other		render-state copy of camera and fog; RustxCraft computes them in camera.rs and fog.rs
+GameRenderer.resetData	inline	crates/rustxcraft-client/src/game.rs::Game::finish_close_world	boss overlay reset on world close; camera and map-texture resets not verified here
 GameRenderer.projectPointToScreen	skip:other		no callers in vanilla 26.3
-GameRenderer.useImprovedTransparency	port	crates/kurizon-client-render/src/gfx.rs::Renderer::draw_frame	the option builds the OIT pass
-GlobalSettingsUniform.update	skip:other		global uniform (window size, time, gamma, glint) written per pass; Kurizon sets its own uniforms
-GpuWarnlistManager.getAllWarnings	missing		minor: no GPU driver warnlist; Kurizon does not check the driver against known-bad lists
+GameRenderer.useImprovedTransparency	port	crates/rustxcraft-client-render/src/gfx.rs::Renderer::draw_frame	the option builds the OIT pass
+GlobalSettingsUniform.update	skip:other		global uniform (window size, time, gamma, glint) written per pass; RustxCraft sets its own uniforms
+GpuWarnlistManager.getAllWarnings	missing		minor: no GPU driver warnlist; RustxCraft does not check the driver against known-bad lists
 GpuWarnlistManager.compilePatterns	missing		minor: no GPU driver warnlist patterns
 GpuWarnlistManager.parseJson	missing		minor: no GPU driver warnlist JSON
 GpuWarnlistManager.Preparations.matchAny	missing		minor: no GPU driver warnlist matching
-LevelEventHandler.playJukeboxSong	port	crates/kurizon-client/src/game/blocks/jukebox.rs::Game::start_song	song starts and the now-playing overlay is shown
-LevelEventHandler.stopJukeboxSong	port	crates/kurizon-client/src/game/blocks/jukebox.rs::Game::stop_song	song sound stops for that jukebox
-LevelRenderer.<init>	port	crates/kurizon-client-render/src/gfx.rs::Renderer::new	targets, pipelines and buffers built once
-LevelRenderer.submitFeatures	port	crates/kurizon-client-render/src/gfx.rs::Renderer::draw_frame	entities, block entities, crumbling, particles, outline and gizmos are submitted and drawn in the frame
-LevelRenderer.repositionCamera	port	crates/kurizon-client-render/src/gfx/resident.rs::camera_column	camera section column that the section grid is centred on; gap: minor: world border invalidation is not part of it
-LevelRenderer.addMainPass	port	crates/kurizon-client-render/src/gfx.rs::Renderer::draw_frame	the Improved transparency targets are Oit::new's three stages (gfx/oit.rs: DepthBounds, Transmittance, Accumulate)
-LevelRenderer.executeAlwaysOnTop	port	crates/kurizon-client/src/game.rs::Game::render	always-on-top debug lines and crosshair drawn over the world
-LevelRenderer.executeSolid	port	crates/kurizon-client-render/src/gfx.rs::Renderer::draw_sections	solid section draws in arena page order
-LevelRenderer.prepareTranslucents	port	crates/kurizon-client-render/src/gfx/translucency.rs::Sorter::sort	translucent quads sorted from the camera each frame
-LevelRenderer.executeOit	port	crates/kurizon-client-render/src/gfx/oit.rs::Oit::run	translucent geometry is marked and resolved by the OIT pass
-LevelRenderer.executeDepthBoundsCull	inline	crates/kurizon-client-render/src/gfx/oit.rs::Oit::execute_depth_bounds_cull	part of the same pass
-LevelRenderer.executeOitWaterMask	port	crates/kurizon-client-render/src/gfx/oit.rs::Oit::execute_water_mask	the water mask overlay of the same pass
-LevelRenderer.extractSectionDrawGroups	port	crates/kurizon-client-render/src/gfx.rs::Renderer::draw_frame	section draws grouped per layer and arena page from the visible sections
-LevelRenderer.prepareChunkRenders	port	crates/kurizon-client-render/src/gfx.rs::Renderer::draw_frame	per-layer draw list built for the frame, reversed for translucent layers
-LevelRenderer.performTransientBlockRemovals	inline	crates/kurizon-client/src/game/blocks/transient_blocks.rs::add_transient_block	transient blocks are tracked and dropped by that list
-LevelRenderer.prepareChunkRendersIndirect	port	crates/kurizon-client-render/src/gfx.rs::Renderer::draw_frame	indirect draw arguments written and multi-draw issued
-LevelRenderer.compileSections	port	crates/kurizon-client-render/src/streaming.rs::Streaming::update	section meshing jobs queued for dirty sections nearest the camera
-LevelRenderer.submitEntities	port	crates/kurizon-client-render/src/gfx.rs::Renderer::draw_frame	entity models drawn with their batches
-LevelRenderer.submitBlockEntities	port	crates/kurizon-client-render/src/gfx.rs::Renderer::block_entities	block entity list submitted for drawing
-LevelRenderer.submitBlockDestroyAnimation	port	crates/kurizon-client-render/src/gfx.rs::Renderer::draw_frame	crumbling overlay drawn on the block being broken
-LevelRenderer.submitTransientBlocks	port	crates/kurizon-client/src/game/blocks/transient_blocks.rs::Game::transient_block_geometry	the packet is handled and the block is drawn
-LevelRenderer.submitHitOutline	port	crates/kurizon-client/src/game.rs::Game::outline_boxes	outline of the block under the crosshair
+LevelEventHandler.playJukeboxSong	port	crates/rustxcraft-client/src/game/blocks/jukebox.rs::Game::start_song	song starts and the now-playing overlay is shown
+LevelEventHandler.stopJukeboxSong	port	crates/rustxcraft-client/src/game/blocks/jukebox.rs::Game::stop_song	song sound stops for that jukebox
+LevelRenderer.<init>	port	crates/rustxcraft-client-render/src/gfx.rs::Renderer::new	targets, pipelines and buffers built once
+LevelRenderer.submitFeatures	port	crates/rustxcraft-client-render/src/gfx.rs::Renderer::draw_frame	entities, block entities, crumbling, particles, outline and gizmos are submitted and drawn in the frame
+LevelRenderer.repositionCamera	port	crates/rustxcraft-client-render/src/gfx/resident.rs::camera_column	camera section column that the section grid is centred on; gap: minor: world border invalidation is not part of it
+LevelRenderer.addMainPass	port	crates/rustxcraft-client-render/src/gfx.rs::Renderer::draw_frame	the Improved transparency targets are Oit::new's three stages (gfx/oit.rs: DepthBounds, Transmittance, Accumulate)
+LevelRenderer.executeAlwaysOnTop	port	crates/rustxcraft-client/src/game.rs::Game::render	always-on-top debug lines and crosshair drawn over the world
+LevelRenderer.executeSolid	port	crates/rustxcraft-client-render/src/gfx.rs::Renderer::draw_sections	solid section draws in arena page order
+LevelRenderer.prepareTranslucents	port	crates/rustxcraft-client-render/src/gfx/translucency.rs::Sorter::sort	translucent quads sorted from the camera each frame
+LevelRenderer.executeOit	port	crates/rustxcraft-client-render/src/gfx/oit.rs::Oit::run	translucent geometry is marked and resolved by the OIT pass
+LevelRenderer.executeDepthBoundsCull	inline	crates/rustxcraft-client-render/src/gfx/oit.rs::Oit::execute_depth_bounds_cull	part of the same pass
+LevelRenderer.executeOitWaterMask	port	crates/rustxcraft-client-render/src/gfx/oit.rs::Oit::execute_water_mask	the water mask overlay of the same pass
+LevelRenderer.extractSectionDrawGroups	port	crates/rustxcraft-client-render/src/gfx.rs::Renderer::draw_frame	section draws grouped per layer and arena page from the visible sections
+LevelRenderer.prepareChunkRenders	port	crates/rustxcraft-client-render/src/gfx.rs::Renderer::draw_frame	per-layer draw list built for the frame, reversed for translucent layers
+LevelRenderer.performTransientBlockRemovals	inline	crates/rustxcraft-client/src/game/blocks/transient_blocks.rs::add_transient_block	transient blocks are tracked and dropped by that list
+LevelRenderer.prepareChunkRendersIndirect	port	crates/rustxcraft-client-render/src/gfx.rs::Renderer::draw_frame	indirect draw arguments written and multi-draw issued
+LevelRenderer.compileSections	port	crates/rustxcraft-client-render/src/streaming.rs::Streaming::update	section meshing jobs queued for dirty sections nearest the camera
+LevelRenderer.submitEntities	port	crates/rustxcraft-client-render/src/gfx.rs::Renderer::draw_frame	entity models drawn with their batches
+LevelRenderer.submitBlockEntities	port	crates/rustxcraft-client-render/src/gfx.rs::Renderer::block_entities	block entity list submitted for drawing
+LevelRenderer.submitBlockDestroyAnimation	port	crates/rustxcraft-client-render/src/gfx.rs::Renderer::draw_frame	crumbling overlay drawn on the block being broken
+LevelRenderer.submitTransientBlocks	port	crates/rustxcraft-client/src/game/blocks/transient_blocks.rs::Game::transient_block_geometry	the packet is handled and the block is drawn
+LevelRenderer.submitHitOutline	port	crates/rustxcraft-client/src/game.rs::Game::outline_boxes	outline of the block under the crosshair
 LevelRenderer.close	skip:other		GPU resource teardown
-LevelRenderer.invalidateCompiledGeometry	port	crates/kurizon-client-render/src/gfx.rs::Renderer::clear_sections	all section meshes dropped and rebuilt when settings are applied
-LevelRenderer.scheduleTranslucentSectionResort	port	crates/kurizon-client-render/src/gfx/translucency.rs::SortState::update	resort scheduled when the camera point of view changes
-LevelRenderer.scheduleResort	port	crates/kurizon-client-render/src/gfx/translucency.rs::SortState::update	per-section resort gated by point-of-view change and translucent geometry
-LevelRenderer.resetLevelRenderData	port	crates/kurizon-client-render/src/gfx.rs::Renderer::clear_sections	section data released when a level is left
-LevelRenderer.hasRenderedAllSections	inline	crates/kurizon-client/src/game/world/saving.rs::Game::tick_world_icon	renderer.drawn_sections > 10: the icon waits on the same count vanilla's hasRenderedAllSections asks for
-LevelRenderer.isSectionCompiledAndVisible	port	crates/kurizon-client-render/src/gfx.rs::Renderer::visible_block_entities	a section's block entities draw once its fade visibility reaches 0.3 (CHUNK_VISIBILITY_THRESHOLD)
-LevelRenderer.finalizeGizmoCollection	port	crates/kurizon-client/src/game/interface/debug_keys.rs::Game::debug_gizmos	debug gizmos collected for the frame
-LevelTargetBundle.replace	skip:other		render-target bundle for post chains; Kurizon has no frame graph
-LevelTargetBundle.get	skip:other		render-target bundle for post chains; Kurizon has no frame graph
-Lightmap.render	port	crates/kurizon-client-render/src/gfx.rs::Renderer::update_lightmap	lightmap pass from sky, block, darkness, gamma, night vision, flicker and boss darkening
-LightmapRenderStateExtractor.calculateDarknessScale	port	crates/kurizon-client/src/game/blocks/sculk.rs::Game::darkness_lighting	pulsing darkness scale from the darkness blend and the option
-LightmapRenderStateExtractor.extract	port	crates/kurizon-client/src/game.rs::Game::render	lightmap inputs gathered into the frame; the end flash is added to sky_light_factor in end.rs::end_flash_sky
-MapRenderer.extractRenderState	port	crates/kurizon-client/src/game/blocks/maps/mod.rs::Game::map_vertices	map texture and decorations gathered for drawing
-MapRenderer.extractDecorationRenderState	port	crates/kurizon-client/src/game/blocks/maps/mod.rs::Game::map_vertices	decoration sprite, position and rotation drawn per map
+LevelRenderer.invalidateCompiledGeometry	port	crates/rustxcraft-client-render/src/gfx.rs::Renderer::clear_sections	all section meshes dropped and rebuilt when settings are applied
+LevelRenderer.scheduleTranslucentSectionResort	port	crates/rustxcraft-client-render/src/gfx/translucency.rs::SortState::update	resort scheduled when the camera point of view changes
+LevelRenderer.scheduleResort	port	crates/rustxcraft-client-render/src/gfx/translucency.rs::SortState::update	per-section resort gated by point-of-view change and translucent geometry
+LevelRenderer.resetLevelRenderData	port	crates/rustxcraft-client-render/src/gfx.rs::Renderer::clear_sections	section data released when a level is left
+LevelRenderer.hasRenderedAllSections	inline	crates/rustxcraft-client/src/game/world/saving.rs::Game::tick_world_icon	renderer.drawn_sections > 10: the icon waits on the same count vanilla's hasRenderedAllSections asks for
+LevelRenderer.isSectionCompiledAndVisible	port	crates/rustxcraft-client-render/src/gfx.rs::Renderer::visible_block_entities	a section's block entities draw once its fade visibility reaches 0.3 (CHUNK_VISIBILITY_THRESHOLD)
+LevelRenderer.finalizeGizmoCollection	port	crates/rustxcraft-client/src/game/interface/debug_keys.rs::Game::debug_gizmos	debug gizmos collected for the frame
+LevelTargetBundle.replace	skip:other		render-target bundle for post chains; RustxCraft has no frame graph
+LevelTargetBundle.get	skip:other		render-target bundle for post chains; RustxCraft has no frame graph
+Lightmap.render	port	crates/rustxcraft-client-render/src/gfx.rs::Renderer::update_lightmap	lightmap pass from sky, block, darkness, gamma, night vision, flicker and boss darkening
+LightmapRenderStateExtractor.calculateDarknessScale	port	crates/rustxcraft-client/src/game/blocks/sculk.rs::Game::darkness_lighting	pulsing darkness scale from the darkness blend and the option
+LightmapRenderStateExtractor.extract	port	crates/rustxcraft-client/src/game.rs::Game::render	lightmap inputs gathered into the frame; the end flash is added to sky_light_factor in end.rs::end_flash_sky
+MapRenderer.extractRenderState	port	crates/rustxcraft-client/src/game/blocks/maps/mod.rs::Game::map_vertices	map texture and decorations gathered for drawing
+MapRenderer.extractDecorationRenderState	port	crates/rustxcraft-client/src/game/blocks/maps/mod.rs::Game::map_vertices	decoration sprite, position and rotation drawn per map
 MappableRingBuffer.currentBuffer	skip:other		GPU ring buffer bookkeeping
 MappableRingBuffer.rotate	skip:other		GPU ring buffer bookkeeping
 MappableRingBuffer.close	skip:other		GPU buffer release
-MultiblockChestResources.select	inline	crates/kurizon-client-render/src/block_entity_render.rs::BlockEntityRenderer::render_one	single, left and right chest sprite chosen by ChestPart
+MultiblockChestResources.select	inline	crates/rustxcraft-client-render/src/block_entity_render.rs::BlockEntityRenderer::render_one	single, left and right chest sprite chosen by ChestPart
 MultiblockChestResources.map	skip:java		record mapping of the three sprites
-Octree.isClose	missing		unsure: vanilla flags sections next to the camera so the occlusion walk keeps them; not traced in Kurizon's occlusion path
+Octree.isClose	missing		unsure: vanilla flags sections next to the camera so the occlusion walk keeps them; not traced in RustxCraft's occlusion path
 Octree.AxisSorting.getAxisSorting	skip:java		traversal-order helper; Resident::visible sorts visible sections by distance
-Octree.Branch.<init>	skip:other		octree node; Kurizon keeps sections in a resident grid instead
-Octree.Branch.add	skip:other		octree insert; Kurizon keeps sections in a resident grid instead
-Octree.Branch.getNodeIndex	skip:other		octree child index; Kurizon keeps sections in a resident grid instead
-Octree.Branch.createChildBoundingBox	skip:other		octree child bounds; Kurizon keeps sections in a resident grid instead
-Octree.Branch.visitNodes	port	crates/kurizon-client-render/src/gfx/resident.rs::Resident::visible	frustum and distance visit of sections, nearest first
+Octree.Branch.<init>	skip:other		octree node; RustxCraft keeps sections in a resident grid instead
+Octree.Branch.add	skip:other		octree insert; RustxCraft keeps sections in a resident grid instead
+Octree.Branch.getNodeIndex	skip:other		octree child index; RustxCraft keeps sections in a resident grid instead
+Octree.Branch.createChildBoundingBox	skip:other		octree child bounds; RustxCraft keeps sections in a resident grid instead
+Octree.Branch.visitNodes	port	crates/rustxcraft-client-render/src/gfx/resident.rs::Resident::visible	frustum and distance visit of sections, nearest first
 Octree.Branch.getAABB	skip:java		no callers in vanilla 26.3
-Octree.Leaf.visitNodes	port	crates/kurizon-client-render/src/gfx/resident.rs::Resident::visible	leaf sections visited in the same frustum and distance walk
-OrderedSubmitNodeCollector.submitModel	skip:other		submit queue of vanilla's render thread; Kurizon draws each model in place
-OrderedSubmitNodeCollector.submitCrumblingOverlay	port	crates/kurizon-client-render/src/gfx.rs::Renderer::draw_frame	crumbling overlay drawn on the block being broken
-OrderedSubmitNodeCollector.submitModelPart	skip:other		submit queue of vanilla's render thread; Kurizon draws each model part in place
-Panorama.extractRenderState	port	crates/kurizon-client-render/src/gfx/panorama.rs::Rotation::update	spin accumulated from the panorama speed option; overlay blit is drawn by the title screen
-PlayerSkinRenderCache.createLookup	port	crates/kurizon-client-render/src/skins.rs::lookup	skin texture chosen from the profile, falling back to the default skin
-PlayerSkinRenderCache.RenderInfo.renderType	port	crates/kurizon-client/src/game/interface/item_draw.rs::Host::player_skin	skin texture path a head is drawn with; no separate render type in Kurizon
-PlayerSkinRenderCache.RenderInfo.textureView	skip:other		GPU texture view cache; Kurizon binds skin textures by atlas name
-PlayerSkinRenderCache.RenderInfo.glyphRenderTypes	skip:other		font render types for name tags; Kurizon's text uses its own glyph pipeline
+Octree.Leaf.visitNodes	port	crates/rustxcraft-client-render/src/gfx/resident.rs::Resident::visible	leaf sections visited in the same frustum and distance walk
+OrderedSubmitNodeCollector.submitModel	skip:other		submit queue of vanilla's render thread; RustxCraft draws each model in place
+OrderedSubmitNodeCollector.submitCrumblingOverlay	port	crates/rustxcraft-client-render/src/gfx.rs::Renderer::draw_frame	crumbling overlay drawn on the block being broken
+OrderedSubmitNodeCollector.submitModelPart	skip:other		submit queue of vanilla's render thread; RustxCraft draws each model part in place
+Panorama.extractRenderState	port	crates/rustxcraft-client-render/src/gfx/panorama.rs::Rotation::update	spin accumulated from the panorama speed option; overlay blit is drawn by the title screen
+PlayerSkinRenderCache.createLookup	port	crates/rustxcraft-client-render/src/skins.rs::lookup	skin texture chosen from the profile, falling back to the default skin
+PlayerSkinRenderCache.RenderInfo.renderType	port	crates/rustxcraft-client/src/game/interface/item_draw.rs::Host::player_skin	skin texture path a head is drawn with; no separate render type in RustxCraft
+PlayerSkinRenderCache.RenderInfo.textureView	skip:other		GPU texture view cache; RustxCraft binds skin textures by atlas name
+PlayerSkinRenderCache.RenderInfo.glyphRenderTypes	skip:other		font render types for name tags; RustxCraft's text uses its own glyph pipeline
 PlayerSkinRenderCache.RenderInfo.equals	skip:java		value equality for a cache key
 PlayerSkinRenderCache.RenderInfo.hashCode	skip:java		hash for a cache key
-PostChain.load	port	crates/kurizon-client-render/src/post_chain.rs::PostEffects::load	reads the chain's JSON, refuses a target other than the frame ("Referenced external targets are not available in this context"), builds its internal targets and passes; None when the file is absent
-PostChain.getReferencedExternalTargets	inline	crates/kurizon-client-render/src/post_chain.rs::PostEffects::load	the external targets a chain names, checked against the frame the only external target Kurizon has
-PostChain.createPass	port	crates/kurizon-client-render/src/post_chain.rs::PostEffects::translated_pass	the pass's GLSL translated, its targets and images bound, its uniforms packed, and a pass reading the target it writes refused
-PostChain.addToFrame	port	crates/kurizon-client-render/src/gfx/entity_outline.rs::EntityOutline::draw	gap: minor: this is the silhouette pass; a chain's own passes run in post_chain.rs::PostEffects::apply, which builds whatever chain id the frame's request names
-PostChain.process	port	crates/kurizon-client-render/src/menu_blur.rs::MenuBlur::apply	gap: minor: this is the menu's own two-pass blur; the chain runner is post_chain.rs::PostEffects::apply
+PostChain.load	port	crates/rustxcraft-client-render/src/post_chain.rs::PostEffects::load	reads the chain's JSON, refuses a target other than the frame ("Referenced external targets are not available in this context"), builds its internal targets and passes; None when the file is absent
+PostChain.getReferencedExternalTargets	inline	crates/rustxcraft-client-render/src/post_chain.rs::PostEffects::load	the external targets a chain names, checked against the frame the only external target RustxCraft has
+PostChain.createPass	port	crates/rustxcraft-client-render/src/post_chain.rs::PostEffects::translated_pass	the pass's GLSL translated, its targets and images bound, its uniforms packed, and a pass reading the target it writes refused
+PostChain.addToFrame	port	crates/rustxcraft-client-render/src/gfx/entity_outline.rs::EntityOutline::draw	gap: minor: this is the silhouette pass; a chain's own passes run in post_chain.rs::PostEffects::apply, which builds whatever chain id the frame's request names
+PostChain.process	port	crates/rustxcraft-client-render/src/menu_blur.rs::MenuBlur::apply	gap: minor: this is the menu's own two-pass blur; the chain runner is post_chain.rs::PostEffects::apply
 PostChain.getOrCreatePersistentTarget	skip:other		GPU persistent target cache
 PostChain.close	skip:other		GPU resource teardown
-PostChain.TargetBundle.getOrThrow	skip:other		frame-graph target lookup; Kurizon has no frame graph
+PostChain.TargetBundle.getOrThrow	skip:other		frame-graph target lookup; RustxCraft has no frame graph
 PostChainConfig.Pass.referencedTargets	skip:data		config accessor for post chain JSON
 PostPass.<init>	skip:other		GPU pipeline creation for a post pass
-PostPass.addToFrame	port	crates/kurizon-client-render/src/gfx/entity_outline.rs::EntityOutline::draw	gap: minor: the pass runs inside the entity outline draw only
+PostPass.addToFrame	port	crates/rustxcraft-client-render/src/gfx/entity_outline.rs::EntityOutline::draw	gap: minor: the pass runs inside the entity outline draw only
 PostPass.close	skip:other		GPU resource teardown
 PostPass.TargetInput.getHandle	skip:other		frame-graph input handle
 PostPass.TargetInput.texture	skip:other		frame-graph input texture view

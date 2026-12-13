@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Hot-path performance trends (docs/hot-path-trends.md): measure, record, and draw the page.
 
-    python3 tools/hot_paths.py measure --game target/release/kurizon-hot-paths-game --resources RES --out run.json
+    python3 tools/hot_paths.py measure --game target/release/rustxcraft-hot-paths-game --resources RES --out run.json
     python3 tools/hot_paths.py record run.json HISTORY     # validate, keep only known fields, add to HISTORY/runs
     python3 tools/hot_paths.py page HISTORY                # write HISTORY/index.html and HISTORY/README.md
 
-`measure` runs the game's built-in benchmark (`KURIZON_HOT_PATHS`, crates/kurizon-client/src/game/runtime/
-hot_paths/; the executable is crates/kurizon-hot-paths-game) on fixed, seeded workloads. Each workload is one measured region, and three numbers come out of it,
+`measure` runs the game's built-in benchmark (`RUSTXCRAFT_HOT_PATHS`, crates/rustxcraft-client/src/game/runtime/
+hot_paths/; the executable is crates/rustxcraft-hot-paths-game) on fixed, seeded workloads. Each workload is one measured region, and three numbers come out of it,
 each divided by the workload's operations:
 
 - instructions: Callgrind's count of the instructions the region executed (`Ir`), on every thread. It does not
@@ -54,15 +54,15 @@ def scratch_env(root, **extra):
     """The game's environment for one run: lab.game_env with its homes under `root`, and no telemetry."""
     import lab  # here, so the record and page commands need nothing beside this file
     homes = {}
-    for key in ('KURIZON_HOME', 'KURIZON_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME'):
+    for key in ('RUSTXCRAFT_HOME', 'RUSTXCRAFT_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME'):
         folder = Path(root) / key.lower()
         folder.mkdir(parents=True, exist_ok=True)
         homes[key] = folder
     # The worker pools' size follows the machine's cores unless it is fixed.
-    return lab.game_env(KURIZON_TELEMETRY_URL='off', KURIZON_WORKER_THREADS='2', **homes, **extra)
+    return lab.game_env(RUSTXCRAFT_TELEMETRY_URL='off', RUSTXCRAFT_WORKER_THREADS='2', **homes, **extra)
 
 
-# The native mod built into kurizon-hot-paths-game: its package beside the executable, as the launcher leaves one.
+# The native mod built into rustxcraft-hot-paths-game: its package beside the executable, as the launcher leaves one.
 LISTENER = 'hot_paths_listener'
 LISTENER_MANIFEST = f"""id = '{LISTENER}'
 name = '{LISTENER}'
@@ -72,19 +72,19 @@ side = 'both'
 capabilities = ['registries']
 [native]
 game = '26.3'
-kurizon = '{'a' * 40}'
+rustxcraft = '{'a' * 40}'
 mixins = '{'b' * 40}'
 """
 
 
 def install(game, folder):
     """Copy the benchmark's executable into `folder` with the listener mod's package beside it."""
-    package = folder / 'kurizon-native-mods' / LISTENER
+    package = folder / 'rustxcraft-native-mods' / LISTENER
     (package / 'src').mkdir(parents=True)
-    (package / 'kurizon-mod.toml').write_text(LISTENER_MANIFEST)
+    (package / 'rustxcraft-mod.toml').write_text(LISTENER_MANIFEST)
     (package / 'Cargo.toml').write_text(f"[package]\nname = '{LISTENER}'\nversion = '1.0.0'\n")
     (package / 'src/lib.rs').write_text('// Built into the executable.\n')
-    return shutil.copy2(game, folder / 'kurizon-client')
+    return shutil.copy2(game, folder / 'rustxcraft-client')
 
 
 # The game wants a main-thread stack of 136 MiB and, finding less, raises the limit and starts itself again.
@@ -102,9 +102,9 @@ def run_game(game, resources, work, mods, only, prefix=()):
     """One process of the benchmark; returns its lines by workload name."""
     work.mkdir(parents=True)
     out = work / 'workloads.jsonl'
-    env = scratch_env(work, KURIZON_HOT_PATHS=str(out), KURIZON_HOT_PATHS_MODS=mods)
+    env = scratch_env(work, RUSTXCRAFT_HOT_PATHS=str(out), RUSTXCRAFT_HOT_PATHS_MODS=mods)
     if only:
-        env['KURIZON_HOT_PATHS_ONLY'] = only
+        env['RUSTXCRAFT_HOT_PATHS_ONLY'] = only
     game_dir = work / 'game'
     game_dir.mkdir()
     command = [*prefix, str(game), '--resources', str(resources), '--game-dir', str(game_dir)]
@@ -449,7 +449,7 @@ def page(args):
         for run in reversed(runs[-15:]))
     notes = ''.join(f'<li>{html.escape(note)}</li>' for note in newest['notes'])
     text = f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Kurizon hot paths</title>
+<html lang="en"><head><meta charset="utf-8"><title>RustxCraft hot paths</title>
 <style>
 body {{ font: 14px/1.45 system-ui, sans-serif; margin: 2em auto; max-width: 1100px; padding: 0 1em; color: #1c1c1c; }}
 table {{ border-collapse: collapse; width: 100%; margin-bottom: 2em; }}
@@ -458,7 +458,7 @@ td.n {{ text-align: right; font-variant-numeric: tabular-nums; }}
 .step {{ background: #b3261e; color: #fff; padding: 0 5px; border-radius: 3px; font-size: 12px; }}
 .noisy {{ background: #e8e2c8; padding: 0 5px; border-radius: 3px; font-size: 12px; }}
 </style></head><body>
-<h1>Kurizon hot paths</h1>
+<h1>RustxCraft hot paths</h1>
 <p>Newest run: {html.escape(newest['date'])}, commit <code>{newest['commit'][:12]}</code>, host {html.escape(newest['host'])}.
 {len(runs)} runs recorded. Every value is per operation of a fixed, seeded workload, the median of the run's samples.</p>
 <p>Instructions and allocator calls do not depend on the machine's speed. Wall time does, and is noisy.
@@ -475,7 +475,7 @@ runs were measured on another CPU model or with another rustc or Valgrind. Nothi
 """
     (history / 'index.html').write_text(text)
     stepped_rows = [row['name'] for row in table if row['step']]
-    readme = ['# Kurizon hot-path history', '',
+    readme = ['# RustxCraft hot-path history', '',
               'Written by the `hot-paths` workflow on main; do not edit by hand. Open `index.html` for the trend page;',
               '`runs/` holds one JSON record per run.', '',
               f"Newest run: {newest['date']}, commit `{newest['commit'][:12]}`, host `{newest['host']}`.", '',

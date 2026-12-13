@@ -17,7 +17,7 @@ let
   ];
 in
 lib.cleanSourceWith {
-  name = "kurizon-source";
+  name = "rustxcraft-source";
   src = lib.cleanSource root;
   filter =
     path: _type:

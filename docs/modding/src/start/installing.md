@@ -1,6 +1,6 @@
 # Installing and using mods
 
-Mods are off until you install and turn them on. A fresh Kurizon install has no mods folder and plays exactly
+Mods are off until you install and turn them on. A fresh RustxCraft install has no mods folder and plays exactly
 like vanilla 26.3.
 
 ## Installing a mod
@@ -10,23 +10,23 @@ file by hand into the game folder (the folder that holds `options.txt`):
 
 | Mod | Goes in | What happens next |
 | --- | --- | --- |
-| Content mod (`.hmod`, or a folder holding `kurizon-mod.toml`) | `kurizon-mods/` | Read when the game starts |
-| WebAssembly mod (`.hmod` with `mod.wasm`) | `kurizon-mods/` | Loaded into the game's sandbox when the game starts |
-| Native mod (`.hmod` with Rust source) | `kurizon-native-mods/` | The launcher builds it for that instance ([Native mods](../how-to/native-mods.md)) |
+| Content mod (`.hmod`, or a folder holding `rustxcraft-mod.toml`) | `rustxcraft-mods/` | Read when the game starts |
+| WebAssembly mod (`.hmod` with `mod.wasm`) | `rustxcraft-mods/` | Loaded into the game's sandbox when the game starts |
+| Native mod (`.hmod` with Rust source) | `rustxcraft-native-mods/` | The launcher builds it for that instance ([Native mods](../how-to/native-mods.md)) |
 
 **Browse Mods** in the game lists content mods only, checked against the same registry as the launcher. Native and
 WebAssembly mods install from the launcher or by hand.
 
-Fabric and NeoForge jars do not run in Kurizon: they target Minecraft's Java runtime, which Kurizon does not have.
+Fabric and NeoForge jars do not run in RustxCraft: they target Minecraft's Java runtime, which RustxCraft does not have.
 The data and assets inside a jar can be carried over; see
-[Porting Java modpacks](https://github.com/kurizon-rust/kurizon/blob/main/docs/modpacks.md).
+[Porting Java modpacks](https://github.com/rustxcraft-rust/rustxcraft/blob/main/docs/modpacks.md).
 
 ## Turning mods on
 
 A newly installed mod is off.
 
-- A mod installed from the launcher's **Mods** page turns on there, or with `kurizon-launcher mods enable <project>`.
-- A mod you copied in by hand turns on with a line `mod.<id>:true` in `kurizon-mods.txt`, beside `options.txt`.
+- A mod installed from the launcher's **Mods** page turns on there, or with `rustxcraft-launcher mods enable <project>`.
+- A mod you copied in by hand turns on with a line `mod.<id>:true` in `rustxcraft-mods.txt`, beside `options.txt`.
 
 A content mod that holds only assets and reloadable data (textures, models, sounds, languages, recipes, tags,
 loot, advancements and functions) starts working as soon as it is installed from Browse Mods: the game reloads
@@ -41,7 +41,7 @@ Benchmarks (`--benchmark`) never load mods.
 
 ## The Mods screen
 
-The **Mods** button on the title screen (also **Options > Mods**) lists Minecraft and Kurizon first, then each
+The **Mods** button on the title screen (also **Options > Mods**) lists Minecraft and RustxCraft first, then each
 installed mod with its icon, name and version. Search the list and sort it A–Z or Z–A. Select a mod to read its
 id, version, license, authors, credits and description:
 
@@ -49,12 +49,12 @@ id, version, license, authors, credits and description:
 - **Config** opens the settings page of a mod that registers settings.
 - A mod that is installed but off says so. A mod that could not load shows the reason in red.
 
-The screen has no on/off switch; the launcher and `kurizon-mods.txt` decide which mods run.
+The screen has no on/off switch; the launcher and `rustxcraft-mods.txt` decide which mods run.
 
-## Kurizon's own mods
+## RustxCraft's own mods
 
-Kurizon's optional extras are native mods in
-[kurizon-rust/kurizon-mods](https://github.com/kurizon-rust/kurizon-mods), under `native/<name>/`:
+RustxCraft's optional extras are native mods in
+[rustxcraft-rust/rustxcraft-mods](https://github.com/rustxcraft-rust/rustxcraft-mods), under `native/<name>/`:
 
 | Mod | Folder | Adds |
 | --- | --- | --- |

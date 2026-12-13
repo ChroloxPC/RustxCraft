@@ -1,6 +1,6 @@
 # Rebuild native mods
 
-A native build uses the instance's pinned Kurizon commit. Editing or disabling a mod rebuilds
+A native build uses the instance's pinned RustxCraft commit. Editing or disabling a mod rebuilds
 the mods against that same prebuilt SDK. A mod made for another commit is built when it fits this
 one ([What the launcher does](04-what-the-launcher-does.md#mods-made-for-another-build),
 [the rule](../../reference/sdk/04-fit.md)); building never repins a mod.
@@ -17,22 +17,22 @@ the fit check yet fail to compile when the base moves on. The build log is the p
 changing anything:
 
 - **the mod id** — the failing mod is named in the build step that compiles it;
-- **its pinned short hash** — the `[native] kurizon` commit the mod declares, repeated in the step that stages
+- **its pinned short hash** — the `[native] rustxcraft` commit the mod declares, repeated in the step that stages
   that source revision;
 - **the commit the build actually uses** — the base commit printed at the start of the build, which is the newest
   commit the enabled mods agree on, not necessarily the mod's own pin;
 - **the SDK/API version** — `uses.json`'s `schema` and `made_for` (the pin the hashes were taken at), plus the
   hook versions the manifest names. A build with no mod tools yet has no SDK to compile against.
 
-With those four values, repin in the mod's own source rather than in the launcher: set `[native] kurizon` in
-`kurizon-mod.toml` to the commit of the Kurizon build the mod should be made for, then run
-`kurizon-launcher native-build FOLDER --instance NAME --trust-native-code` again. Use `native-build --update` to
+With those four values, repin in the mod's own source rather than in the launcher: set `[native] rustxcraft` in
+`rustxcraft-mod.toml` to the commit of the RustxCraft build the mod should be made for, then run
+`rustxcraft-launcher native-build FOLDER --instance NAME --trust-native-code` again. Use `native-build --update` to
 move the instance's base to a newer installed release or Nightly first. Repinning is a source change: it changes
 what the package says it was made for, so it needs a rebuild and a new release for players.
 
-Older mod formats used `kurizon_revision` in a hand-written `kurizon-mixin.toml` and `kurizon` in
-`kurizon-native.json`, with `native-build --ignore-pins` for a local rebuild on a different commit. Those files and
-that flag are retired: a flat project declares its pin only in `[native] kurizon` of `kurizon-mod.toml`
+Older mod formats used `rustxcraft_revision` in a hand-written `rustxcraft-mixin.toml` and `rustxcraft` in
+`rustxcraft-native.json`, with `native-build --ignore-pins` for a local rebuild on a different commit. Those files and
+that flag are retired: a flat project declares its pin only in `[native] rustxcraft` of `rustxcraft-mod.toml`
 ([the package](02-the-package.md), [source revisions](../../../../mod-api/native-mod-source-revisions.md)). Convert
 an old mod to that layout before repinning; keeping a retired manifest alongside the new one does not choose the
 commit.

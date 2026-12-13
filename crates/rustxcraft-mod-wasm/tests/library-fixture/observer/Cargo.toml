@@ -1,0 +1,8 @@
+[package]
+name = "wasm-test-observer"
+version = "0.1.0"
+edition = "2024"
+[dependencies]
+rustxcraft-mod-api = { path = "../../../../rustxcraft-mod-api" }
+wasm-test-library = { path = "../library" }
+[workspace]

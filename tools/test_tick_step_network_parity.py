@@ -93,10 +93,10 @@ def run_side(label, command, client_command, build, world):
 
 
 def main():
-    lock, build, vanilla, kurizon, client = net.sides('tick-step-network-parity')
-    sources = [lab.ROOT / 'crates/kurizon-client/src/clock.rs',
-               lab.ROOT / 'crates/kurizon-client/src/lan/hub.rs',
-               lab.ROOT / 'mods/kurizon/src/test/java/dev/kurizonlab/parity/LocatorBarClient.java',
+    lock, build, vanilla, rustxcraft, client = net.sides('tick-step-network-parity')
+    sources = [lab.ROOT / 'crates/rustxcraft-client/src/clock.rs',
+               lab.ROOT / 'crates/rustxcraft-client/src/lan/hub.rs',
+               lab.ROOT / 'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/LocatorBarClient.java',
                lab.ROOT / 'tools/test_locator_bar_parity.py',
                lab.ROOT / 'tools/test_dedicated_server_parity.py', lab.ROOT / __file__]
     hashes = base.source_hashes(sources)
@@ -117,9 +117,9 @@ def main():
     reference = run_side('vanilla', vanilla, client, build, world)
     if reference != expected:
         raise AssertionError(f'vanilla scenario did not establish the contract: {reference}')
-    actual = run_side('kurizon', kurizon, client, build, world)
+    actual = run_side('rustxcraft', rustxcraft, client, build, world)
     if actual != reference:
-        raise AssertionError(f'Kurizon differs from vanilla:\n{actual}\nexpected:\n{reference}')
+        raise AssertionError(f'RustxCraft differs from vanilla:\n{actual}\nexpected:\n{reference}')
     base.ensure_sources_unchanged(sources, hashes)
     report = {'schema': 1, 'minecraft': lock['minecraft']['version'],
               'platform': platform.platform(), 'sources_sha256': hashes,

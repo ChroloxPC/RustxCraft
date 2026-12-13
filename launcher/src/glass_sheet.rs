@@ -6,8 +6,8 @@
 use super::*;
 use crate::glass_instance::section;
 use crate::glass_ui::{self as ui, white};
-use kurizon_launcher::instances::{Channel, Icon, Instance, Kind as InstanceKind, Plays};
-use kurizon_theme::glass::{ink, radius};
+use rustxcraft_launcher::instances::{Channel, Icon, Instance, Kind as InstanceKind, Plays};
+use rustxcraft_theme::glass::{ink, radius};
 use new_instance::NewKind;
 use servers_page::Field;
 
@@ -32,7 +32,7 @@ impl SheetTab {
     ];
 
     /// The sections `instance` has something to set in: the Launch section is for a Java instance
-    /// (Kurizon's own edition runs without Java).
+    /// (RustxCraft's own edition runs without Java).
     fn shown(instance: &Instance) -> impl Iterator<Item = SheetTab> + '_ {
         SheetTab::ALL
             .into_iter()
@@ -70,9 +70,9 @@ impl SheetTab {
         }
     }
 
-    /// `KURIZON_LAUNCHER_SHEET` (screenshots): the section the sheet opens on.
+    /// `RUSTXCRAFT_LAUNCHER_SHEET` (screenshots): the section the sheet opens on.
     pub(super) fn from_env() -> Option<SheetTab> {
-        let name = std::env::var("KURIZON_LAUNCHER_SHEET").ok()?;
+        let name = std::env::var("RUSTXCRAFT_LAUNCHER_SHEET").ok()?;
         SheetTab::ALL
             .into_iter()
             .find(|t| t.about().0.eq_ignore_ascii_case(&name))
@@ -114,8 +114,8 @@ struct Draft {
     icon: Option<Icon>,
     /// A picture chosen, or the saved one removed.
     picture: bool,
-    /// Kurizon's version and builds, for an instance that plays Kurizon.
-    kurizon: Option<(Option<String>, Channel)>,
+    /// RustxCraft's version and builds, for an instance that plays RustxCraft.
+    rustxcraft: Option<(Option<String>, Channel)>,
     plays: Plays,
     /// A Java instance's arguments and window size.
     java: (String, (String, String)),
@@ -134,7 +134,7 @@ impl Draft {
             saved.launch.pre_launch.clone(),
             saved.launch.wrapper.clone(),
             saved.launch.post_exit.clone(),
-            kurizon_launcher::launch::env_line(&saved.launch.env),
+            rustxcraft_launcher::launch::env_line(&saved.launch.env),
         ];
         let general = self.name != saved.name
             || self.group != saved.group.clone().unwrap_or_default()
@@ -142,7 +142,7 @@ impl Draft {
             || self.picture;
         let installation = self.plays != Plays::of(saved)
             || self
-                .kurizon
+                .rustxcraft
                 .as_ref()
                 .is_some_and(|(pin, channel)| *pin != saved.version || *channel != saved.channel);
         let launch = saved.java.as_ref().is_some_and(|j| {
@@ -205,7 +205,7 @@ impl Launcher {
                 Some(None) => saved.home.join(instances::PICTURE).is_file(),
                 None => false,
             },
-            kurizon: (d.java.kind == NewKind::Kurizon).then(|| (d.pin.clone(), d.channel)),
+            rustxcraft: (d.java.kind == NewKind::RustxCraft).then(|| (d.pin.clone(), d.channel)),
             plays: self.draft_plays(saved).unwrap_or_else(|| Plays::of(saved)),
             java: (
                 self.servers.value(Field::JavaArgs).trim().to_string(),
@@ -262,7 +262,7 @@ impl Launcher {
             cx.notify();
         });
         let what = match kind {
-            NewKind::Kurizon => tr("Kurizon"),
+            NewKind::RustxCraft => tr("RustxCraft"),
             NewKind::Vanilla => tr("Vanilla"),
             NewKind::Modded => tr("Modded"),
         };
@@ -286,7 +286,7 @@ impl Launcher {
                     .min_w_0()
                     .child(
                         div()
-                            .font_family(kurizon_theme::glass::DISPLAY_FONT)
+                            .font_family(rustxcraft_theme::glass::DISPLAY_FONT)
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_size(px(20.))
                             .line_height(px(26.))
@@ -394,7 +394,7 @@ impl Launcher {
                     .gap(px(3.))
                     .child(
                         div()
-                            .font_family(kurizon_theme::glass::DISPLAY_FONT)
+                            .font_family(rustxcraft_theme::glass::DISPLAY_FONT)
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_size(px(19.))
                             .line_height(px(23.))
@@ -432,8 +432,8 @@ impl Launcher {
             }
             SheetTab::Installation => {
                 pane = pane.children(self.switch_notice(&editing));
-                if kind == NewKind::Kurizon {
-                    pane = pane.child(self.kurizon_versions(cx));
+                if kind == NewKind::RustxCraft {
+                    pane = pane.child(self.rustxcraft_versions(cx));
                 } else {
                     self.load_versions(cx);
                     pane = pane.child(self.minecraft_versions(cx));
@@ -649,7 +649,7 @@ impl Launcher {
                             .gap(px(6.))
                             .child(
                                 div()
-                                    .font_family(kurizon_theme::glass::DISPLAY_FONT)
+                                    .font_family(rustxcraft_theme::glass::DISPLAY_FONT)
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .text_size(px(18.))
                                     .text_color(white(ink::FULL))
@@ -824,7 +824,7 @@ impl Launcher {
             self.sheet_size = Some((editing.id.clone(), None));
             let (id, home) = (editing.id.clone(), editing.home.clone());
             let size = cx.background_spawn(async move {
-                kurizon_launcher::storage::allocated_bytes(&home).unwrap_or(0)
+                rustxcraft_launcher::storage::allocated_bytes(&home).unwrap_or(0)
             });
             cx.spawn(async move |this, cx| {
                 let bytes = size.await;
@@ -866,11 +866,11 @@ impl Launcher {
         )
     }
 
-    /// General's danger zone: delete the instance (to the Trash), asked once more. Kurizon's own
+    /// General's danger zone: delete the instance (to the Trash), asked once more. RustxCraft's own
     /// instance, the game's home, has none.
     fn sheet_danger(&mut self, editing: &Instance, cx: &mut Context<Self>) -> Option<Div> {
         let delete = self.delete_button(editing, cx)?;
-        let danger = ui::color(kurizon_theme::glass::DANGER_HOVER);
+        let danger = ui::color(rustxcraft_theme::glass::DANGER_HOVER);
         Some(
             div()
                 .flex()
@@ -999,8 +999,8 @@ mod tests {
             group: String::new(),
             icon: None,
             picture: false,
-            kurizon: Some((None, Channel::Stable)),
-            plays: Plays::Kurizon,
+            rustxcraft: Some((None, Channel::Stable)),
+            plays: Plays::RustxCraft,
             java: (String::new(), (String::new(), String::new())),
             hooks: None,
             switches: None,
@@ -1053,10 +1053,10 @@ mod tests {
             (|d| d.icon = Some(Icon::Colour("#6b4bff".into())), general),
             (|d| d.picture = true, general),
             (
-                |d| d.kurizon = Some((Some("nightly-2026-11-13-aaaaaaa".into()), Channel::Stable)),
+                |d| d.rustxcraft = Some((Some("nightly-2026-11-13-aaaaaaa".into()), Channel::Stable)),
                 installation,
             ),
-            (|d| d.kurizon = Some((None, Channel::Nightly)), installation),
+            (|d| d.rustxcraft = Some((None, Channel::Nightly)), installation),
             // The Hooks section was opened and a command typed.
             (
                 |d| {

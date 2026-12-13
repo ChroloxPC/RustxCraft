@@ -1,16 +1,16 @@
-<!-- Generated from crates/kurizon-server/src and crates/kurizon-server-launch/src (the help text, config::TEMPLATE, api::ROUTES) by reference.rs; a test fails when this file is out of date. Update it with: KURIZON_WRITE_DOCS=1 cargo test -p kurizon-server reference -->
+<!-- Generated from crates/rustxcraft-server/src and crates/rustxcraft-server-launch/src (the help text, config::TEMPLATE, api::ROUTES) by reference.rs; a test fails when this file is out of date. Update it with: RUSTXCRAFT_WRITE_DOCS=1 cargo test -p rustxcraft-server reference -->
 # Server reference
 
-Everything `kurizon-server` offers a host or a tool: its commands, every `server.toml` key and the control API. How to host: [hosting.md](../hosting.md); the design: [server.md](../server.md); stability and versions: [stability.md](stability.md).
+Everything `rustxcraft-server` offers a host or a tool: its commands, every `server.toml` key and the control API. How to host: [hosting.md](../hosting.md); the design: [server.md](../server.md); stability and versions: [stability.md](stability.md).
 
 ## Commands
 
-`kurizon-server help` prints:
+`rustxcraft-server help` prints:
 
 ```text
-kurizon-server: host a Kurizon (Minecraft Java Edition 26.3) server
+rustxcraft-server: host a RustxCraft (Minecraft Java Edition 26.3) server
 
-Usage: kurizon-server [--dir DIR] <command>
+Usage: rustxcraft-server [--dir DIR] <command>
 
   init        Set up a server here: the EULA, the world, the port, who may join (asks, or takes flags:
               --eula --world NAME --seed SEED --level-type ID --generator-settings JSON|@FILE --port N
@@ -58,7 +58,7 @@ Usage: kurizon-server [--dir DIR] <command>
               player limit and the backup and update settings at once, the rest at its next start
   import FILE Write server.toml from a vanilla server.properties
   import-resources DIR
-              Copy game files prepared elsewhere (by the launcher or kurizon-prepare) into place, after
+              Copy game files prepared elsewhere (by the launcher or rustxcraft-prepare) into place, after
               checking they are complete and for this Minecraft version; the old copy stays on failure
   op NAME, deop NAME
   whitelist on|off|list, whitelist add|remove NAME
@@ -75,7 +75,7 @@ Settings live in server.toml; the server writes server.properties from it before
 
 ## `server.toml`
 
-Kurizon server settings (docs/server.md). The server writes them into server.properties before every start: edit this file, not that one. Unknown keys are refused. `kurizon-server init` writes this file with these defaults; `kurizon-server config set SECTION.KEY=VALUE` changes it.
+RustxCraft server settings (docs/server.md). The server writes them into server.properties before every start: edit this file, not that one. Unknown keys are refused. `rustxcraft-server init` writes this file with these defaults; `rustxcraft-server config set SECTION.KEY=VALUE` changes it.
 
 ### `[server]`
 
@@ -90,13 +90,13 @@ Kurizon server settings (docs/server.md). The server writes them into server.pro
 | `enforce_whitelist` | `false` | `enforce-whitelist` | kick online players taken off the whitelist |
 | `view_distance` | `10` | `view-distance` | chunks sent around each player |
 | `simulation_distance` | `10` | `simulation-distance` | chunks around each player where mobs, crops and redstone tick |
-| `max_view_distance` | `0` | `kurizon-max-view-distance` | past view_distance, saved chunks only, up to this (never generated; 0: off) |
-| `max_viewed_loaded_chunks` | `2048` | `kurizon-max-viewed-loaded-chunks` | chunks a mod may keep loaded for one player in another level (0: none; at most 4489, higher values lowered with a warning; an older Kurizon client gets at most 2048) |
-| `max_viewed_ticking_chunks` | `441` | `kurizon-max-viewed-ticking-chunks` | of them, ticking (one player's simulation area at distance 10) |
-| `max_viewed_loaded_chunks_per_level` | `16384` | `kurizon-max-viewed-loaded-chunks-per-level` | the same for all players together, per level |
-| `max_viewed_ticking_chunks_per_level` | `3528` | `kurizon-max-viewed-ticking-chunks-per-level` | ticking, all players together, per level |
-| `admin_feedback_to_ops` | `true` | `kurizon-admin-feedback-to-ops` | operators see each other's commands ([name: ...], vanilla); false: only the log |
-| `accept_older_clients` | `false` | `kurizon-accept-older-clients` | true: 26.2 clients join too, their packets translated (docs/hosting.md) |
+| `max_view_distance` | `0` | `rustxcraft-max-view-distance` | past view_distance, saved chunks only, up to this (never generated; 0: off) |
+| `max_viewed_loaded_chunks` | `2048` | `rustxcraft-max-viewed-loaded-chunks` | chunks a mod may keep loaded for one player in another level (0: none; at most 4489, higher values lowered with a warning; an older RustxCraft client gets at most 2048) |
+| `max_viewed_ticking_chunks` | `441` | `rustxcraft-max-viewed-ticking-chunks` | of them, ticking (one player's simulation area at distance 10) |
+| `max_viewed_loaded_chunks_per_level` | `16384` | `rustxcraft-max-viewed-loaded-chunks-per-level` | the same for all players together, per level |
+| `max_viewed_ticking_chunks_per_level` | `3528` | `rustxcraft-max-viewed-ticking-chunks-per-level` | ticking, all players together, per level |
+| `admin_feedback_to_ops` | `true` | `rustxcraft-admin-feedback-to-ops` | operators see each other's commands ([name: ...], vanilla); false: only the log |
+| `accept_older_clients` | `false` | `rustxcraft-accept-older-clients` | true: 26.2 clients join too, their packets translated (docs/hosting.md) |
 
 ### `[world]`
 
@@ -119,7 +119,7 @@ Any other server.properties key, spelled as vanilla spells it, for example: spaw
 
 | Key | Default | In `server.properties` | What it does |
 | --- | --- | --- | --- |
-| `path` | `""` |  | the game program; empty: the one installed beside kurizon-server |
+| `path` | `""` |  | the game program; empty: the one installed beside rustxcraft-server |
 | `resources` | `""` |  | the prepared game files; empty: resources/ here, else the usual places |
 | `restart_on_crash` | `true` |  | start the game again when it crashes |
 | `low_memory` | `false` |  | true: no transparent huge pages, ~60 MB less idle for ~1 % more tick time |
@@ -179,7 +179,7 @@ Post the chat, joins, leaves and deaths to a Discord channel, drawn like the in-
 
 ## Control API (`/api/v1`)
 
-HTTP and JSON on 127.0.0.1. A running server writes its address and a random token to `.kurizon/api.json`, readable only by its own user; every request sends `Authorization: Bearer <token>` and a `Host` that is that address. Errors answer `{"error": "..."}` with 400, 401, 403, 404, 405 or 409. The web panel uses the same routes with its session.
+HTTP and JSON on 127.0.0.1. A running server writes its address and a random token to `.rustxcraft/api.json`, readable only by its own user; every request sends `Authorization: Bearer <token>` and a `Host` that is that address. Errors answer `{"error": "..."}` with 400, 401, 403, 404, 405 or 409. The web panel uses the same routes with its session.
 
 | Method | Path | Takes | Answers | What it does |
 | --- | --- | --- | --- | --- |
@@ -199,9 +199,9 @@ HTTP and JSON on 127.0.0.1. A running server writes its address and a random tok
 | `GET` | `/api/v1/crash-reports/read` | `?name=<file>` (a name `crash-reports` lists) | the report's text (`text/plain`) | Read one crash report |
 | `POST` | `/api/v1/restore` | `{"name": "<backup>", "dimension": "minecraft:the_nether"}` (`name` must be a nonblank string; `dimension` is optional) | `{"name": "<backup>", "dimension": "<id>" or null}`; `400` if no backup name is given | Restart the game with that backup's world, or only one dimension of it (what it replaces is kept in backups/) |
 | `POST` | `/api/v1/update` | `{"tag": "...", "timeout": seconds}` (both optional) | `{"ok": true}`; `status` says how it went (`update`) | Restart on that installed release, or download the newest first; goes back if the game isn't up within the timeout |
-| `GET` | `/api/v1/metrics/prometheus` | nothing | the latest sample as Prometheus text: `kurizon_up`, `kurizon_tps`, `kurizon_mspt{stat}`, `kurizon_players_online`, `kurizon_memory_rss_bytes`, `kurizon_loaded_chunks{dimension}` and `kurizon_entities{dimension}` (players and block entities apart)... | Metrics for a monitoring tool to scrape |
+| `GET` | `/api/v1/metrics/prometheus` | nothing | the latest sample as Prometheus text: `rustxcraft_up`, `rustxcraft_tps`, `rustxcraft_mspt{stat}`, `rustxcraft_players_online`, `rustxcraft_memory_rss_bytes`, `rustxcraft_loaded_chunks{dimension}` and `rustxcraft_entities{dimension}` (players and block entities apart)... | Metrics for a monitoring tool to scrape |
 | `GET` | `/api/v1/players` | nothing | `online` (name, uuid, address, ping_ms, dimension, position, op_level), `max_players`, `ops`, `whitelist` (`enabled`, `players`), `bans`, `ip_bans` (with reason, source, created, expires) | Who is online, and vanilla's lists |
-| `GET` | `/api/v1/mods` | nothing | `mods` (id, version) from the running engine's LoadedMods inventory; `provenance` contains `engine` (found, target, base, kurizon, hooks) and `native` (id, version, sha256) from the configured program's native-mods.json. 409 when the runtime inventory is unavailable | The packages loaded by the running server, with build provenance separate |
+| `GET` | `/api/v1/mods` | nothing | `mods` (id, version) from the running engine's LoadedMods inventory; `provenance` contains `engine` (found, target, base, rustxcraft, hooks) and `native` (id, version, sha256) from the configured program's native-mods.json. 409 when the runtime inventory is unavailable | The packages loaded by the running server, with build provenance separate |
 | `POST` | `/api/v1/players/kick` | `{"name", "reason"}` (reason optional) | `{"changed": bool, "output": [...]}`: whether the list (or who is online) changed, and the console's lines | Kick an online player |
 | `POST` | `/api/v1/players/ban` | `{"name", "reason"}` (reason optional) | `{"changed": bool, "output": [...]}`: whether the list (or who is online) changed, and the console's lines | Ban a player (kicked if online) |
 | `POST` | `/api/v1/players/pardon` | `{"name"}` | `{"changed": bool, "output": [...]}`: whether the list (or who is online) changed, and the console's lines | Lift a player's ban |

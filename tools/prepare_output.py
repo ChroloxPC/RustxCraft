@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""The prepared output's version: what keeps `OUTPUT_VERSION` (crates/kurizon-prepare/src/lib.rs) honest.
+"""The prepared output's version: what keeps `OUTPUT_VERSION` (crates/rustxcraft-prepare/src/lib.rs) honest.
 
-The launcher copies a prepared version's resources (`.local/kurizon-client/<version>`) to a newly installed
+The launcher copies a prepared version's resources (`.local/rustxcraft-client/<version>`) to a newly installed
 one when both pin the same Minecraft jars and their preparers declare the same `OUTPUT_VERSION`, so a release
 that changes the preparer's code without changing what it makes asks nobody to prepare again. The number is
 bumped by hand; this tool catches a change to the output without a bump.
 
-crates/kurizon-prepare/output-versions.txt lists every `OUTPUT_VERSION` with the digest of what it prepares.
+crates/rustxcraft-prepare/output-versions.txt lists every `OUTPUT_VERSION` with the digest of what it prepares.
 It only grows: the last line is the current version, and a change to the output appends a line.
 
     python3 tools/prepare_output.py digest [RESOURCES]          the digest of a preparation
     python3 tools/prepare_output.py check [--base SHA] [--cache] [RESOURCES]
-        fails when RESOURCES (default: this checkout's .local/kurizon-client/<version>, as CI prepares it) is
+        fails when RESOURCES (default: this checkout's .local/rustxcraft-client/<version>, as CI prepares it) is
         not what the last line says, or when the file changed other than by appending since SHA. --cache keeps
         the digest beside RESOURCES (CI: a preparation never changes once made; it takes ~30 s to compute)
 
@@ -19,9 +19,9 @@ The digest covers every file of the preparation, canonicalised where the prepare
 runs (verified across the CI runners): JSON is compared as data (key order, the order of each `tags` list of
 creative-inventory.json, and the addresses in `$$Lambda/0x...` class names don't count); logs, compiled classes,
 the sounds, the languages but the JAR's and the asset index (copied from the player's launcher by another step; CI
-clones the languages into a preparation after the fact), the game's run-time caches (kurizon-sprites.cache,
-kurizon-data.bin), the stamp naming the OUTPUT_VERSION
-(kurizon-prepare.json), the lock file (.kurizon-prepare.lock) and the manifest's file hashes (raw bytes) don't count. The manifest's own scalar fields (schema, data version, jar hashes, file count) do.
+clones the languages into a preparation after the fact), the game's run-time caches (rustxcraft-sprites.cache,
+rustxcraft-data.bin), the stamp naming the OUTPUT_VERSION
+(rustxcraft-prepare.json), the lock file (.rustxcraft-prepare.lock) and the manifest's file hashes (raw bytes) don't count. The manifest's own scalar fields (schema, data version, jar hashes, file count) do.
 """
 
 from __future__ import annotations
@@ -36,19 +36,19 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSIONS = 'crates/kurizon-prepare/output-versions.txt'
-LIB = 'crates/kurizon-prepare/src/lib.rs'
-MANIFEST = 'kurizon-resources.json'
-# The OUTPUT_VERSION that made the preparation (crates/kurizon-prepare/src/check.rs), for --check.
-STAMP = 'kurizon-prepare.json'
-# The empty file a preparation locks while it writes (crates/kurizon-prepare/src/lib.rs, LOCK).
-LOCK = '.kurizon-prepare.lock'
+VERSIONS = 'crates/rustxcraft-prepare/output-versions.txt'
+LIB = 'crates/rustxcraft-prepare/src/lib.rs'
+MANIFEST = 'rustxcraft-resources.json'
+# The OUTPUT_VERSION that made the preparation (crates/rustxcraft-prepare/src/check.rs), for --check.
+STAMP = 'rustxcraft-prepare.json'
+# The empty file a preparation locks while it writes (crates/rustxcraft-prepare/src/lib.rs, LOCK).
+LOCK = '.rustxcraft-prepare.lock'
 # Written into a preparation by something other than the preparer's export: the sounds and languages step
-# (crates/kurizon-prepare/src/sounds.rs) and, at run time, the game's caches (kurizon-client-render's sprite_cache.rs,
-# kurizon-core's prepared_files.rs). Whether a harness ran the game before the check must not change the digest.
-DATA_FILE = 'kurizon-data.bin'
+# (crates/rustxcraft-prepare/src/sounds.rs) and, at run time, the game's caches (rustxcraft-client-render's sprite_cache.rs,
+# rustxcraft-core's prepared_files.rs). Whether a harness ran the game before the check must not change the digest.
+DATA_FILE = 'rustxcraft-data.bin'
 LAUNCHER_FILES = ('assets/minecraft/sounds.json', 'assets/pack.mcmeta', 'asset-index.json')
-FROM_ELSEWHERE = ('kurizon-sprites.cache', DATA_FILE, STAMP, LOCK)
+FROM_ELSEWHERE = ('rustxcraft-sprites.cache', DATA_FILE, STAMP, LOCK)
 LAMBDA = re.compile(r'\$\$Lambda/0x[0-9a-fA-F]+')
 CONSTANT = re.compile(r'^pub const OUTPUT_VERSION: u32 = (\d+);', re.M)
 
@@ -142,7 +142,7 @@ def problems(versions: list[tuple[int, str]], constant: int | None) -> list[str]
 
 def default_resources() -> Path:
     lock = json.loads((ROOT / 'research-lock.json').read_text())
-    return ROOT / '.local/kurizon-client' / lock['minecraft']['version']
+    return ROOT / '.local/rustxcraft-client' / lock['minecraft']['version']
 
 
 def main() -> int:

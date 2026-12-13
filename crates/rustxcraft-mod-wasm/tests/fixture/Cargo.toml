@@ -1,0 +1,10 @@
+[package]
+name = "wasm-fixture"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+rustxcraft-mod-api = { path = "../../../rustxcraft-mod-api" }
+
+[workspace]

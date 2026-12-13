@@ -1,4 +1,4 @@
 target/
 mod.wasm
-# Built by `cargo kurizon-mod build --wasm`, which also writes [wasm] into kurizon-mod.toml.
+# Built by `cargo rustxcraft-mod build --wasm`, which also writes [wasm] into rustxcraft-mod.toml.
 Cargo.lock

@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 
 fn scratch(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!(
-        "kurizon-launcher-instances-{name}-{}",
+        "rustxcraft-launcher-instances-{name}-{}",
         std::process::id()
     ));
     let _ = fs::remove_dir_all(&root);
@@ -40,12 +40,12 @@ fn player_home(home: &Path) {
     put(&home.join("saves/World/region/r.0.0.mca"), "region");
     put(&home.join("saves/Other/level.dat"), "other");
     put(&home.join("options.txt"), "fov:90\n");
-    put(&home.join("kurizon-player.txt"), "name:Player123\n");
+    put(&home.join("rustxcraft-player.txt"), "name:Player123\n");
     put(&home.join("resourcepacks/faithful.zip"), "pack");
     put(&home.join("logs/latest.log"), "log");
     put(&home.join("sessions/a.json"), "token");
     put(&home.join("telemetry/consent.json"), "{}");
-    let pack = kurizon_port_pack::import::Pack {
+    let pack = rustxcraft_port_pack::import::Pack {
         name: "Small Pack".into(),
         ..Default::default()
     };
@@ -58,11 +58,11 @@ fn player_home(home: &Path) {
         "modded",
     );
     put(
-        &home.join("kurizon-packs/cozy/pack.json"),
+        &home.join("rustxcraft-packs/cozy/pack.json"),
         r#"{"id":"cozy","name":"Cozy","version":"1.0.0","sha256":"00","mods":[]}"#,
     );
     put(
-        &home.join("kurizon-packs/cozy/home/saves/Cozy/level.dat"),
+        &home.join("rustxcraft-packs/cozy/home/saves/Cozy/level.dat"),
         "cozy",
     );
 }
@@ -128,7 +128,7 @@ fn build_choices_start_balanced_and_are_remembered_per_instance() {
 #[test]
 fn existing_worlds_stay_where_they_are_and_every_folder_becomes_an_instance() {
     let root = scratch("migrate");
-    let (home, data) = (root.join("kurizon"), root.join("launcher"));
+    let (home, data) = (root.join("rustxcraft"), root.join("launcher"));
     player_home(&home);
     let before = files(&home);
 
@@ -136,9 +136,9 @@ fn existing_worlds_stay_where_they_are_and_every_folder_becomes_an_instance() {
     let all = list_in(&home, &data);
     let ids: Vec<&str> = all.iter().map(|i| i.id.as_str()).collect();
     assert_eq!(ids, [DEFAULT, "pack:cozy", "port:small-pack"]);
-    assert_eq!(all[0].name, "Kurizon");
+    assert_eq!(all[0].name, "RustxCraft");
     assert_eq!(all[0].home, home);
-    assert_eq!(all[1].home, home.join("kurizon-packs/cozy/home"));
+    assert_eq!(all[1].home, home.join("rustxcraft-packs/cozy/home"));
     assert_eq!(all[2].name, "Small Pack");
     assert_eq!(all[2].home, home.join("ports/small-pack/home"));
 
@@ -163,7 +163,7 @@ fn existing_worlds_stay_where_they_are_and_every_folder_becomes_an_instance() {
     let empty_files: Vec<PathBuf> = files(&empty.home).into_keys().collect();
     assert_eq!(
         empty_files,
-        [PathBuf::from("kurizon-player.txt"), "options.txt".into()]
+        [PathBuf::from("rustxcraft-player.txt"), "options.txt".into()]
     );
     let copied = files(&copy.home);
     for kept in [
@@ -192,11 +192,11 @@ fn existing_worlds_stay_where_they_are_and_every_folder_becomes_an_instance() {
 #[test]
 fn imported_packs_are_listed_without_reading_their_mods() {
     let root = scratch("listed-ports");
-    let (home, data) = (root.join("kurizon"), root.join("launcher"));
+    let (home, data) = (root.join("rustxcraft"), root.join("launcher"));
     player_home(&home);
     let carry = home.join("ports/small-pack/mods/chipped/carry");
     put(
-        &carry.join("kurizon-mod.toml"),
+        &carry.join("rustxcraft-mod.toml"),
         "id = \"chipped\"
 ",
     );
@@ -230,7 +230,7 @@ fn imported_packs_are_listed_without_reading_their_mods() {
 #[test]
 fn names_stay_unique_and_packs_are_not_copied() {
     let root = scratch("names");
-    let (home, data) = (root.join("kurizon"), root.join("launcher"));
+    let (home, data) = (root.join("rustxcraft"), root.join("launcher"));
     player_home(&home);
     create_in(&home, &data, "Survival", None, None).unwrap();
     assert_eq!(
@@ -275,9 +275,9 @@ fn an_instance_follows_the_players_answers() {
     let root = scratch("follow");
     let (main, own) = (root.join("main"), root.join("own"));
     put(&main.join("options.txt"), "fov:90\n");
-    put(&main.join("kurizon-player.txt"), "name:Player123\n");
+    put(&main.join("rustxcraft-player.txt"), "name:Player123\n");
     put(&main.join("telemetry/consent.json"), r#"{"version":1}"#);
-    kurizon_platform::no_ai::set(&main, true).unwrap();
+    rustxcraft_platform::no_ai::set(&main, true).unwrap();
     put(&own.join("options.txt"), "fov:70\n");
     follow_player(&main, &own);
     assert_eq!(
@@ -285,17 +285,17 @@ fn an_instance_follows_the_players_answers() {
         "fov:70\n"
     );
     assert_eq!(
-        fs::read_to_string(own.join("kurizon-player.txt")).unwrap(),
+        fs::read_to_string(own.join("rustxcraft-player.txt")).unwrap(),
         "name:Player123\n"
     );
     assert_eq!(
         fs::read_to_string(own.join("telemetry/consent.json")).unwrap(),
         r#"{"version":1}"#
     );
-    assert!(kurizon_platform::no_ai::is_on(&own));
-    kurizon_platform::no_ai::set(&main, false).unwrap();
+    assert!(rustxcraft_platform::no_ai::is_on(&own));
+    rustxcraft_platform::no_ai::set(&main, false).unwrap();
     follow_player(&main, &own);
-    assert!(!kurizon_platform::no_ai::is_on(&own));
+    assert!(!rustxcraft_platform::no_ai::is_on(&own));
     fs::remove_dir_all(&root).unwrap();
 }
 
@@ -323,7 +323,7 @@ fn icons_are_a_texture_name_or_a_colour() {
 #[test]
 fn an_instance_keeps_its_own_version_until_it_follows_updates_again() {
     let root = scratch("version");
-    let (home, data) = (root.join("kurizon"), root.join("launcher"));
+    let (home, data) = (root.join("rustxcraft"), root.join("launcher"));
     player_home(&home);
     create_in(&home, &data, "Old world", None, None).unwrap();
     let pinned = edit_in(&home, &data, "Old world", |m| {
@@ -347,15 +347,15 @@ const NOV_21: &str = "nightly-2026-11-21-aaaaaaa";
 const NOV_22: &str = "nightly-2026-11-22-bbbbbbb";
 
 #[test]
-fn use_version_pins_only_the_selected_kurizon_instance_and_newest_clears_it() {
-    let Some(root) = std::env::var_os("KURIZON_TEST_USE_VERSION") else {
+fn use_version_pins_only_the_selected_rustxcraft_instance_and_newest_clears_it() {
+    let Some(root) = std::env::var_os("RUSTXCRAFT_TEST_USE_VERSION") else {
         let root = tempfile::tempdir().unwrap();
         assert!(Command::new(std::env::current_exe().unwrap())
-            .args(["--include-ignored", "--exact", "instances::tests::use_version_pins_only_the_selected_kurizon_instance_and_newest_clears_it"])
-            .env("KURIZON_TEST_USE_VERSION", root.path())
-            .env("KURIZON_LAUNCHER_HOME", root.path().join("launcher"))
-            .env("KURIZON_HOME", root.path().join("game"))
-            .env("KURIZON_LAUNCHER_LOCATION_FILE", root.path().join("location.json"))
+            .args(["--include-ignored", "--exact", "instances::tests::use_version_pins_only_the_selected_rustxcraft_instance_and_newest_clears_it"])
+            .env("RUSTXCRAFT_TEST_USE_VERSION", root.path())
+            .env("RUSTXCRAFT_LAUNCHER_HOME", root.path().join("launcher"))
+            .env("RUSTXCRAFT_HOME", root.path().join("game"))
+            .env("RUSTXCRAFT_LAUNCHER_LOCATION_FILE", root.path().join("location.json"))
             .status()
             .unwrap()
             .success());
@@ -378,7 +378,7 @@ fn use_version_pins_only_the_selected_kurizon_instance_and_newest_clears_it() {
     assert_eq!(selected().resolve_version(None).unwrap(), NOV_22);
     assert!(backend::remove_version(NOV_22)
         .unwrap_err()
-        .contains("Kurizon"));
+        .contains("RustxCraft"));
     assert!(backend::version_dir(NOV_22)
         .join(backend::COMPLETE)
         .is_file());
@@ -405,7 +405,7 @@ fn use_version_pins_only_the_selected_kurizon_instance_and_newest_clears_it() {
     use_version(NOV_21).unwrap();
     assert_eq!(selected().version, None);
 
-    // The window still shows Kurizon while another launcher selected the Java instance.
+    // The window still shows RustxCraft while another launcher selected the Java instance.
     use_version_for(DEFAULT, NOV_21).unwrap();
     assert_eq!(find(DEFAULT).unwrap().version.as_deref(), Some(NOV_21));
     assert_eq!(selected().id, "selected");
@@ -415,14 +415,14 @@ fn use_version_pins_only_the_selected_kurizon_instance_and_newest_clears_it() {
 
 #[test]
 fn migration_leaves_both_files_untouched_when_version_or_instance_data_cannot_be_read() {
-    if std::env::var_os("KURIZON_TEST_MIGRATION_READ").is_none() {
+    if std::env::var_os("RUSTXCRAFT_TEST_MIGRATION_READ").is_none() {
         let root = tempfile::tempdir().unwrap();
         assert!(Command::new(std::env::current_exe().unwrap())
             .args(["--include-ignored", "--exact", "instances::tests::migration_leaves_both_files_untouched_when_version_or_instance_data_cannot_be_read"])
-            .env("KURIZON_TEST_MIGRATION_READ", root.path())
-            .env("KURIZON_LAUNCHER_HOME", root.path().join("launcher"))
-            .env("KURIZON_HOME", root.path().join("game"))
-            .env("KURIZON_LAUNCHER_LOCATION_FILE", root.path().join("location.json"))
+            .env("RUSTXCRAFT_TEST_MIGRATION_READ", root.path())
+            .env("RUSTXCRAFT_LAUNCHER_HOME", root.path().join("launcher"))
+            .env("RUSTXCRAFT_HOME", root.path().join("game"))
+            .env("RUSTXCRAFT_LAUNCHER_LOCATION_FILE", root.path().join("location.json"))
             .status().unwrap().success());
         return;
     }
@@ -435,7 +435,7 @@ fn migration_leaves_both_files_untouched_when_version_or_instance_data_cannot_be
         put(&backend::version_dir(tag).join(backend::COMPLETE), "");
     }
 
-    put(&instances, r#"{"instances":{"kurizon":"incomplete"}"#);
+    put(&instances, r#"{"instances":{"rustxcraft":"incomplete"}"#);
     let corrupt = fs::read(&instances).unwrap();
     assert!(absorb_held_selection().unwrap_err().contains(FILE));
     assert_eq!(fs::read(&instances).unwrap(), corrupt);
@@ -448,7 +448,7 @@ fn migration_leaves_both_files_untouched_when_version_or_instance_data_cannot_be
     assert_eq!(fs::read_to_string(&settings).unwrap(), old_settings);
 
     fs::remove_dir(&instances).unwrap();
-    let saved = r#"{"instances":{"kurizon":{"name":"Keep this name"}}}"#;
+    let saved = r#"{"instances":{"rustxcraft":{"name":"Keep this name"}}}"#;
     put(&instances, saved);
     let versions = data.join("versions");
     fs::rename(&versions, data.join("versions-kept")).unwrap();
@@ -462,9 +462,9 @@ fn migration_leaves_both_files_untouched_when_version_or_instance_data_cannot_be
     let game = backend::game_home();
     // Joined part by part: the errors name the path with the platform's separators.
     let port = game.join("ports").join("family-pack").join("pack.json");
-    let registry = game.join("kurizon-packs").join("quiet").join("pack.json");
+    let registry = game.join("rustxcraft-packs").join("quiet").join("pack.json");
     put(&game.join("ports/downloads/old.mrpack"), "legacy download");
-    fs::create_dir_all(game.join("kurizon-packs/unfinished")).unwrap();
+    fs::create_dir_all(game.join("rustxcraft-packs/unfinished")).unwrap();
     fs::create_dir_all(game.join("instances/empty")).unwrap();
     put(&port, "broken Java pack");
     assert!(modpacks::listed_checked_in(&game.join("ports"))
@@ -477,7 +477,7 @@ fn migration_leaves_both_files_untouched_when_version_or_instance_data_cannot_be
     assert_eq!(fs::read_to_string(&instances).unwrap(), saved);
     assert_eq!(fs::read_to_string(&settings).unwrap(), old_settings);
 
-    let manifest = kurizon_port_pack::import::Pack {
+    let manifest = rustxcraft_port_pack::import::Pack {
         name: "Family pack".into(),
         ..Default::default()
     };
@@ -487,7 +487,7 @@ fn migration_leaves_both_files_untouched_when_version_or_instance_data_cannot_be
     assert_eq!(listed[0].slug, "family-pack");
 
     put(&registry, "broken registry pack");
-    assert!(registry_pack::list_checked_in(&game.join("kurizon-packs"))
+    assert!(registry_pack::list_checked_in(&game.join("rustxcraft-packs"))
         .unwrap_err()
         .contains(&registry.display().to_string()));
     assert!(absorb_held_selection()
@@ -500,7 +500,7 @@ fn migration_leaves_both_files_untouched_when_version_or_instance_data_cannot_be
         &registry,
         r#"{"id":"quiet","name":"Quiet","version":"1.0","sha256":"00","mods":[]}"#,
     );
-    let listed = registry_pack::list_checked_in(&game.join("kurizon-packs")).unwrap();
+    let listed = registry_pack::list_checked_in(&game.join("rustxcraft-packs")).unwrap();
     assert_eq!(listed.len(), 1);
     assert_eq!(listed[0].id, "quiet");
     absorb_held_selection().unwrap();
@@ -580,7 +580,7 @@ fn migration_keeps_a_legacy_follower_on_latest_as_new_builds_arrive() {
 
 #[test]
 fn a_manual_install_for_java_does_not_create_an_instance_identity() {
-    if std::env::var_os("KURIZON_TEST_JAVA_INSTALL").is_none() {
+    if std::env::var_os("RUSTXCRAFT_TEST_JAVA_INSTALL").is_none() {
         let root = tempfile::tempdir().unwrap();
         assert!(Command::new(std::env::current_exe().unwrap())
             .args([
@@ -588,11 +588,11 @@ fn a_manual_install_for_java_does_not_create_an_instance_identity() {
                 "--exact",
                 "instances::tests::a_manual_install_for_java_does_not_create_an_instance_identity"
             ])
-            .env("KURIZON_TEST_JAVA_INSTALL", "1")
-            .env("KURIZON_LAUNCHER_HOME", root.path().join("launcher"))
-            .env("KURIZON_HOME", root.path().join("game"))
+            .env("RUSTXCRAFT_TEST_JAVA_INSTALL", "1")
+            .env("RUSTXCRAFT_LAUNCHER_HOME", root.path().join("launcher"))
+            .env("RUSTXCRAFT_HOME", root.path().join("game"))
             .env(
-                "KURIZON_LAUNCHER_LOCATION_FILE",
+                "RUSTXCRAFT_LAUNCHER_LOCATION_FILE",
                 root.path().join("location.json")
             )
             .status()
@@ -608,7 +608,7 @@ fn a_manual_install_for_java_does_not_create_an_instance_identity() {
 
 #[test]
 fn pack_play_uses_its_pin_and_refuses_an_unreadable_manifest() {
-    if std::env::var_os("KURIZON_TEST_PACK_PLAY").is_none() {
+    if std::env::var_os("RUSTXCRAFT_TEST_PACK_PLAY").is_none() {
         let root = tempfile::tempdir().unwrap();
         assert!(Command::new(std::env::current_exe().unwrap())
             .args([
@@ -616,11 +616,11 @@ fn pack_play_uses_its_pin_and_refuses_an_unreadable_manifest() {
                 "--exact",
                 "instances::tests::pack_play_uses_its_pin_and_refuses_an_unreadable_manifest"
             ])
-            .env("KURIZON_TEST_PACK_PLAY", "1")
-            .env("KURIZON_LAUNCHER_HOME", root.path().join("launcher"))
-            .env("KURIZON_HOME", root.path().join("game"))
+            .env("RUSTXCRAFT_TEST_PACK_PLAY", "1")
+            .env("RUSTXCRAFT_LAUNCHER_HOME", root.path().join("launcher"))
+            .env("RUSTXCRAFT_HOME", root.path().join("game"))
             .env(
-                "KURIZON_LAUNCHER_LOCATION_FILE",
+                "RUSTXCRAFT_LAUNCHER_LOCATION_FILE",
                 root.path().join("location.json")
             )
             .status()
@@ -630,8 +630,8 @@ fn pack_play_uses_its_pin_and_refuses_an_unreadable_manifest() {
     }
     let game = backend::game_home();
     let port = game.join("ports/family");
-    let registry = game.join("kurizon-packs/quiet");
-    let java_pack = kurizon_port_pack::import::Pack {
+    let registry = game.join("rustxcraft-packs/quiet");
+    let java_pack = rustxcraft_port_pack::import::Pack {
         name: "Family".into(),
         ..Default::default()
     };
@@ -689,14 +689,14 @@ fn pack_play_uses_its_pin_and_refuses_an_unreadable_manifest() {
 
 #[test]
 fn creating_with_a_stale_pin_does_not_publish_an_instance_or_copy_its_worlds() {
-    if std::env::var_os("KURIZON_TEST_CREATE_PIN").is_none() {
+    if std::env::var_os("RUSTXCRAFT_TEST_CREATE_PIN").is_none() {
         let root = tempfile::tempdir().unwrap();
         assert!(Command::new(std::env::current_exe().unwrap())
             .args(["--include-ignored", "--exact", "instances::tests::creating_with_a_stale_pin_does_not_publish_an_instance_or_copy_its_worlds"])
-            .env("KURIZON_TEST_CREATE_PIN", "1")
-            .env("KURIZON_LAUNCHER_HOME", root.path().join("launcher"))
-            .env("KURIZON_HOME", root.path().join("game"))
-            .env("KURIZON_LAUNCHER_LOCATION_FILE", root.path().join("location.json"))
+            .env("RUSTXCRAFT_TEST_CREATE_PIN", "1")
+            .env("RUSTXCRAFT_LAUNCHER_HOME", root.path().join("launcher"))
+            .env("RUSTXCRAFT_HOME", root.path().join("game"))
+            .env("RUSTXCRAFT_LAUNCHER_LOCATION_FILE", root.path().join("location.json"))
             .status().unwrap().success());
         return;
     }
@@ -736,14 +736,14 @@ fn creating_with_a_stale_pin_does_not_publish_an_instance_or_copy_its_worlds() {
 
 #[test]
 fn installation_edit_refuses_a_deleted_build_unless_a_download_is_ready() {
-    if std::env::var_os("KURIZON_TEST_INSTALLATION_EDIT").is_none() {
+    if std::env::var_os("RUSTXCRAFT_TEST_INSTALLATION_EDIT").is_none() {
         let root = tempfile::tempdir().unwrap();
         assert!(Command::new(std::env::current_exe().unwrap())
             .args(["--include-ignored", "--exact", "instances::tests::installation_edit_refuses_a_deleted_build_unless_a_download_is_ready"])
-            .env("KURIZON_TEST_INSTALLATION_EDIT", "1")
-            .env("KURIZON_LAUNCHER_HOME", root.path().join("launcher"))
-            .env("KURIZON_HOME", root.path().join("game"))
-            .env("KURIZON_LAUNCHER_LOCATION_FILE", root.path().join("location.json"))
+            .env("RUSTXCRAFT_TEST_INSTALLATION_EDIT", "1")
+            .env("RUSTXCRAFT_LAUNCHER_HOME", root.path().join("launcher"))
+            .env("RUSTXCRAFT_HOME", root.path().join("game"))
+            .env("RUSTXCRAFT_LAUNCHER_LOCATION_FILE", root.path().join("location.json"))
             .status().unwrap().success());
         return;
     }
@@ -753,7 +753,7 @@ fn installation_edit_refuses_a_deleted_build_unless_a_download_is_ready() {
     put(&backend::version_dir(NOV_22).join(backend::COMPLETE), "");
     let instance = create_java("Switching", "26.3").unwrap();
     let save = |meta: &mut Meta| {
-        Plays::Kurizon.apply_to(meta);
+        Plays::RustxCraft.apply_to(meta);
         meta.version = Some(NOV_21.into());
     };
     assert!(backend::installed().contains(&NOV_21.into()));
@@ -792,7 +792,7 @@ fn play_time_adds_up_per_instance_and_survives_a_rename() {
     );
     // Never played: nothing written for it.
     let text = fs::read_to_string(data.join(FILE)).unwrap();
-    assert!(!text.contains("kurizon"), "{text}");
+    assert!(!text.contains("rustxcraft"), "{text}");
     fs::remove_dir_all(&root).unwrap();
 }
 
@@ -807,11 +807,11 @@ fn play_time_reads_as_minutes_then_hours() {
 
 /// A Java instance: an empty folder of its own (the real game keeps its own options), its
 /// version in instances.json, kept by a copy, and refused by Play until the launcher starts
-/// the real game; Kurizon instances' entries stay as they were.
+/// the real game; RustxCraft instances' entries stay as they were.
 #[test]
 fn a_java_instance_plays_one_minecraft_version_in_its_own_folder() {
     let root = scratch("java");
-    let (home, data) = (root.join("kurizon"), root.join("launcher"));
+    let (home, data) = (root.join("rustxcraft"), root.join("launcher"));
     player_home(&home);
     let java = create_in(&home, &data, "Vanilla 1.21.4", None, Some("1.21.4")).unwrap();
     assert_eq!(java.home, home.join(OWN).join("vanilla-1-21-4"));
@@ -819,11 +819,11 @@ fn a_java_instance_plays_one_minecraft_version_in_its_own_folder() {
     assert_eq!(java.java.as_ref().unwrap().minecraft, "1.21.4");
     let copy = create_in(&home, &data, "Second", Some(&java), None).unwrap();
     assert_eq!(copy.java, java.java);
-    let kurizon = create_in(&home, &data, "Kurizon two", None, None).unwrap();
-    assert_eq!(kurizon.java, None);
-    // Home offers Kurizon's updates to a Kurizon instance only, never to a Java one (#18394).
-    assert!(kurizon.follows_kurizon());
-    assert!(!java.follows_kurizon());
+    let rustxcraft = create_in(&home, &data, "RustxCraft two", None, None).unwrap();
+    assert_eq!(rustxcraft.java, None);
+    // Home offers RustxCraft's updates to a RustxCraft instance only, never to a Java one (#18394).
+    assert!(rustxcraft.follows_rustxcraft());
+    assert!(!java.follows_rustxcraft());
     let store = fs::read_to_string(data.join(FILE)).unwrap();
     assert_eq!(
         store.matches("\"minecraft\": \"1.21.4\"").count(),
@@ -846,7 +846,7 @@ fn a_java_instance_plays_one_minecraft_version_in_its_own_folder() {
 }
 
 /// Delete moves an instance's folder to the Trash and forgets it; one deleted outside the
-/// launcher is forgotten when the list is next read (#kurizon-bugs: an instance that stayed).
+/// launcher is forgotten when the list is next read (#rustxcraft-bugs: an instance that stayed).
 #[test]
 fn deleted_instances_go_to_the_trash_and_are_forgotten() {
     let root = scratch("delete");
@@ -940,15 +940,15 @@ fn a_picture_is_kept_small_and_goes_to_the_trash() {
     fs::remove_dir_all(&root).unwrap();
 }
 
-/// Edit switches what an instance plays (Kurizon, Vanilla, a loader, another Minecraft version):
+/// Edit switches what an instance plays (RustxCraft, Vanilla, a loader, another Minecraft version):
 /// its folder, with its worlds, mods and options, stays byte for byte as it was, a Java
-/// instance's settings come back after a turn as Kurizon, and what can't keep working is named
+/// instance's settings come back after a turn as RustxCraft, and what can't keep working is named
 /// first. The game's home plays what it was made with.
 #[test]
 fn switching_what_an_instance_plays_keeps_its_worlds_mods_and_settings() {
     use crate::loaders::{Kind as L, Loader};
     let root = scratch("switch");
-    let (home, data) = (root.join("kurizon"), root.join("launcher"));
+    let (home, data) = (root.join("rustxcraft"), root.join("launcher"));
     player_home(&home);
     let made = create_in(&home, &data, "Mine", None, None).unwrap();
     put(&made.home.join("saves/Base/level.dat"), "base");
@@ -988,14 +988,14 @@ fn switching_what_an_instance_plays_keeps_its_worlds_mods_and_settings() {
         }),
     };
 
-    // Kurizon to Fabric: both kinds of Kurizon mod stop loading; its world changes version.
+    // RustxCraft to Fabric: both kinds of RustxCraft mod stop loading; its world changes version.
     let now = find_in(&list_in(&home, &data), &made.id).unwrap();
     assert_eq!(
         unkept(&now, &fabric("1.21.1"), "26.3"),
         [
             Unkept::Mods {
                 count: 2,
-                made_for: "Kurizon".into()
+                made_for: "RustxCraft".into()
             },
             Unkept::Worlds {
                 count: 1,
@@ -1034,10 +1034,10 @@ fn switching_what_an_instance_plays_keeps_its_worlds_mods_and_settings() {
         }
     );
 
-    // A turn as Kurizon, then Vanilla: the Java settings come back, nothing on disk moved.
-    switch::switch_in(&home, &data, &made.id, Plays::Kurizon).unwrap();
-    let kurizon = find_in(&list_in(&home, &data), &made.id).unwrap();
-    assert_eq!(kurizon.java, None);
+    // A turn as RustxCraft, then Vanilla: the Java settings come back, nothing on disk moved.
+    switch::switch_in(&home, &data, &made.id, Plays::RustxCraft).unwrap();
+    let rustxcraft = find_in(&list_in(&home, &data), &made.id).unwrap();
+    assert_eq!(rustxcraft.java, None);
     let vanilla = Plays::Java {
         minecraft: "1.21.4".into(),
         loader: None,
@@ -1062,7 +1062,7 @@ fn switching_what_an_instance_plays_keeps_its_worlds_mods_and_settings() {
 
     // The game's home can't switch, and is left as it was.
     let home_files = files(&home.join("saves"));
-    let refused = switch::switch_in(&home, &data, DEFAULT, Plays::Kurizon).unwrap_err();
+    let refused = switch::switch_in(&home, &data, DEFAULT, Plays::RustxCraft).unwrap_err();
     assert!(refused.contains("plays what it was made with"), "{refused}");
     assert_eq!(files(&home.join("saves")), home_files);
     fs::remove_dir_all(&root).unwrap();

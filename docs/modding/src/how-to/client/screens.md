@@ -103,7 +103,7 @@ use mod_api::{
 #[derive(Default)]
 struct ContainerHelper;
 
-#[mod_api::kurizon_mod]
+#[mod_api::rustxcraft_mod]
 impl Hooks for ContainerHelper {
     fn container_mouse_input_pre(
         &self,
@@ -245,7 +245,7 @@ commands do not show this screen.
 
 Draw the entire replacement with `event.draw` in GUI pixels and return
 `Some(())` to suppress the default drawing. Return `None` without drawing to
-leave the decision to the next listener or Kurizon. The first replacement
+leave the decision to the next listener or RustxCraft. The first replacement
 wins. This affects only the frame: mods cannot cancel, complete, or reschedule
 the save through this hook. The default widget screen ID remains `saving`.
 

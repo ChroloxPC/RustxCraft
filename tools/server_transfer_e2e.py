@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""A whole hand-over between two Kurizon dedicated servers, over their real control sockets (#7484).
+"""A whole hand-over between two RustxCraft dedicated servers, over their real control sockets (#7484).
 
-Two engines (`kurizon-client --dedicated`) run with `[transfer]` on (`--transfers`) and Velocity forwarding
+Two engines (`rustxcraft-client --dedicated`) run with `[transfer]` on (`--transfers`) and Velocity forwarding
 (`forwarding.secret`), as docs/server.md requires. This harness is the proxy: a small relay per engine answers
 the engine's `velocity:player_info` request with a signed payload (docs/velocity-forwarding.md), then copies
 bytes both ways, and the control requests are sent on each engine's control socket. The player is a
-kurizon-bots client; the hand-over's two connections are two bot processes with the same name, as a proxy
+rustxcraft-bots client; the hand-over's two connections are two bot processes with the same name, as a proxy
 holds two connections for one client.
 
     python3 tools/server_transfer_e2e.py --bin-dir target/fast
@@ -34,11 +34,11 @@ Last, a stop during a move: A, with nobody on, stops at once. B is stopped with 
 (`stop_wait_seconds`), refuses a new arrival, and a third server C takes the player in the meantime. B stops by
 itself once the player is out, without writing its file again, and C's file holds the player's items.
 
-The engines run in a fresh folder with fresh KURIZON_HOME and XDG folders (lab.game_env), on free ports, with no
+The engines run in a fresh folder with fresh RUSTXCRAFT_HOME and XDG folders (lab.game_env), on free ports, with no
 window. Every request, reply (records shortened) and check goes to --out/steps.json, with both servers' logs.
 Build first:
-    cargo build --profile fast -p kurizon-game --bin kurizon-client
-    cargo build --profile fast -p kurizon-bots
+    cargo build --profile fast -p rustxcraft-game --bin rustxcraft-client
+    cargo build --profile fast -p rustxcraft-bots
 """
 import argparse
 import base64
@@ -66,7 +66,7 @@ sys.path[:] = _saved_path  # do not let tools/ shadow unittest discovery
 EXE = '.exe' if os.name == 'nt' else ''
 SECRET = b'server-transfer-e2e-secret'
 NAME = 'Mover'
-PLAYER = NAME + '0'  # kurizon-bots names its bots PREFIX0, PREFIX1...
+PLAYER = NAME + '0'  # rustxcraft-bots names its bots PREFIX0, PREFIX1...
 PROPERTIES = {
     'online-mode': 'false',
     'white-list': 'false',
@@ -77,7 +77,7 @@ PROPERTIES = {
     'view-distance': '3',
     'simulation-distance': '3',
 }
-CONTAINER_CLICK = 18  # ServerboundContainerClickPacket's id (kurizon-protocol ids.rs)
+CONTAINER_CLICK = 18  # ServerboundContainerClickPacket's id (rustxcraft-protocol ids.rs)
 
 
 def click_body(slot):
@@ -159,7 +159,7 @@ def send_frame(sock, body):
 
 
 def offline_uuid(name):
-    """UUID.nameUUIDFromBytes("OfflinePlayer:" + name), as an offline server and kurizon-bots derive it."""
+    """UUID.nameUUIDFromBytes("OfflinePlayer:" + name), as an offline server and rustxcraft-bots derive it."""
     md5 = bytearray(hashlib.md5(('OfflinePlayer:' + name).encode()).digest())
     md5[6] = (md5[6] & 0x0F) | 0x30
     md5[8] = (md5[8] & 0x3F) | 0x80
@@ -275,10 +275,10 @@ class Engine:
         (folder / 'server.properties').write_text(''.join(f'{k}={v}\n' for k, v in props.items()))
         (folder / 'eula.txt').write_text('eula=true\n')
         (folder / 'forwarding.secret').write_bytes(SECRET + b'\n')
-        # kurizon-server makes the folder of the game's control endpoint; the game does not.
-        self.endpoint = folder / '.kurizon' / 'engine.json'
+        # rustxcraft-server makes the folder of the game's control endpoint; the game does not.
+        self.endpoint = folder / '.rustxcraft' / 'engine.json'
         self.endpoint.parent.mkdir()
-        command = [bins / f'kurizon-client{EXE}', '--resources', resources, '--control-socket', self.endpoint,
+        command = [bins / f'rustxcraft-client{EXE}', '--resources', resources, '--control-socket', self.endpoint,
                    '--transfers', TRANSFERS, '--dedicated', '--nogui']
         self.server = Server(command, folder, out / f'server-{label}.log')
         self.control = None
@@ -302,7 +302,7 @@ class Engine:
         return json.loads(reader.readline())
 
     def world_file(self, kind, player_uuid):
-        """players/<kind>/<uuid>.<dat|json> of the world, as Kurizon writes it."""
+        """players/<kind>/<uuid>.<dat|json> of the world, as RustxCraft writes it."""
         ext = 'dat' if kind == 'data' else 'json'
         return self.folder / 'world' / 'players' / kind / f'{player_uuid}.{ext}'
 
@@ -407,13 +407,13 @@ def short(reply):
 
 
 class Bot:
-    """One kurizon-bots client standing still, through a relay."""
+    """One rustxcraft-bots client standing still, through a relay."""
 
     def __init__(self, bins, port, out, label, seconds, *extra):
         self.report = out / f'bot-{label}.json'
         self.log = (out / f'bot-{label}.log').open('w')
         self.process = subprocess.Popen(
-            [str(bins / f'kurizon-bots{EXE}'), '--server', f'127.0.0.1:{port}', '--bots', '1',
+            [str(bins / f'rustxcraft-bots{EXE}'), '--server', f'127.0.0.1:{port}', '--bots', '1',
              '--behaviour', 'stand', '--seconds', str(seconds), '--name', NAME, '--report', str(self.report),
              *extra],
             stdout=self.log, stderr=subprocess.STDOUT, env=lab.game_env())

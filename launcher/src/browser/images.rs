@@ -18,10 +18,10 @@ const HOSTS: [&str; 7] = [
     "https://files.minecraftforge.net/static/images/",
     "https://media.forgecdn.net/",
     "https://edge.forgecdn.net/",
-    // Kurizon's registry's icons (its GitHub Pages), and the mirror kept at the address it had
-    // before the repositories moved to the kurizon-rust organization.
-    "https://kurizon-rust.github.io/kurizon-mods/",
-    "https://ludovic111.github.io/kurizon-mods/",
+    // RustxCraft's registry's icons (its GitHub Pages), and the mirror kept at the address it had
+    // before the repositories moved to the rustxcraft-rust organization.
+    "https://rustxcraft-rust.github.io/rustxcraft-mods/",
+    "https://ludovic111.github.io/rustxcraft-mods/",
 ];
 /// The most an image may weigh before decoding.
 pub const MAX_DOWNLOAD: u64 = 8 << 20;
@@ -379,7 +379,7 @@ mod tests {
 
     #[test]
     fn images_are_scaled_stored_and_pruned() {
-        let home = std::env::temp_dir().join(format!("kurizon-images-{}", std::process::id()));
+        let home = std::env::temp_dir().join(format!("rustxcraft-images-{}", std::process::id()));
         let _ = fs::remove_dir_all(&home);
         let big = image::RgbaImage::from_pixel(300, 150, image::Rgba([1, 2, 3, 255]));
         let mut png = Vec::new();

@@ -1,14 +1,14 @@
 [package]
-name = "kurizon-launcher-scenery"
+name = "rustxcraft-launcher-scenery"
 version = "0.1.0"
 edition = "2021"
 license = "LGPL-3.0-or-later"
-description = "The Kurizon launcher's scenery: the sunset scene, painted skies, rain and frosted glass"
+description = "The RustxCraft launcher's scenery: the sunset scene, painted skies, rain and frosted glass"
 publish = false
 
 [dependencies]
 gpui = { package = "gpui-fast", version = "0.1.15" }
-kurizon-theme = { path = "../../crates/kurizon-theme" }
+rustxcraft-theme = { path = "../../crates/rustxcraft-theme" }
 image = { version = "0.25", default-features = false }
 
 [target.'cfg(target_os = "macos")'.dependencies]

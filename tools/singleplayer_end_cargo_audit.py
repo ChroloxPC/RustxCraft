@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check #1518: mobs and dropped items go through an End gateway.
 
-Build kurizon-client and kurizon-ctl with the fast profile first, then run:
+Build rustxcraft-client and rustxcraft-ctl with the fast profile first, then run:
   python3 tools/singleplayer_end_cargo_audit.py --case gateway
 Runs singleplayer on its server thread: a cow and a seven-diamond stack stand in a gateway in the End, and both are
 expected to leave it and land at the gateway's exit, the stack with its seven
@@ -50,11 +50,11 @@ def run(bin_dir, resources):
     with tempfile.TemporaryDirectory(prefix='hz-end-gateway-') as scratch:
         work = Path(scratch)
         env = lab.game_env({k: v for k, v in os.environ.items() if k not in (
-            'KURIZON_HOME', 'KURIZON_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')})
-        home = Path(env['KURIZON_HOME'])
+            'RUSTXCRAFT_HOME', 'RUSTXCRAFT_LAUNCHER_HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME')})
+        home = Path(env['RUSTXCRAFT_HOME'])
         socket = work / 'game.sock'
-        cli = Cli(lab.binary(bin_dir, 'kurizon-ctl'), socket, home, env)
-        args = [str(lab.binary(bin_dir, 'kurizon-client')), '--resources', str(resources),
+        cli = Cli(lab.binary(bin_dir, 'rustxcraft-ctl'), socket, home, env)
+        args = [str(lab.binary(bin_dir, 'rustxcraft-client')), '--resources', str(resources),
                 '--world', 'cargo', '--creative', '--seed', '4242', '--offscreen',
                 '--render-distance', '4', '--control', '--control-socket', str(socket)]
         with (work / 'game.log').open('w') as log:
@@ -80,8 +80,8 @@ def run(bin_dir, resources):
                 cli('command', command=(
                     f'execute in minecraft:the_end run setblock {x} {y} {z} minecraft:end_gateway'))
                 cli('command', command=(
-                    f'execute in minecraft:the_end run summon minecraft:cow {x}.5 {y}.5 {z}.5 {{NoAI:1b,Tags:["kurizon_gateway_cow"]}}'))
-                nbt = '{Tags:["kurizon_gateway_item"],Item:{id:"minecraft:diamond",count:' + str(DIAMONDS) + '}}'
+                    f'execute in minecraft:the_end run summon minecraft:cow {x}.5 {y}.5 {z}.5 {{NoAI:1b,Tags:["rustxcraft_gateway_cow"]}}'))
+                nbt = '{Tags:["rustxcraft_gateway_item"],Item:{id:"minecraft:diamond",count:' + str(DIAMONDS) + '}}'
                 cli('command', command=(
                     'execute in minecraft:the_end run summon minecraft:item '
                     + f'{x}.5 {y}.5 {z}.5 ' + nbt))
@@ -95,13 +95,13 @@ def run(bin_dir, resources):
                 cli('command', command=f'execute in minecraft:the_end run tp @s {ex:.1f} 80 {ez:.1f}')
                 for _ in range(60):
                     cli('wait', ticks=20)
-                    cow = data_get(cli, '@e[type=cow,tag=kurizon_gateway_cow,limit=1]', 'Pos')
+                    cow = data_get(cli, '@e[type=cow,tag=rustxcraft_gateway_cow,limit=1]', 'Pos')
                     if 'entity data' in cow:
                         break
                 else:
                     raise AssertionError('the cow never arrived')
-                item = data_get(cli, '@e[type=item,tag=kurizon_gateway_item,limit=1]', 'Pos')
-                count = numbers(data_get(cli, '@e[type=item,tag=kurizon_gateway_item,limit=1]', 'Item.count'))
+                item = data_get(cli, '@e[type=item,tag=rustxcraft_gateway_item,limit=1]', 'Pos')
+                count = numbers(data_get(cli, '@e[type=item,tag=rustxcraft_gateway_item,limit=1]', 'Item.count'))
                 cow_at, item_at = numbers(cow), numbers(item)
                 print(f'cow at {cow_at}, item at {item_at}, count {count}')
                 assert len(cow_at) == 3, f'the cow has no position: {cow_at}'

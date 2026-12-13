@@ -1,5 +1,5 @@
 {
-  description = "Kurizon: Minecraft Java Edition 26.3 rewritten in Rust";
+  description = "RustxCraft: Minecraft Java Edition 26.3 rewritten in Rust";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -19,17 +19,17 @@
         let
           call = pkgs.lib.callPackageWith (pkgs // packages // { inherit version; });
           packages = {
-            kurizon-engine = call ./nix/kurizon-engine.nix { };
-            kurizon-server = call ./nix/kurizon-server.nix { };
-            kurizon-prepare = call ./nix/kurizon-prepare.nix { };
-            kurizon-client = call ./nix/kurizon-client.nix { };
+            rustxcraft-engine = call ./nix/rustxcraft-engine.nix { };
+            rustxcraft-server = call ./nix/rustxcraft-server.nix { };
+            rustxcraft-prepare = call ./nix/rustxcraft-prepare.nix { };
+            rustxcraft-client = call ./nix/rustxcraft-client.nix { };
           };
         in packages;
     in {
       packages = forAllSystems (pkgs: gamePackages pkgs // nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux (
         let
           version = "0.2.0";
-          pname = "kurizon-launcher";
+          pname = "rustxcraft-launcher";
 
           unwrapped = pkgs.rustPlatform.buildRustPackage {
             pname = "${pname}-unwrapped";
@@ -61,16 +61,16 @@
 
           desktopItem = pkgs.makeDesktopItem {
             name = pname;
-            desktopName = "Kurizon";
+            desktopName = "RustxCraft";
             genericName = "Game launcher";
-            comment = "Install, prepare and play Kurizon, Minecraft: Java Edition rewritten in Rust";
+            comment = "Install, prepare and play RustxCraft, Minecraft: Java Edition rewritten in Rust";
             exec = pname;
-            icon = "kurizon";
+            icon = "rustxcraft";
             categories = [ "Game" ];
-            startupWMClass = "kurizon-launcher";
+            startupWMClass = "rustxcraft-launcher";
           };
 
-          kurizonLauncher = pkgs.buildFHSEnv {
+          rustxcraftLauncher = pkgs.buildFHSEnv {
             inherit pname version;
 
             targetPkgs = pkgs: with pkgs; [
@@ -114,11 +114,11 @@
               pkg-config
             ];
 
-            runScript = "${unwrapped}/bin/kurizon-launcher";
+            runScript = "${unwrapped}/bin/rustxcraft-launcher";
 
             profile = ''
-              export KURIZON_LAUNCHER_NO_SELF_UPDATE=1
-              export KURIZON_LAUNCHER_DESKTOP_EXEC="''${KURIZON_LAUNCHER_DESKTOP_EXEC:-${pname}}"
+              export RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE=1
+              export RUSTXCRAFT_LAUNCHER_DESKTOP_EXEC="''${RUSTXCRAFT_LAUNCHER_DESKTOP_EXEC:-${pname}}"
               export PKG_CONFIG_PATH="/usr/lib/pkgconfig:/usr/share/pkgconfig:''${PKG_CONFIG_PATH:-}"
             '';
 
@@ -133,31 +133,31 @@
             passthru = { inherit unwrapped; };
 
             meta = with pkgs.lib; {
-              description = "Launcher for Kurizon, Minecraft: Java Edition rewritten in Rust";
-              homepage = "https://playkurizon.dev";
+              description = "Launcher for RustxCraft, Minecraft: Java Edition rewritten in Rust";
+              homepage = "https://playrustxcraft.dev";
               license = licenses.lgpl3Plus;
               platforms = [ "x86_64-linux" "aarch64-linux" ];
               mainProgram = pname;
             };
           };
         in {
-          kurizon-launcher = kurizonLauncher;
-          default = kurizonLauncher;
+          rustxcraft-launcher = rustxcraftLauncher;
+          default = rustxcraftLauncher;
         })
       );
 
       overlays.default = final: prev: {
-        kurizon-launcher = self.packages.${final.stdenv.hostPlatform.system}.kurizon-launcher;
+        rustxcraft-launcher = self.packages.${final.stdenv.hostPlatform.system}.rustxcraft-launcher;
       } // gamePackages final;
 
-      # services.kurizon-server (docs/nix.md).
+      # services.rustxcraft-server (docs/nix.md).
       nixosModules = {
-        kurizon-server = import ./nix/module.nix { inherit self; };
-        default = self.nixosModules.kurizon-server;
+        rustxcraft-server = import ./nix/module.nix { inherit self; };
+        default = self.nixosModules.rustxcraft-server;
       };
 
       checks = forAllSystems (pkgs: {
-        inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) kurizon-server kurizon-prepare;
+        inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) rustxcraft-server rustxcraft-prepare;
       } // nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         # The module in a VM, without any of Mojang's files.
         nixos-module = pkgs.testers.runNixOSTest (import ./nix/tests/server.nix { inherit self; });

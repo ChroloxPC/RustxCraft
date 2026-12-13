@@ -1,1 +1,1 @@
-Consumable.consumeSeconds	port	crates/kurizon-items/src/item_data.rs::ConsumableComponent::new	consume_seconds from the stack's consumable component
+Consumable.consumeSeconds	port	crates/rustxcraft-items/src/item_data.rs::ConsumableComponent::new	consume_seconds from the stack's consumable component

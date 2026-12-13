@@ -1,21 +1,21 @@
-//! `kurizon-launcher logs`: the end of the game's latest.log, and its newest crash report.
+//! `rustxcraft-launcher logs`: the end of the game's latest.log, and its newest crash report.
 use std::path::Path;
 use std::process::Command;
 
 fn logs(root: &Path, args: &[&str]) -> (bool, String, String) {
     // Every folder in scratch: startup migrates the launcher's settings before `logs` runs.
-    let out = Command::new(env!("CARGO_BIN_EXE_kurizon-launcher"))
+    let out = Command::new(env!("CARGO_BIN_EXE_rustxcraft-launcher"))
         .arg("logs")
         .args(args)
-        .env("KURIZON_HOME", root.join("game"))
-        .env("KURIZON_LAUNCHER_HOME", root.join("launcher"))
+        .env("RUSTXCRAFT_HOME", root.join("game"))
+        .env("RUSTXCRAFT_LAUNCHER_HOME", root.join("launcher"))
         .env("XDG_DATA_HOME", root.join("data"))
         .env("XDG_CONFIG_HOME", root.join("config"))
-        .env("KURIZON_LAUNCHER_TRASH", root.join("trash"))
-        .env("KURIZON_LAUNCHER_CLIPBOARD", root.join("clipboard"))
-        .env("KURIZON_LAUNCHER_DESKTOP", root.join("desktop"))
-        .env("KURIZON_LAUNCHER_NO_SELF_UPDATE", "1")
-        .env("KURIZON_NO_AUDIO", "1")
+        .env("RUSTXCRAFT_LAUNCHER_TRASH", root.join("trash"))
+        .env("RUSTXCRAFT_LAUNCHER_CLIPBOARD", root.join("clipboard"))
+        .env("RUSTXCRAFT_LAUNCHER_DESKTOP", root.join("desktop"))
+        .env("RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE", "1")
+        .env("RUSTXCRAFT_NO_AUDIO", "1")
         .output()
         .unwrap();
     (

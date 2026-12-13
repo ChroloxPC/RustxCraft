@@ -12,25 +12,25 @@ from tools import entity_save_reload as harness
 
 
 def binary_for(path):
-    return harness.kurizon_binary(argparse.Namespace(binary=path), Path('unused'))
+    return harness.rustxcraft_binary(argparse.Namespace(binary=path), Path('unused'))
 
 
-class KurizonBinaryTests(unittest.TestCase):
+class RustxCraftBinaryTests(unittest.TestCase):
     def test_relative_binary_is_resolved_against_the_callers_directory(self):
         # Each server runs with its world as the working directory, so the path must not stay relative.
         before = os.getcwd()
         with tempfile.TemporaryDirectory() as caller:
             os.chdir(caller)
             try:
-                found = binary_for('target/fast/kurizon-client')
-                expected = Path(os.getcwd()) / 'target' / 'fast' / 'kurizon-client'
+                found = binary_for('target/fast/rustxcraft-client')
+                expected = Path(os.getcwd()) / 'target' / 'fast' / 'rustxcraft-client'
             finally:
                 os.chdir(before)
         self.assertTrue(found.is_absolute())
         self.assertEqual(found, expected)
 
     def test_absolute_binary_is_kept(self):
-        binary = Path(os.path.abspath('kurizon-client'))
+        binary = Path(os.path.abspath('rustxcraft-client'))
         self.assertEqual(binary_for(str(binary)), binary)
 
     def test_build_failure_prints_log_path_and_contents(self):
@@ -44,7 +44,7 @@ class KurizonBinaryTests(unittest.TestCase):
             with mock.patch.object(harness.subprocess, 'run', side_effect=fake_run), \
                  contextlib.redirect_stderr(err):
                 with self.assertRaises(subprocess.CalledProcessError) as ctx:
-                    harness.kurizon_binary(argparse.Namespace(binary=None), build)
+                    harness.rustxcraft_binary(argparse.Namespace(binary=None), build)
             log_path = build / 'cargo-build.log'
             self.assertTrue(log_path.is_file())
             self.assertIn('cannot find value `missing`', log_path.read_text())

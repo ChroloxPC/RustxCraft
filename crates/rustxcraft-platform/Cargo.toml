@@ -1,0 +1,45 @@
+[package]
+name = "rustxcraft-platform"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "The platform's public API: what the RustxCraft layer and mods may use of the engine (docs/layers.md#platform)"
+
+[features]
+# Each part of the engine a RustxCraft crate may reach, so a crate builds only the engine it uses.
+# level.dat, servers.dat and region files: NBT, compression, region read and write.
+world = ["dep:rustxcraft-world"]
+# A server's address after its SRV record, the offline-mode UUID of a name, and servers.dat.
+protocol = ["world", "dep:rustxcraft-protocol"]
+# Preparing the game's files from the player's own Minecraft install.
+prepare = ["dep:rustxcraft-prepare"]
+# A server's own files: server.properties, the op, white and ban lists, the user cache.
+server-files = ["dep:rustxcraft-server-files", "dep:rustxcraft-java-properties"]
+
+mod-build = ["dep:rustxcraft-mod-api-gen"]
+
+# Mod files exposed to the launcher and registry without exposing engine dependencies.
+mod-package = ["dep:rustxcraft-mod-package"]
+mod-index = ["mod-package", "rustxcraft-mod-package/index"]
+mod-prebuilt = ["mod-package", "rustxcraft-mod-package/prebuilt"]
+mod-runtime-process = ["mod-package", "rustxcraft-mod-package/runtime-process"]
+
+[dependencies]
+rustxcraft-guest-stack = { path = "../rustxcraft-guest-stack" }
+rustxcraft-mod-api-gen = { path = "../rustxcraft-mod-api-gen", optional = true }
+rustxcraft-mod-package = { path = "../rustxcraft-mod-package", default-features = false, optional = true }
+rustxcraft-core = { path = "../rustxcraft-core" }
+rustxcraft-system = { path = "../rustxcraft-system" }
+rustxcraft-bench = { path = "../rustxcraft-bench" }
+rustxcraft-perf-format = { path = "../rustxcraft-perf-format" }
+rustxcraft-world = { path = "../rustxcraft-world", optional = true }
+rustxcraft-protocol = { path = "../rustxcraft-protocol", optional = true }
+rustxcraft-prepare = { path = "../rustxcraft-prepare", optional = true }
+rustxcraft-server-files = { path = "../rustxcraft-server-files", optional = true }
+rustxcraft-java-properties = { path = "../rustxcraft-java-properties", optional = true }
+# The game's extension points, re-exported as `hooks`.
+rustxcraft-hooks = { path = "../rustxcraft-hooks" }
+
+[lints]
+workspace = true

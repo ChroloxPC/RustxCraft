@@ -60,7 +60,7 @@ def cases():
 def build_test_binary(log_path):
     """Build the gameplay fixture for the parity runner's argument-free invocation."""
     with log_path.open('w', encoding='utf-8') as log:
-        subprocess.run(['cargo', 'test', '--locked', '-p', 'kurizon-client', '--lib', '--no-run',
+        subprocess.run(['cargo', 'test', '--locked', '-p', 'rustxcraft-client', '--lib', '--no-run',
                         '--message-format=json'], cwd=lab.ROOT, stdout=log,
                        stderr=subprocess.STDOUT, check=True, timeout=900)
     binaries = []
@@ -71,7 +71,7 @@ def build_test_binary(log_path):
             continue
         if (message.get('reason') == 'compiler-artifact' and message.get('executable')
                 and message.get('profile', {}).get('test')
-                and message.get('target', {}).get('name') == 'kurizon_client'
+                and message.get('target', {}).get('name') == 'rustxcraft_client'
                 and message.get('target', {}).get('kind') == ['lib']):
             binaries.append(Path(message['executable']).resolve())
     if len(binaries) != 1:
@@ -82,23 +82,23 @@ def build_test_binary(log_path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--resources', type=Path,
-                        default=Path(os.environ.get('KURIZON_TEST_RESOURCES', lab.RESOURCES)))
+                        default=Path(os.environ.get('RUSTXCRAFT_TEST_RESOURCES', lab.RESOURCES)))
     parser.add_argument('--test-binary', type=Path,
-                        help='Previously built kurizon-client --lib test artifact; otherwise built automatically')
+                        help='Previously built rustxcraft-client --lib test artifact; otherwise built automatically')
     parser.add_argument('--work', type=Path, default=lab.LOCAL / 'special-attack-parity')
     args = parser.parse_args()
     lock, jars, libraries = base.verify_artifacts()
     source_paths = [lab.ROOT / path for path in (
-        'crates/kurizon-client/src/game.rs',
-        'crates/kurizon-client/src/game/entities/melee.rs',
-        'crates/kurizon-client/src/game/items/special_attacks.rs',
-        'crates/kurizon-client/src/game/entities/armor_stands.rs',
-        'crates/kurizon-client/src/game/entities/boats/mod.rs',
-        'crates/kurizon-client/src/game/entities/minecarts.rs',
-        'crates/kurizon-client/src/game/mobs/dragon.rs',
-        'crates/kurizon-client/src/game/items/special_attack_fixture.rs',
-        'crates/kurizon-client/src/game/interface/dispense_fixture.rs',
-        'mods/kurizon/src/test/java/dev/kurizonlab/parity/VanillaDispenserOracle.java',
+        'crates/rustxcraft-client/src/game.rs',
+        'crates/rustxcraft-client/src/game/entities/melee.rs',
+        'crates/rustxcraft-client/src/game/items/special_attacks.rs',
+        'crates/rustxcraft-client/src/game/entities/armor_stands.rs',
+        'crates/rustxcraft-client/src/game/entities/boats/mod.rs',
+        'crates/rustxcraft-client/src/game/entities/minecarts.rs',
+        'crates/rustxcraft-client/src/game/mobs/dragon.rs',
+        'crates/rustxcraft-client/src/game/items/special_attack_fixture.rs',
+        'crates/rustxcraft-client/src/game/interface/dispense_fixture.rs',
+        'mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaDispenserOracle.java',
         'tools/test_special_attack_parity.py')]
     source_hashes = base.source_hashes(source_paths)
     work = args.work.resolve()
@@ -116,21 +116,21 @@ def main():
     input_path.write_text(''.join(json.dumps(case) + '\n' for case in fixtures), encoding='utf-8')
     classes = work / 'classes'
     classes.mkdir(exist_ok=True)
-    sources = lab.ROOT / 'mods/kurizon/src/test/java'
+    sources = lab.ROOT / 'mods/rustxcraft/src/test/java'
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     with tempfile.TemporaryDirectory(prefix='special-attack-') as scratch:
         subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn',
                         '-sourcepath', str(sources), '-cp', dependencies, '-d', str(classes),
-                        str(sources / 'dev/kurizonlab/parity/VanillaDispenserOracle.java')],
+                        str(sources / 'dev/rustxcraftlab/parity/VanillaDispenserOracle.java')],
                        cwd=scratch, check=True)
         subprocess.run(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + dependencies,
-                        'dev.kurizonlab.parity.VanillaDispenserOracle', str(args.resources.resolve()),
+                        'dev.rustxcraftlab.parity.VanillaDispenserOracle', str(args.resources.resolve()),
                         str(input_path), str(work / 'native.txt')], cwd=scratch, check=True)
         subprocess.run(
             [str(binary), 'game::special_attack_fixture::tests::special_attack_cases_without_world_startup',
              '--exact', '--ignored', '--test-threads=1'], cwd=scratch,
-            env=lab.game_env(KURIZON_TEST_RESOURCES=str(args.resources.resolve()),
-                             KURIZON_SPECIAL_ATTACK_CASES=f'{input_path},{work / "rust.txt"}'),
+            env=lab.game_env(RUSTXCRAFT_TEST_RESOURCES=str(args.resources.resolve()),
+                             RUSTXCRAFT_SPECIAL_ATTACK_CASES=f'{input_path},{work / "rust.txt"}'),
             check=True, timeout=180)
     def scoped(path):
         rows = path.read_text(encoding='utf-8').splitlines()
