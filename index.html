@@ -21,11 +21,12 @@
       <nav class="nav-links" aria-label="Primary Navigation">
         <a href="#showcase">Showcase</a>
         <a href="#tweaks">Engine Tweaks</a>
-        <a href="#quickstart">Quick Start</a>
+        <a href="#requirements">Requirements</a>
+        <a href="#quickstart">Install</a>
         <a href="#credits">Credits &amp; License</a>
       </nav>
-      <a class="nav-cta" href="https://github.com/ChroloxPC/RustxCraft" target="_blank" rel="noopener noreferrer">
-        GitHub Repo ↗
+      <a class="nav-cta" href="https://github.com/ChroloxPC/RustxCraft/releases/tag/v1.0.0-beta.1" target="_blank" rel="noopener noreferrer">
+        v1.0.0-beta.1 ↗
       </a>
     </div>
   </header>
@@ -36,7 +37,7 @@
         <div>
           <div class="eyebrow">
             <span class="dot"></span>
-            Created by chrolo • Windows 11 x64 Native Rust
+            v1.0.0-beta.1 Test Release • Created by chrolo
           </div>
           <h1>
             Pure Rust speed.<br />
@@ -48,9 +49,12 @@
             <code>.starling</code> archive import, Windows Credential Manager auth, and offline/LAN vanilla multiplayer.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#showcase">Explore Showcase &amp; Tweaks</a>
+            <a class="btn btn-primary" href="#requirements">Requirements &amp; Install</a>
+            <a class="btn btn-secondary" href="https://github.com/ChroloxPC/RustxCraft/releases/tag/v1.0.0-beta.1" target="_blank" rel="noopener noreferrer">
+              v1.0.0-beta.1 Pre-Release ↗
+            </a>
             <a class="btn btn-secondary" href="https://github.com/ChroloxPC/RustxCraft" target="_blank" rel="noopener noreferrer">
-              View Source on GitHub
+              Source on GitHub
             </a>
           </div>
           <div class="stats-strip">
@@ -246,26 +250,72 @@
       </div>
     </section>
 
+    <section id="requirements">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Prerequisites &amp; System Requirements</span>
+          <h2>Everything Needed Before Installing or Building</h2>
+          <p>
+            <strong>v1.0.0-beta.1</strong> is a source &amp; test pre-release for Windows 11 x64. Precompiled <code>.exe</code> builds require compiling locally with Windows MSVC below while hosted CI runners are paused on billing.
+          </p>
+        </div>
+
+        <div class="req-grid">
+          <div class="req-card">
+            <div class="badge-row">
+              <span class="tag-cyan">Runtime (Playing)</span>
+              <span class="tag-green">Windows 10 / 11 x64</span>
+            </div>
+            <h3>End-User &amp; Beta Tester Requirements</h3>
+            <ul class="req-list">
+              <li><strong>OS &amp; CPU:</strong> Windows 10 or Windows 11 64-bit (<code>x86_64</code>).</li>
+              <li><strong>GPU:</strong> DirectX 12, Vulkan 1.2+, or OpenGL GPU (Intel, AMD, or NVIDIA). Optional <code>tools/ci/fetch_dxc.py</code> adds <code>dxcompiler.dll</code> for DX12.</li>
+              <li><strong>Memory &amp; Storage:</strong> 4 GB+ RAM (8 GB recommended) and 2 GB+ disk under <code>%APPDATA%\RustxCraft</code> &amp; <code>%LOCALAPPDATA%\RustxCraft</code>.</li>
+              <li><strong>JDK 25 Prep:</strong> Needs JDK 25 (<code>javac</code> + <code>java</code>) or automatic temp runtime during <code>bootstrap --cleanup-java</code>.</li>
+              <li><strong>Profiles:</strong> Microsoft Account for online-mode servers; Offline profile for single-player, LAN &amp; <code>online-mode=false</code>.</li>
+            </ul>
+          </div>
+
+          <div class="req-card">
+            <div class="badge-row">
+              <span class="tag-orange">Building From Source</span>
+              <span class="tag-cyan">MSVC x64</span>
+            </div>
+            <h3>Developer &amp; Build Prerequisites</h3>
+            <ul class="req-list">
+              <li><strong>Visual Studio Build Tools 2022/2026:</strong> <em>Desktop development with C++</em> workload + Windows 10/11 SDK (<code>cl.exe</code>, <code>rc.exe</code>).</li>
+              <li><strong>Rust 1.95+:</strong> Installed via <code>rustup</code> on target <code>x86_64-pc-windows-msvc</code> (<code>.cargo/config.toml</code> enables <code>RUSTC_BOOTSTRAP=1</code>).</li>
+              <li><strong>Git LF Setting:</strong> Set <code>git config --global core.autocrlf false</code> before cloning.</li>
+              <li><strong>JDK 25 &amp; Python 3.10+:</strong> <code>JAVA_HOME</code> / <code>PATH</code> with <code>javac</code> + <code>java</code> 25, plus Python for PE/DLL verification scripts.</li>
+              <li><strong>Optional Azure App ID:</strong> Set <code>RUSTXCRAFT_MSA_CLIENT_ID</code> for Microsoft device-code auth testing.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="quickstart">
       <div class="container">
         <div class="section-header">
-          <span class="section-kicker">Windows 11 PowerShell Workflows</span>
-          <h2>Build, Bootstrap &amp; Launch in Minutes</h2>
+          <span class="section-kicker">Step-by-Step Windows Installation</span>
+          <h2>Clone, Compile, Install Launcher &amp; Play</h2>
           <p>
-            Select a workflow below and copy ready-to-run Windows 11 MSVC PowerShell commands.
+            Follow steps 1 → 5 in order from Windows 11 PowerShell (or x64 Native Tools Command Prompt).
           </p>
         </div>
 
         <div class="tab-bar" role="tablist" aria-label="Workflow Commands">
-          <button class="tab-btn active" data-script="build">1. Build Binaries</button>
-          <button class="tab-btn" data-script="bootstrap">2. Mojang Bootstrap</button>
-          <button class="tab-btn" data-script="offline">3. Offline / LAN</button>
-          <button class="tab-btn" data-script="msa">4. Microsoft Online</button>
+          <button class="tab-btn active" data-script="prereq">1. Clone &amp; Check Env</button>
+          <button class="tab-btn" data-script="build">2. Build 4 EXEs</button>
+          <button class="tab-btn" data-script="installer">3. Setup Launcher</button>
+          <button class="tab-btn" data-script="bootstrap">4. Bootstrap 26.3</button>
+          <button class="tab-btn" data-script="offline">5. Play Offline / LAN</button>
+          <button class="tab-btn" data-script="msa">6. Microsoft Online</button>
         </div>
 
         <div class="code-shell">
           <div class="code-head">
-            <strong id="code-title">Windows 11 x64 MSVC Release Build</strong>
+            <strong id="code-title">Step 1 — Clone v1.0.0-beta.1 &amp; Verify Prerequisites</strong>
             <button id="copy-code-btn" class="copy-btn" type="button">Copy PowerShell</button>
           </div>
           <pre><code id="code-block"></code></pre>

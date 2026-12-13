@@ -107,29 +107,73 @@ const PRESETS = {
 };
 
 const QUICKSTART_SCRIPTS = {
+  prereq: {
+    title: "Step 1 — Clone v1.0.0-beta.1 & Verify Prerequisites",
+    code: `git config --global core.autocrlf false
+git clone https://github.com/ChroloxPC/RustxCraft.git
+cd RustxCraft
+git checkout v1.0.0-beta.1
+
+rustc --version                  # expect >= 1.95.0
+rustup target list --installed   # confirm x86_64-pc-windows-msvc
+where.exe cl.exe                 # Visual Studio C++ x64 compiler
+where.exe rc.exe                 # Windows 10/11 SDK resource tool
+javac -version                   # expect JDK 25.x
+python --version                 # expect Python 3.10+`
+  },
   build: {
-    title: "Windows 11 x64 MSVC Release Build",
+    title: "Step 2 — Windows 11 x64 MSVC Release Build & DLL Check",
     code: `$env:RUSTFLAGS = "-Zthreads=8 -C target-feature=+crt-static"
 
-# 1. CLI + Resource Preparer + Rust Game Client
+# Build CLI, Resource Preparer, and Native Rust Game Client
 cargo build --release -p rustxcraft-cli -p rustxcraft-prepare
 cargo build --release -p rustxcraft-game
 
-# 2. Native GPUI Desktop Launcher
-cargo build --release --manifest-path launcher/Cargo.toml --bin rustxcraft-launcher`
+# Build the Native GPUI Desktop Launcher
+cargo build --release --manifest-path launcher/Cargo.toml --bin rustxcraft-launcher
+
+# Verify PE x64 headers + clean Windows system-DLL imports (zero VCRUNTIME140.dll)
+python tools/check_pe_arch.py x64 \`
+  target\\release\\rustxcraft.exe \`
+  target\\release\\rustxcraft-prepare.exe \`
+  target\\release\\rustxcraft-client.exe \`
+  launcher\\target\\release\\rustxcraft-launcher.exe
+
+python tools/check_imports.py --os windows \`
+  target\\release\\rustxcraft.exe \`
+  target\\release\\rustxcraft-prepare.exe \`
+  target\\release\\rustxcraft-client.exe \`
+  launcher\\target\\release\\rustxcraft-launcher.exe`
+  },
+  installer: {
+    title: "Step 3 — Desktop Launcher Self-Installer (Optional)",
+    code: `# Rename launcher executable to activate self-installer mode
+Copy-Item launcher\\target\\release\\rustxcraft-launcher.exe target\\release\\rustxcraft-launcher-setup.exe
+
+# Quiet user-space install into %LOCALAPPDATA%\\Programs\\RustxCraft Launcher
+.\\target\\release\\rustxcraft-launcher-setup.exe setup --quiet --desktop-shortcut
+
+# Launch interactively from install directory:
+& "$env:LOCALAPPDATA\\Programs\\RustxCraft Launcher\\rustxcraft-launcher.exe"
+
+# Clean uninstall later (removes binary, registry entry, and launcher data):
+# & "$env:LOCALAPPDATA\\Programs\\RustxCraft Launcher\\rustxcraft-launcher.exe" uninstall --quiet --remove-data`
   },
   bootstrap: {
-    title: "Official Mojang Bootstrap & Java 25 Auto-Cleanup",
+    title: "Step 4 — Official Mojang Bootstrap & Java 25 Auto-Cleanup",
     code: `# Download official Mojang 26.3 client, server, libraries & assets
 # Export schema-v7 rustxcraft-data.bin resources, then clean temporary JDK 25
 .\\target\\release\\rustxcraft.exe bootstrap --repo-root . --cleanup-java
 
 # Verify prepared resource integrity & inspect environment diagnostics
 .\\target\\release\\rustxcraft.exe check --repo-root .
-.\\target\\release\\rustxcraft.exe diagnostics`
+.\\target\\release\\rustxcraft.exe diagnostics
+
+# Optional: bundle dxcompiler.dll for DirectX 12 integrated GPUs
+# python tools/ci/fetch_dxc.py target\\release`
   },
   offline: {
-    title: "Offline Profile (Single-Player, LAN & online-mode=false)",
+    title: "Step 5 — Offline Profile (Single-Player, LAN & online-mode=false)",
     code: `# Create an explicit offline profile and connect cleanly without spoofing MSA auth
 .\\target\\release\\rustxcraft.exe account add-offline DevTester
 .\\target\\release\\rustxcraft.exe launch --repo-root . --offline-name DevTester --server 127.0.0.1:25565
@@ -138,7 +182,7 @@ cargo build --release --manifest-path launcher/Cargo.toml --bin rustxcraft-launc
 .\\target\\release\\rustxcraft.exe import .\\my-shader-or-modpack.starling`
   },
   msa: {
-    title: "Microsoft Device-Code Auth & Online Multiplayer",
+    title: "Step 6 — Microsoft Device-Code Auth & Online Multiplayer",
     code: `# Store encrypted tokens chunked inside Windows Credential Manager
 $env:RUSTXCRAFT_MSA_CLIENT_ID = "<your-azure-app-client-id>"
 .\\target\\release\\rustxcraft.exe account sign-in
@@ -188,7 +232,7 @@ document.addEventListener("DOMContentLoaded", () => {
       renderScript(btn.dataset.script);
     });
   });
-  renderScript("build");
+  renderScript("prereq");
 
   const copyBtn = document.getElementById("copy-code-btn");
   if (copyBtn) {
