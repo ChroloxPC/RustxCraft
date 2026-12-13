@@ -49,7 +49,14 @@ All checks below ran **after** the complete branding & crate migration (verified
 
 ---
 
-## 3. Not Yet Verified Post-Rebrand / Hardware-Blocked
+## 3. Post-Rebrand Windows CI Status (Run `49135504587`, commit `e73cc6a2`)
 
-- Post-rebrand `windows-latest` CI compilation & tests (`rustxcraft-client.exe`, `rustxcraft-launcher.exe`, `rustxcraft-prepare.exe`, `rustxcraft.exe`) and `white-list=false` full offline MP `mp-smoke.json` completion.
-- Interactive physical Windows PC launcher UI (`rustxcraft-launcher.exe`), hardware GPU rendering, live Microsoft device-code auth (`RUSTXCRAFT_MSA_CLIENT_ID`), Credential Manager live roundtrip, and external `online-mode=true` server join.
+- **Status:** **BLOCKED BEFORE EXECUTION** (`steps: []`, `1s`–`2s` duration; `The job was not started because recent account payments have failed or your spending limit needs to be increased`). Not counted as passed or test failure.
+- Updated `.github/workflows/rustxcraft-windows.yml` to add per-user Windows `rustxcraft-launcher-setup.exe` quiet install/uninstall verification (`setup --quiet --dir` + `uninstall --quiet`) and unified bundle `SHA256SUMS.txt` + license notices (`LICENSE_PROVENANCE.md`, `DXC-NOTICE.txt`, `HORIZON_MIXINS_LICENSE`), ready once Windows CI minutes or a physical Windows MSVC host is available.
+
+---
+
+## 4. Not Yet Verified Post-Rebrand / Hardware-Blocked
+
+- Post-rebrand `windows-latest` MSVC builds & Windows test suites (`rustxcraft-client.exe`, `rustxcraft-launcher.exe`, `rustxcraft-prepare.exe`, `rustxcraft.exe`, `rustxcraft-launcher-setup.exe`), quiet setup/uninstall smoke, and `white-list=false` offline MP `mp-smoke.json` completion.
+- Interactive physical Windows PC launcher startup, first-run bootstrap UI, hardware GPU rendering/gameplay, live Microsoft device-code auth (`RUSTXCRAFT_MSA_CLIENT_ID`), Credential Manager live roundtrip, and external `online-mode=true` / `online-mode=false` server join (not release-ready until completed).

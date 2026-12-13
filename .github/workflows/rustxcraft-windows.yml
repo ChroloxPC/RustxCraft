@@ -122,13 +122,22 @@ jobs:
       - name: Build rustxcraft-launcher.exe (release)
         run: cargo build --release --manifest-path launcher/Cargo.toml --bin rustxcraft-launcher
 
-      - name: Verify PE architecture, system imports & CLI version
+      - name: Verify PE architecture, system imports, CLI version & Setup/Uninstall smoke
         shell: bash
         run: |
           set -euo pipefail
           python tools/check_pe_arch.py x64 launcher/target/release/rustxcraft-launcher.exe
           python tools/check_imports.py launcher/target/release/rustxcraft-launcher.exe
           ./launcher/target/release/rustxcraft-launcher.exe --version
+          setup="$RUNNER_TEMP/setup-smoke"
+          rm -rf "$setup"
+          cp launcher/target/release/rustxcraft-launcher.exe "$RUNNER_TEMP/rustxcraft-launcher-setup.exe"
+          "$RUNNER_TEMP/rustxcraft-launcher-setup.exe" setup --quiet --dir "$setup"
+          installed="$setup/RustxCraft Launcher/rustxcraft-launcher.exe"
+          test -f "$installed"
+          "$installed" uninstall --quiet
+          test ! -f "$installed"
+          rm -rf "$setup" "$RUNNER_TEMP/rustxcraft-launcher-setup.exe"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -269,9 +278,9 @@ jobs:
           retention-days: 7
 
   package-windows-x64:
-    name: Package Unified RustxCraft Windows x64 Bundle
+    name: Package Unified RustxCraft Windows x64 Bundle & Setup Installer
     needs: [checks-and-bootstrap, build-client, build-and-test-launcher, runtime-engine-validation]
-    if: always() && needs.checks-and-bootstrap.result == 'success' && needs.build-client.result == 'success'
+    if: always() && needs.checks-and-bootstrap.result == 'success' && needs.build-client.result == 'success' && needs.build-and-test-launcher.result == 'success'
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -279,20 +288,29 @@ jobs:
         with:
           sparse-checkout: |
             research-lock.json
+            LICENSE_PROVENANCE.md
+            packaging/windows/DXC-NOTICE.txt
+            crates/rustxcraft-mod-package/HORIZON_MIXINS_LICENSE
       - uses: actions/download-artifact@v4
         with:
           pattern: win-*
           merge-multiple: true
           path: dist/rustxcraft-windows-x64
-      - name: Stage & verify unified Windows bundle
+      - name: Stage & verify unified Windows bundle + setup installer
         shell: bash
         run: |
           set -euo pipefail
           cp research-lock.json dist/rustxcraft-windows-x64/
-          ls -lh dist/rustxcraft-windows-x64/
-          for exe in rustxcraft.exe rustxcraft-prepare.exe rustxcraft-client.exe rustxcraft-launcher.exe; do
+          cp LICENSE_PROVENANCE.md dist/rustxcraft-windows-x64/
+          cp packaging/windows/DXC-NOTICE.txt dist/rustxcraft-windows-x64/
+          cp crates/rustxcraft-mod-package/HORIZON_MIXINS_LICENSE dist/rustxcraft-windows-x64/
+          cp dist/rustxcraft-windows-x64/rustxcraft-launcher.exe dist/rustxcraft-windows-x64/rustxcraft-launcher-setup.exe
+          for exe in rustxcraft.exe rustxcraft-prepare.exe rustxcraft-client.exe rustxcraft-launcher.exe rustxcraft-launcher-setup.exe; do
             test -f "dist/rustxcraft-windows-x64/$exe"
           done
+          (cd dist/rustxcraft-windows-x64 && sha256sum * > SHA256SUMS.txt)
+          ls -lh dist/rustxcraft-windows-x64/
+          cat dist/rustxcraft-windows-x64/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: rustxcraft-windows-x64
