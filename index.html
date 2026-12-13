@@ -93,12 +93,31 @@
       <div class="container">
         <div class="section-header">
           <span class="section-kicker">Architecture &amp; Feature Visuals</span>
-          <h2>Launcher, Engine Tweaks, Bootstrapper &amp; Multiplayer</h2>
+          <h2>How RustxCraft Works &amp; Real Engine Showcase</h2>
           <p>
-            Every subsystem from resource downloads to GPU rendering is purpose-built for Windows 11 x64.
-            Click any showcase visual to inspect it full-size.
+            From Mojang's public CDN and Java 25 resource prep to zero-GC Rust gameplay and real in-engine tweaks.
+            Click any card below to inspect it full-size.
           </p>
         </div>
+
+        <article class="showcase-card showcase-featured">
+          <div class="showcase-media" role="button" tabindex="0" aria-label="Expand How RustxCraft Works architecture diagram">
+            <img src="assets/images/how-rustxcraft-works.jpg" alt="How RustxCraft Works: Mojang CDN -> JDK 25 Data.bin -> Online/Cracked Profiles -> Rust wgpu Engine -> DX12/Vulkan Gameplay" />
+            <span class="zoom-badge">Click to zoom</span>
+          </div>
+          <div class="showcase-body">
+            <div class="badge-row">
+              <span class="tag-cyan">01 Mojang CDN (SHA-1)</span>
+              <span class="tag-orange">02 JDK 25 → DATA.BIN</span>
+              <span class="tag-green">03 Online &amp; Cracked / LAN</span>
+              <span class="tag-orange">04 wgpu DX12 / Vulkan</span>
+            </div>
+            <h3>End-to-End Architecture: Mojang Bootstrap to Pure Rust Gameplay</h3>
+            <p>
+              RustxCraft downloads official 26.3 files from Mojang's public CDN, compiles verified assets into <code>rustxcraft-data.bin</code> via temporary Java 25, cleanly separates Microsoft accounts from cracked/LAN offline profiles, and runs Minecraft natively in Rust with zero JVM overhead.
+            </p>
+          </div>
+        </article>
 
         <div class="showcase-grid">
           <article class="showcase-card">
