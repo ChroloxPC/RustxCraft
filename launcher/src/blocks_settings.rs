@@ -650,7 +650,7 @@ impl Launcher {
         );
         rows = rows.child(index_row(
             n,
-            tr("Offline profiles").into(),
+            tr("Offline profiles"),
             Some(
                 div()
                     .child(tr("Play single-player, LAN, and offline-mode servers without pretending to hold a Microsoft token."))

@@ -63,14 +63,15 @@ pub fn select_offline(name: &str) -> Result<OfflineProfile, String> {
 /// Clears any active offline profile selection (e.g. when selecting or signing in with Microsoft).
 pub fn clear_active_offline() {
     let dir = accounts_dir();
-    if let Ok(mut catalog) = AccountsCatalog::load(&dir)
-        && catalog
+    if let Ok(mut catalog) = AccountsCatalog::load(&dir) {
+        if catalog
             .selected_key
             .as_deref()
             .is_some_and(|k| k.starts_with("offline:"))
-    {
-        catalog.selected_key = None;
-        let _ = catalog.save(&dir);
+        {
+            catalog.selected_key = None;
+            let _ = catalog.save(&dir);
+        }
     }
 }
 

@@ -682,7 +682,7 @@ impl Launcher {
         let about = section(9)
             .child(index_row(
                 0,
-                "RustxCraft".into(),
+                "RustxCraft",
                 note("Created by chrolo · Native Windows client built on Kurizon's Rust engine with Mojang bootstrap & offline profiles."),
                 None,
                 &t,
