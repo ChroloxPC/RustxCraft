@@ -2,7 +2,7 @@
   <img src="logo/RustxCraft-Logo.png" alt="RustxCraft logo" width="160" />
   <h1>RustxCraft</h1>
   <p><strong>Minecraft: Java Edition 26.3, rewritten in Rust for Windows.</strong></p>
-  <p>Native client, GPUI launcher, Mojang resource bootstrapper, and offline/LAN play.</p>
+  <p>Native client, GPUI launcher, Mojang resource bootstrapper, and cracked vanilla server play.</p>
   <p>Created by <a href="https://github.com/ChroloxPC"><strong>Chrolo</strong></a></p>
 </div>
 
@@ -20,7 +20,7 @@
 - **Native Rust engine** — no JVM while playing.
 - **DX12, Vulkan 1.2+, or OpenGL** rendering with wgpu.
 - **GPUI desktop launcher** with worlds, multiplayer, mods, packs, and settings.
-- **Single-player, LAN, and offline multiplayer** support.
+- **Cracked vanilla servers** — join `online-mode=false` servers without a Microsoft account.
 - **Microsoft account sign-in** for supported online-mode servers.
 - **Mojang bootstrap** downloads and verifies official Minecraft files from public CDN endpoints.
 - **Resource preparation** with temporary Java 25 and automatic cleanup.
@@ -44,7 +44,7 @@
 - DX12, Vulkan 1.2+, or OpenGL GPU
 - 4 GB+ RAM; 2 GB+ free disk space
 - JDK 25 for first-run resource preparation, or let bootstrap fetch a temporary runtime
-- Microsoft account only for online-mode servers; not required for offline play
+- Microsoft account only for online-mode servers; not required for cracked vanilla servers
 
 ## Run
 
@@ -70,11 +70,10 @@ The launcher can also reuse Minecraft 26.3 files from supported existing launche
 
 ## Multiplayer
 
-- **Single-player / LAN:** works with an offline profile.
-- **`online-mode=false` servers:** works with an offline profile.
+- **Cracked vanilla servers (`online-mode=false`):** works without a Microsoft account — usernames are accepted without Mojang proof of ownership.
 - **Normal online-mode servers:** requires a Microsoft account that owns Minecraft: Java Edition.
 
-`online-mode=false` servers skip Mojang authentication and accept usernames without proof of ownership. Use a whitelist for private servers.
+Cracked vanilla servers skip Mojang authentication. Use a whitelist for private servers.
 
 ## Beta status
 
