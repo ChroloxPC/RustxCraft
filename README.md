@@ -11,7 +11,7 @@
 [![Minecraft 26.3](https://img.shields.io/badge/Minecraft-Java%2026.3-38bdf8?style=for-the-badge)](docs/native-client.md)
 [![License](https://img.shields.io/badge/License-MIT%20%2B%20LGPL--3.0-orange?style=for-the-badge)](LICENSE)
 
-[Download v1.0.0-beta.1](https://github.com/ChroloxPC/RustxCraft/releases/tag/v1.0.0-beta.1) · [Live Showcase Page](https://chroloxpc.github.io/RustxCraft/) · [Features](#features) · [Tweaks & Visuals](#visual-showcase--engine-tweaks) · [How It Works](#how-rustxcraft-works) · [Install & Play](#quick-start)
+[Download v1.0.0-beta.1](https://github.com/ChroloxPC/RustxCraft/releases/tag/v1.0.0-beta.1) · [Live Showcase Page](https://chroloxpc.github.io/RustxCraft/) · [Features](#features) · [Tweaks & Visuals](#visual-showcase--engine-tweaks) · [How It Works](#how-rustxcraft-works) · [Install & Play](#quick-start) · [Rust Internals](#inside-the-rust-engine)
 
 </div>
 
@@ -168,6 +168,49 @@ This is a **test beta** ([Windows CI Run 49147708366](https://github.com/Chrolox
 
 - **Verified in CI (`windows-latest`):** Static-CRT PE x64 compilation (`rustxcraft.exe`, `rustxcraft-prepare.exe`, `rustxcraft-client.exe`, `rustxcraft-launcher.exe`), `Checks & Live Mojang Bootstrap` (`77` crate tests), `launcher --lib` (`1047` passed, `0` failed) + `7` integration suites, `setup --quiet` / `uninstall --quiet` smoke, and offscreen single-player + dedicated offline multiplayer.
 - **Pending physical Windows 11 validation:** Interactive desktop GPUI navigation, physical DX12/Vulkan GPU rendering, and live Microsoft OAuth device-code sign-in.
+
+---
+
+## Inside the Rust Engine
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="site/assets/images/rust-wgpu-pipeline.jpg">
+        <img src="site/assets/images/rust-wgpu-pipeline.jpg" alt="Rust wgpu Render Pipeline: Voxel Chunks -> GPU & Leaf Culling -> Naga/wgpu -> DX12/Vulkan/OpenGL -> 7-Image Mailbox" />
+      </a>
+      <br />
+      <strong>Rust <code>wgpu</code> Render &amp; Culling Pipeline</strong><br />
+      <sub><code>rustxcraft-client-render</code> filters chunks through hardware GPU &amp; leaf culling (<code>+51% FPS</code>), compiles shaders via <code>naga</code>, and presents over DX12, Vulkan 1.2+, or OpenGL with a 7-image Mailbox swapchain.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="site/assets/images/rust-zero-gc-memory.jpg">
+        <img src="site/assets/images/rust-zero-gc-memory.jpg" alt="Zero-GC Rust Memory & Static CRT: mimalloc + Segment Heap + rustxcraft-ctl -> Client, Launcher, CLI & Prepare EXEs" />
+      </a>
+      <br />
+      <strong>Zero-GC Rust Memory &amp; Static-CRT Binaries</strong><br />
+      <sub>Replaces JVM stop-the-world pauses with <code>mimalloc</code> + Windows Segment Heap, live <code>rustxcraft-ctl memory</code> telemetry, and 4 standalone <code>+crt-static</code> Windows 11 x64 executables.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="site/assets/images/rust-wasm-mods-shaders.jpg">
+        <img src="site/assets/images/rust-wasm-mods-shaders.jpg" alt="Sandboxed Mods & Shaders: .hmod, .hshader, .starling, .zip -> Wasmtime & Cranelift JIT + Naga GLSL -> Dynamic Lights & HDR" />
+      </a>
+      <br />
+      <strong>Sandboxed WASM Mods &amp; Shader Packs</strong><br />
+      <sub><code>rustxcraft-mod-wasm</code> executes <code>.hmod</code> modules safely inside <code>wasmtime</code> + Cranelift JIT, while <code>rustxcraft-shaders</code> &amp; <code>naga</code> translate <code>.hshader</code>/<code>.zip</code>/<code>.starling</code> packs into HDR &amp; dynamic lighting.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="site/assets/images/rust-multiplayer-architecture.jpg">
+        <img src="site/assets/images/rust-multiplayer-architecture.jpg" alt="Rust Multiplayer Architecture: Microsoft OAuth CredMan & Offline Profiles -> Rust Server Protocol 26.3 TCP 25565 -> Dedicated & Direct" />
+      </a>
+      <br />
+      <strong>Rust Dedicated Server &amp; Dual-Mode Protocol</strong><br />
+      <sub><code>rustxcraft-server</code> &amp; <code>rustxcraft-protocol</code> serve native Minecraft 26.3 worlds over TCP <code>25565</code>, isolating Windows Credential Manager OAuth (<code>online-mode=true</code>) from cracked/LAN offline profiles.</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
