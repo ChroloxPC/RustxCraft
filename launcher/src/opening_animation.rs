@@ -1,8 +1,8 @@
 //! Animated RC.svg opening splash shared across the launcher and setup GUIs.
 use crate::theme::{self, Theme};
 use gpui::{
-    div, linear_color_stop, linear_gradient, prelude::*, px, rgb, svg, FocusHandle, FontWeight,
-    Stateful, Window,
+    div, linear_color_stop, linear_gradient, prelude::*, px, rgb, svg, Div, FocusHandle,
+    FontWeight, Stateful, Window,
 };
 use std::time::{Duration, Instant};
 
@@ -75,7 +75,7 @@ pub fn overlay(splash: &OpeningSplash, held: f32, reveal: f32, t: &Theme) -> Sta
         let color = if i % 4 == 0 {
             rgb(0xffb066)
         } else {
-            gpui::white()
+            rgb(0xffffff)
         };
         div()
             .absolute()
@@ -97,7 +97,7 @@ pub fn overlay(splash: &OpeningSplash, held: f32, reveal: f32, t: &Theme) -> Sta
         .border_color(rgb(0xff9248).opacity(0.45 * pulse * fade))
         .bg(rgb(0x09090c))
         .shadow(vec![gpui::BoxShadow {
-            color: rgb(0xff6a13).opacity(0.32 * pulse * fade),
+            color: rgb(0xff6a13).opacity(0.32 * pulse * fade).into(),
             offset: gpui::point(px(0.), px(10.)),
             blur_radius: px(42.),
             spread_radius: px(2.),

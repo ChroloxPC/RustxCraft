@@ -1,5 +1,6 @@
 //! Who plays: the top bar's quick switch (a menu under the player chip) between saved offline profiles.
 use super::*;
+use gpui::deferred;
 
 impl Launcher {
     /// The chip's two lines: the active player username and mode.

@@ -22,7 +22,6 @@ impl Launcher {
                     skin: None,
                     cape: None,
                 })));
-                self.servers.invalid = None;
             }
             Err(err) => {
                 self.sign_in_state = Some(SignInState::Done(Err(err)));
@@ -45,7 +44,6 @@ impl Launcher {
                     skin: None,
                     cape: None,
                 })));
-                self.servers.invalid = None;
             }
             Err(err) => {
                 self.sign_in_state = Some(SignInState::Done(Err(err)));

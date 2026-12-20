@@ -32,6 +32,9 @@ pub trait SecretStore: Send + Sync {
     fn get(&self, key: &str) -> Result<Option<String>, String>;
     fn set(&self, key: &str, value: &str) -> Result<(), String>;
     fn delete(&self, key: &str) -> Result<(), String>;
+    fn persistent(&self) -> bool {
+        false
+    }
 }
 
 #[derive(Default)]

@@ -2,7 +2,6 @@
 use super::*;
 use crate::glass_ui as ui;
 use crate::servers_page::Field;
-use crate::theme::Night;
 use gpui::{
     canvas, fill, point, size, Bounds, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
     Pixels, Point,
