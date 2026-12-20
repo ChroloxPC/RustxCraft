@@ -1,26 +1,16 @@
-//! Profile catalog (`accounts.json`) supporting both authenticated Microsoft accounts
-//! and explicit Offline Profiles for single-player, LAN, and offline-mode servers.
+//! Profile catalog (`accounts.json`) for offline & cracked Minecraft profiles.
 
-use crate::auth::{
-    AccountSecrets, AuthEndpoints, AuthenticatedMinecraftProfile, complete_minecraft_login,
-    refresh_microsoft_token,
-};
-use crate::store::{SecretStore, write_private_atomic};
 use serde::{Deserialize, Serialize};
-use serde_json::json;
-use std::fs;
-use std::path::{Path, PathBuf};
+use std::fs::{self, OpenOptions};
+use std::io::Write;
+use std::path::Path;
 
-/// Public metadata for an authenticated Microsoft account (never stores tokens).
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct MicrosoftProfile {
-    pub uuid: String,
-    pub name: String,
-    pub skin_url: Option<String>,
-    pub cape_url: Option<String>,
+/// Default username used if the player has not chosen one yet.
+pub fn default_player_name() -> &'static str {
+    "Player"
 }
 
-/// Public metadata for an explicit offline profile (for single-player, LAN, and `online-mode=false` servers).
+/// Public metadata for an offline/cracked player profile.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OfflineProfile {
     pub name: String,
@@ -30,58 +20,46 @@ pub struct OfflineProfile {
 /// Active player profile selection.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Profile {
-    Microsoft(MicrosoftProfile),
     Offline(OfflineProfile),
 }
 
 impl Profile {
-    /// Stable selection key (`ms:<uuid>` or `offline:<name>`).
+    /// Stable selection key (`offline:<name>`).
     pub fn key(&self) -> String {
         match self {
-            Self::Microsoft(m) => format!("ms:{}", m.uuid),
             Self::Offline(o) => format!("offline:{}", o.name),
         }
     }
 
     pub fn display_name(&self) -> &str {
         match self {
-            Self::Microsoft(m) => &m.name,
             Self::Offline(o) => &o.name,
         }
     }
 
-    pub fn is_authenticated(&self) -> bool {
-        matches!(self, Self::Microsoft(_))
+    pub fn uuid(&self) -> &str {
+        match self {
+            Self::Offline(o) => &o.uuid,
+        }
     }
 }
 
-/// Session launch handoff passed to `rustxcraft-client`.
-/// Offline profiles never carry tokens or claim `"user_type": "msa"`.
+/// Session launch handoff passed to `rustxcraft-client` or Mojang Java Edition.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum LaunchSession {
-    Authenticated {
-        name: String,
-        uuid: String,
-        session_file: PathBuf,
-    },
-    Offline {
-        name: String,
-        uuid: String,
-    },
+    Offline { name: String, uuid: String },
 }
 
-/// Persisted `accounts.json` metadata catalog (contains zero credentials/tokens).
+/// Persisted `accounts.json` offline profile catalog (ignores any legacy fields cleanly).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AccountsCatalog {
-    #[serde(default)]
-    pub microsoft: Vec<MicrosoftProfile>,
     #[serde(default)]
     pub offline: Vec<OfflineProfile>,
     pub selected_key: Option<String>,
 }
 
 impl AccountsCatalog {
-    /// Loads `accounts.json` from `dir`, returning empty default if absent.
+    /// Loads `accounts.json` from `dir`, returning default catalog if absent.
     pub fn load(dir: &Path) -> Result<Self, String> {
         let path = dir.join("accounts.json");
         match fs::read_to_string(&path) {
@@ -100,55 +78,28 @@ impl AccountsCatalog {
         write_private_atomic(&path, text.as_bytes())
     }
 
-    /// Lists all configured profiles (Microsoft first, then Offline).
+    /// Lists all configured offline profiles.
     pub fn profiles(&self) -> Vec<Profile> {
-        self.microsoft
-            .iter()
-            .cloned()
-            .map(Profile::Microsoft)
-            .chain(self.offline.iter().cloned().map(Profile::Offline))
-            .collect()
+        self.offline.iter().cloned().map(Profile::Offline).collect()
     }
 
-    /// Returns the currently selected profile, if any.
+    /// Returns the currently selected profile, falling back to the first saved offline profile if
+    /// the previous selection key belonged to a removed profile.
     pub fn selected(&self) -> Option<Profile> {
-        let key = self.selected_key.as_deref()?;
-        self.profiles().into_iter().find(|p| p.key() == key)
-    }
-
-    /// Inserts or updates an authenticated Microsoft profile + stores its secrets in `store`.
-    pub fn upsert_microsoft(
-        &mut self,
-        store: &dyn SecretStore,
-        profile: AuthenticatedMinecraftProfile,
-        secrets: &AccountSecrets,
-    ) -> Result<Profile, String> {
-        let secret_json = serde_json::to_string(secrets).map_err(|e| e.to_string())?;
-        store.set(&profile.uuid, &secret_json)?;
-
-        let entry = MicrosoftProfile {
-            uuid: profile.uuid.clone(),
-            name: profile.name,
-            skin_url: profile.skin_url,
-            cape_url: profile.cape_url,
-        };
-        if let Some(existing) = self.microsoft.iter_mut().find(|m| m.uuid == entry.uuid) {
-            *existing = entry.clone();
-        } else {
-            self.microsoft.push(entry.clone());
+        if let Some(key) = self.selected_key.as_deref()
+            && let Some(found) = self.profiles().into_iter().find(|p| p.key() == key)
+        {
+            return Some(found);
         }
-        let key = format!("ms:{}", entry.uuid);
-        self.selected_key = Some(key);
-        Ok(Profile::Microsoft(entry))
+        self.offline.first().cloned().map(Profile::Offline)
     }
 
-    /// Adds or selects an explicit Offline Profile.
+    /// Adds (or selects if already present) an offline profile with customizable username `name`.
     pub fn add_offline(&mut self, name: &str) -> Result<Profile, String> {
         let trimmed = name.trim();
         if !valid_offline_name(trimmed) {
             return Err(
-                "Offline player name must be 1–16 ASCII letters, digits, or underscores."
-                    .to_owned(),
+                "Player username must be 1–16 ASCII letters, digits, or underscores.".to_owned(),
             );
         }
         let uuid = offline_uuid_hex(trimmed);
@@ -163,7 +114,51 @@ impl AccountsCatalog {
         Ok(Profile::Offline(profile))
     }
 
-    /// Selects an existing profile by key (`ms:<uuid>`, `offline:<name>`, or matching display name).
+    /// Renames an existing offline profile (or adds `new_name` if `old_key_or_name` is absent),
+    /// computing the new offline UUID and keeping it selected.
+    pub fn rename_offline(
+        &mut self,
+        old_key_or_name: &str,
+        new_name: &str,
+    ) -> Result<Profile, String> {
+        let trimmed = new_name.trim();
+        if !valid_offline_name(trimmed) {
+            return Err(
+                "Player username must be 1–16 ASCII letters, digits, or underscores.".to_owned(),
+            );
+        }
+        let new_uuid = offline_uuid_hex(trimmed);
+        let old_name = old_key_or_name
+            .strip_prefix("offline:")
+            .unwrap_or(old_key_or_name);
+        if self
+            .offline
+            .iter()
+            .any(|o| o.name == trimmed && o.name != old_name)
+        {
+            return self.select(trimmed);
+        }
+        if let Some(existing) = self.offline.iter_mut().find(|o| o.name == old_name) {
+            existing.name = trimmed.to_owned();
+            existing.uuid = new_uuid;
+            let updated = existing.clone();
+            self.selected_key = Some(format!("offline:{}", updated.name));
+            Ok(Profile::Offline(updated))
+        } else {
+            self.add_offline(trimmed)
+        }
+    }
+
+    /// Updates the currently selected offline profile username (or creates one if none exists).
+    pub fn set_active_username(&mut self, new_name: &str) -> Result<Profile, String> {
+        if let Some(Profile::Offline(current)) = self.selected() {
+            self.rename_offline(&current.name, new_name)
+        } else {
+            self.add_offline(new_name)
+        }
+    }
+
+    /// Selects an existing profile by key (`offline:<name>`) or display name.
     pub fn select(&mut self, key_or_name: &str) -> Result<Profile, String> {
         let found = self
             .profiles()
@@ -174,8 +169,8 @@ impl AccountsCatalog {
         Ok(found)
     }
 
-    /// Removes a profile (and deletes its stored credentials if Microsoft).
-    pub fn remove(&mut self, store: &dyn SecretStore, key_or_name: &str) -> Result<bool, String> {
+    /// Removes a profile by key or name.
+    pub fn remove(&mut self, key_or_name: &str) -> Result<bool, String> {
         let Some(target) = self
             .profiles()
             .into_iter()
@@ -183,71 +178,26 @@ impl AccountsCatalog {
         else {
             return Ok(false);
         };
-        match &target {
-            Profile::Microsoft(ms) => {
-                store.delete(&ms.uuid)?;
-                self.microsoft.retain(|m| m.uuid != ms.uuid);
-            }
-            Profile::Offline(off) => {
-                self.offline.retain(|o| o.name != off.name);
-            }
-        }
+        let Profile::Offline(off) = &target;
+        self.offline.retain(|o| o.name != off.name);
         if self.selected_key.as_deref() == Some(&target.key()) {
             self.selected_key = self.profiles().first().map(Profile::key);
         }
         Ok(true)
     }
 
-    /// Resolves a launch-ready session for the currently selected profile.
-    /// Microsoft profiles renew tokens if needed and write a single-use `--session-file`.
-    /// Offline profiles explicitly return `LaunchSession::Offline` with zero credentials.
-    pub fn prepare_launch_session(
-        &mut self,
-        ep: &AuthEndpoints,
-        client_id: Option<&str>,
-        store: &dyn SecretStore,
-        sessions_dir: &Path,
-    ) -> Result<LaunchSession, String> {
-        let selected = self
-            .selected()
-            .ok_or("No account or offline profile selected.")?;
-        match selected {
-            Profile::Offline(off) => Ok(LaunchSession::Offline {
+    /// Resolves a launch-ready offline session (defaults to `"Player"` when empty so launch never blocks).
+    pub fn prepare_launch_session(&self) -> LaunchSession {
+        if let Some(Profile::Offline(off)) = self.selected() {
+            return LaunchSession::Offline {
                 name: off.name,
                 uuid: off.uuid,
-            }),
-            Profile::Microsoft(ms) => {
-                let raw = store
-                    .get(&ms.uuid)?
-                    .ok_or_else(|| format!("{} is signed out. Sign in again.", ms.name))?;
-                let mut secrets: AccountSecrets = serde_json::from_str(&raw)
-                    .map_err(|_| "Stored account secret is invalid. Sign in again.".to_owned())?;
-                if !secrets.owns_minecraft {
-                    return Err(format!("{} does not own Minecraft: Java Edition.", ms.name));
-                }
-                if secrets.needs_renewal() {
-                    let cid = client_id.ok_or(
-                        "Cannot renew Microsoft token without RUSTXCRAFT_MSA_CLIENT_ID configured.",
-                    )?;
-                    let renewed_ms = refresh_microsoft_token(ep, cid, &secrets.refresh_token)?;
-                    let (renewed_prof, renewed_secrets) =
-                        complete_minecraft_login(ep, &renewed_ms)?;
-                    if renewed_prof.uuid != ms.uuid {
-                        return Err(
-                            "Signed-in Microsoft account changed Minecraft profile; sign in again."
-                                .to_owned(),
-                        );
-                    }
-                    secrets = renewed_secrets;
-                    self.upsert_microsoft(store, renewed_prof, &secrets)?;
-                }
-                let session_file = write_one_shot_session_file(sessions_dir, &ms, &secrets)?;
-                Ok(LaunchSession::Authenticated {
-                    name: ms.name,
-                    uuid: ms.uuid,
-                    session_file,
-                })
-            }
+            };
+        }
+        let name = default_player_name().to_owned();
+        LaunchSession::Offline {
+            uuid: offline_uuid_hex(&name),
+            name,
         }
     }
 }
@@ -263,94 +213,81 @@ pub fn offline_uuid_hex(name: &str) -> String {
     format!("{uuid:032x}")
 }
 
-fn write_one_shot_session_file(
-    sessions_dir: &Path,
-    account: &MicrosoftProfile,
-    secrets: &AccountSecrets,
-) -> Result<PathBuf, String> {
-    let mut rnd = [0u8; 12];
-    getrandom::fill(&mut rnd).map_err(|e| format!("Failed generating session filename: {e}"))?;
-    let filename: String = rnd.iter().map(|b| format!("{b:02x}")).collect();
-    let path = sessions_dir.join(format!("session-{filename}.json"));
-    let body = json!({
-        "name": account.name,
-        "uuid": account.uuid,
-        "access_token": secrets.minecraft_token,
-        "user_type": "msa",
-        "xuid": secrets.xuid,
-    });
-    write_private_atomic(&path, body.to_string().as_bytes())?;
-    Ok(path)
+fn write_private_atomic(path: &Path, data: &[u8]) -> Result<(), String> {
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+    }
+    let tmp = path.with_extension("tmp");
+    let mut opts = OpenOptions::new();
+    opts.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(0o600);
+    }
+    {
+        let mut f = opts
+            .open(&tmp)
+            .map_err(|e| format!("{}: {e}", tmp.display()))?;
+        f.write_all(data)
+            .map_err(|e| format!("{}: {e}", tmp.display()))?;
+        f.sync_all()
+            .map_err(|e| format!("{}: {e}", tmp.display()))?;
+    }
+    if path.exists() {
+        let _ = fs::remove_file(path);
+    }
+    fs::rename(&tmp, path).map_err(|e| format!("{}: {e}", path.display()))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::store::MemorySecretStore;
     use tempfile::tempdir;
 
     #[test]
-    fn manages_offline_and_microsoft_profiles_without_leaking_tokens() {
+    fn manages_and_renames_offline_profiles_and_ignores_legacy_ms_fields() {
         let dir = tempdir().unwrap();
-        let store = MemorySecretStore::default();
-        let mut catalog = AccountsCatalog::default();
+        // Legacy accounts.json containing removed "microsoft" entries loads cleanly.
+        fs::write(
+            dir.path().join("accounts.json"),
+            r#"{"microsoft":[{"uuid":"0123","name":"Legacy"}],"offline":[{"name":"Steve","uuid":"1111"}],"selected_key":"ms:0123"}"#,
+        )
+        .unwrap();
+
+        let mut catalog = AccountsCatalog::load(dir.path()).unwrap();
+        assert_eq!(catalog.selected().unwrap().display_name(), "Steve");
 
         assert!(catalog.add_offline("bad name!").is_err());
         let off = catalog.add_offline("ChroloOffline").unwrap();
-        assert!(!off.is_authenticated());
+        assert_eq!(off.display_name(), "ChroloOffline");
 
-        let ms_prof = AuthenticatedMinecraftProfile {
-            uuid: "0123456789abcdef0123456789abcdef".into(),
-            name: "ChroloOnline".into(),
-            skin_url: None,
-            cape_url: None,
-            xuid: Some("12345".into()),
-        };
-        let secrets = AccountSecrets {
-            refresh_token: "secret-refresh".into(),
-            minecraft_token: "secret-mc-jwt".into(),
-            expires_at_unix: u64::MAX / 2,
-            owns_minecraft: true,
-            xuid: Some("12345".into()),
-        };
-        catalog.upsert_microsoft(&store, ms_prof, &secrets).unwrap();
+        let renamed = catalog
+            .rename_offline("ChroloOffline", "ChroloWinter")
+            .unwrap();
+        assert_eq!(renamed.display_name(), "ChroloWinter");
+        assert_eq!(renamed.uuid(), offline_uuid_hex("ChroloWinter"));
+
         catalog.save(dir.path()).unwrap();
-
-        let disk_catalog = fs::read_to_string(dir.path().join("accounts.json")).unwrap();
-        assert!(!disk_catalog.contains("secret-"));
-
-        // Switch back to offline profile and ensure LaunchSession is strictly Offline.
-        catalog.select("offline:ChroloOffline").unwrap();
-        let session = catalog
-            .prepare_launch_session(
-                &AuthEndpoints::live(),
-                None,
-                &store,
-                &dir.path().join("sessions"),
-            )
-            .unwrap();
-        assert!(
-            matches!(session, LaunchSession::Offline { ref name, .. } if name == "ChroloOffline")
-        );
-
-        // Switch to Microsoft profile and ensure one-shot session file is created.
-        catalog
-            .select("ms:0123456789abcdef0123456789abcdef")
-            .unwrap();
-        let session = catalog
-            .prepare_launch_session(
-                &AuthEndpoints::live(),
-                None,
-                &store,
-                &dir.path().join("sessions"),
-            )
-            .unwrap();
-        match session {
-            LaunchSession::Authenticated { session_file, .. } => {
-                let text = fs::read_to_string(session_file).unwrap();
-                assert!(text.contains("\"user_type\":\"msa\""));
+        let reloaded = AccountsCatalog::load(dir.path()).unwrap();
+        assert_eq!(
+            reloaded.prepare_launch_session(),
+            LaunchSession::Offline {
+                name: "ChroloWinter".into(),
+                uuid: offline_uuid_hex("ChroloWinter"),
             }
-            LaunchSession::Offline { .. } => panic!("expected authenticated session"),
-        }
+        );
+    }
+
+    #[test]
+    fn empty_catalog_defaults_to_player_session() {
+        let catalog = AccountsCatalog::default();
+        assert_eq!(
+            catalog.prepare_launch_session(),
+            LaunchSession::Offline {
+                name: "Player".into(),
+                uuid: offline_uuid_hex("Player"),
+            }
+        );
     }
 }

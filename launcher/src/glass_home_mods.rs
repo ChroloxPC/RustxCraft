@@ -6,9 +6,9 @@ use super::*;
 use crate::glass_ui::{self as ui, white};
 use build_mode::ModKind;
 use glass_home_lists::Listener;
+use instance_mods::ModRow;
 use rustxcraft_launcher::github_mods;
 use rustxcraft_theme::glass::{ink, radius};
-use instance_mods::ModRow;
 use servers_page::Field;
 
 impl Launcher {

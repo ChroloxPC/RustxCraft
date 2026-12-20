@@ -11,7 +11,12 @@ pub(super) mod modules;
 pub(super) type Inventory = BTreeMap<String, BTreeMap<String, String>>;
 
 pub(super) fn inventory(root: &Path) -> Result<Inventory, String> {
-    let path = root.join("tools/layering/mod_vocab_state.json");
+    let primary = root.join("tools/layering/mod_vocab_state.json");
+    let path = if primary.exists() {
+        primary
+    } else {
+        root.join("archive/tools/layering/mod_vocab_state.json")
+    };
     serde_json::from_str(
         &std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?,
     )

@@ -20,9 +20,9 @@
 #![allow(clippy::all, unused_comparisons, unreachable_patterns, dead_code)]
 #[path = "support/no_hooks.rs"]
 mod no_hooks;
+use mod_api::{Host, ModBlockEntity, ModEntry, ServerHost};
 use rustxcraft_mod_package::manifest::Package;
 use rustxcraft_mod_wasm::{WasmPackage, load};
-use mod_api::{Host, ModBlockEntity, ModEntry, ServerHost};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 

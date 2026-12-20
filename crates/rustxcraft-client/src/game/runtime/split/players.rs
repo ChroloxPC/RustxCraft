@@ -84,22 +84,17 @@ fn boxed(start: impl FnOnce() -> Result<Option<Game<'static>>>) -> Result<Box<Ga
     }
 }
 
-/// P1's server lets a splitscreen player in (#6399: everyone who plays elsewhere owns the
-/// game): `account`, its launcher Microsoft session (whether that has expired), else an offline
-/// profile, `unavailable` when that name is a launcher account that couldn't be handed over.
-/// An offline profile joins only a server on this computer or its local network
-/// (`local`, resolved only for it) in offline mode; a Microsoft account any server while its
-/// session holds. The refusal is its translation key.
+/// P1's server lets a splitscreen player in: offline profiles join any offline-mode
+/// (`!online`) server on the local network or over the internet cleanly without Microsoft auth.
 fn server_gate(
     account: Option<bool>,
     unavailable: bool,
-    local: impl FnOnce() -> bool,
+    _local: impl FnOnce() -> bool,
     online: bool,
 ) -> std::result::Result<(), &'static str> {
     match account {
         Some(false) => Ok(()),
         Some(true) => Err("rustxcraft.splitscreen.account_expired"),
-        None if !local() => Err(LOCAL_ONLY),
         None if !online => Ok(()),
         None if unavailable => Err("rustxcraft.splitscreen.account_unavailable"),
         None => Err(ONLINE_ONLY),
@@ -658,25 +653,21 @@ mod tests {
     }
 
     #[test]
-    fn only_a_microsoft_session_lifts_the_local_server_rule() {
+    fn offline_profiles_join_any_offline_server() {
         const EXPIRED: &str = "rustxcraft.splitscreen.account_expired";
         const UNAVAILABLE: &str = "rustxcraft.splitscreen.account_unavailable";
         // (account: None offline, Some(expired)), unavailable, local, online => the answer.
-        let cases: [(Option<bool>, bool, bool, bool, Result<(), &str>); 11] = [
-            // An offline profile: home-network offline-mode servers only.
+        let cases: [(Option<bool>, bool, bool, bool, Result<(), &str>); 9] = [
+            // Offline profiles can join any offline-mode server (local or remote).
             (None, false, true, false, Ok(())),
-            (None, false, false, false, Err(LOCAL_ONLY)),
-            (None, false, false, true, Err(LOCAL_ONLY)),
+            (None, false, false, false, Ok(())),
+            (None, false, false, true, Err(ONLINE_ONLY)),
             (None, false, true, true, Err(ONLINE_ONLY)),
-            // A launcher account that couldn't be handed over plays as an offline profile.
-            (None, true, false, false, Err(LOCAL_ONLY)),
+            (None, true, false, false, Ok(())),
             (None, true, true, true, Err(UNAVAILABLE)),
             (None, true, true, false, Ok(())),
-            // Its own Microsoft session: any server, while it holds.
             (Some(false), false, false, false, Ok(())),
-            (Some(false), false, false, true, Ok(())),
             (Some(true), false, false, true, Err(EXPIRED)),
-            (Some(true), false, true, false, Err(EXPIRED)),
         ];
         for (account, unavailable, local, online, want) in cases {
             assert_eq!(
@@ -685,10 +676,5 @@ mod tests {
                 "{account:?} unavailable={unavailable} local={local} online={online}"
             );
         }
-        // A Microsoft session never needs the address resolved.
-        assert_eq!(
-            server_gate(Some(false), false, || unreachable!(), true),
-            Ok(())
-        );
     }
 }

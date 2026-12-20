@@ -176,8 +176,9 @@ fn generated_mixed_outputs_cross_real_guest_boundary() {
         matrix(ModEntry::new("mixed_output_fixture", Box::new(guest::Mod)));
 
         use rustxcraft_mod_package::manifest::Package;
-        let path = std::env::var("RUSTXCRAFT_WASM_MIXED_OUTPUT_FIXTURE")
-            .expect("build the mixed-output-fixture package with cargo rustxcraft-mod build --wasm");
+        let path = std::env::var("RUSTXCRAFT_WASM_MIXED_OUTPUT_FIXTURE").expect(
+            "build the mixed-output-fixture package with cargo rustxcraft-mod build --wasm",
+        );
         let path = std::path::Path::new(&path);
         let manifest = Package::read(path).unwrap().manifest;
         let info = mod_api::PackageInfo::new(

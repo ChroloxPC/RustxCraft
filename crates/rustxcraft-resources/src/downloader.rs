@@ -1,14 +1,17 @@
 //! Parallel, resumable, SHA-1-verified atomic file downloader.
 
-use crate::pins::{MojangSources, VersionPins, sha1_file, sha1_hex};
+use crate::pins::{MojangSources, VersionPins, is_valid_sha1_hex, sha1_file, sha1_hex};
 use crate::planner::{DownloadItem, ResourcePlan, TargetPlatform, WantedResources};
 use serde_json::Value;
-use std::fs::{self, File};
-use std::io::{Read, Write};
+use std::fs::{self, File, OpenOptions};
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
+
+const EMPTY_SHA1: &str = "da39a3ee5e6b4b0d3255bfef95601890afd80709";
+static TEMP_SEQ: AtomicU64 = AtomicU64::new(0);
 
 /// Default concurrent file downloads (tuned for thousands of small Mojang asset objects).
 pub const DEFAULT_CONCURRENCY: usize = 16;
@@ -148,6 +151,48 @@ impl Downloader {
         })
     }
 
+    /// Fetches and validates a non-empty metadata/JSON response with retries, timeout, and
+    /// Content-Type / Content-Length checks.
+    pub fn fetch_metadata_checked(
+        &self,
+        url: &str,
+        label: &str,
+        cancel: &AtomicBool,
+    ) -> Result<Vec<u8>, String> {
+        validate_download_url(url, label)?;
+        let (bytes, content_type) = self.fetch_bytes_with_retries_meta(url, label, cancel)?;
+        if bytes.is_empty() {
+            return Err(format!(
+                "Metadata fetch '{label}' ({url}) returned an empty 0-byte response"
+            ));
+        }
+        if let Some(ct) = content_type.as_deref() {
+            let lower = ct.to_ascii_lowercase();
+            if lower.contains("text/html") || lower.contains("application/xhtml") {
+                return Err(format!(
+                    "Metadata fetch '{label}' ({url}) returned HTML ({ct}) instead of JSON/data"
+                ));
+            }
+        }
+        Ok(bytes)
+    }
+
+    /// Fetches metadata and verifies its SHA-1 using `accept_sha1`.
+    pub fn fetch_json_verified(
+        &self,
+        url: &str,
+        accept_sha1: impl Fn(&str) -> bool,
+        label: &str,
+        cancel: &AtomicBool,
+    ) -> Result<Vec<u8>, String> {
+        let bytes = self.fetch_metadata_checked(url, label, cancel)?;
+        let digest = sha1_hex(&bytes);
+        if !accept_sha1(&digest) {
+            return Err(format!("SHA-1 mismatch for {label} ({url}): got {digest}"));
+        }
+        Ok(bytes)
+    }
+
     /// Downloads a batch of items concurrently, skipping files whose existing SHA-1 matches.
     pub fn fetch_items(
         &self,
@@ -230,50 +275,260 @@ impl Downloader {
         cancel: &AtomicBool,
     ) -> Result<Vec<u8>, String> {
         if let Ok(existing) = fs::read(dest)
+            && !existing.is_empty()
             && accept_sha1(&sha1_hex(&existing))
         {
             return Ok(existing);
         }
-        let bytes = self.fetch_bytes_with_retries(url, label, cancel)?;
+        let bytes = self.fetch_metadata_checked(url, label, cancel)?;
         let digest = sha1_hex(&bytes);
         if !accept_sha1(&digest) {
-            return Err(format!("SHA-1 mismatch for {label}: got {digest}"));
+            return Err(format!("SHA-1 mismatch for {label} ({url}): got {digest}"));
         }
         write_atomic(dest, &bytes)?;
         Ok(bytes)
     }
 
     fn ensure_item(&self, item: &DownloadItem, cancel: &AtomicBool) -> Result<u64, String> {
-        if sha1_file(&item.path).is_some_and(|actual| actual.eq_ignore_ascii_case(&item.sha1)) {
+        validate_download_url(&item.url, &item.label)?;
+        if !item.sha1.is_empty() && !is_valid_sha1_hex(&item.sha1) {
+            return Err(format!(
+                "Invalid expected SHA-1 {:?} for {}",
+                item.sha1, item.label
+            ));
+        }
+
+        if is_existing_valid(item) {
             return Ok(0);
         }
-        let data = self.fetch_bytes_with_retries(&item.url, &item.label, cancel)?;
+
+        let part_path = part_file_path(&item.path);
+        if let Some(parent) = item.path.parent() {
+            fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+        }
+
+        let fetched = self.fetch_to_part_with_resume(item, &part_path, cancel)?;
+
+        let meta = fs::metadata(&part_path)
+            .map_err(|e| format!("Failed inspecting downloaded {}: {e}", part_path.display()))?;
+        let actual_len = meta.len();
+        if actual_len == 0 && item.size != Some(0) && !item.sha1.eq_ignore_ascii_case(EMPTY_SHA1) {
+            let _ = fs::remove_file(&part_path);
+            return Err(format!(
+                "Downloaded 0 bytes for {} ({})",
+                item.label, item.url
+            ));
+        }
         if let Some(expected_size) = item.size
-            && data.len() as u64 != expected_size
+            && actual_len != expected_size
         {
+            let _ = fs::remove_file(&part_path);
             return Err(format!(
-                "Size mismatch for {}: expected {expected_size} bytes, got {}",
-                item.label,
-                data.len()
+                "Size mismatch for {} ({}): expected {expected_size} bytes, got {actual_len}",
+                item.label, item.url
             ));
         }
-        let actual_sha1 = sha1_hex(&data);
-        if !actual_sha1.eq_ignore_ascii_case(&item.sha1) {
-            return Err(format!(
-                "SHA-1 mismatch for {}: expected {}, got {actual_sha1}",
-                item.label, item.sha1
-            ));
+        if !item.sha1.is_empty() {
+            let actual_sha1 = sha1_file(&part_path)
+                .ok_or_else(|| format!("Unable to hash downloaded {}", part_path.display()))?;
+            if !actual_sha1.eq_ignore_ascii_case(&item.sha1) {
+                let _ = fs::remove_file(&part_path);
+                return Err(format!(
+                    "SHA-1 mismatch for {} ({}): expected {}, got {actual_sha1}",
+                    item.label, item.url, item.sha1
+                ));
+            }
         }
-        write_atomic(&item.path, &data)?;
-        Ok(data.len() as u64)
+
+        replace_file(&part_path, &item.path)?;
+        Ok(fetched)
     }
 
-    fn fetch_bytes_with_retries(
+    fn fetch_to_part_with_resume(
+        &self,
+        item: &DownloadItem,
+        part_path: &Path,
+        cancel: &AtomicBool,
+    ) -> Result<u64, String> {
+        let mut backoff = self.config.initial_backoff;
+        let attempts = self.config.retries + 1;
+        for attempt in 1..=attempts {
+            if cancel.load(Ordering::Relaxed) {
+                return Err("Download cancelled.".into());
+            }
+            match self.stream_once_into_part(item, part_path, cancel) {
+                Ok(bytes_written) => return Ok(bytes_written),
+                Err(FetchError::Permanent(msg)) => {
+                    let _ = fs::remove_file(part_path);
+                    return Err(msg);
+                }
+                Err(FetchError::Retryable {
+                    message,
+                    retry_after,
+                }) => {
+                    if attempt == attempts {
+                        return Err(message);
+                    }
+                    let delay = retry_after.unwrap_or(backoff).min(MAX_RETRY_AFTER);
+                    sleep_cancellable(delay, cancel)?;
+                    backoff = backoff.saturating_mul(2);
+                }
+            }
+        }
+        unreachable!("loop always returns on final attempt")
+    }
+
+    fn stream_once_into_part(
+        &self,
+        item: &DownloadItem,
+        part_path: &Path,
+        cancel: &AtomicBool,
+    ) -> Result<u64, FetchError> {
+        let existing_len = fs::metadata(part_path).map(|m| m.len()).unwrap_or(0);
+        let resume_from = match item.size {
+            Some(total) if existing_len > 0 && existing_len < total => Some((existing_len, total)),
+            Some(total) if existing_len >= total => {
+                let _ = fs::remove_file(part_path);
+                None
+            }
+            _ => {
+                if existing_len > 0 {
+                    let _ = fs::remove_file(part_path);
+                }
+                None
+            }
+        };
+
+        let mut req = self.agent.get(&item.url);
+        if let Some((offset, _)) = resume_from {
+            req = req.set("Range", &format!("bytes={offset}-"));
+        }
+
+        let response = match req.call() {
+            Ok(resp) => resp,
+            Err(ureq::Error::Status(416, _)) if resume_from.is_some() => {
+                let _ = fs::remove_file(part_path);
+                return Err(FetchError::Retryable {
+                    message: format!("Range reset for {}", item.label),
+                    retry_after: Some(Duration::from_millis(50)),
+                });
+            }
+            Err(ureq::Error::Status(code, resp)) => {
+                let retry_after = resp
+                    .header("Retry-After")
+                    .and_then(|v| v.trim().parse::<u64>().ok())
+                    .map(Duration::from_secs);
+                let msg = format!(
+                    "Server returned HTTP {code} for {} ({})",
+                    item.label, item.url
+                );
+                if is_retryable_status(code) {
+                    return Err(FetchError::Retryable {
+                        message: msg,
+                        retry_after,
+                    });
+                }
+                return Err(FetchError::Permanent(msg));
+            }
+            Err(ureq::Error::Transport(t)) => {
+                return Err(FetchError::Retryable {
+                    message: format!(
+                        "Network error downloading {} ({}): {t}",
+                        item.label, item.url
+                    ),
+                    retry_after: None,
+                });
+            }
+        };
+
+        let status = response.status();
+        let appending = status == 206
+            && resume_from.is_some_and(|(offset, total)| {
+                response
+                    .header("Content-Range")
+                    .is_some_and(|cr| valid_content_range(cr, offset, total))
+            });
+
+        if !appending && resume_from.is_some() && status == 206 {
+            let _ = fs::remove_file(part_path);
+            return Err(FetchError::Retryable {
+                message: format!("Server returned invalid Content-Range for {}", item.label),
+                retry_after: None,
+            });
+        }
+
+        let expected_stream_len = if appending {
+            resume_from.map(|(offset, total)| total - offset)
+        } else {
+            response
+                .header("Content-Length")
+                .and_then(|v| v.trim().parse::<u64>().ok())
+        };
+
+        let mut file = if appending {
+            let mut f = OpenOptions::new()
+                .write(true)
+                .open(part_path)
+                .map_err(|e| FetchError::Permanent(format!("{}: {e}", part_path.display())))?;
+            let offset = resume_from.map_or(0, |(o, _)| o);
+            f.seek(SeekFrom::Start(offset))
+                .map_err(|e| FetchError::Permanent(format!("{}: {e}", part_path.display())))?;
+            f
+        } else {
+            File::create(part_path)
+                .map_err(|e| FetchError::Permanent(format!("{}: {e}", part_path.display())))?
+        };
+
+        let mut reader = response.into_reader();
+        let mut buf = [0u8; 64 * 1024];
+        let mut received: u64 = 0;
+        loop {
+            if cancel.load(Ordering::Relaxed) {
+                return Err(FetchError::Permanent("Download cancelled.".into()));
+            }
+            match reader.read(&mut buf) {
+                Ok(0) => break,
+                Ok(n) => {
+                    file.write_all(&buf[..n]).map_err(|e| {
+                        FetchError::Permanent(format!("{}: {e}", part_path.display()))
+                    })?;
+                    received += n as u64;
+                }
+                Err(e) => {
+                    let _ = file.flush();
+                    return Err(FetchError::Retryable {
+                        message: format!(
+                            "Stream interrupted for {} ({}): {e}",
+                            item.label, item.url
+                        ),
+                        retry_after: None,
+                    });
+                }
+            }
+        }
+        file.sync_all()
+            .map_err(|e| FetchError::Permanent(format!("{}: {e}", part_path.display())))?;
+
+        if let Some(expected) = expected_stream_len
+            && received != expected
+        {
+            return Err(FetchError::Retryable {
+                message: format!(
+                    "Truncated stream for {} ({}): expected {expected} bytes, got {received}",
+                    item.label, item.url
+                ),
+                retry_after: None,
+            });
+        }
+        Ok(received)
+    }
+
+    fn fetch_bytes_with_retries_meta(
         &self,
         url: &str,
         label: &str,
         cancel: &AtomicBool,
-    ) -> Result<Vec<u8>, String> {
+    ) -> Result<(Vec<u8>, Option<String>), String> {
         let mut backoff = self.config.initial_backoff;
         let attempts = self.config.retries + 1;
         for attempt in 1..=attempts {
@@ -281,7 +536,7 @@ impl Downloader {
                 return Err("Download cancelled.".into());
             }
             match self.fetch_once(url, label, cancel) {
-                Ok(bytes) => return Ok(bytes),
+                Ok(res) => return Ok(res),
                 Err(FetchError::Permanent(msg)) => return Err(msg),
                 Err(FetchError::Retryable {
                     message,
@@ -304,7 +559,7 @@ impl Downloader {
         url: &str,
         label: &str,
         cancel: &AtomicBool,
-    ) -> Result<Vec<u8>, FetchError> {
+    ) -> Result<(Vec<u8>, Option<String>), FetchError> {
         let response = match self.agent.get(url).call() {
             Ok(resp) => resp,
             Err(ureq::Error::Status(code, resp)) => {
@@ -312,7 +567,7 @@ impl Downloader {
                     .header("Retry-After")
                     .and_then(|v| v.trim().parse::<u64>().ok())
                     .map(Duration::from_secs);
-                let msg = format!("Server returned HTTP {code} for {label}");
+                let msg = format!("Server returned HTTP {code} for {label} ({url})");
                 if is_retryable_status(code) {
                     return Err(FetchError::Retryable {
                         message: msg,
@@ -323,11 +578,16 @@ impl Downloader {
             }
             Err(ureq::Error::Transport(t)) => {
                 return Err(FetchError::Retryable {
-                    message: format!("Network error downloading {label}: {t}"),
+                    message: format!("Network error downloading {label} ({url}): {t}"),
                     retry_after: None,
                 });
             }
         };
+
+        let content_type = response.header("Content-Type").map(str::to_owned);
+        let content_length = response
+            .header("Content-Length")
+            .and_then(|v| v.trim().parse::<u64>().ok());
 
         let mut reader = response.into_reader();
         let mut out = Vec::new();
@@ -341,14 +601,103 @@ impl Downloader {
                 Ok(n) => out.extend_from_slice(&buf[..n]),
                 Err(e) => {
                     return Err(FetchError::Retryable {
-                        message: format!("Stream interrupted for {label}: {e}"),
+                        message: format!("Stream interrupted for {label} ({url}): {e}"),
                         retry_after: None,
                     });
                 }
             }
         }
-        Ok(out)
+        if let Some(expected) = content_length
+            && out.len() as u64 != expected
+        {
+            return Err(FetchError::Retryable {
+                message: format!(
+                    "Truncated response for {label} ({url}): expected {expected} bytes, got {}",
+                    out.len()
+                ),
+                retry_after: None,
+            });
+        }
+        Ok((out, content_type))
     }
+}
+
+fn is_existing_valid(item: &DownloadItem) -> bool {
+    let Ok(meta) = fs::metadata(&item.path) else {
+        return false;
+    };
+    if !meta.is_file() {
+        return false;
+    }
+    let len = meta.len();
+    if let Some(expected) = item.size
+        && len != expected
+    {
+        return false;
+    }
+    if len == 0 && item.size != Some(0) && !item.sha1.eq_ignore_ascii_case(EMPTY_SHA1) {
+        return false;
+    }
+    if item.sha1.is_empty() {
+        return true;
+    }
+    sha1_file(&item.path).is_some_and(|actual| actual.eq_ignore_ascii_case(&item.sha1))
+}
+
+fn valid_content_range(header: &str, offset: u64, total: u64) -> bool {
+    let Some(rest) = header.trim().strip_prefix("bytes ") else {
+        return false;
+    };
+    let Some((range, size_str)) = rest.split_once('/') else {
+        return false;
+    };
+    let Some((start_str, _end_str)) = range.split_once('-') else {
+        return false;
+    };
+    let Ok(start) = start_str.parse::<u64>() else {
+        return false;
+    };
+    let Ok(reported_total) = size_str.parse::<u64>() else {
+        return false;
+    };
+    start == offset && reported_total == total
+}
+
+fn part_file_path(dest: &Path) -> PathBuf {
+    let mut part = dest.as_os_str().to_owned();
+    part.push(".part");
+    PathBuf::from(part)
+}
+
+fn validate_download_url(url: &str, label: &str) -> Result<(), String> {
+    if url.starts_with("https://") {
+        return Ok(());
+    }
+    if let Some(rest) = url.strip_prefix("http://") {
+        let host = rest.split(['/', '?']).next().unwrap_or("");
+        if host.starts_with("127.0.0.1")
+            || host.starts_with("localhost")
+            || host.starts_with("[::1]")
+        {
+            return Ok(());
+        }
+    }
+    Err(format!("Refusing non-HTTPS URL for {label}: {url}"))
+}
+
+fn replace_file(part_path: &Path, dest: &Path) -> Result<(), String> {
+    if let Err(err) = fs::rename(part_path, dest) {
+        #[cfg(target_os = "windows")]
+        if dest.exists() {
+            let _ = fs::remove_file(dest);
+            if fs::rename(part_path, dest).is_ok() {
+                return Ok(());
+            }
+        }
+        let _ = fs::remove_file(part_path);
+        return Err(format!("{}: {err}", dest.display()));
+    }
+    Ok(())
 }
 
 enum FetchError {
@@ -376,13 +725,14 @@ fn sleep_cancellable(duration: Duration, cancel: &AtomicBool) -> Result<(), Stri
     Ok(())
 }
 
-/// Writes `bytes` to `dest` via a sibling `.part` file, fsyncing before atomic replace.
+/// Writes `bytes` to `dest` via a unique sibling `.part` file, fsyncing before atomic replace.
 pub fn write_atomic(dest: &Path, bytes: &[u8]) -> Result<(), String> {
     if let Some(parent) = dest.parent() {
         fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
     }
+    let seq = TEMP_SEQ.fetch_add(1, Ordering::Relaxed);
     let mut part = dest.as_os_str().to_owned();
-    part.push(".part");
+    part.push(format!(".{}-{seq}.part", std::process::id()));
     let part_path = PathBuf::from(part);
     {
         let mut file =
@@ -391,18 +741,7 @@ pub fn write_atomic(dest: &Path, bytes: &[u8]) -> Result<(), String> {
             .and_then(|()| file.sync_all())
             .map_err(|e| format!("{}: {e}", part_path.display()))?;
     }
-    if let Err(err) = fs::rename(&part_path, dest) {
-        #[cfg(target_os = "windows")]
-        if dest.exists() {
-            let _ = fs::remove_file(dest);
-            if fs::rename(&part_path, dest).is_ok() {
-                return Ok(());
-            }
-        }
-        let _ = fs::remove_file(&part_path);
-        return Err(format!("{}: {err}", dest.display()));
-    }
-    Ok(())
+    replace_file(&part_path, dest)
 }
 
 #[cfg(test)]

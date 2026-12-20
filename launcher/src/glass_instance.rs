@@ -5,11 +5,11 @@
 //! appearance only: the light look keeps `instance_dialog`.
 use super::*;
 use crate::glass_ui::{self as ui, white};
+use new_instance::{NewKind, VersionList};
 use rustxcraft_launcher::instances::{self, Channel, Icon, Instance};
 use rustxcraft_launcher::loaders::Kind as Loader;
 use rustxcraft_launcher::nightly::{latest_for, stable_builds, StableBuild};
 use rustxcraft_theme::glass::{fill, ink, radius};
-use new_instance::{NewKind, VersionList};
 use servers_page::Field;
 use std::sync::Arc;
 
@@ -321,8 +321,9 @@ impl Launcher {
     /// Java instance): the newest one, when the instance is set to Latest on Stable and lacks it,
     /// and it didn't fail since the list was last read from the network.
     pub(super) fn stable_update(&self, tag: &str) -> Option<Release> {
-        self.selected_instance()
-            .filter(|i| i.channel == Channel::Stable && i.follows_rustxcraft() && !tag.is_empty())?;
+        self.selected_instance().filter(|i| {
+            i.channel == Channel::Stable && i.follows_rustxcraft() && !tag.is_empty()
+        })?;
         match &self.releases {
             Load::Ready(list) => rustxcraft_launcher::nightly::stable_offer(
                 list,

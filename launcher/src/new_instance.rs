@@ -293,8 +293,22 @@ impl Launcher {
             VersionList::NotAsked | VersionList::Loading => shell::text(night::UI, c(n.muted))
                 .child(tr("Asking Mojang for its versions…").to_string())
                 .into_any_element(),
-            VersionList::Failed(e) => shell::text(night::UI, c(n.danger))
-                .child(e.clone())
+            VersionList::Failed(e) => div()
+                .flex()
+                .items_center()
+                .gap(px(10.))
+                .child(shell::text(night::UI, c(n.danger)).child(e.clone()))
+                .child(
+                    shell::action("mc-versions-retry", Action::Quiet, &t)
+                        .h(px(28.))
+                        .px(px(10.))
+                        .child(shell::label(tr("Retry").to_string()))
+                        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                            this.instances.versions = VersionList::NotAsked;
+                            this.load_versions(cx);
+                            cx.notify();
+                        })),
+                )
                 .into_any_element(),
             VersionList::Ready(versions) => {
                 let rows: Vec<_> = versions
@@ -577,9 +591,15 @@ mod tests {
 
     #[test]
     fn a_default_name_skips_the_ones_taken() {
-        assert_eq!(free_name("My RustxCraft".into(), &["RustxCraft"]), "My RustxCraft");
         assert_eq!(
-            free_name("My RustxCraft".into(), &["my rustxcraft", "My RustxCraft 2"]),
+            free_name("My RustxCraft".into(), &["RustxCraft"]),
+            "My RustxCraft"
+        );
+        assert_eq!(
+            free_name(
+                "My RustxCraft".into(),
+                &["my rustxcraft", "My RustxCraft 2"]
+            ),
             "My RustxCraft 3"
         );
     }

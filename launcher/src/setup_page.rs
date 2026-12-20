@@ -9,8 +9,8 @@ use crate::titlebar;
 use crate::Kind;
 use crate::{glass_ui, location_page};
 use gpui::{
-    div, prelude::*, px, size, App, Bounds, ClickEvent, Context, Div, PathPromptOptions, Render,
-    Task, Window, WindowBounds, WindowOptions,
+    div, prelude::*, px, size, App, Bounds, ClickEvent, Context, Div, KeyDownEvent,
+    PathPromptOptions, Render, Task, Window, WindowBounds, WindowOptions,
 };
 use rustxcraft_launcher::backend::{self, Settings};
 use rustxcraft_launcher::data_location::Roots;
@@ -49,6 +49,7 @@ pub struct Setup {
     update: bool,
     stage: Stage,
     rx: Option<Receiver<Event>>,
+    opening: Option<crate::opening_animation::OpeningSplash>,
 }
 
 /// Opens the setup window in place of the launcher's.
@@ -94,10 +95,14 @@ impl Setup {
         let settings = Settings::load();
         i18n::set(settings.language());
         titlebar::apply_appearance(window, settings.appearance);
+        let opening = (!settings.skip_opening).then(|| {
+            let focus = cx.focus_handle();
+            window.focus(&focus, cx);
+            crate::opening_animation::OpeningSplash::new(focus)
+        });
         Self {
             mode,
-            theme: Theme::for_appearance(settings.appearance, settings.accent, window.appearance())
-                .with_glass(settings.glass_tint(), settings.glass_blur()),
+            theme: crate::theme::from_settings(&settings, window.appearance()),
             scene: cx.new(|_| scene::Scene::new()),
             sky: Sky::default(),
             sky_wake: None,
@@ -107,6 +112,7 @@ impl Setup {
             update: installer::installed().is_some(),
             stage: Stage::Welcome,
             rx: None,
+            opening,
         }
     }
 
@@ -440,9 +446,7 @@ impl Render for Setup {
             let settings = Settings::load();
             i18n::set(settings.language());
             titlebar::apply_appearance(window, settings.appearance);
-            self.theme =
-                Theme::for_appearance(settings.appearance, settings.accent, window.appearance())
-                    .with_glass(settings.glass_tint(), settings.glass_blur());
+            self.theme = crate::theme::from_settings(&settings, window.appearance());
         }
         // Look again twice a second, through the same wake the sky uses, so a settings change
         // shows even while the scene has stopped animating, without drawing the window at
@@ -467,12 +471,10 @@ impl Render for Setup {
             .then(|| rustxcraft_theme::glass::mix_oklab(t.look.accent, 0x767676, 0.58));
         self.scene
             .update(cx, |scene, cx| scene.set_look(tint, t.look.blur, cx));
-        let sky = if t.dark {
-            self.scene.clone().into_any_element()
-        } else {
+        let sky = {
             crate::sky::frost(&t.night, (viewport.width.into(), viewport.height.into()));
             // The setup has no rail or top bar to keep particles off ([`crate::frame::keep_clear`]
-            // is the launcher's layout): they drift everywhere, as they did before areas were kept.
+            // is the launcher's layout): snowfall and Santa's sleigh glide across the whole sky.
             let (sky, next) = self.sky.render(
                 &t.night,
                 (viewport.width.into(), viewport.height.into()),
@@ -485,6 +487,34 @@ impl Render for Setup {
                 self.wake_sky(next, cx);
             }
             sky.into_any_element()
+        };
+        let opening_layer = match self
+            .opening
+            .as_mut()
+            .and_then(|o| o.advance(window, true).map(|(r, h)| (r, h)))
+        {
+            Some((reveal, held)) => self.opening.as_ref().map(|o| {
+                crate::opening_animation::overlay(o, held, reveal, &t).when(reveal == 0., |d| {
+                    d.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        if let Some(o) = &mut this.opening {
+                            o.skip();
+                        }
+                        cx.notify();
+                    }))
+                    .on_key_down(cx.listener(
+                        |this, _: &KeyDownEvent, _, cx| {
+                            if let Some(o) = &mut this.opening {
+                                o.skip();
+                            }
+                            cx.notify();
+                        },
+                    ))
+                })
+            }),
+            None => {
+                self.opening = None;
+                None
+            }
         };
         let card = self.card(cx);
         div()
@@ -504,6 +534,7 @@ impl Render for Setup {
                     .justify_center()
                     .child(card),
             )
+            .children(opening_layer)
             .children(titlebar::resize_handles(window))
     }
 }

@@ -3,7 +3,7 @@
 //! `rustxcraft-accounts` / `rustxcraft-prepare` and the actual RustxCraft engine crates
 //! (`rustxcraft-core`, `rustxcraft-assets`, `rustxcraft-protocol`).
 
-use rustxcraft_accounts::{AccountsCatalog, AuthEndpoints, LaunchSession, MemorySecretStore};
+use rustxcraft_accounts::{AccountsCatalog, LaunchSession};
 use rustxcraft_assets::resource_source::ResourceRoot;
 use rustxcraft_cli::{LaunchOptions, build_launch_command, export_diagnostics_zip};
 use rustxcraft_core::prepared_files;
@@ -209,17 +209,10 @@ fn offline_profile_handoff_matches_rustxcraft_protocol_offline_uuid_and_login_co
 
     // Verify deterministic offline UUID matches `rustxcraft_protocol::crypto::offline_uuid`.
     let selected = catalog.selected().unwrap();
-    assert!(!selected.is_authenticated());
+    assert_eq!(selected.display_name(), "ChroloPlayer");
     let expected_uuid = format!("{:032x}", offline_uuid("ChroloPlayer"));
     assert_eq!(
-        catalog
-            .prepare_launch_session(
-                &AuthEndpoints::live(),
-                None,
-                &MemorySecretStore::default(),
-                &paths.cache_dir.join("sessions"),
-            )
-            .unwrap(),
+        catalog.prepare_launch_session(),
         LaunchSession::Offline {
             name: "ChroloPlayer".into(),
             uuid: expected_uuid,

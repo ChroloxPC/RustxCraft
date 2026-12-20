@@ -8,11 +8,16 @@ use gpui::{
 };
 use std::borrow::Cow;
 
-/// The icons, served to `svg()` as `icons/<name>.svg`.
+/// The icons and embedded opening artwork, served to `svg()` as `icons/<name>.svg` and `opening/RC.svg`.
 pub struct Assets;
+
+pub const RC_OPENING_SVG: &[u8] = include_bytes!("../assets/RC.svg");
 
 impl gpui::AssetSource for Assets {
     fn load(&self, path: &str) -> gpui::Result<Option<Cow<'static, [u8]>>> {
+        if path == "opening/RC.svg" || path == "RC.svg" {
+            return Ok(Some(Cow::Borrowed(RC_OPENING_SVG)));
+        }
         if let Some(name) = path
             .strip_prefix("icons/glass/")
             .and_then(|p| p.strip_suffix(".svg"))
@@ -22,13 +27,18 @@ impl gpui::AssetSource for Assets {
         let name = path
             .strip_prefix("icons/")
             .and_then(|p| p.strip_suffix(".svg"));
-        Ok(name.and_then(rustxcraft_theme::icons::get).map(Cow::Borrowed))
+        Ok(name
+            .and_then(rustxcraft_theme::icons::get)
+            .map(Cow::Borrowed))
     }
 
     fn list(&self, _path: &str) -> gpui::Result<Vec<SharedString>> {
-        Ok(rustxcraft_theme::icons::ALL
-            .iter()
-            .map(|(name, _)| format!("icons/{name}.svg").into())
+        Ok(std::iter::once(SharedString::from("opening/RC.svg"))
+            .chain(
+                rustxcraft_theme::icons::ALL
+                    .iter()
+                    .map(|(name, _)| format!("icons/{name}.svg").into()),
+            )
             .chain(
                 rustxcraft_theme::glass_icons::ALL
                     .iter()

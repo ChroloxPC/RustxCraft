@@ -457,7 +457,10 @@ fn measure_child_compile() {
                 ])
                 .env_clear()
                 .env("RUSTXCRAFT_COMPILER_INPUT", &input.0)
-                .env("RUSTXCRAFT_COMPILER_OUTPUT", ModuleCache::key(&engine, &bytes))
+                .env(
+                    "RUSTXCRAFT_COMPILER_OUTPUT",
+                    ModuleCache::key(&engine, &bytes)
+                )
                 .stdin(std::process::Stdio::null())
                 .stdout(std::process::Stdio::null())
                 .stderr(std::process::Stdio::null())

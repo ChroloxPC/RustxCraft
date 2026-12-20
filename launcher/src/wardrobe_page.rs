@@ -18,7 +18,9 @@ use crate::glass_ui as ui;
 use gpui::RenderImage;
 use rustxcraft_cosmetics::prefs::{self, Others, Prefs};
 use rustxcraft_cosmetics::{Item, Slot, Texture};
-use rustxcraft_launcher::wardrobe::{Catalogue, Change, ClaimState, Error, Saved, Service, Session};
+use rustxcraft_launcher::wardrobe::{
+    Catalogue, Change, ClaimState, Error, Saved, Service, Session,
+};
 use rustxcraft_theme::glass::{fill, ink, radius};
 use servers_page::Field;
 use std::collections::HashMap;
@@ -1329,18 +1331,17 @@ impl Launcher {
         ))
     }
 
-    /// No Microsoft account selected: the way to sign in (the Wardrobe's and the Shop's).
+    /// Offline profile required for cosmetics UI if none exists yet.
     fn wardrobe_sign_in(&self, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
-        let sign_in = button(
-            "wardrobe-sign-in",
-            "Sign in with Microsoft",
+        let pick_profile = button(
+            "wardrobe-pick-profile",
+            "Create Offline Profile",
             Kind::Primary,
             &t,
         )
         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
             this.go(Page::Settings);
-            this.start_sign_in();
             cx.notify();
         }));
         glass::plate(radius::PANEL)
@@ -1350,9 +1351,10 @@ impl Launcher {
             .gap(px(16.))
             .p(px(24.))
             .child(
-                ui::text(15., FontWeight::MEDIUM, ink::FULL).child(tr("Sign in to use cosmetics.")),
+                ui::text(15., FontWeight::MEDIUM, ink::FULL)
+                    .child(tr("Create or select an offline profile in Settings.")),
             )
-            .child(sign_in)
+            .child(pick_profile)
     }
 
     /// Sets whether the pointer turns the view, for its hand.

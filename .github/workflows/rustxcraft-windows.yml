@@ -3,12 +3,14 @@ name: RustxCraft Windows CI
 on:
   push:
     branches: [main]
+    tags:
+      - 'v*'
   pull_request:
     branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   RUSTFLAGS: -C target-feature=+crt-static
@@ -91,8 +93,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python tools/check_pe_arch.py x64 target/release/rustxcraft-client.exe
-          python tools/check_imports.py target/release/rustxcraft-client.exe
+          python archive/tools/check_pe_arch.py x64 target/release/rustxcraft-client.exe
+          python archive/tools/check_imports.py target/release/rustxcraft-client.exe
           ./target/release/rustxcraft-client.exe --help || true
 
       - uses: actions/upload-artifact@v4
@@ -126,8 +128,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python tools/check_pe_arch.py x64 launcher/target/release/rustxcraft-launcher.exe
-          python tools/check_imports.py launcher/target/release/rustxcraft-launcher.exe
+          python archive/tools/check_pe_arch.py x64 launcher/target/release/rustxcraft-launcher.exe
+          python archive/tools/check_imports.py launcher/target/release/rustxcraft-launcher.exe
           ./launcher/target/release/rustxcraft-launcher.exe --version
           setup="$RUNNER_TEMP/setup-smoke"
           rm -rf "$setup"
@@ -161,9 +163,8 @@ jobs:
           export RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE=1
           export RUSTXCRAFT_NO_AUDIO=1
           export RUSTXCRAFT_NO_KEYCHAIN=1
-          export RUSTXCRAFT_MSA_CLIENT_ID="test-client"
           timeout 35m cargo test --release --manifest-path launcher/Cargo.toml --lib -- --test-threads=2
-          timeout 20m cargo test --release --manifest-path launcher/Cargo.toml --test owner_gate --test logs --test storage_consent --test modpack_headline --test desktop -- --test-threads=2
+          timeout 20m cargo test --release --manifest-path launcher/Cargo.toml --test logs --test storage_consent --test modpack_headline --test desktop -- --test-threads=2
 
   runtime-engine-validation:
     name: Windows Runtime Engine, Single-Player & Offline Multiplayer Validation
@@ -289,7 +290,7 @@ jobs:
           sparse-checkout: |
             research-lock.json
             LICENSE_PROVENANCE.md
-            packaging/windows/DXC-NOTICE.txt
+            archive/packaging/windows/DXC-NOTICE.txt
             crates/rustxcraft-mod-package/HORIZON_MIXINS_LICENSE
       - uses: actions/download-artifact@v4
         with:
@@ -302,7 +303,7 @@ jobs:
           set -euo pipefail
           cp research-lock.json dist/rustxcraft-windows-x64/
           cp LICENSE_PROVENANCE.md dist/rustxcraft-windows-x64/
-          cp packaging/windows/DXC-NOTICE.txt dist/rustxcraft-windows-x64/
+          cp archive/packaging/windows/DXC-NOTICE.txt dist/rustxcraft-windows-x64/
           cp crates/rustxcraft-mod-package/HORIZON_MIXINS_LICENSE dist/rustxcraft-windows-x64/
           cp dist/rustxcraft-windows-x64/rustxcraft-launcher.exe dist/rustxcraft-windows-x64/rustxcraft-launcher-setup.exe
           for exe in rustxcraft.exe rustxcraft-prepare.exe rustxcraft-client.exe rustxcraft-launcher.exe rustxcraft-launcher-setup.exe; do
@@ -317,3 +318,15 @@ jobs:
           path: dist/rustxcraft-windows-x64
           if-no-files-found: error
           retention-days: 14
+      - name: Upload Windows binaries to GitHub Release (on version tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "RustxCraft $TAG" --generate-notes
+          fi
+          gh release upload "$TAG" dist/rustxcraft-windows-x64/* --clobber

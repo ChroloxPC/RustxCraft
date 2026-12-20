@@ -1,9 +1,10 @@
 //! RustxCraft CLI core library: launch command construction, diagnostics, and command helpers.
 
-use rustxcraft_accounts::{
-    AccountsCatalog, AuthEndpoints, LaunchSession, Profile, default_secret_store,
+use rustxcraft_accounts::{AccountsCatalog, LaunchSession, Profile};
+use rustxcraft_resources::{
+    RustxCraftPaths, TargetPlatform, VersionPins, classify_engine_compatibility,
+    detect_available_javas, scan_local_versions,
 };
-use rustxcraft_resources::{RustxCraftPaths, VersionPins};
 use serde_json::json;
 use std::fs::{self, File};
 use std::io::Write;
@@ -40,14 +41,20 @@ pub fn resolve_client_binary(repo_root: &Path, explicit: Option<&Path>) -> PathB
     if debug.is_file() {
         return debug;
     }
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(dir) = exe.parent()
+    {
+        let sibling = dir.join(exe_name);
+        if sibling.is_file() {
+            return sibling;
+        }
+    }
     PathBuf::from(exe_name)
 }
 
-/// Builds a `Command` that launches the RustxCraft Rust engine for RustxCraft.
-/// - Microsoft owner accounts pass `--session-file <one-shot-json>`.
-/// - Offline profiles pass `--name <offline_name>` without `--developer-single-player`,
-///   enabling single-player, LAN, and offline-mode (`online-mode=false`) servers while
-///   allowing the engine to refuse online-mode servers cleanly.
+/// Builds a `Command` that launches the RustxCraft Rust engine.
+/// Always uses an offline/cracked player profile (`--name <username>`) so single-player,
+/// LAN, and cracked/offline-mode servers (`online-mode=false`) work directly without Microsoft auth.
 pub fn build_launch_command(
     opts: &LaunchOptions,
     paths: &RustxCraftPaths,
@@ -75,15 +82,8 @@ pub fn build_launch_command(
             uuid: rustxcraft_accounts::offline_uuid_hex(name),
         }
     } else {
-        let mut catalog = AccountsCatalog::load(&paths.accounts_dir)?;
-        let store = default_secret_store(&paths.accounts_dir);
-        let sessions_dir = paths.cache_dir.join("sessions");
-        let session = catalog.prepare_launch_session(
-            &AuthEndpoints::live(),
-            rustxcraft_accounts::configured_client_id().as_deref(),
-            store.as_ref(),
-            &sessions_dir,
-        )?;
+        let catalog = AccountsCatalog::load(&paths.accounts_dir)?;
+        let session = catalog.prepare_launch_session();
         catalog.save(&paths.accounts_dir)?;
         session
     };
@@ -94,9 +94,6 @@ pub fn build_launch_command(
     cmd.arg("--game-dir").arg(&paths.game_dir);
 
     match &session {
-        LaunchSession::Authenticated { session_file, .. } => {
-            cmd.arg("--session-file").arg(session_file);
-        }
         LaunchSession::Offline { name, .. } => {
             cmd.arg("--name").arg(name);
         }
@@ -116,19 +113,24 @@ pub fn collect_diagnostics(repo_root: &Path, paths: &RustxCraftPaths) -> serde_j
     let version = pins
         .as_ref()
         .map_or_else(|| "unknown".to_owned(), |p| p.version.clone());
+    let target_java_major = pins.as_ref().map_or(25, |p| p.java_major);
     let resources_dir = paths.version_resources(&version);
     let resource_gaps =
         rustxcraft_prepare::check(repo_root, &resources_dir).unwrap_or_else(|e| vec![e]);
 
     let catalog = AccountsCatalog::load(&paths.accounts_dir).unwrap_or_default();
     let active_profile = catalog.selected().map(|p| match p {
-        Profile::Microsoft(m) => json!({"type": "microsoft", "name": m.name, "uuid": m.uuid}),
         Profile::Offline(o) => json!({"type": "offline", "name": o.name, "uuid": o.uuid}),
     });
 
-    let java_25 = rustxcraft_prepare::java::find_runtime(25, &[])
-        .ok()
-        .map(|j| j.home().display().to_string());
+    let target_java_home =
+        rustxcraft_prepare::java::find_runtime(i64::from(target_java_major), &[])
+            .ok()
+            .map(|j| j.home().display().to_string());
+    let detected_javas = detect_available_javas(paths, &[]);
+    let local_versions = scan_local_versions(&paths.minecraft_dir, &TargetPlatform::current());
+    let engine_compat =
+        classify_engine_compatibility(Some(repo_root), &version, None, resource_gaps.is_empty());
 
     let discovered: Vec<serde_json::Value> = paths
         .discover_existing_minecraft_dirs()
@@ -148,6 +150,7 @@ pub fn collect_diagnostics(repo_root: &Path, paths: &RustxCraftPaths) -> serde_j
         "host_os": std::env::consts::OS,
         "host_arch": std::env::consts::ARCH,
         "minecraft_version": version,
+        "target_java_major": target_java_major,
         "paths": {
             "data_dir": paths.data_dir.display().to_string(),
             "cache_dir": paths.cache_dir.display().to_string(),
@@ -158,7 +161,10 @@ pub fn collect_diagnostics(repo_root: &Path, paths: &RustxCraftPaths) -> serde_j
         },
         "resources_ready": resource_gaps.is_empty(),
         "resource_gaps": resource_gaps,
-        "java_25_home": java_25,
+        "target_java_home": target_java_home,
+        "detected_javas": detected_javas,
+        "local_minecraft_versions": local_versions,
+        "engine_compatibility": engine_compat,
         "active_profile": active_profile,
         "profile_count": catalog.profiles().len(),
         "discovered_launchers": discovered,

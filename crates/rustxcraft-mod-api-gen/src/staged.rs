@@ -168,8 +168,10 @@ mod tests {
     use super::*;
 
     fn workspace(name: &str, record: Option<&str>) -> std::path::PathBuf {
-        let dir =
-            std::env::temp_dir().join(format!("rustxcraft-mods-stage-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!(
+            "rustxcraft-mods-stage-{name}-{}",
+            std::process::id()
+        ));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         if let Some(record) = record {

@@ -54,7 +54,8 @@ fn real_library_dependency() {
         replaced[0].module.extend_from_slice(&[0, 2, 1, b'x']);
         let mut manifest =
             serde_json::to_value(replaced[0].manifest.wasm.as_ref().unwrap()).unwrap();
-        manifest["sha512"] = rustxcraft_mod_package::manifest::sha512_of(&replaced[0].module).into();
+        manifest["sha512"] =
+            rustxcraft_mod_package::manifest::sha512_of(&replaced[0].module).into();
         replaced[0].manifest.wasm = Some(serde_json::from_value(manifest).unwrap());
         let refused = load(&std::fs::read(&std).unwrap(), replaced);
         assert!(refused.refused.iter().any(|(_, r)| matches!(r, rustxcraft_mod_wasm::Refusal::LinkedAgainst { dependency } if dependency == "wasm_test_library")));

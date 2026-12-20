@@ -991,7 +991,7 @@ mod tests {
     fn unformattable() -> HashMap<String, String> {
         let path = concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../tools/lang_unformattable.json"
+            "/../../archive/tools/lang_unformattable.json"
         );
         serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
     }
@@ -1073,7 +1073,7 @@ mod tests {
         let tables = TABLES.get_or_init(|| {
             let path = concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../tools/lang_unicode_tables.json"
+                "/../../archive/tools/lang_unicode_tables.json"
             );
             let body: serde_json::Value =
                 serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();

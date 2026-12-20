@@ -136,7 +136,14 @@ pub(crate) fn classes(run: &Run) -> Result<PathBuf, String> {
             "-cp".into(),
             cp.to_string(),
             "-sourcepath".into(),
-            arg(&run.root.join("mods/rustxcraft/src/test/java")),
+            arg(&{
+                let primary = run.root.join("mods/rustxcraft/src/test/java");
+                if primary.is_dir() {
+                    primary
+                } else {
+                    run.root.join("archive/mods/rustxcraft/src/test/java")
+                }
+            }),
             "-d".into(),
             arg(&classes),
         ];

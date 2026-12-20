@@ -37,6 +37,7 @@ pub fn to_folder(path: &Path, dir: &Path) -> Result<(), String> {
     std::fs::rename(path, &target).map_err(|e| e.to_string())
 }
 
+#[cfg(not(target_os = "android"))]
 fn system_trash(path: &Path) -> Result<(), String> {
     // On Windows the crate starts COM on the calling thread and panics when that thread already
     // runs it in the other mode (RPC_E_CHANGED_MODE). A worker of GPUI's thread pool can, and a
@@ -53,6 +54,17 @@ fn system_trash(path: &Path) -> Result<(), String> {
         );
         trash.delete(path).map_err(|e| e.to_string())
     })
+}
+
+#[cfg(target_os = "android")]
+fn system_trash(path: &Path) -> Result<(), String> {
+    if path.is_dir() {
+        std::fs::remove_dir_all(path).map_err(|e| e.to_string())
+    } else if path.exists() {
+        std::fs::remove_file(path).map_err(|e| e.to_string())
+    } else {
+        Ok(())
+    }
 }
 
 /// Runs `f` on a new thread and waits for it; a panic there comes back as an error.

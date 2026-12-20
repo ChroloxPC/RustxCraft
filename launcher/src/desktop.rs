@@ -16,45 +16,45 @@ use std::path::{Path, PathBuf};
 const ICONS: [(&str, &[u8]); 9] = [
     (
         "16x16",
-        include_bytes!("../../packaging/icons/hicolor/16x16/apps/rustxcraft.png"),
+        include_bytes!("../../archive/packaging/icons/hicolor/16x16/apps/rustxcraft.png"),
     ),
     (
         "24x24",
-        include_bytes!("../../packaging/icons/hicolor/24x24/apps/rustxcraft.png"),
+        include_bytes!("../../archive/packaging/icons/hicolor/24x24/apps/rustxcraft.png"),
     ),
     (
         "32x32",
-        include_bytes!("../../packaging/icons/hicolor/32x32/apps/rustxcraft.png"),
+        include_bytes!("../../archive/packaging/icons/hicolor/32x32/apps/rustxcraft.png"),
     ),
     (
         "48x48",
-        include_bytes!("../../packaging/icons/hicolor/48x48/apps/rustxcraft.png"),
+        include_bytes!("../../archive/packaging/icons/hicolor/48x48/apps/rustxcraft.png"),
     ),
     (
         "64x64",
-        include_bytes!("../../packaging/icons/hicolor/64x64/apps/rustxcraft.png"),
+        include_bytes!("../../archive/packaging/icons/hicolor/64x64/apps/rustxcraft.png"),
     ),
     (
         "128x128",
-        include_bytes!("../../packaging/icons/hicolor/128x128/apps/rustxcraft.png"),
+        include_bytes!("../../archive/packaging/icons/hicolor/128x128/apps/rustxcraft.png"),
     ),
     (
         "256x256",
-        include_bytes!("../../packaging/icons/hicolor/256x256/apps/rustxcraft.png"),
+        include_bytes!("../../archive/packaging/icons/hicolor/256x256/apps/rustxcraft.png"),
     ),
     (
         "512x512",
-        include_bytes!("../../packaging/icons/hicolor/512x512/apps/rustxcraft.png"),
+        include_bytes!("../../archive/packaging/icons/hicolor/512x512/apps/rustxcraft.png"),
     ),
     (
         "scalable",
-        include_bytes!("../../packaging/icons/hicolor/scalable/apps/rustxcraft.svg"),
+        include_bytes!("../../archive/packaging/icons/hicolor/scalable/apps/rustxcraft.svg"),
     ),
 ];
 
 const LAUNCHER_ENTRY: &str = "rustxcraft-launcher.desktop";
 const GAME_ENTRY: &str = "rustxcraft.desktop";
-const GAME_ENTRY_TEXT: &str = include_str!("../../packaging/linux/rustxcraft.desktop");
+const GAME_ENTRY_TEXT: &str = include_str!("../../archive/packaging/linux/rustxcraft.desktop");
 
 /// `$XDG_DATA_HOME`, or `~/.local/share` when it is unset or not absolute (as the spec says).
 pub fn data_home() -> Option<PathBuf> {

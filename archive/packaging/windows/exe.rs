@@ -12,16 +12,19 @@ pub mod executable_link;
 /// for other targets than Windows.
 pub fn resources(bin: &str) {
     let manifest_dir = std::path::PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap());
-    let ico = manifest_dir
-        .join("../..")
-        .join("packaging/icons/rustxcraft.ico");
+    let primary_ico = manifest_dir.join("../../packaging/icons/rustxcraft.ico");
+    let ico = if primary_ico.exists() {
+        primary_ico
+    } else {
+        manifest_dir.join("../../archive/packaging/icons/rustxcraft.ico")
+    };
     let target_os =
         std::env::var("CARGO_CFG_TARGET_OS").expect("Cargo must provide the build target OS");
     println!("cargo:rerun-if-changed={}", ico.display());
     println!(
         "cargo:rerun-if-changed={}",
         manifest_dir
-            .join("../../packaging/executable_link.rs")
+            .join("../../archive/packaging/executable_link.rs")
             .display()
     );
     println!(

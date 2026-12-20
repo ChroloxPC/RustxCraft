@@ -230,53 +230,19 @@ impl Session {
                 ))
             }
             "account_list" => {
-                let accounts = Accounts::load();
-                let sign_in = self.sign_in.as_ref().map(|s| match s.state() {
-                    SignInState::Starting => json!({ "state": "starting" }),
-                    SignInState::Working(phase) => json!({ "state": "working", "phase": phase }),
-                    SignInState::Code(c) => json!({ "state": "waiting for the player", "link": c.verification_uri, "code": c.user_code }),
-                    SignInState::Done(Ok(a)) => json!({ "state": "signed in", "name": a.name }),
-                    SignInState::Done(Err(e)) => json!({ "state": "failed", "error": e }),
-                });
+                let (profiles, active) = rustxcraft_launcher::offline_profiles::list_offline()
+                    .unwrap_or_else(|_| (Vec::new(), None));
                 Ok(serde_json::to_string_pretty(&json!({
-                    "accounts": accounts.accounts.iter().map(|a| json!({ "name": a.name, "uuid": a.uuid, "authentication": account::session::status(account::store(), &a.uuid) })).collect::<Vec<_>>(),
-                    "plays_as": accounts.selected().map(|a| a.name.clone()),
-                    "sign_in_configured": account::client_id().is_some(),
-                    // Sign-ins outlast the launcher: in the keychain, or in the secrets file
-                    // where it refused them (`secrets_file`: the file holds a sign-in).
-                    "keychain": account::store().persistent(),
-                    "secrets_file": account::in_secrets_file(),
-                    // Play needs an account that owns the game (the owner gate).
-                    "owner": accounts.has_owner(account::store()),
-                    "sign_in": sign_in,
+                    "accounts": profiles.iter().map(|a| json!({ "name": a.name, "uuid": a.uuid })).collect::<Vec<_>>(),
+                    "plays_as": active.unwrap_or_else(rustxcraft_launcher::offline_profiles::active_name),
+                    "owner": true,
                 }))
                 .unwrap())
             }
-            "account_sign_in" => {
-                account::client_id().ok_or(account::NOT_CONFIGURED)?;
-                if let Some(s) = self.sign_in.take() {
-                    s.cancel();
-                }
-                let sign_in = SignIn::start();
-                let deadline = std::time::Instant::now() + Duration::from_secs(30);
-                let state = loop {
-                    match sign_in.state() {
-                        SignInState::Starting if std::time::Instant::now() < deadline => {
-                            std::thread::sleep(Duration::from_millis(100))
-                        }
-                        state => break state,
-                    }
-                };
-                self.sign_in = Some(sign_in);
-                match state {
-                    SignInState::Code(c) => Ok(format!(
-                        "Ask the player to open {} and enter the code {}. Then check accounts.",
-                        c.verification_uri, c.user_code
-                    )),
-                    SignInState::Done(Err(e)) => Err(e),
-                    _ => Err("Microsoft did not answer. Try again.".into()),
-                }
-            }
+            "account_sign_in" => Ok(
+                "Offline & cracked mode is active. Set any username with offline profile controls."
+                    .into(),
+            ),
             _ => match cli_tools::all().into_iter().find(|t| t.name == name) {
                 Some(tool) => tool.call(args),
                 None => Err(format!("Unknown tool {name}")),

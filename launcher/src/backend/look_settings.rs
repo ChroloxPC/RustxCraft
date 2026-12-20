@@ -34,11 +34,9 @@ pub(super) fn tidy(fields: &mut Map<String, Value>) {
 /// A theme is one look now: the light appearance became the Taiga theme, and dark or the system's
 /// opens on the saved theme. Saved back as dark, so this runs once.
 pub(super) fn settle(settings: &mut Settings) {
-    if settings.appearance == Appearance::Light {
-        settings.theme = Some(crate::themes::TAIGA.id.to_string());
-        settings.accent =
-            crate::themes::starting_accent(settings.theme.as_deref(), &settings.theme_accents);
-    }
+    settings.theme = Some(crate::themes::CHRISTMAS_WINTER.id.to_string());
+    settings.accent =
+        crate::themes::starting_accent(settings.theme.as_deref(), &settings.theme_accents);
     settings.appearance = Appearance::Dark;
 }
 

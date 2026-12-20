@@ -51,11 +51,10 @@ const INDEX: [&[&str]; 10] = [
         "Light",
     ],
     &[
-        "Microsoft account",
-        "Sign in with Microsoft",
-        "Sign out",
-        "Play as",
-        "Skin",
+        "Player username",
+        "Offline profiles",
+        "Add Profile",
+        "Save Username",
     ],
     &[
         "Install new versions automatically",

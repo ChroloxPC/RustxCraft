@@ -3548,498 +3548,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "rustxcraft-addresses"
-version = "0.1.0"
-
-[[package]]
-name = "rustxcraft-anticheat"
-version = "0.1.0"
-dependencies = [
- "serde",
- "toml 1.1.8+spec-1.1.0",
-]
-
-[[package]]
-name = "rustxcraft-assets"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "rustxcraft-core",
- "log",
- "serde",
- "serde_json",
- "zip",
-]
-
-[[package]]
-name = "rustxcraft-bench"
-version = "0.1.0"
-dependencies = [
- "rustxcraft-system",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "rustxcraft-chat-filter"
-version = "0.1.0"
-dependencies = [
- "rustxcraft-server-files",
- "serde",
- "serde_json",
- "toml 1.1.8+spec-1.1.0",
-]
-
-[[package]]
-name = "rustxcraft-core"
-version = "0.1.0"
-dependencies = [
- "libm",
- "serde",
- "serde_json",
- "unicode_names2",
-]
-
-[[package]]
-name = "rustxcraft-cosmetics"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "glam",
- "rustxcraft-addresses",
- "png 0.18.1",
- "serde",
- "serde_json",
- "ureq",
-]
-
-[[package]]
-name = "rustxcraft-friends"
-version = "0.1.0"
-dependencies = [
- "chacha20poly1305",
- "getrandom 0.3.4",
- "hkdf",
- "if-addrs",
- "rustxcraft-addresses",
- "serde",
- "serde_json",
- "sha2",
- "socket2 0.6.5",
- "spake2",
-]
-
-[[package]]
-name = "rustxcraft-game-discovery"
-version = "0.1.0"
-dependencies = [
- "rustxcraft-mod-source",
- "proc-macro2",
- "quote",
- "serde_json",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "rustxcraft-guest-stack"
-version = "0.1.0"
-dependencies = [
- "libc",
-]
-
-[[package]]
-name = "rustxcraft-hooks"
-version = "0.1.0"
-
-[[package]]
-name = "rustxcraft-java-properties"
-version = "0.1.0"
-
-[[package]]
-name = "rustxcraft-launcher"
-version = "0.2.0"
-dependencies = [
- "base64 0.22.1",
- "cap-fs-ext",
- "cap-std",
- "chacha20poly1305",
- "chrono",
- "clap",
- "clap_complete",
- "dirs",
- "flate2",
- "futures-lite",
- "futures-util",
- "getrandom 0.3.4",
- "glam",
- "gpui-fast",
- "gpui-fast-platform",
- "httpdate",
- "image",
- "keyring",
- "rustxcraft-addresses",
- "rustxcraft-cosmetics",
- "rustxcraft-friends",
- "rustxcraft-launcher-scenery",
- "rustxcraft-mcp",
- "rustxcraft-mod-api-gen",
- "rustxcraft-mod-vocab",
- "rustxcraft-platform",
- "rustxcraft-port-pack",
- "rustxcraft-release-sign",
- "rustxcraft-server-launch",
- "rustxcraft-shader-api",
- "rustxcraft-telemetry",
- "rustxcraft-theme",
- "libc",
- "objc2-app-kit 0.3.2",
- "object 0.39.1",
- "oo7",
- "png 0.18.1",
- "proc-macro2",
- "pulldown-cmark",
- "quote",
- "raw-window-handle",
- "reqwest",
- "rustxcraft-accounts",
- "rustxcraft-resources",
- "security-framework 3.7.0",
- "semver",
- "serde",
- "serde_json",
- "sha1",
- "sha2",
- "syn 2.0.119",
- "sys-locale",
- "tar",
- "tempfile",
- "tokio",
- "toml 1.1.8+spec-1.1.0",
- "trash",
- "ureq",
- "wgpu",
- "windows 0.62.2",
- "windows-sys 0.61.2",
- "winreg",
- "winresource",
- "zip",
-]
-
-[[package]]
-name = "rustxcraft-launcher-scenery"
-version = "0.1.0"
-dependencies = [
- "gpui-fast",
- "image",
- "rustxcraft-theme",
- "objc2-app-kit 0.3.2",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "rustxcraft-mcp"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "rustxcraft-mod-api-gen"
-version = "0.1.0"
-dependencies = [
- "heck 0.5.0",
- "rustxcraft-game-discovery",
- "rustxcraft-mod-source",
- "rustxcraft-mod-surface",
- "prettyplease",
- "proc-macro2",
- "quote",
- "serde",
- "serde_json",
- "sha2",
- "syn 2.0.119",
- "toml 1.1.8+spec-1.1.0",
- "wit-parser",
-]
-
-[[package]]
-name = "rustxcraft-mod-api-macros"
-version = "0.1.0"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "rustxcraft-mod-package"
-version = "0.1.0"
-dependencies = [
- "cap-fs-ext",
- "cap-std",
- "getrandom 0.4.3",
- "rustxcraft-core",
- "rustxcraft-mod-api-macros",
- "rustxcraft-mod-surface",
- "rustxcraft-mod-vocab",
- "rustxcraft-shader-api",
- "libc",
- "log",
- "minisign-verify",
- "os_pipe",
- "png 0.18.1",
- "rustix",
- "semver",
- "serde",
- "serde_json",
- "sha2",
- "socket2 0.6.5",
- "subtle",
- "tar",
- "toml 1.1.8+spec-1.1.0",
- "wasmparser",
- "windows-sys 0.61.2",
- "xz4rust",
- "zip",
-]
-
-[[package]]
-name = "rustxcraft-mod-runtime"
-version = "0.1.0"
-dependencies = [
- "rustxcraft-core",
-]
-
-[[package]]
-name = "rustxcraft-mod-source"
-version = "0.1.0"
-dependencies = [
- "rustxcraft-mod-surface",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
- "toml 1.1.8+spec-1.1.0",
-]
-
-[[package]]
-name = "rustxcraft-mod-surface"
-version = "0.1.0"
-dependencies = [
- "libc",
- "proc-macro2",
- "serde",
- "serde_json",
- "sha2",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "rustxcraft-mod-vocab"
-version = "0.1.0"
-dependencies = [
- "bytemuck",
- "glam",
- "rustxcraft-core",
- "rustxcraft-mod-api-gen",
- "rustxcraft-mod-api-macros",
- "rustxcraft-mod-runtime",
- "log",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "rustxcraft-perf-format"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "prost",
- "prost-build",
- "protox",
-]
-
-[[package]]
-name = "rustxcraft-platform"
-version = "0.1.0"
-dependencies = [
- "rustxcraft-bench",
- "rustxcraft-core",
- "rustxcraft-guest-stack",
- "rustxcraft-hooks",
- "rustxcraft-java-properties",
- "rustxcraft-mod-api-gen",
- "rustxcraft-mod-package",
- "rustxcraft-perf-format",
- "rustxcraft-prepare",
- "rustxcraft-protocol",
- "rustxcraft-server-files",
- "rustxcraft-system",
- "rustxcraft-world",
-]
-
-[[package]]
-name = "rustxcraft-port-pack"
-version = "0.1.0"
-dependencies = [
- "rustxcraft-mod-api-gen",
- "rustxcraft-mod-package",
- "serde",
- "serde_json",
- "sha1",
- "sha2",
- "toml 1.1.8+spec-1.1.0",
- "ureq",
- "url",
- "zip",
-]
-
-[[package]]
-name = "rustxcraft-prepare"
-version = "0.1.0"
-dependencies = [
- "crc32fast",
- "libc",
- "regex",
- "sha1",
- "sha2",
- "zip",
-]
-
-[[package]]
-name = "rustxcraft-protocol"
-version = "0.1.0"
-dependencies = [
- "aes",
- "flate2",
- "getrandom 0.3.4",
- "idna",
- "idna_adapter",
- "ipconfig",
- "rustxcraft-core",
- "rustxcraft-mod-runtime",
- "rustxcraft-world",
- "log",
- "serde_json",
- "sha1",
- "sha2",
- "socket2 0.5.10",
-]
-
-[[package]]
-name = "rustxcraft-release-sign"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "ring",
-]
-
-[[package]]
-name = "rustxcraft-server-files"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "getrandom 0.3.4",
- "rustxcraft-core",
- "rustxcraft-java-properties",
- "rustxcraft-protocol",
- "rustxcraft-world",
- "log",
- "serde",
- "ureq",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "rustxcraft-server-launch"
-version = "0.1.0"
-dependencies = [
- "dunce",
- "rustxcraft-anticheat",
- "rustxcraft-chat-filter",
- "rustxcraft-core",
- "rustxcraft-platform",
- "rustxcraft-server-files",
- "rustix",
- "serde",
- "toml 1.1.8+spec-1.1.0",
- "toml_edit 0.25.17+spec-1.1.0",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "rustxcraft-shader-api"
-version = "0.1.0"
-dependencies = [
- "bytemuck",
- "naga",
- "png 0.18.1",
- "serde",
- "serde_json",
- "sha2",
- "toml 1.1.8+spec-1.1.0",
- "zip",
-]
-
-[[package]]
-name = "rustxcraft-system"
-version = "0.1.0"
-
-[[package]]
-name = "rustxcraft-telemetry"
-version = "0.1.0"
-dependencies = [
- "getrandom 0.3.4",
- "rustxcraft-addresses",
- "rustxcraft-platform",
- "ruzstd",
- "serde",
- "serde_json",
- "ureq",
-]
-
-[[package]]
-name = "rustxcraft-theme"
-version = "0.1.0"
-
-[[package]]
-name = "rustxcraft-threads"
-version = "0.1.0"
-dependencies = [
- "addr2line 0.26.1",
- "framehop",
- "rustxcraft-guest-stack",
- "libc",
- "libmimalloc-sys",
- "memmap2",
- "mimalloc",
- "object 0.39.1",
- "rustc-demangle",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "rustxcraft-world"
-version = "0.1.0"
-dependencies = [
- "cap-fs-ext",
- "cap-std",
- "flate2",
- "indexmap",
- "rustxcraft-assets",
- "rustxcraft-core",
- "rustxcraft-threads",
- "libm",
- "log",
- "lz4_flex",
- "postcard",
- "rustix",
- "serde",
- "serde_json",
- "sha2",
- "xxhash-rust",
-]
-
-[[package]]
 name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6374,14 +5882,395 @@ checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 name = "rustxcraft-accounts"
 version = "0.1.0"
 dependencies = [
- "chacha20poly1305",
- "getrandom 0.3.4",
  "rustxcraft-protocol",
  "serde",
  "serde_json",
- "sha2",
+]
+
+[[package]]
+name = "rustxcraft-addresses"
+version = "0.1.0"
+
+[[package]]
+name = "rustxcraft-anticheat"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "toml 1.1.8+spec-1.1.0",
+]
+
+[[package]]
+name = "rustxcraft-assets"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "log",
+ "rustxcraft-core",
+ "serde",
+ "serde_json",
+ "zip",
+]
+
+[[package]]
+name = "rustxcraft-bench"
+version = "0.1.0"
+dependencies = [
+ "rustxcraft-system",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "rustxcraft-chat-filter"
+version = "0.1.0"
+dependencies = [
+ "rustxcraft-server-files",
+ "serde",
+ "serde_json",
+ "toml 1.1.8+spec-1.1.0",
+]
+
+[[package]]
+name = "rustxcraft-core"
+version = "0.1.0"
+dependencies = [
+ "libm",
+ "serde",
+ "serde_json",
+ "unicode_names2",
+]
+
+[[package]]
+name = "rustxcraft-cosmetics"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "glam",
+ "png 0.18.1",
+ "rustxcraft-addresses",
+ "serde",
+ "serde_json",
  "ureq",
+]
+
+[[package]]
+name = "rustxcraft-friends"
+version = "0.1.0"
+dependencies = [
+ "chacha20poly1305",
+ "getrandom 0.3.4",
+ "hkdf",
+ "if-addrs",
+ "rustxcraft-addresses",
+ "serde",
+ "serde_json",
+ "sha2",
+ "socket2 0.6.5",
+ "spake2",
+]
+
+[[package]]
+name = "rustxcraft-game-discovery"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "rustxcraft-mod-source",
+ "serde_json",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "rustxcraft-guest-stack"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "rustxcraft-hooks"
+version = "0.1.0"
+
+[[package]]
+name = "rustxcraft-java-properties"
+version = "0.1.0"
+
+[[package]]
+name = "rustxcraft-launcher"
+version = "0.2.0"
+dependencies = [
+ "base64 0.22.1",
+ "cap-fs-ext",
+ "cap-std",
+ "chacha20poly1305",
+ "chrono",
+ "clap",
+ "clap_complete",
+ "dirs",
+ "flate2",
+ "futures-lite",
+ "futures-util",
+ "getrandom 0.3.4",
+ "glam",
+ "gpui-fast",
+ "gpui-fast-platform",
+ "httpdate",
+ "image",
+ "keyring",
+ "libc",
+ "objc2-app-kit 0.3.2",
+ "object 0.39.1",
+ "oo7",
+ "png 0.18.1",
+ "proc-macro2",
+ "pulldown-cmark",
+ "quote",
+ "raw-window-handle",
+ "reqwest",
+ "rustxcraft-accounts",
+ "rustxcraft-addresses",
+ "rustxcraft-cosmetics",
+ "rustxcraft-friends",
+ "rustxcraft-launcher-scenery",
+ "rustxcraft-mcp",
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-vocab",
+ "rustxcraft-platform",
+ "rustxcraft-port-pack",
+ "rustxcraft-release-sign",
+ "rustxcraft-resources",
+ "rustxcraft-server-launch",
+ "rustxcraft-shader-api",
+ "rustxcraft-telemetry",
+ "rustxcraft-theme",
+ "security-framework 3.7.0",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "syn 2.0.119",
+ "sys-locale",
+ "tar",
+ "tempfile",
+ "tokio",
+ "toml 1.1.8+spec-1.1.0",
+ "trash",
+ "ureq",
+ "wgpu",
+ "windows 0.62.2",
  "windows-sys 0.61.2",
+ "winreg",
+ "winresource",
+ "zip",
+]
+
+[[package]]
+name = "rustxcraft-launcher-scenery"
+version = "0.1.0"
+dependencies = [
+ "gpui-fast",
+ "image",
+ "objc2-app-kit 0.3.2",
+ "rustxcraft-theme",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "rustxcraft-mcp"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
+name = "rustxcraft-mod-api-gen"
+version = "0.1.0"
+dependencies = [
+ "heck 0.5.0",
+ "prettyplease",
+ "proc-macro2",
+ "quote",
+ "rustxcraft-game-discovery",
+ "rustxcraft-mod-source",
+ "rustxcraft-mod-surface",
+ "serde",
+ "serde_json",
+ "sha2",
+ "syn 2.0.119",
+ "toml 1.1.8+spec-1.1.0",
+ "wit-parser",
+]
+
+[[package]]
+name = "rustxcraft-mod-api-macros"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "rustxcraft-mod-package"
+version = "0.1.0"
+dependencies = [
+ "cap-fs-ext",
+ "cap-std",
+ "getrandom 0.4.3",
+ "libc",
+ "log",
+ "minisign-verify",
+ "os_pipe",
+ "png 0.18.1",
+ "rustix",
+ "rustxcraft-core",
+ "rustxcraft-mod-api-macros",
+ "rustxcraft-mod-surface",
+ "rustxcraft-mod-vocab",
+ "rustxcraft-shader-api",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "socket2 0.6.5",
+ "subtle",
+ "tar",
+ "toml 1.1.8+spec-1.1.0",
+ "wasmparser",
+ "windows-sys 0.61.2",
+ "xz4rust",
+ "zip",
+]
+
+[[package]]
+name = "rustxcraft-mod-runtime"
+version = "0.1.0"
+dependencies = [
+ "rustxcraft-core",
+]
+
+[[package]]
+name = "rustxcraft-mod-source"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "rustxcraft-mod-surface",
+ "syn 2.0.119",
+ "toml 1.1.8+spec-1.1.0",
+]
+
+[[package]]
+name = "rustxcraft-mod-surface"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "proc-macro2",
+ "serde",
+ "serde_json",
+ "sha2",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "rustxcraft-mod-vocab"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "glam",
+ "log",
+ "rustxcraft-core",
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-api-macros",
+ "rustxcraft-mod-runtime",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "rustxcraft-perf-format"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "prost",
+ "prost-build",
+ "protox",
+]
+
+[[package]]
+name = "rustxcraft-platform"
+version = "0.1.0"
+dependencies = [
+ "rustxcraft-bench",
+ "rustxcraft-core",
+ "rustxcraft-guest-stack",
+ "rustxcraft-hooks",
+ "rustxcraft-java-properties",
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-package",
+ "rustxcraft-perf-format",
+ "rustxcraft-prepare",
+ "rustxcraft-protocol",
+ "rustxcraft-server-files",
+ "rustxcraft-system",
+ "rustxcraft-world",
+]
+
+[[package]]
+name = "rustxcraft-port-pack"
+version = "0.1.0"
+dependencies = [
+ "rustxcraft-mod-api-gen",
+ "rustxcraft-mod-package",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "toml 1.1.8+spec-1.1.0",
+ "ureq",
+ "url",
+ "zip",
+]
+
+[[package]]
+name = "rustxcraft-prepare"
+version = "0.1.0"
+dependencies = [
+ "crc32fast",
+ "libc",
+ "regex",
+ "sha1",
+ "sha2",
+ "zip",
+]
+
+[[package]]
+name = "rustxcraft-protocol"
+version = "0.1.0"
+dependencies = [
+ "aes",
+ "flate2",
+ "getrandom 0.3.4",
+ "idna",
+ "idna_adapter",
+ "ipconfig",
+ "log",
+ "rustxcraft-core",
+ "rustxcraft-mod-runtime",
+ "rustxcraft-world",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "socket2 0.5.10",
+]
+
+[[package]]
+name = "rustxcraft-release-sign"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "ring",
 ]
 
 [[package]]
@@ -6395,6 +6284,112 @@ dependencies = [
  "sha2",
  "ureq",
  "zip",
+]
+
+[[package]]
+name = "rustxcraft-server-files"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "getrandom 0.3.4",
+ "log",
+ "rustxcraft-core",
+ "rustxcraft-java-properties",
+ "rustxcraft-protocol",
+ "rustxcraft-world",
+ "serde",
+ "ureq",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "rustxcraft-server-launch"
+version = "0.1.0"
+dependencies = [
+ "dunce",
+ "rustix",
+ "rustxcraft-anticheat",
+ "rustxcraft-chat-filter",
+ "rustxcraft-core",
+ "rustxcraft-platform",
+ "rustxcraft-server-files",
+ "serde",
+ "toml 1.1.8+spec-1.1.0",
+ "toml_edit 0.25.17+spec-1.1.0",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "rustxcraft-shader-api"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "naga",
+ "png 0.18.1",
+ "serde",
+ "serde_json",
+ "sha2",
+ "toml 1.1.8+spec-1.1.0",
+ "zip",
+]
+
+[[package]]
+name = "rustxcraft-system"
+version = "0.1.0"
+
+[[package]]
+name = "rustxcraft-telemetry"
+version = "0.1.0"
+dependencies = [
+ "getrandom 0.3.4",
+ "rustxcraft-addresses",
+ "rustxcraft-platform",
+ "ruzstd",
+ "serde",
+ "serde_json",
+ "ureq",
+]
+
+[[package]]
+name = "rustxcraft-theme"
+version = "0.1.0"
+
+[[package]]
+name = "rustxcraft-threads"
+version = "0.1.0"
+dependencies = [
+ "addr2line 0.26.1",
+ "framehop",
+ "libc",
+ "libmimalloc-sys",
+ "memmap2",
+ "mimalloc",
+ "object 0.39.1",
+ "rustc-demangle",
+ "rustxcraft-guest-stack",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "rustxcraft-world"
+version = "0.1.0"
+dependencies = [
+ "cap-fs-ext",
+ "cap-std",
+ "flate2",
+ "indexmap",
+ "libm",
+ "log",
+ "lz4_flex",
+ "postcard",
+ "rustix",
+ "rustxcraft-assets",
+ "rustxcraft-core",
+ "rustxcraft-threads",
+ "serde",
+ "serde_json",
+ "sha2",
+ "xxhash-rust",
 ]
 
 [[package]]

@@ -120,33 +120,17 @@ enum ServersCmd {
 }
 #[derive(Subcommand)]
 enum AccountCmd {
-    /// The signed-in accounts and which one plays
+    /// Offline player profiles and the active username
     List,
-    /// Sign in with a Microsoft account in your browser (device code). Play needs one that owns
-    /// Minecraft: Java Edition
-    SignIn {
-        /// Sign this account (name or UUID) in again: another Microsoft account is refused and
-        /// who plays stays the same
-        #[arg(long = "for")]
-        target: Option<String>,
-    },
-    /// Renew an account's session now, even when its access token is still fresh
-    Refresh { who: String },
-    /// Renew an account's session for a game already running: prints the read-once session file
-    /// it hands over (`--json`: {"session_file"} or {"authentication"} when it can't)
-    Session { who: String },
-    /// Sign out: the account's tokens leave the keychain (and the secrets file, where it kept them)
-    SignOut {
-        /// Its name or UUID
-        who: String,
-    },
-    /// Play as this account
-    Select { who: String },
-    /// Create and select a RustxCraft offline profile (for single-player, LAN, and offline-mode servers)
+    /// Set or change the active player username
+    SetName { name: String },
+    /// Create and select an offline profile
     AddOffline { name: String },
-    /// Select an existing RustxCraft offline profile
+    /// Select an existing offline profile
     SelectOffline { name: String },
-    /// Remove a RustxCraft offline profile
+    /// Select a profile by name or UUID
+    Select { who: String },
+    /// Remove an offline profile
     RemoveOffline { name: String },
 }
 
@@ -1197,7 +1181,9 @@ pub fn run() -> Option<i32> {
     let cli = Cli::from_arg_matches(&definition.get_matches()).unwrap_or_else(|e| e.exit());
     let command = cli.command?;
     let result = instances::absorb_held_selection().and_then(|()| match command {
-        Cmd::Mcp | Cmd::AgentConfig { .. } if no_ai => Err(rustxcraft_platform::no_ai::REFUSAL.into()),
+        Cmd::Mcp | Cmd::AgentConfig { .. } if no_ai => {
+            Err(rustxcraft_platform::no_ai::REFUSAL.into())
+        }
         Cmd::Mcp => crate::mcp::serve().map(|()| 0),
         command => {
             let result = execute(command, cli.json);
@@ -1231,7 +1217,8 @@ fn attached(cmd: Command) -> Result<i32, String> {
         .map_err(|e| format!("Could not start {:?}: {e}", cmd.get_program()))?;
     #[cfg(unix)]
     {
-        rustxcraft_launcher::process::supervisor::exit_code(status).map_err(|error| error.to_string())
+        rustxcraft_launcher::process::supervisor::exit_code(status)
+            .map_err(|error| error.to_string())
     }
     #[cfg(not(unix))]
     {
@@ -1284,8 +1271,8 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                 } else {
                     "prepared, no sounds (prepare again)"
                 };
-                let label =
-                    rustxcraft_launcher::developer_install::label(tag).unwrap_or_else(|| tag.clone());
+                let label = rustxcraft_launcher::developer_install::label(tag)
+                    .unwrap_or_else(|| tag.clone());
                 println!("{mark} {label}  {state}");
             }
         }
@@ -1509,7 +1496,8 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                 &paths,
                 &cancel,
                 &|p| {
-                    if p.files_total > 0 && (p.files_done == p.files_total || p.files_done % 250 == 0)
+                    if p.files_total > 0
+                        && (p.files_done == p.files_total || p.files_done % 250 == 0)
                     {
                         eprintln!(
                             "Bootstrap: {}/{} files ({} / {} bytes)",
@@ -1628,7 +1616,9 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                     Accounts::load()
                         .find(&who)
                         .ok_or_else(|| {
-                            format!("No signed-in account {who}. See `rustxcraft-launcher account`.")
+                            format!(
+                                "No signed-in account {who}. See `rustxcraft-launcher account`."
+                            )
                         })?
                         .uuid
                         .clone(),
@@ -1664,7 +1654,8 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                 rustxcraft_launcher::jars::Permission::headless(allow_jar_downloads),
             )
             .map_err(|error| error.to_string())?;
-            let played = rustxcraft_launcher::launch::wrap(cmd, &instance.launch).and_then(attached);
+            let played =
+                rustxcraft_launcher::launch::wrap(cmd, &instance.launch).and_then(attached);
             if let Err(e) = instances::record_play(&instance.id, started.elapsed()) {
                 eprintln!("Play time not saved: {e}");
             }
@@ -2044,140 +2035,51 @@ fn update(check: bool, as_json: bool) -> Result<(), String> {
     }
     Ok(())
 }
-/// `account …`: names and UUIDs only; tokens are never printed.
+/// `account …`: offline player profiles & username management.
 fn account_command(action: AccountCmd, as_json: bool) -> Result<(), String> {
-    let mut accounts = Accounts::load();
-    let find = |accounts: &Accounts, who: &str| {
-        accounts
-            .find(who)
-            .cloned()
-            .ok_or_else(|| format!("No signed-in account {who}. See `rustxcraft-launcher account`."))
-    };
     match action {
         AccountCmd::List => {
+            let (profiles, active) = rustxcraft_launcher::offline_profiles::list_offline()?;
             if as_json {
                 json(serde_json::json!({
-                    "accounts": accounts.accounts.iter().map(|a| serde_json::json!({
-                        "name": a.name, "uuid": a.uuid,
-                        "selected": accounts.selected.as_ref() == Some(&a.uuid),
-                        "authentication": account::session::status(account::store(), &a.uuid),
-                    })).collect::<Vec<_>>(),
-                    "sign_in_configured": account::client_id().is_some(),
-                    "owner": accounts.has_owner(account::store()),
+                    "offline_profiles": profiles,
+                    "active_offline": active.unwrap_or_else(rustxcraft_launcher::offline_profiles::active_name),
+                    "owner": true,
                 }));
-            } else if accounts.accounts.is_empty() {
+            } else if profiles.is_empty() {
                 println!(
-                    "No Microsoft account signed in. Play needs one that owns Minecraft: Java \
-                     Edition: rustxcraft-launcher account sign-in"
+                    "Active offline player: {} (set any username with `rustxcraft-launcher account set-name <NAME>`)",
+                    rustxcraft_launcher::offline_profiles::active_name()
                 );
             } else {
-                for a in &accounts.accounts {
-                    let mark = if accounts.selected.as_ref() == Some(&a.uuid) {
+                for p in profiles {
+                    let mark = if active.as_deref() == Some(p.name.as_str()) {
                         "*"
                     } else {
                         " "
                     };
-                    let status = account::session::status(account::store(), &a.uuid);
-                    // Why it couldn't be checked (a keyring that didn't answer, #12179).
-                    let why = match status.state {
-                        account::session::State::Retry => format!(": {}", status.message),
-                        _ => String::new(),
-                    };
-                    println!("{mark} {}  {}  {}{why}", a.name, a.uuid, status.label());
-                }
-                if !accounts.has_owner(account::store()) {
-                    println!(
-                        "{} {}",
-                        account::NoOwner::default(),
-                        tr(backend::SIGN_IN_HINT)
-                    );
+                    println!("{mark} [Offline] {} ({})", p.name, p.uuid);
                 }
             }
         }
-        AccountCmd::Refresh { who } => {
-            let status = account::session::refresh(&who)?;
+        AccountCmd::SetName { name } => {
+            let prof = rustxcraft_launcher::offline_profiles::set_username(&name)?;
             if as_json {
-                json(serde_json::to_value(&status).map_err(|e| e.to_string())?);
-            } else if status.state != account::session::State::Ready {
-                return Err(format!("{}: {}", status.label(), status.message));
+                json(serde_json::json!({ "name": prof.name, "uuid": prof.uuid }));
             } else {
-                println!("{}: {}", status.label(), status.message);
+                println!(
+                    "Active offline username set to {} ({}).",
+                    prof.name, prof.uuid
+                );
             }
-        }
-        AccountCmd::Session { who } => {
-            let dir = backend::game_home().join("sessions");
-            match (account::session::renew_for_game(&dir, &who), as_json) {
-                (Ok(file), true) => json(serde_json::json!({ "session_file": file })),
-                (Ok(file), false) => println!("{}", file.display()),
-                (Err(status), true) => json(serde_json::json!({ "authentication": status })),
-                (Err(status), false) => return Err(status.message),
-            }
-        }
-        AccountCmd::SignIn { target: Some(who) } => {
-            let a = find(&accounts, &who)?;
-            let sign_in = account::SignIn::start_for(a.clone());
-            let mut shown = false;
-            let signed_in = loop {
-                match sign_in.state() {
-                    account::SignInState::Code(code) if !shown => {
-                        shown = true;
-                        if as_json {
-                            json(serde_json::json!({
-                                "link": code.verification_uri,
-                                "code": code.user_code,
-                            }));
-                        } else {
-                            eprintln!(
-                                "To sign {} in again, open {} in a browser and enter the code {}",
-                                a.name, code.verification_uri, code.user_code
-                            );
-                        }
-                    }
-                    account::SignInState::Done(result) => break result?,
-                    _ => {}
-                }
-                std::thread::sleep(std::time::Duration::from_millis(200));
-            };
-            if as_json {
-                json(serde_json::json!({ "signed_in": signed_in.uuid }));
-            } else {
-                println!("Signed in as {} again.", signed_in.name);
-            }
-        }
-        AccountCmd::SignIn { target: None } => {
-            let client_id = account::client_id().ok_or(account::NOT_CONFIGURED)?;
-            let ep = account::Endpoints::live();
-            let code = account::device_code(&ep, &client_id)?;
-            eprintln!(
-                "To sign in, open {} in a browser and enter the code {}",
-                code.verification_uri, code.user_code
-            );
-            let ms = account::wait_for_sign_in(&ep, &client_id, &code, &|| false)?;
-            let (signed_in, secrets) = account::finish_sign_in(&ep, ms)?;
-            accounts.add(account::store(), signed_in.clone(), &secrets)?;
-            accounts.save()?;
-            rustxcraft_launcher::offline_profiles::clear_active_offline();
-            println!("Signed in as {}.", signed_in.name);
-            if let Some(said) = account::no_keychain() {
-                eprintln!("{said}");
-            }
-        }
-        AccountCmd::SignOut { who } => {
-            let a = find(&accounts, &who)?;
-            accounts.remove(account::store(), &a.uuid)?;
-            accounts.save()?;
-            println!("Signed out {}.", a.name);
         }
         AccountCmd::Select { who } => {
-            if let Ok(a) = find(&accounts, &who) {
-                accounts.play_as(&a.uuid)?;
-                accounts.save()?;
-                rustxcraft_launcher::offline_profiles::clear_active_offline();
-                println!("The game plays as {}.", a.name);
-            } else if let Ok(profile) = rustxcraft_launcher::offline_profiles::select_offline(&who) {
-                println!("The game plays offline as {}.", profile.name);
+            let prof = rustxcraft_launcher::offline_profiles::select_offline(&who)
+                .or_else(|_| rustxcraft_launcher::offline_profiles::add_offline(&who))?;
+            if as_json {
+                json(serde_json::json!({ "selected": prof.name, "uuid": prof.uuid }));
             } else {
-                return Err(format!("No signed-in or offline profile matching {who:?}."));
+                println!("Playing offline as {}.", prof.name);
             }
         }
         AccountCmd::AddOffline { name } => {
@@ -2218,28 +2120,30 @@ fn old_launcher_note() -> Option<String> {
 /// `data`: the same consent as Settings → Data collection.
 fn data(action: DataCmd, as_json: bool) -> Result<(), String> {
     use rustxcraft_launcher::telemetry;
-    let review =
-        |item: &rustxcraft_telemetry::Item, yes: bool, note: Option<String>| -> Result<bool, String> {
-            println!(
-                "{}",
-                serde_json::to_string_pretty(item).map_err(|e| e.to_string())?
-            );
-            if let Some(note) = note {
-                eprintln!("{note}");
-            }
-            if yes {
-                return Ok(true);
-            }
-            if !std::io::stdin().is_terminal() {
-                return Err("Add --yes to send it without asking.".into());
-            }
-            eprint!("Send this? [y/N] ");
-            let mut line = String::new();
-            std::io::stdin()
-                .read_line(&mut line)
-                .map_err(|e| e.to_string())?;
-            Ok(line.trim().eq_ignore_ascii_case("y"))
-        };
+    let review = |item: &rustxcraft_telemetry::Item,
+                  yes: bool,
+                  note: Option<String>|
+     -> Result<bool, String> {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(item).map_err(|e| e.to_string())?
+        );
+        if let Some(note) = note {
+            eprintln!("{note}");
+        }
+        if yes {
+            return Ok(true);
+        }
+        if !std::io::stdin().is_terminal() {
+            return Err("Add --yes to send it without asking.".into());
+        }
+        eprint!("Send this? [y/N] ");
+        let mut line = String::new();
+        std::io::stdin()
+            .read_line(&mut line)
+            .map_err(|e| e.to_string())?;
+        Ok(line.trim().eq_ignore_ascii_case("y"))
+    };
     match action {
         DataCmd::Status => {
             let status = telemetry::status_json();
@@ -2258,7 +2162,9 @@ fn data(action: DataCmd, as_json: bool) -> Result<(), String> {
             println!("Waiting to be sent: {}", status["waiting"]);
             match rustxcraft_telemetry::endpoint() {
                 Some(url) => println!("Server: {url}"),
-                None => println!("Server: turned off (RUSTXCRAFT_TELEMETRY_URL=off), nothing is sent"),
+                None => {
+                    println!("Server: turned off (RUSTXCRAFT_TELEMETRY_URL=off), nothing is sent")
+                }
             }
         }
         DataCmd::Allow { kinds } => {
@@ -2401,7 +2307,9 @@ fn servers(action: ServersCmd, as_json: bool) -> Result<(), String> {
 /// Installs the native mods of `found` (a GitHub link, resolved) into the game folder `home`: the
 /// warning and the exact source link first, and nothing downloaded without `trust`.
 fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
-    use rustxcraft_launcher::browser::{rustxcraft, installed, java_instance, Kind, Query, SourceId};
+    use rustxcraft_launcher::browser::{
+        installed, java_instance, rustxcraft, Kind, Query, SourceId,
+    };
     use rustxcraft_launcher::modpacks;
     // What the browser installs goes into an instance's game folder; Java mods' checks are kept
     // in the default one, shared by all.
@@ -2562,7 +2470,10 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
                     if unchecked {
                         println!("  rustxcraft-launcher mods check {}", p.slug);
                     } else if datapack {
-                        println!("  rustxcraft-launcher mods install {} --world <world>", p.slug);
+                        println!(
+                            "  rustxcraft-launcher mods install {} --world <world>",
+                            p.slug
+                        );
                     } else if let Some(why) = support.reason() {
                         println!("  {why}");
                     }
@@ -3287,8 +3198,9 @@ fn instance(action: InstanceCmd, as_json: bool) -> Result<(), String> {
         InstanceCmd::Import {
             file, java: true, ..
         } => {
-            let i =
-                rustxcraft_launcher::instances_mrpack::import(&file, &|line, _| eprintln!("{line}"))?;
+            let i = rustxcraft_launcher::instances_mrpack::import(&file, &|line, _| {
+                eprintln!("{line}")
+            })?;
             if as_json {
                 json(value(&i, false));
             } else {
@@ -3915,7 +3827,8 @@ mod tests {
             clap_complete::Shell::PowerShell,
         ] {
             let shell_name = shell.to_string();
-            let args = ["rustxcraft-launcher", "completions", shell_name.as_str()].map(str::to_owned);
+            let args =
+                ["rustxcraft-launcher", "completions", shell_name.as_str()].map(str::to_owned);
             let cli = Cli::try_parse_from(args).unwrap();
             assert!(matches!(cli.command, Some(Cmd::Completions { .. })));
             let mut output = Vec::new();
@@ -4070,7 +3983,8 @@ mod tests {
 
     #[test]
     fn play_takes_an_account_for_one_launch() {
-        let cli = Cli::try_parse_from(["rustxcraft-launcher", "play", "--account", "Alex"]).unwrap();
+        let cli =
+            Cli::try_parse_from(["rustxcraft-launcher", "play", "--account", "Alex"]).unwrap();
         match cli.command {
             Some(Cmd::Play { account, .. }) => assert_eq!(account.as_deref(), Some("Alex")),
             _ => panic!("not play"),
@@ -4125,7 +4039,8 @@ mod tests {
     #[test]
     fn mods_commands_name_their_instance() {
         let parse = |args: &[&str]| {
-            let cli = Cli::try_parse_from([&["rustxcraft-launcher", "mods"], args].concat()).unwrap();
+            let cli =
+                Cli::try_parse_from([&["rustxcraft-launcher", "mods"], args].concat()).unwrap();
             match cli.command {
                 Some(Cmd::Mods { action }) => action,
                 _ => panic!("expected mods"),
@@ -4178,10 +4093,15 @@ mod tests {
             parse(&["search", "x", "--instance", "A"]),
             Some(ModsCmd::Search { instance: Some(i), .. }) if i == "A"
         ));
-        assert!(
-            Cli::try_parse_from(["rustxcraft-launcher", "mods", "check", "x", "--instance", "A"])
-                .is_err()
-        );
+        assert!(Cli::try_parse_from([
+            "rustxcraft-launcher",
+            "mods",
+            "check",
+            "x",
+            "--instance",
+            "A"
+        ])
+        .is_err());
     }
 
     #[test]

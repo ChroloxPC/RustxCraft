@@ -1128,7 +1128,10 @@ mod tests {
     fn library_crate_targets_resolve_to_their_source() {
         assert_eq!(
             super::free_function_source("rustxcraft_client_lib::menu::native_menu_slot_rules"),
-            Some(("rustxcraft-client", "menu::native_menu_slot_rules".to_owned()))
+            Some((
+                "rustxcraft-client",
+                "menu::native_menu_slot_rules".to_owned()
+            ))
         );
         assert_eq!(
             super::free_function_source("rustxcraft_client_lib::breathing::native_living_breathe"),
@@ -1154,7 +1157,10 @@ mod tests {
         }
         assert_eq!(
             super::free_function_source("rustxcraft_client_lib::crafting::native_ingredient"),
-            Some(("rustxcraft-client", "crafting::native_ingredient".to_owned()))
+            Some((
+                "rustxcraft-client",
+                "crafting::native_ingredient".to_owned()
+            ))
         );
         assert_eq!(
             super::free_function_source(

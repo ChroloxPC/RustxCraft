@@ -1165,7 +1165,10 @@ mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let mut files = Vec::new();
         // `codecs`' directories; below, the files it skips and the codec module it reads whole.
-        for dir in ["crates/rustxcraft-mod-vocab/src", "crates/rustxcraft-mod-api/src"] {
+        for dir in [
+            "crates/rustxcraft-mod-vocab/src",
+            "crates/rustxcraft-mod-api/src",
+        ] {
             walk(&root.join(dir), &mut files);
         }
         let (mut read, mut unread) = (0, Vec::new());
@@ -1271,12 +1274,16 @@ mod tests {
         assert_eq!(
             branches,
             [
-                ("crates/rustxcraft-mod-vocab/src/entity/attachment_query.rs", 1),
+                (
+                    "crates/rustxcraft-mod-vocab/src/entity/attachment_query.rs",
+                    1
+                ),
                 ("crates/rustxcraft-mod-vocab/src/entity/types.rs", 1),
             ],
             "a new wasm-only branch in a projection's helpers needs pinning here"
         );
-        let file = syn::parse_file(&read("crates/rustxcraft-mod-vocab/src/entity/types.rs")).unwrap();
+        let file =
+            syn::parse_file(&read("crates/rustxcraft-mod-vocab/src/entity/types.rs")).unwrap();
         let try_from = file
             .items
             .iter()

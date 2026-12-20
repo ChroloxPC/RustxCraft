@@ -6,11 +6,11 @@ use crate::glass_ui::{self as ui, white};
 use glass_instance::{
     choice, choice_text, letter_tile, list_box, list_choice, loaders, section, tick, tile_image,
 };
+use new_instance::{NewKind, VersionList};
 use rustxcraft_launcher::instances::{self, Instance, Plays, Unkept};
 use rustxcraft_launcher::loaders::Loader;
 use rustxcraft_launcher::minecraft_versions::Kind as VersionKind;
 use rustxcraft_theme::glass::{fill, ink, radius};
-use new_instance::{NewKind, VersionList};
 use servers_page::Field;
 
 /// Mojang versions listed at most: the search finds the others.
@@ -102,7 +102,16 @@ impl Launcher {
                 line(tr("Asking Mojang for its versions…").into(), ink::QUIET),
             ),
             VersionList::Failed(e) => list_box("mc-versions", 208.)
-                .child(line(e.clone(), ink::FULL).text_color(ui::danger())),
+                .child(line(e.clone(), ink::FULL).text_color(ui::danger()))
+                .child(div().px(px(16.)).pb(px(16.)).child(
+                    ui::quiet("mc-versions-retry", tr("Retry"), 32., &t).on_click(cx.listener(
+                        |this, _: &ClickEvent, _, cx| {
+                            this.instances.versions = VersionList::NotAsked;
+                            this.load_versions(cx);
+                            cx.notify();
+                        },
+                    )),
+                )),
             VersionList::Ready(versions) => {
                 let rows: Vec<_> = versions
                     .of(choice.snapshots, choice.old)

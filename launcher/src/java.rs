@@ -104,8 +104,24 @@ impl Runtime {
 }
 
 /// The version a Java home's `release` file names (`JAVA_VERSION="21.0.5"`), with its major.
+/// Rejects runtimes whose `OS_ARCH` explicitly mismatches the host CPU architecture.
 pub fn release_version(home: &Path) -> Option<(String, u32)> {
     let text = fs::read_to_string(home.join("release")).ok()?;
+    if let Some(arch) = text
+        .lines()
+        .find_map(|l| l.strip_prefix("OS_ARCH="))
+        .map(|s| s.trim().trim_matches('"').to_ascii_lowercase())
+    {
+        let arch_ok = match std::env::consts::ARCH {
+            "aarch64" => matches!(arch.as_str(), "aarch64" | "arm64"),
+            "x86_64" => matches!(arch.as_str(), "amd64" | "x86_64" | "x64"),
+            "x86" => matches!(arch.as_str(), "x86" | "i386" | "i686"),
+            _ => true,
+        };
+        if !arch_ok {
+            return None;
+        }
+    }
     let version = text
         .lines()
         .find_map(|l| l.strip_prefix("JAVA_VERSION="))?

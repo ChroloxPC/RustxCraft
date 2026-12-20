@@ -4,9 +4,10 @@ use crate::downloader::{DownloadProgress, Downloader};
 use crate::pins::safe_relative_path;
 use crate::planner::DownloadItem;
 use crate::windows_paths::RustxCraftPaths;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
 /// Mojang's official Java runtime product catalog URL.
@@ -19,6 +20,123 @@ pub struct ResolvedJava {
     pub cleanup_root: Option<PathBuf>,
     pub temporary: bool,
     pub source_label: String,
+}
+
+/// Summary of an installed Java runtime discovered on the host.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DiscoveredJava {
+    pub home: PathBuf,
+    pub java_bin: PathBuf,
+    pub version: String,
+    pub major: u32,
+    pub has_javac: bool,
+}
+
+/// Inspects a Java home's `release` file and `bin/java` executable without spawning a JVM.
+pub fn inspect_java_home(home: &Path) -> Option<DiscoveredJava> {
+    let java_name = if cfg!(windows) { "java.exe" } else { "java" };
+    let javac_name = if cfg!(windows) { "javac.exe" } else { "javac" };
+    let java_bin = home.join("bin").join(java_name);
+    if !java_bin.is_file() {
+        return None;
+    }
+    let release = fs::read_to_string(home.join("release")).ok()?;
+    let version = release
+        .lines()
+        .find_map(|l| l.strip_prefix("JAVA_VERSION="))?
+        .trim()
+        .trim_matches('"')
+        .to_string();
+    let mut parts = version.split(['.', '_', '-', '+']);
+    let first: u32 = parts.next()?.parse().ok()?;
+    let major = if first == 1 {
+        parts.next()?.parse().ok()?
+    } else {
+        first
+    };
+    let has_javac = home.join("bin").join(javac_name).is_file();
+    Some(DiscoveredJava {
+        home: home.to_path_buf(),
+        java_bin,
+        version,
+        major,
+        has_javac,
+    })
+}
+
+/// Scans `extra_homes` plus local `JAVA_HOME`, `PATH`, and Mojang launcher runtime folders.
+pub fn detect_available_javas(
+    paths: &RustxCraftPaths,
+    extra_homes: &[PathBuf],
+) -> Vec<DiscoveredJava> {
+    let mut candidates: Vec<PathBuf> = extra_homes.to_vec();
+    if let Some(jh) = std::env::var_os("JAVA_HOME").filter(|v| !v.is_empty()) {
+        candidates.push(PathBuf::from(jh));
+    }
+    if let Some(path) = std::env::var_os("PATH") {
+        let exe = if cfg!(windows) { "java.exe" } else { "java" };
+        for dir in std::env::split_paths(&path) {
+            let bin = dir.join(exe);
+            if bin.is_file()
+                && let Ok(real) = fs::canonicalize(&bin)
+                && let Some(home) = real.parent().and_then(Path::parent)
+            {
+                candidates.push(home.to_path_buf());
+            }
+        }
+    }
+    for (_, mc_dir) in paths.discover_existing_minecraft_dirs() {
+        for rt in rustxcraft_prepare::java::minecraft_runtimes(&mc_dir.join("runtime")) {
+            candidates.push(rt);
+        }
+    }
+    for parent in standard_jvm_parents() {
+        if let Ok(entries) = fs::read_dir(parent) {
+            for entry in entries.flatten() {
+                let bundle = entry.path().join("Contents/Home");
+                candidates.push(if bundle.is_dir() {
+                    bundle
+                } else {
+                    entry.path()
+                });
+            }
+        }
+    }
+
+    let mut out = Vec::new();
+    let mut seen = Vec::new();
+    for home in candidates {
+        let canonical = fs::canonicalize(&home).unwrap_or(home);
+        if seen.contains(&canonical) {
+            continue;
+        }
+        seen.push(canonical.clone());
+        if let Some(info) = inspect_java_home(&canonical) {
+            out.push(info);
+        }
+    }
+    out
+}
+
+fn standard_jvm_parents() -> Vec<PathBuf> {
+    let mut parents = Vec::new();
+    if cfg!(target_os = "windows") {
+        for var in ["ProgramFiles", "ProgramW6432"] {
+            if let Some(base) = std::env::var_os(var).filter(|v| !v.is_empty()) {
+                let base = PathBuf::from(base);
+                for vendor in ["Eclipse Adoptium", "Java", "Microsoft", "Zulu", "BellSoft"] {
+                    parents.push(base.join(vendor));
+                }
+            }
+        }
+    } else if cfg!(target_os = "macos") {
+        parents.push(PathBuf::from("/Library/Java/JavaVirtualMachines"));
+    } else {
+        parents.push(PathBuf::from("/usr/lib/jvm"));
+        parents.push(PathBuf::from("/usr/java"));
+        parents.push(PathBuf::from("/usr/local/lib/jvm"));
+    }
+    parents
 }
 
 /// Returns Mojang's runtime platform key for the current OS/architecture.
@@ -98,12 +216,19 @@ pub fn resolve_java_runtime(
         cancel,
         progress,
     )?;
+    let cleanup_root = paths.temp_java_dir.join(comp);
     let resolved_home =
         rustxcraft_prepare::java::runtime_home(&home).unwrap_or_else(|| home.clone());
-    let validated = find(major, std::slice::from_ref(&resolved_home))?;
+    let validated = match find(major, std::slice::from_ref(&resolved_home)) {
+        Ok(jdk) => jdk,
+        Err(err) => {
+            let _ = fs::remove_dir_all(&cleanup_root);
+            return Err(err);
+        }
+    };
     Ok(ResolvedJava {
         home: validated.home(),
-        cleanup_root: Some(paths.temp_java_dir.join(comp)),
+        cleanup_root: Some(cleanup_root),
         temporary: true,
         source_label: format!("Mojang temporary runtime ({comp}/{platform})"),
     })
@@ -119,14 +244,8 @@ pub fn download_mojang_runtime(
     cancel: &AtomicBool,
     progress: &(dyn Fn(DownloadProgress) + Sync),
 ) -> Result<PathBuf, String> {
-    let catalog_item = DownloadItem {
-        url: catalog_url.to_owned(),
-        path: dest_root.join("java-all.json"),
-        sha1: String::new(),
-        size: None,
-        label: "Mojang Java runtime catalog".into(),
-    };
-    let catalog_bytes = fetch_json_bytes(&catalog_item.url, &catalog_item.label)?;
+    let catalog_bytes =
+        downloader.fetch_metadata_checked(catalog_url, "Mojang Java runtime catalog", cancel)?;
     let catalog: Value =
         serde_json::from_slice(&catalog_bytes).map_err(|e| format!("Invalid Java catalog: {e}"))?;
 
@@ -142,13 +261,12 @@ pub fn download_mojang_runtime(
     let manifest_sha1 = entry["manifest"]["sha1"]
         .as_str()
         .ok_or("Java runtime entry missing manifest.sha1")?;
-    let manifest_bytes = fetch_json_bytes(manifest_url, &format!("{component} manifest"))?;
-    let actual_sha1 = crate::pins::sha1_hex(&manifest_bytes);
-    if !actual_sha1.eq_ignore_ascii_case(manifest_sha1) {
-        return Err(format!(
-            "SHA-1 mismatch on Java manifest {component}: expected {manifest_sha1}, got {actual_sha1}"
-        ));
-    }
+    let manifest_bytes = downloader.fetch_json_verified(
+        manifest_url,
+        |actual| actual.eq_ignore_ascii_case(manifest_sha1),
+        &format!("{component} manifest"),
+        cancel,
+    )?;
     let manifest: Value = serde_json::from_slice(&manifest_bytes)
         .map_err(|e| format!("Invalid Java runtime manifest: {e}"))?;
     let files = manifest["files"]
@@ -158,26 +276,44 @@ pub fn download_mojang_runtime(
     // Matches `rustxcraft-prepare::java::minecraft_runtimes`: `<root>/<component>/<platform>/<component>/`.
     let home = dest_root.join(component).join(platform).join(component);
     let mut items = Vec::new();
+    let mut directories = Vec::new();
     let mut executables = Vec::new();
+    let mut links = Vec::new();
     for (rel, spec) in files {
-        if spec["type"].as_str() != Some("file") {
-            continue;
-        }
-        let raw = &spec["downloads"]["raw"];
-        let (Some(url), Some(sha1)) = (raw["url"].as_str(), raw["sha1"].as_str()) else {
-            continue;
-        };
         let path = home.join(safe_relative_path(rel)?);
-        if spec["executable"].as_bool() == Some(true) {
-            executables.push(path.clone());
+        match spec["type"].as_str() {
+            Some("directory") => directories.push(path),
+            Some("file") => {
+                let raw = &spec["downloads"]["raw"];
+                let url = raw["url"].as_str().ok_or_else(|| {
+                    format!("Java runtime file {rel:?} missing downloads.raw.url")
+                })?;
+                let sha1 = raw["sha1"].as_str().ok_or_else(|| {
+                    format!("Java runtime file {rel:?} missing downloads.raw.sha1")
+                })?;
+                if spec["executable"].as_bool() == Some(true) {
+                    executables.push(path.clone());
+                }
+                items.push(DownloadItem {
+                    url: url.to_owned(),
+                    path,
+                    sha1: sha1.to_ascii_lowercase(),
+                    size: raw["size"].as_u64(),
+                    label: rel.clone(),
+                });
+            }
+            Some("link") => {
+                let target = spec["target"]
+                    .as_str()
+                    .ok_or_else(|| format!("Java runtime symlink {rel:?} missing target"))?;
+                links.push((path, target.to_owned()));
+            }
+            _ => {}
         }
-        items.push(DownloadItem {
-            url: url.to_owned(),
-            path,
-            sha1: sha1.to_ascii_lowercase(),
-            size: raw["size"].as_u64(),
-            label: rel.clone(),
-        });
+    }
+
+    for dir in directories {
+        fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     }
 
     downloader.fetch_items(items, cancel, progress)?;
@@ -189,11 +325,39 @@ pub fn download_mojang_runtime(
             fs::set_permissions(&exe, fs::Permissions::from_mode(0o755))
                 .map_err(|e| format!("{}: {e}", exe.display()))?;
         }
+        for (path, target) in links {
+            let rel_link = path.strip_prefix(&home).unwrap_or(&path);
+            if !link_stays_inside(rel_link, &target) {
+                return Err(format!(
+                    "Unsafe symlink target {target:?} in Mojang Java manifest '{component}'"
+                ));
+            }
+            let _ = fs::remove_file(&path);
+            if let Some(parent) = path.parent() {
+                fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+            }
+            std::os::unix::fs::symlink(&target, &path)
+                .map_err(|e| format!("{}: {e}", path.display()))?;
+        }
     }
     #[cfg(not(unix))]
-    let _ = executables;
+    let _ = (executables, links);
 
     Ok(home)
+}
+
+#[cfg_attr(not(unix), allow(dead_code))]
+fn link_stays_inside(link: &Path, target: &str) -> bool {
+    let mut depth = link.components().count().saturating_sub(1);
+    for c in Path::new(target).components() {
+        match c {
+            Component::Normal(_) => depth += 1,
+            Component::CurDir => {}
+            Component::ParentDir if depth > 0 => depth -= 1,
+            _ => return false,
+        }
+    }
+    true
 }
 
 /// Removes a temporary Java runtime directory after preparation completes.
@@ -202,17 +366,6 @@ pub fn cleanup_temporary_java(resolved: &ResolvedJava) {
         let target = resolved.cleanup_root.as_ref().unwrap_or(&resolved.home);
         let _ = fs::remove_dir_all(target);
     }
-}
-
-fn fetch_json_bytes(url: &str, label: &str) -> Result<Vec<u8>, String> {
-    let resp = ureq::get(url)
-        .timeout(std::time::Duration::from_secs(30))
-        .call()
-        .map_err(|e| format!("Failed fetching {label}: {e}"))?;
-    let mut out = Vec::new();
-    std::io::Read::read_to_end(&mut resp.into_reader(), &mut out)
-        .map_err(|e| format!("Failed reading {label}: {e}"))?;
-    Ok(out)
 }
 
 #[cfg(test)]

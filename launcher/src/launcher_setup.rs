@@ -99,11 +99,7 @@ impl Launcher {
             opening: (!settings.skip_opening).then(|| {
                 let focus = cx.focus_handle();
                 window.focus(&focus, cx);
-                Opening {
-                    started: None,
-                    reveal: None,
-                    focus,
-                }
+                opening_animation::OpeningSplash::new(focus)
             }),
             updates: Updates::default(),
             checked: None,

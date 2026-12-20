@@ -7,7 +7,9 @@ fn independent_role_files_extend_both_tables_and_renames_cannot_leave_stale_role
         exports().iter().map(|name| (*name).to_owned()).collect(),
     );
     let root = tempfile::tempdir().unwrap();
-    let directory = root.path().join("crates/rustxcraft-mod-vocab/src/wire/traits");
+    let directory = root
+        .path()
+        .join("crates/rustxcraft-mod-vocab/src/wire/traits");
     std::fs::create_dir_all(&directory).unwrap();
     std::fs::write(
         directory.join("Context.import"),
@@ -39,7 +41,9 @@ fn independent_role_files_extend_both_tables_and_renames_cannot_leave_stale_role
 #[test]
 fn duplicate_or_ambiguous_roles_and_non_trait_names_are_refused() {
     let root = tempfile::tempdir().unwrap();
-    let directory = root.path().join("crates/rustxcraft-mod-vocab/src/wire/traits");
+    let directory = root
+        .path()
+        .join("crates/rustxcraft-mod-vocab/src/wire/traits");
     std::fs::create_dir_all(&directory).unwrap();
     for (filename, other) in [
         ("Host.import", None),

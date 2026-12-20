@@ -19,7 +19,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 pub const DESKTOP_ENV: &str = "RUSTXCRAFT_LAUNCHER_DESKTOP";
-const MAC_ICON: &[u8] = include_bytes!("../../packaging/icons/rustxcraft.icns");
+const MAC_ICON: &[u8] = include_bytes!("../../archive/packaging/icons/rustxcraft.icns");
 /// The key a Linux shortcut names its instance with.
 const INSTANCE_KEY: &str = "X-RustxCraft-Instance";
 /// And a macOS one, in its Info.plist.
@@ -156,7 +156,11 @@ pub fn mac_app(exe: &Path, id: &str, name: &str) -> Vec<(&'static str, Vec<u8>, 
     vec![
         ("Contents/Info.plist", plist.into_bytes(), false),
         ("Contents/MacOS/play", script.into_bytes(), true),
-        ("Contents/Resources/rustxcraft.icns", MAC_ICON.to_vec(), false),
+        (
+            "Contents/Resources/rustxcraft.icns",
+            MAC_ICON.to_vec(),
+            false,
+        ),
     ]
 }
 

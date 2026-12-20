@@ -1,8 +1,8 @@
-//! RustxCraft offline profile management backed by `rustxcraft-accounts`.
+//! RustxCraft offline & cracked profile management backed by `rustxcraft-accounts`.
 //!
-//! Offline profiles allow single-player, LAN, and legitimately `online-mode=false`
-//! multiplayer sessions via `--name <username>` without pretending to hold a
-//! Microsoft-authenticated session (`--session-file`).
+//! Offline profiles allow arbitrary customizable usernames (`1..=16` ASCII `[A-Za-z0-9_]`),
+//! deterministic v3 offline UUIDs, and direct play in single-player, LAN, and offline-mode
+//! (`online-mode=false`) servers without Microsoft authentication.
 
 use rustxcraft_accounts::{AccountsCatalog, OfflineProfile, Profile};
 use std::path::PathBuf;
@@ -11,31 +11,30 @@ fn accounts_dir() -> PathBuf {
     crate::backend::data_dir().join("rustxcraft-accounts")
 }
 
-/// Loads the RustxCraft offline/multi-profile catalog.
+/// Loads the RustxCraft offline profile catalog.
 pub fn load() -> Result<AccountsCatalog, String> {
     AccountsCatalog::load(&accounts_dir())
 }
 
-/// Returns the currently selected offline profile name, if an offline profile is active.
+/// Returns the currently selected offline profile name, if configured.
 pub fn active_offline_name() -> Option<String> {
     let catalog = load().ok()?;
-    match catalog.selected()? {
-        Profile::Offline(profile) => Some(profile.name),
-        Profile::Microsoft(_) => None,
-    }
+    catalog.selected().map(|p| p.display_name().to_owned())
 }
 
-/// Lists all saved offline profiles.
+/// Returns the active player username (defaulting to `"Player"` if no profile exists yet).
+pub fn active_name() -> String {
+    active_offline_name().unwrap_or_else(|| rustxcraft_accounts::default_player_name().to_owned())
+}
+
+/// Lists all saved offline profiles and the currently active name.
 pub fn list_offline() -> Result<(Vec<OfflineProfile>, Option<String>), String> {
     let catalog = load()?;
-    let active = match catalog.selected() {
-        Some(Profile::Offline(o)) => Some(o.name),
-        _ => None,
-    };
+    let active = catalog.selected().map(|p| p.display_name().to_owned());
     Ok((catalog.offline, active))
 }
 
-/// Adds and selects an offline profile (validating 1..=16 ASCII alphanumeric/`_`).
+/// Adds and selects an offline profile (validating `1..=16` ASCII alphanumeric/`_`).
 pub fn add_offline(name: &str) -> Result<OfflineProfile, String> {
     let dir = accounts_dir();
     let mut catalog = AccountsCatalog::load(&dir)?;
@@ -43,7 +42,28 @@ pub fn add_offline(name: &str) -> Result<OfflineProfile, String> {
     catalog.save(&dir)?;
     match profile {
         Profile::Offline(o) => Ok(o),
-        Profile::Microsoft(_) => unreachable!(),
+    }
+}
+
+/// Updates the currently active offline username (or creates one if none exists yet).
+pub fn set_username(name: &str) -> Result<OfflineProfile, String> {
+    let dir = accounts_dir();
+    let mut catalog = AccountsCatalog::load(&dir)?;
+    let profile = catalog.set_active_username(name)?;
+    catalog.save(&dir)?;
+    match profile {
+        Profile::Offline(o) => Ok(o),
+    }
+}
+
+/// Renames an existing offline profile from `old_name` to `new_name`.
+pub fn rename_offline(old_name: &str, new_name: &str) -> Result<OfflineProfile, String> {
+    let dir = accounts_dir();
+    let mut catalog = AccountsCatalog::load(&dir)?;
+    let profile = catalog.rename_offline(old_name, new_name)?;
+    catalog.save(&dir)?;
+    match profile {
+        Profile::Offline(o) => Ok(o),
     }
 }
 
@@ -56,22 +76,15 @@ pub fn select_offline(name: &str) -> Result<OfflineProfile, String> {
     catalog.save(&dir)?;
     match profile {
         Profile::Offline(o) => Ok(o),
-        Profile::Microsoft(_) => unreachable!(),
     }
 }
 
-/// Clears any active offline profile selection (e.g. when selecting or signing in with Microsoft).
+/// Clears any active offline profile selection.
 pub fn clear_active_offline() {
     let dir = accounts_dir();
     if let Ok(mut catalog) = AccountsCatalog::load(&dir) {
-        if catalog
-            .selected_key
-            .as_deref()
-            .is_some_and(|k| k.starts_with("offline:"))
-        {
-            catalog.selected_key = None;
-            let _ = catalog.save(&dir);
-        }
+        catalog.selected_key = None;
+        let _ = catalog.save(&dir);
     }
 }
 
@@ -79,9 +92,8 @@ pub fn clear_active_offline() {
 pub fn remove_offline(name: &str) -> Result<bool, String> {
     let dir = accounts_dir();
     let mut catalog = AccountsCatalog::load(&dir)?;
-    let store = rustxcraft_accounts::MemorySecretStore::default();
     let key = format!("offline:{}", name.trim());
-    let removed = catalog.remove(&store, &key)?;
+    let removed = catalog.remove(&key)?;
     catalog.save(&dir)?;
     Ok(removed)
 }

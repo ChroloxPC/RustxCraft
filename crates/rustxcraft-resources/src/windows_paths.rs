@@ -24,13 +24,24 @@ pub struct RustxCraftPaths {
 }
 
 impl RustxCraftPaths {
-    /// Resolves paths from standard environment variables (`RUSTXCRAFT_HOME` override supported).
+    /// Resolves paths from standard environment variables (`RUSTXCRAFT_HOME` and `RUSTXCRAFT_CACHE` overrides supported).
     pub fn resolve() -> Self {
-        if let Some(override_root) = std::env::var_os("RUSTXCRAFT_HOME").filter(|v| !v.is_empty()) {
-            return Self::from_roots(PathBuf::from(&override_root), PathBuf::from(&override_root));
-        }
-        let (data_base, cache_base) = platform_base_dirs();
-        Self::from_roots(data_base.join("RustxCraft"), cache_base.join("RustxCraft"))
+        let (default_data_base, default_cache_base) = platform_base_dirs();
+        let data_dir = std::env::var_os("RUSTXCRAFT_HOME")
+            .filter(|v| !v.is_empty())
+            .map(PathBuf::from)
+            .unwrap_or_else(|| default_data_base.join("RustxCraft"));
+        let cache_dir = std::env::var_os("RUSTXCRAFT_CACHE")
+            .filter(|v| !v.is_empty())
+            .map(PathBuf::from)
+            .unwrap_or_else(|| {
+                if std::env::var_os("RUSTXCRAFT_HOME").is_some_and(|v| !v.is_empty()) {
+                    data_dir.clone()
+                } else {
+                    default_cache_base.join("RustxCraft")
+                }
+            });
+        Self::from_roots(data_dir, cache_dir)
     }
 
     /// Constructs paths anchored at explicit roaming data and local cache roots.

@@ -1,40 +1,75 @@
-//! Settings' Account card in the glass look, as the mockup's: who plays now (a big head, the
-//! name, how), and the Microsoft card beside it with its white Sign in with Microsoft button.
-//!
-//! Not in the mockup, kept in its patterns: the Microsoft accounts already signed in (in the
-//! Microsoft card, with Play as, Refresh and Sign out), the sign-in's code, progress and problems.
+//! Settings' Account card in the glass look: active offline player profile, editable
+//! username input, and saved offline/cracked profile switcher.
 
 use super::*;
 use crate::glass_ui::{self as ui, white, Tone};
+use crate::servers_page::Field;
 use rustxcraft_theme::glass::{ink, radius};
 
 impl Launcher {
+    pub(super) fn apply_offline_username(&mut self) {
+        let typed = self
+            .servers
+            .value(Field::OfflineUsername)
+            .trim()
+            .to_string();
+        match rustxcraft_launcher::offline_profiles::set_username(&typed) {
+            Ok(profile) => {
+                self.accounts = Accounts::load();
+                self.sign_in_state = Some(SignInState::Done(Ok(account::Account {
+                    uuid: profile.uuid,
+                    name: profile.name,
+                    skin: None,
+                    cape: None,
+                })));
+                self.servers.invalid = None;
+            }
+            Err(err) => {
+                self.sign_in_state = Some(SignInState::Done(Err(err)));
+            }
+        }
+    }
+
+    pub(super) fn add_offline_username(&mut self) {
+        let typed = self
+            .servers
+            .value(Field::OfflineUsername)
+            .trim()
+            .to_string();
+        match rustxcraft_launcher::offline_profiles::add_offline(&typed) {
+            Ok(profile) => {
+                self.accounts = Accounts::load();
+                self.sign_in_state = Some(SignInState::Done(Ok(account::Account {
+                    uuid: profile.uuid,
+                    name: profile.name,
+                    skin: None,
+                    cape: None,
+                })));
+                self.servers.invalid = None;
+            }
+            Err(err) => {
+                self.sign_in_state = Some(SignInState::Done(Err(err)));
+            }
+        }
+    }
+
     pub(super) fn glass_account(&mut self, cx: &mut Context<Self>) -> Div {
         let wide = self.window_width >= crate::glass_home::WIDE;
-        let has_offline = rustxcraft_launcher::offline_profiles::active_offline_name().is_some();
-        // Signed out with no active offline profile: show Microsoft card + quick Offline option.
-        if self.accounts.selected().is_none() && !has_offline {
-            return div()
-                .flex()
-                .flex_col()
-                .gap(px(12.))
-                .child(self.glass_microsoft_card(cx).w_full())
-                .child(self.glass_offline_card(cx).w_full());
+        let current = rustxcraft_launcher::offline_profiles::active_name();
+        if !self.servers.has_focus(Field::OfflineUsername)
+            && self.servers.value(Field::OfflineUsername).trim().is_empty()
+        {
+            self.servers.text(Field::OfflineUsername).set(current);
         }
         let left = self.glass_who_plays();
-        let right = div()
-            .flex()
-            .flex_col()
-            .gap(px(12.))
-            .child(self.glass_microsoft_card(cx))
-            .child(self.glass_offline_card(cx));
+        let right = self.glass_offline_card(cx);
         if wide {
             div()
                 .flex()
                 .flex_row()
                 .gap(px(8.))
                 .child(left.flex_1().min_w(px(280.)).p(px(20.)))
-                .child(right.flex_none().w(px(360.)))
+                .child(right.flex_none().w(px(380.)))
         } else {
             div()
                 .flex()
@@ -45,43 +80,17 @@ impl Launcher {
         }
     }
 
-    /// The player now.
+    /// The active player summary.
     fn glass_who_plays(&self) -> Div {
         let t = self.theme;
-        let (uuid, name, status) = if let Some(offline) =
-            rustxcraft_launcher::offline_profiles::active_offline_name()
-        {
-            (
-                None,
-                offline,
-                (
-                    Tone::Live,
-                    tr("Offline profile · single-player, LAN & offline-mode servers"),
-                ),
-            )
-        } else {
-            match self.accounts.selected() {
-                Some(a) => (
-                    Some(a.uuid.clone()),
-                    a.name.clone(),
-                    (Tone::Live, tr("Microsoft account · online servers too")),
-                ),
-                None => (
-                    None,
-                    tr("Sign in with Microsoft").to_string(),
-                    (Tone::Off, tr(account::NEEDS_OWNER)),
-                ),
-            }
-        };
+        let name = rustxcraft_launcher::offline_profiles::active_name();
+        let uuid = rustxcraft_accounts::offline_uuid_hex(&name);
         let head = div()
             .flex_none()
             .size(px(56.))
             .rounded(px(14.))
             .overflow_hidden()
-            .child(
-                self.profile_heads
-                    .draw(uuid.as_deref(), 56., self.scale, &t),
-            );
+            .child(self.profile_heads.draw(Some(&uuid), 56., self.scale, &t));
         let header = div().flex().items_center().gap(px(16.)).child(head).child(
             div()
                 .flex()
@@ -92,8 +101,6 @@ impl Launcher {
                     div()
                         .font_family(rustxcraft_theme::glass::DISPLAY_FONT)
                         .font_weight(FontWeight::SEMIBOLD)
-                        // A compact summary: the top bar and the account rows name the
-                        // player too, so this is no page headline.
                         .text_size(px(22.))
                         .line_height(px(28.))
                         .text_color(white(ink::FULL))
@@ -105,130 +112,41 @@ impl Launcher {
                         .flex()
                         .items_start()
                         .gap(px(8.))
-                        .child(ui::dot(status.0).mt(px(7.)))
+                        .child(ui::dot(Tone::Live).mt(px(7.)))
                         .child(
                             ui::text(14., FontWeight::NORMAL, 0.65)
                                 .flex_1()
                                 .min_w_0()
                                 .line_height(px(21.))
-                                .child(status.1),
+                                .child(tr("Offline & Cracked profile · Single-player, LAN & offline-mode servers")),
                         ),
                 ),
         );
 
-        div().flex().flex_col().child(header)
-    }
-
-    /// The Microsoft card: the accounts signed in here, then adding one (the mockup's card).
-    fn glass_microsoft_card(&mut self, cx: &mut Context<Self>) -> Div {
-        let t = self.theme;
-        let has_accounts = !self.accounts.accounts.is_empty();
-        let (rows, _) = if has_accounts {
-            ui::flat_rows(|| self.microsoft_rows(cx))
-        } else {
-            (div(), 0)
-        };
-        let (title, detail, action) = self.sign_in_parts(cx);
-        let configured = account::client_id().is_some();
-        let idle = self.sign_in_state.is_none()
-            || matches!(self.sign_in_state, Some(SignInState::Done(_)));
-        let first = !has_accounts && self.sign_in_target.is_none();
-        let heading = if first {
-            tr("Play online with your Microsoft account").to_string()
-        } else {
-            title
-        };
-        let note: AnyElement = if first && configured && self.sign_in_state.is_none() {
-            div()
-                .child(tr(
-                    "Sign in with the account that owns Minecraft: Java Edition. Your name and \
-                     skin come along to online servers, like in other launchers.",
-                ))
-                .into_any_element()
-        } else {
-            detail.into_any_element()
-        };
-        // Adding an account is the mockup's white button; signing one in again, the code and
-        // the waiting keep their own buttons.
-        let button: Option<AnyElement> = if configured && idle && self.sign_in_target.is_none() {
-            Some(
-                keyboard(
-                    div()
-                        .id("glass-sign-in")
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .gap(px(10.))
-                        .h(px(48.))
-                        .w_full()
-                        .mt(px(24.))
-                        .rounded(px(radius::ROW))
-                        .bg(gpui::white())
-                        // On a light plate, Microsoft's white button keeps an edge.
-                        .when(ui::light(), |d| d.border_1().border_color(ui::white(0.15)))
-                        .cursor_pointer()
-                        .hover(|s| s.opacity(0.9))
-                        .font_family(rustxcraft_theme::glass::FONT)
-                        .text_size(px(15.))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(gpui::rgb(0x100a1f))
-                        .child(microsoft::logo(18.))
-                        .child(tr("Sign in with Microsoft")),
-                    &t,
-                )
-                .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                    this.start_sign_in();
-                    cx.notify();
-                }))
-                .into_any_element(),
-            )
-        } else {
-            action.map(|a| div().mt(px(20.)).child(a).into_any_element())
+        let status_note = match &self.sign_in_state {
+            Some(SignInState::Done(Ok(a))) => {
+                Some((false, trf("Active username: {name}", &[("name", &a.name)])))
+            }
+            Some(SignInState::Done(Err(e))) => Some((true, e.clone())),
+            _ => None,
         };
         div()
             .flex()
             .flex_col()
-            .rounded(px(16.))
-            .bg(white(0.045))
-            .border_1()
-            .border_color(white(ui::edge::REST))
-            .p(px(24.))
-            .when(has_accounts, |d| {
-                d.child(rows.mx(px(-16.)).mt(px(-16.)).mb(px(16.)))
-            })
-            .child(microsoft::logo(36.))
-            .child(
-                div()
-                    .mt(px(20.))
-                    .font_family(rustxcraft_theme::glass::DISPLAY_FONT)
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .text_size(px(22.))
-                    .line_height(px(27.5))
-                    .text_color(white(ink::FULL))
-                    .child(heading),
-            )
-            .child(
-                ui::text(14., FontWeight::NORMAL, 0.65)
-                    .mt(px(8.))
-                    .line_height(px(21.7))
-                    .child(note),
-            )
-            .children(button)
-            .when(configured, |d| {
+            .gap(px(12.))
+            .child(header)
+            .when_some(status_note, |d, (is_err, msg)| {
                 d.child(
-                    ui::text(12., FontWeight::NORMAL, 0.45)
-                        .mt(px(12.))
-                        .line_height(px(18.))
-                        .child(tr(
-                            "Microsoft's own page opens in your browser. RustxCraft never sees your \
-                             password.",
-                        )),
+                    div()
+                        .text_size(px(13.))
+                        .text_color(if is_err { t.danger } else { t.success })
+                        .child(msg),
                 )
             })
     }
 
-    /// Offline profile switcher & quick-create card for single-player, LAN, and offline-mode servers.
-    fn glass_offline_card(&self, cx: &mut Context<Self>) -> Div {
+    /// Editable username & offline profile switcher card.
+    fn glass_offline_card(&mut self, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
         let (profiles, active) = rustxcraft_launcher::offline_profiles::list_offline()
             .unwrap_or_else(|_| (Vec::new(), None));
@@ -236,6 +154,7 @@ impl Launcher {
         for (idx, profile) in profiles.into_iter().enumerate() {
             let name = profile.name.clone();
             let select_name = name.clone();
+            let remove_name = name.clone();
             let is_active = active.as_deref() == Some(name.as_str());
             list = list.child(
                 div()
@@ -243,6 +162,7 @@ impl Launcher {
                     .flex()
                     .items_center()
                     .justify_between()
+                    .gap(px(8.))
                     .h(px(38.))
                     .px(px(12.))
                     .rounded(px(radius::ROW))
@@ -251,6 +171,8 @@ impl Launcher {
                     .hover(|s| s.bg(white(0.09)))
                     .child(
                         ui::text(14., FontWeight::MEDIUM, ink::FULL)
+                            .flex_1()
+                            .min_w_0()
                             .truncate()
                             .child(name),
                     )
@@ -261,43 +183,124 @@ impl Launcher {
                             tr("Use")
                         }),
                     )
+                    .child(
+                        ui::icon_button(
+                            format!("glass-offline-remove-{idx}"),
+                            "cancel-01",
+                            26.,
+                            14.,
+                            radius::CONTROL,
+                            false,
+                            &t,
+                        )
+                        .tooltip(ui::tip(tr("Remove")))
+                        .on_click(cx.listener(
+                            move |this, _: &ClickEvent, _, cx| {
+                                cx.stop_propagation();
+                                let _ = rustxcraft_launcher::offline_profiles::remove_offline(
+                                    &remove_name,
+                                );
+                                this.accounts = Accounts::load();
+                                cx.notify();
+                            },
+                        )),
+                    )
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        if let Err(e) = rustxcraft_launcher::offline_profiles::select_offline(&select_name)
-                        {
-                            this.sign_in_state = Some(SignInState::Done(Err(e)));
+                        match rustxcraft_launcher::offline_profiles::select_offline(&select_name) {
+                            Ok(prof) => {
+                                this.servers
+                                    .text(Field::OfflineUsername)
+                                    .set(prof.name.clone());
+                                this.accounts = Accounts::load();
+                                this.sign_in_state =
+                                    Some(SignInState::Done(Ok(account::Account {
+                                        uuid: prof.uuid,
+                                        name: prof.name,
+                                        skin: None,
+                                        cape: None,
+                                    })));
+                            }
+                            Err(e) => {
+                                this.sign_in_state = Some(SignInState::Done(Err(e)));
+                            }
                         }
                         cx.notify();
                     })),
             );
         }
-        let add_default = keyboard(
-            div()
-                .id("glass-add-offline")
-                .flex()
-                .items_center()
-                .justify_center()
-                .h(px(40.))
-                .w_full()
-                .mt(px(14.))
-                .rounded(px(radius::ROW))
-                .bg(white(0.09))
-                .border_1()
-                .border_color(white(ui::edge::REST))
-                .cursor_pointer()
-                .hover(|s| s.bg(white(0.14)))
-                .font_family(rustxcraft_theme::glass::FONT)
-                .text_size(px(14.))
-                .font_weight(FontWeight::MEDIUM)
-                .text_color(white(ink::FULL))
-                .child(tr("Use Offline Profile (Player)")),
-            &t,
-        )
-        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-            if let Err(e) = rustxcraft_launcher::offline_profiles::add_offline("Player") {
-                this.sign_in_state = Some(SignInState::Done(Err(e)));
-            }
-            cx.notify();
-        }));
+
+        let editor = div()
+            .flex()
+            .flex_col()
+            .gap(px(8.))
+            .mt(px(14.))
+            .child(
+                self.field(Field::OfflineUsername, "Player", 220., cx)
+                    .w_full(),
+            )
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(8.))
+                    .child(
+                        keyboard(
+                            div()
+                                .id("glass-apply-username")
+                                .flex_1()
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .h(px(38.))
+                                .rounded(px(radius::ROW))
+                                .bg(ui::color(self.look.accent))
+                                .cursor_pointer()
+                                .hover(|s| s.opacity(0.9))
+                                .font_family(rustxcraft_theme::glass::FONT)
+                                .text_size(px(13.5))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(ui::color(self.look.on_accent))
+                                .child(tr("Save Username")),
+                            &t,
+                        )
+                        .on_click(cx.listener(
+                            |this, _: &ClickEvent, _, cx| {
+                                this.apply_offline_username();
+                                cx.notify();
+                            },
+                        )),
+                    )
+                    .child(
+                        keyboard(
+                            div()
+                                .id("glass-add-offline")
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .h(px(38.))
+                                .px(px(14.))
+                                .rounded(px(radius::ROW))
+                                .bg(white(0.09))
+                                .border_1()
+                                .border_color(white(ui::edge::REST))
+                                .cursor_pointer()
+                                .hover(|s| s.bg(white(0.14)))
+                                .font_family(rustxcraft_theme::glass::FONT)
+                                .text_size(px(13.5))
+                                .font_weight(FontWeight::MEDIUM)
+                                .text_color(white(ink::FULL))
+                                .child(tr("Add Profile")),
+                            &t,
+                        )
+                        .on_click(cx.listener(
+                            |this, _: &ClickEvent, _, cx| {
+                                this.add_offline_username();
+                                cx.notify();
+                            },
+                        )),
+                    ),
+            );
+
         div()
             .flex()
             .flex_col()
@@ -312,17 +315,17 @@ impl Launcher {
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_size(px(18.))
                     .text_color(white(ink::FULL))
-                    .child(tr("Offline Profiles")),
+                    .child(tr("Player Username & Offline Profiles")),
             )
             .child(
                 ui::text(13., FontWeight::NORMAL, 0.65)
                     .mt(px(6.))
                     .line_height(px(19.))
                     .child(tr(
-                        "Play single-player, LAN, and offline-mode servers without pretending to hold a Microsoft token.",
+                        "Pick any username (1–16 letters, numbers, or _) for single-player, LAN, and offline-mode servers.",
                     )),
             )
+            .child(editor)
             .child(list)
-            .child(add_default)
     }
 }

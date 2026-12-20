@@ -15,7 +15,7 @@ pub const APP: &str = "RustxCraft.app";
 /// The game, then rustxcraft-ctl, which the game looks for beside itself (Copy Connection Details).
 const PROGRAMS: [&str; 2] = ["rustxcraft-client", "rustxcraft-ctl"];
 
-const ICON: &[u8] = include_bytes!("../../packaging/icons/rustxcraft.icns");
+const ICON: &[u8] = include_bytes!("../../archive/packaging/icons/rustxcraft.icns");
 
 /// Its own identifier, so macOS keeps it apart from the launcher (dev.rustxcraft.launcher); the
 /// games category lets macOS turn Game Mode on when it plays full screen.
@@ -210,7 +210,9 @@ mod tests {
         let bundled = program.with_file_name("librustxcraft_mod_host.dylib");
         assert!(same_file(&library, &bundled));
         assert!(program.with_file_name("libstd-test.dylib").exists());
-        assert!(program.with_file_name("librustxcraft_client.dylib").exists());
+        assert!(program
+            .with_file_name("librustxcraft_client.dylib")
+            .exists());
         // A mod's library is found beside the bundled executable too.
         assert!(program.with_file_name("libexample.dylib").exists());
         assert!(program
@@ -400,7 +402,8 @@ mod tests {
 
     #[test]
     fn the_bundle_links_the_version_programs_and_follows_a_replaced_one() {
-        let version = std::env::temp_dir().join(format!("rustxcraft-game-app-{}", std::process::id()));
+        let version =
+            std::env::temp_dir().join(format!("rustxcraft-game-app-{}", std::process::id()));
         let _ = fs::remove_dir_all(&version);
         fs::create_dir_all(&version).unwrap();
         fs::write(version.join("rustxcraft-client"), "game 1").unwrap();

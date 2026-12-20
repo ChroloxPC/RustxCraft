@@ -14,8 +14,9 @@ use sha2::{Digest, Sha256};
 /// The rustxcraft-mixins commit the tool is built from.
 pub const REV: &str = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0";
 
-pub const PATCH: &str = include_str!("../../../tools/mixins/narrow-reference-rule.patch");
-pub const PATCH_NAME: &str = "tools/mixins/narrow-reference-rule.patch";
+pub const PATCH: &str =
+    include_str!("../../../archive/tools/mixins/narrow-reference-rule.patch");
+pub const PATCH_NAME: &str = "archive/tools/mixins/narrow-reference-rule.patch";
 
 /// The file inside a prebuilt archive that says what it was built from.
 pub const IDENTITY: &str = "identity.txt";

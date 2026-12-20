@@ -75,6 +75,7 @@ mod native_registry_consent;
 mod nav_strip;
 mod new_instance;
 mod notes_cache;
+mod opening_animation;
 mod owner_page;
 mod packs_page;
 mod partner;
@@ -108,6 +109,7 @@ use gpui::{
     KeyBinding, KeyDownEvent, Menu, MenuItem, MouseDownEvent, PathPromptOptions, Pixels, Point,
     SharedString, Stateful, Subscription, Window, WindowBounds, WindowOptions,
 };
+use native_consent::PendingConsent;
 use rustxcraft_launcher::account::{self, Accounts, SignIn, SignInState};
 use rustxcraft_launcher::backend::{self, Job, Msg, Release, Running, Settings, Updates};
 use rustxcraft_launcher::build_import;
@@ -117,7 +119,6 @@ use rustxcraft_launcher::native_mods;
 use rustxcraft_launcher::native_status;
 use rustxcraft_launcher::storage;
 use rustxcraft_launcher::telemetry;
-use native_consent::PendingConsent;
 use scrollbar::Scrollbar;
 use std::borrow::Cow;
 use std::collections::{HashMap, VecDeque};
@@ -225,22 +226,11 @@ enum PrepareFix {
     Mojang(String),
 }
 
-/// The opening: the wordmark holds at least `OPENING_HOLD` (until the release
-/// list is in, at most `OPENING_MAX`), then the launcher appears over `OPENING_REVEAL`.
-const OPENING_HOLD: Duration = rustxcraft_theme::OPENING_HOLD;
-const OPENING_MAX: Duration = rustxcraft_theme::OPENING_MAX;
-const OPENING_REVEAL: Duration = rustxcraft_theme::OPENING_REVEAL;
-
-/// The phase of the opening at one moment: how far the reveal has gone, 0 to 1.
-struct Opening {
-    /// Set on the first frame, so a slow start does not eat into the hold.
-    started: Option<Instant>,
-    reveal: Option<Instant>,
-    focus: FocusHandle,
-}
+/// The phase of the opening at one moment: [`opening_animation::OpeningSplash`].
+type Opening = opening_animation::OpeningSplash;
 
 fn ease_out_cubic(x: f32) -> f32 {
-    rustxcraft_theme::ease_out_cubic(x)
+    opening_animation::ease_out_cubic(x)
 }
 
 enum Load<T> {

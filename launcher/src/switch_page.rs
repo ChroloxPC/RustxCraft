@@ -1,45 +1,27 @@
-//! Who plays: the top bar's quick switch (a menu under the account chip) between the signed-in
-//! Microsoft accounts.
+//! Who plays: the top bar's quick switch (a menu under the player chip) between saved offline profiles.
 use super::*;
 
 impl Launcher {
-    /// The chip's two lines: the name that plays, and how.
+    /// The chip's two lines: the active player username and mode.
     pub(super) fn who_plays(&self) -> (String, &'static str) {
-        if let Some(offline) = rustxcraft_launcher::offline_profiles::active_offline_name() {
-            return (offline, tr("Offline profile"));
-        }
-        match self.accounts.selected() {
-            Some(a) => (a.name.clone(), tr("Microsoft account")),
-            None => (String::new(), tr("Sign in with Microsoft")),
-        }
+        (
+            rustxcraft_launcher::offline_profiles::active_name(),
+            tr("Offline / Cracked"),
+        )
     }
 
-    pub(super) fn play_as(&mut self, uuid: &str) {
-        if let Some(offline_name) = uuid.strip_prefix("offline:") {
-            if let Err(e) = rustxcraft_launcher::offline_profiles::select_offline(offline_name) {
-                self.sign_in_state = Some(SignInState::Done(Err(e)));
-            }
-            self.account_menu = false;
-            return;
+    pub(super) fn play_as(&mut self, key: &str) {
+        let name = key.strip_prefix("offline:").unwrap_or(key);
+        if let Err(e) = rustxcraft_launcher::offline_profiles::select_offline(name) {
+            self.sign_in_state = Some(SignInState::Done(Err(e)));
         }
-        rustxcraft_launcher::offline_profiles::clear_active_offline();
-        let mut accounts = Accounts::load();
-        let done = accounts.play_as(uuid).and_then(|()| accounts.save());
-        match done {
-            Ok(()) => self.accounts = accounts,
-            Err(e) => self.sign_in_state = Some(SignInState::Done(Err(e))),
-        }
+        self.accounts = Accounts::load();
         self.account_menu = false;
     }
 
-    /// Everyone the player can play as (each account's UUID or offline key and name), with how each signs in.
+    /// Everyone the player can play as (each offline profile key and name).
     pub(super) fn players(&self) -> Vec<(String, String, &'static str)> {
-        let mut out: Vec<(String, String, &'static str)> = self
-            .accounts
-            .accounts
-            .iter()
-            .map(|a| (a.uuid.clone(), a.name.clone(), tr("Microsoft")))
-            .collect();
+        let mut out = Vec::new();
         if let Ok((offline, _)) = rustxcraft_launcher::offline_profiles::list_offline() {
             for profile in offline {
                 out.push((
@@ -48,6 +30,10 @@ impl Launcher {
                     tr("Offline"),
                 ));
             }
+        }
+        if out.is_empty() {
+            let name = rustxcraft_launcher::offline_profiles::active_name();
+            out.push((format!("offline:{name}"), name, tr("Offline")));
         }
         out
     }
@@ -58,9 +44,10 @@ impl Launcher {
             return None;
         }
         let t = self.theme;
-        let now = rustxcraft_launcher::offline_profiles::active_offline_name()
-            .map(|n| format!("offline:{n}"))
-            .or_else(|| self.accounts.selected().map(|a| a.uuid.clone()));
+        let now = format!(
+            "offline:{}",
+            rustxcraft_launcher::offline_profiles::active_name()
+        );
         let mut menu = div()
             .id("account-menu")
             .absolute()
@@ -80,58 +67,67 @@ impl Launcher {
                 cx.notify();
             }));
         for (i, (who, name, how)) in self.players().into_iter().enumerate() {
-            let chosen = Some(&who) == now.as_ref();
-            menu = menu.child(
-                div()
-                    .id(SharedString::from(format!("account-pick-{i}")))
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .gap(px(8.))
-                    .h(px(46.))
-                    .px(px(10.))
-                    .rounded(px(theme::RADIUS))
-                    .cursor_pointer()
-                    .hover(move |s| s.bg(t.plate_soft))
-                    .child(
-                        self.profile_heads
-                            .draw(Some(who.as_str()), 24., self.scale, &t),
-                    )
-                    .child(
-                        div()
-                            .flex()
-                            .flex_col()
-                            .flex_1()
-                            .min_w_0()
-                            .child(text(theme::LABEL).truncate().text_color(t.ink).child(name))
-                            .child(text(theme::CAPTION).text_color(t.muted).child(how)),
-                    )
-                    .when(chosen, |d| d.child(div().size(px(6.)).bg(t.accent)))
-                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        this.play_as(&who);
-                        cx.notify();
-                    })),
-            );
-        }
-        menu = menu.child(div().my(px(6.)).h(px(1.)).bg(t.rule)).child(
-            div()
-                .id("account-manage")
+            let chosen = who == now;
+            let row = div()
+                .id(SharedString::from(format!("pick-{i}")))
                 .flex()
                 .items_center()
-                .h(px(32.))
+                .gap(px(10.))
                 .px(px(10.))
-                .rounded(px(theme::RADIUS))
-                .text_size(px(theme::LABEL.px))
-                .text_color(t.muted)
+                .py(px(8.))
                 .cursor_pointer()
-                .hover(move |s| s.bg(t.plate_soft).text_color(t.ink))
-                .child(tr("Manage accounts"))
-                .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                    this.account_menu = false;
-                    this.go(Page::Settings);
+                .when(chosen, |d| d.bg(t.plate))
+                .hover(|s| s.bg(t.plate_soft))
+                .child(
+                    self.profile_heads
+                        .draw(Some(who.as_str()), 28., self.scale, &t),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .flex_1()
+                        .min_w_0()
+                        .child(text(theme::UI).text_color(t.ink).truncate().child(name))
+                        .child(text(theme::CAPTION).text_color(t.muted).child(how)),
+                )
+                .when(chosen, |d| d.child(blocks::icon("check", 14., t.accent)))
+                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    this.play_as(&who);
                     cx.notify();
-                })),
+                }));
+            menu = menu.child(keyboard(row, &t));
+        }
+        menu = menu.child(
+            div()
+                .mt(px(4.))
+                .pt(px(4.))
+                .border_t_1()
+                .border_color(t.rule)
+                .child(keyboard(
+                    div()
+                        .id("account-manage-blocks")
+                        .flex()
+                        .items_center()
+                        .gap(px(8.))
+                        .px(px(10.))
+                        .py(px(8.))
+                        .cursor_pointer()
+                        .hover(|s| s.bg(t.plate_soft))
+                        .child(blocks::icon("user", 16., t.muted))
+                        .child(
+                            text(theme::UI)
+                                .text_color(t.ink)
+                                .child(tr("Change username / Profiles")),
+                        )
+                        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                            this.account_menu = false;
+                            this.go(Page::Settings);
+                            cx.notify();
+                        })),
+                    &t,
+                )),
         );
-        Some(gpui::deferred(menu).with_priority(1))
+        Some(deferred(menu))
     }
 }

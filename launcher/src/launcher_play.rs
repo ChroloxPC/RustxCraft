@@ -326,10 +326,10 @@ impl Launcher {
             };
             // A native build reads its base's files: those are the ones prepared.
             let tag = backend::prepared_in(&tag);
-            let use_offline_bootstrap = rustxcraft_launcher::offline_profiles::active_offline_name()
-                .is_some()
-                && Accounts::load().selected().is_none()
-                && from != backend::MinecraftFrom::Mojang;
+            let use_offline_bootstrap =
+                rustxcraft_launcher::offline_profiles::active_offline_name().is_some()
+                    && Accounts::load().selected().is_none()
+                    && from != backend::MinecraftFrom::Mojang;
             let raw_ready = if use_offline_bootstrap {
                 let version_dir = backend::version_dir(&tag);
                 if version_dir.join("research-lock.json").is_file() {
@@ -757,16 +757,8 @@ impl Launcher {
 
     pub(crate) fn begin_sign_in(&mut self, target: Option<account::Account>) {
         self.cancel_sign_in();
-        // The code page offers a private window: find the default browser meanwhile.
-        std::thread::spawn(|| {
-            rustxcraft_launcher::private_window::detected();
-        });
-        self.sign_in = Some(match &target {
-            Some(account) => SignIn::start_for(account.clone()),
-            None => SignIn::start(),
-        });
         self.sign_in_target = target;
-        self.sign_in_state = Some(SignInState::Starting);
+        self.sign_in_state = Some(SignInState::Done(Err(account::NOT_CONFIGURED.into())));
     }
 
     pub(crate) fn cancel_sign_in(&mut self) {

@@ -16,7 +16,7 @@ use std::process::Command;
 /// The Rust release native mods build with: the one pin CI builds the game with and wasm mods
 /// build with (`tools/ci/rust-version`; rustxcraft-mixins needs 1.95 or newer). Bumping it also
 /// updates [`DIST`] and each platform's component checksums below.
-pub const VERSION: &str = include_str!("../../tools/ci/rust-version").trim_ascii();
+pub const VERSION: &str = include_str!("../../archive/tools/ci/rust-version").trim_ascii();
 const DIST: &str = "https://static.rust-lang.org/dist/2026-10-15";
 
 /// One platform's components: (name, SHA-256, compressed bytes) of `<name>-<VERSION>-<target>.tar.gz`.
@@ -1372,7 +1372,8 @@ mod tests {
 
     #[test]
     fn a_component_archive_unpacks_as_its_installer_would() {
-        let dir = std::env::temp_dir().join(format!("rustxcraft-rust-unpack-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("rustxcraft-rust-unpack-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let archive = dir.join("cargo.tar.gz");
@@ -1559,7 +1560,8 @@ mod tests {
 
     #[test]
     fn a_mingw_zip_unpacks_its_programs_and_not_its_documentation() {
-        let dir = std::env::temp_dir().join(format!("rustxcraft-mingw-unpack-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("rustxcraft-mingw-unpack-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let archive = dir.join("mingw.zip");
@@ -1600,8 +1602,10 @@ mod tests {
 
     #[test]
     fn an_llvm_mingw_zip_unpacks_to_its_managed_folder() {
-        let dir =
-            std::env::temp_dir().join(format!("rustxcraft-llvm-mingw-unpack-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!(
+            "rustxcraft-llvm-mingw-unpack-{}",
+            std::process::id()
+        ));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let archive = dir.join("llvm-mingw.zip");
@@ -1632,7 +1636,8 @@ mod tests {
 
     #[test]
     fn arm64_toolchain_is_incomplete_without_each_required_c_and_link_tool() {
-        let dir = std::env::temp_dir().join(format!("rustxcraft-arm64-tools-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("rustxcraft-arm64-tools-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let host = HOSTS
             .iter()
@@ -1662,7 +1667,8 @@ mod tests {
 
     #[test]
     fn the_command_puts_mingw_after_rust_when_the_toolchain_has_it() {
-        let dir = std::env::temp_dir().join(format!("rustxcraft-mingw-path-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("rustxcraft-mingw-path-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let host = HOSTS
             .iter()

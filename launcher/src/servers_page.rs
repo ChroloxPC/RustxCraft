@@ -77,6 +77,8 @@ pub(super) enum Field {
     DeleteServer,
     /// Settings' accent as hex (`themes_page.rs`).
     AccentHex,
+    /// Player's offline/cracked username (`glass_account.rs`).
+    OfflineUsername,
     /// The Shop's gift recipient (`wardrobe_page/shop/basket.rs`).
     ShopGift,
     /// The Wardrobe's search through what the player owns (`wardrobe_page.rs`).
@@ -871,7 +873,9 @@ impl Launcher {
             Fix::Prepare => match self.selected().cloned() {
                 Some(tag) if backend::is_prepared(&tag) => {
                     self.server_job("Copying the game files", move |log| {
-                        log(format!("Copying the game files prepared for RustxCraft {tag}"));
+                        log(format!(
+                            "Copying the game files prepared for RustxCraft {tag}"
+                        ));
                         servers::set_up(&tag)
                             .map(|_| "The game files are ready. Press Start again.".to_string())
                             .map_err(Problem::plain)
@@ -982,7 +986,7 @@ impl Launcher {
             difficulty: "normal",
             max_players: 10,
             friends_only: true,
-            check_accounts: true,
+            check_accounts: false,
             eula: false,
             eula_missing: false,
             friends,
@@ -1145,6 +1149,7 @@ impl Launcher {
                                 | Field::ConsoleSearch
                                 | Field::WardrobeSearch
                                 | Field::AccentHex
+                                | Field::OfflineUsername
                                 | Field::Motd
                                 | Field::Port
                                 | Field::Token
@@ -1289,6 +1294,7 @@ impl Launcher {
             Field::MemoryLimit => self.memory_enter(),
             Field::ShopGift => self.shop.find_soon = true,
             Field::ServerName | Field::ServerAddress => self.add_server(),
+            Field::OfflineUsername => self.apply_offline_username(),
         }
     }
 
@@ -2883,7 +2889,11 @@ impl Launcher {
             .flex_col()
             .border_t_1()
             .border_color(rule)
-            .child(self.setting_row("This server's RustxCraft", about, control.into_any_element()));
+            .child(self.setting_row(
+                "This server's RustxCraft",
+                about,
+                control.into_any_element(),
+            ));
         if self.servers.setting("updates", "keep").is_some() {
             rows = rows.child(self.setting_row(
                 "Older versions kept",

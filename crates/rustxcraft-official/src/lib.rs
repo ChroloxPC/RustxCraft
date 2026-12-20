@@ -27,7 +27,8 @@ const PARTS: [&dyn Hooks; 6] = [
     &rustxcraft_perf_share::HOOKS,
 ];
 /// Their settings, in the player's settings files.
-const STORES: [&dyn settings::Store; 2] = [&rustxcraft_discord::SETTING, &rustxcraft_name_tag::SETTING];
+const STORES: [&dyn settings::Store; 2] =
+    [&rustxcraft_discord::SETTING, &rustxcraft_name_tag::SETTING];
 /// Their rows and pages in the options screens.
 const PAGES: [&dyn pages::Page; 2] = [&rustxcraft_discord::SECTION, &rustxcraft_name_tag::SECTION];
 

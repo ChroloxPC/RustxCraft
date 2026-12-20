@@ -46,6 +46,13 @@ pub const JOBS: usize = 16;
 /// One file to download, with the size Mojang lists for it when it lists one.
 type File = crate::downloads::Artifact;
 
+/// Outcome of a Mojang version download, distinguishing missing assets from complete installs.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DownloadReport {
+    pub assets_complete: bool,
+    pub asset_error: Option<String>,
+}
+
 /// Downloads the pinned version into `dir`, `jobs` files at a time; files already there and
 /// whole are kept. An asset that fails is a line in the log (the game is then partly silent),
 /// anything else an error. `cancel` stops it between files.
@@ -58,7 +65,7 @@ pub fn download(
     cancel: &AtomicBool,
     log: &dyn Fn(String),
 ) -> Result<(), String> {
-    download_with(None, pins, dir, os, jobs, fetch, cancel, log)
+    download_with(None, pins, dir, os, jobs, fetch, cancel, log).map(|_| ())
 }
 
 pub fn download_http(
@@ -70,6 +77,21 @@ pub fn download_http(
     cancel: &AtomicBool,
     log: &dyn Fn(String),
 ) -> Result<(), String> {
+    let http = crate::downloads::shared()?.session();
+    download_with(Some(&http), pins, dir, os, jobs, fetch, cancel, log).map(|_| ())
+}
+
+/// Downloads the pinned version via the shared HTTP engine and returns a [`DownloadReport`]
+/// indicating whether all asset objects succeeded (so callers never mark partial installs complete).
+pub fn download_http_verified(
+    pins: &Pins,
+    dir: &Path,
+    os: &str,
+    jobs: usize,
+    fetch: Fetch,
+    cancel: &AtomicBool,
+    log: &dyn Fn(String),
+) -> Result<DownloadReport, String> {
     let http = crate::downloads::shared()?.session();
     download_with(Some(&http), pins, dir, os, jobs, fetch, cancel, log)
 }
@@ -84,7 +106,7 @@ fn download_with(
     fetch: Fetch,
     cancel: &AtomicBool,
     log: &dyn Fn(String),
-) -> Result<(), String> {
+) -> Result<DownloadReport, String> {
     let v = &pins.version;
     let versions = dir.join("versions").join(v);
     let manifest = versions.join(format!("{v}.json"));
@@ -162,7 +184,10 @@ fn download_with(
                 }
                 crate::downloads::run(http.batch(&game, cancel, log))?;
                 log(format!("The sounds could not all be downloaded: {e}"));
-                return Ok(());
+                return Ok(DownloadReport {
+                    assets_complete: false,
+                    asset_error: Some(e),
+                });
             }
         };
         log(format!("Downloading the sounds ({} files)", objects.len()));
@@ -172,8 +197,15 @@ fn download_with(
                 return Err(e);
             }
             log(format!("The sounds could not all be downloaded: {e}"));
+            return Ok(DownloadReport {
+                assets_complete: false,
+                asset_error: Some(e),
+            });
         }
-        return Ok(());
+        return Ok(DownloadReport {
+            assets_complete: true,
+            asset_error: None,
+        });
     }
     fetch_all(&game, jobs, fetch, cancel, log)?;
     let assets = fetch_all(std::slice::from_ref(&index), 1, fetch, cancel, log)
@@ -195,11 +227,19 @@ fn download_with(
             fetch_each(&objects, jobs, &retrying, cancel, log, false)
         });
     match assets {
-        Err(e) if e == CANCELLED => return Err(e),
-        Err(e) => log(format!("The sounds could not all be downloaded: {e}")),
-        Ok(()) => {}
+        Err(e) if e == CANCELLED => Err(e),
+        Err(e) => {
+            log(format!("The sounds could not all be downloaded: {e}"));
+            Ok(DownloadReport {
+                assets_complete: false,
+                asset_error: Some(e),
+            })
+        }
+        Ok(()) => Ok(DownloadReport {
+            assets_complete: true,
+            asset_error: None,
+        }),
     }
-    Ok(())
 }
 
 /// Mojang's name for this system in its Java runtime index.
@@ -378,10 +418,23 @@ fn allowed(library: &Value, os: &str) -> bool {
     let Some(rules) = library["rules"].as_array() else {
         return true;
     };
-    rules
-        .iter()
-        .rfind(|rule| rule["os"]["name"].as_str().is_none_or(|name| name == os))
-        .is_some_and(|rule| rule["action"] == "allow")
+    let arch_matches = |arch: &str| match arch {
+        "x86" => cfg!(target_arch = "x86"),
+        "arm64" | "aarch64" => cfg!(target_arch = "aarch64"),
+        "x86_64" | "amd64" => cfg!(target_arch = "x86_64"),
+        _ => false,
+    };
+    let mut allow = false;
+    for rule in rules {
+        let system = &rule["os"];
+        let matches = system["name"].as_str().is_none_or(|name| name == os)
+            && system["arch"].as_str().is_none_or(arch_matches)
+            && rule["features"].as_object().is_none_or(|f| f.is_empty());
+        if matches {
+            allow = rule["action"] == "allow";
+        }
+    }
+    allow
 }
 
 /// The classifier holding a library's natives for `os` (`natives-osx`), from its `natives` map;
@@ -432,6 +485,12 @@ fn objects(index: &Value, dir: &Path) -> Result<Vec<File>, String> {
 /// One file from Mojang, refused unless it has the size and sha1 Mojang lists.
 fn fetch_file(fetch: Fetch, file: &File) -> Result<Vec<u8>, String> {
     let body = fetch(&file.url)?;
+    if body.is_empty()
+        && file.size != Some(0)
+        && file.sha1 != "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+    {
+        return Err("is 0 bytes (empty response)".into());
+    }
     if let Some(size) = file.size.filter(|&size| size != body.len() as u64) {
         return Err(format!(
             "is {} bytes, not the {size} Mojang lists",

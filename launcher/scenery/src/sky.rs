@@ -160,9 +160,9 @@ const SUN_RADIUS: usize = 15;
 const SUN_RISE: usize = 8;
 const SUN_X: f32 = 0.72;
 
-/// A theme's [`Mood`] moves in twelve steps a second: still stepped like the pixel art it drifts
-/// over, but smooth enough that falling leaves read as falling, not ticking.
-const MOOD_STEPS: f32 = 12.;
+/// Winter snow & Santa flight move at 24 steps a second for silky smooth falling snow and
+/// sleigh travel across the winter sky.
+const MOOD_STEPS: f32 = 24.;
 
 /// How much white the light look lays over the dawn's colours.
 const MORNING: f32 = 0.55;
@@ -596,6 +596,26 @@ fn paint_behind(mood: Mood, t: f32, b: Bounds<Pixels>, window: &mut Window) {
                 }
             }
         }
+        Mood::Snow(_) => {
+            // Subtle northern winter aurora shimmer high across the snowy night sky.
+            const COLUMN: f32 = 20.;
+            for (k, &c) in [0x29c9a8u32, 0x3b8eea, 0x826aed].iter().enumerate() {
+                let k = k as f32;
+                let mut x = 0.;
+                while x < w {
+                    let top =
+                        h * (0.05 + 0.05 * k) + (x * 0.005 + t * 0.22 + k * 1.9).sin() * h * 0.04;
+                    let tall = h * (0.14 + 0.06 * (x * 0.009 - t * 0.16 + k).sin().abs());
+                    let a = 0.08 + 0.045 * (x * 0.004 + t * 0.35 + k * 1.2).sin();
+                    window.paint_quad(fill(cell(b, x, top, COLUMN, tall * 0.45), fade(c, 0., a)));
+                    window.paint_quad(fill(
+                        cell(b, x, top + tall * 0.45, COLUMN, tall * 0.55),
+                        fade(c, a, 0.),
+                    ));
+                    x += COLUMN;
+                }
+            }
+        }
         _ => {}
     }
 }
@@ -609,9 +629,12 @@ fn paint_drift(mood: Mood, t: f32, keep: Keep, b: Bounds<Pixels>, window: &mut W
         return paint_grid(grid, t, b, window);
     }
     let run = h + 40.;
-    // Snow is many small flakes; the other drifts a few larger pieces.
+    if matches!(mood, Mood::Snow(_)) {
+        paint_santa_sleigh(t, b, window);
+    }
+    // Rich multi-depth winter snowfall; other drifts keep a lighter particle count.
     let count = if matches!(mood, Mood::Snow(_)) {
-        72
+        96
     } else {
         28
     };
@@ -667,21 +690,356 @@ fn paint_drift(mood: Mood, t: f32, keep: Keep, b: Bounds<Pixels>, window: &mut W
                 }
             }
             Mood::Snow([flake, shade]) => {
-                // Flakes of one or two texels drifting down and swaying, each with a shade below
-                // it, so white snow still reads on a pale sky.
-                let y = (t * (26. + 26. * pace) + phase * run) % run - 20.;
-                let x = x + (t * 0.9 + sway * std::f32::consts::TAU).sin() * 3. * TEXEL;
+                // Multi-depth snowflakes drifting down and swaying in winter breezes.
+                let speed = 24. + 32. * pace;
+                let y = (t * speed + phase * run) % run - 20.;
+                let x = x
+                    + (t * (0.8 + 0.5 * pace) + sway * std::f32::consts::TAU).sin()
+                        * (3. + 2. * pace)
+                        * TEXEL;
                 if keep.hits(x, y, TEXEL * 3., TEXEL * 3.) {
                     continue;
                 }
-                let side = if i % 4 == 0 { TEXEL * 2. } else { TEXEL };
+                let side = if i % 6 == 0 {
+                    TEXEL * 2.
+                } else if i % 2 == 0 {
+                    TEXEL * 1.5
+                } else {
+                    TEXEL
+                };
+                let opacity = 0.55 + 0.42 * pace;
                 window.paint_quad(fill(
-                    cell(b, x, y + TEXEL, side, side),
-                    tone(shade).opacity(0.45),
+                    cell(b, x, y + TEXEL * 0.5, side, side),
+                    tone(shade).opacity(0.35 * opacity),
                 ));
-                window.paint_quad(fill(cell(b, x, y, side, side), tone(flake)));
+                window.paint_quad(fill(
+                    cell(b, x, y, side, side),
+                    tone(flake).opacity(opacity),
+                ));
             }
             Mood::Plain | Mood::Aurora(_) | Mood::Neon(_) => return,
+        }
+    }
+}
+
+/// Santa Claus riding his sleigh pulled by three galloping reindeer (with Rudolph leading!)
+/// gliding left-to-right across the winter sky with golden sleigh-bell sparkles trailing behind.
+fn paint_santa_sleigh(t: f32, b: Bounds<Pixels>, window: &mut Window) {
+    let (w, h) = (f32::from(b.size.width), f32::from(b.size.height));
+    let u = TEXEL * 0.75; // 3 logical px per pixel-art block
+    let cycle = w + 520.;
+    let sleigh_x = (t * 68.).rem_euclid(cycle) - 240.;
+    let base_y = (h * 0.17).clamp(48., 175.) + (t * 1.4).sin() * 12.;
+
+    let draw = |window: &mut Window, ox: f32, oy: f32, cols: f32, rows: f32, color: Hsla| {
+        window.paint_quad(fill(
+            Bounds::new(
+                point(b.origin.x + px(ox), b.origin.y + px(oy)),
+                size(px(cols * u), px(rows * u)),
+            ),
+            color,
+        ));
+    };
+
+    // 1. Magic golden stardust trail drifting behind the sleigh.
+    for k in 0..18u32 {
+        let phase = (t * 3.5 + k as f32 * 0.17).fract();
+        let px_off = (k as f32 * 7.5 + phase * 14.) * u * 0.32;
+        let py_off = ((t * 4.2 + k as f32 * 1.9).sin() * 2.5 + 4.5 + (k % 3) as f32 * 0.8) * u;
+        let alpha = (1. - k as f32 / 18.) * (0.45 + 0.45 * (t * 9. + k as f32).sin().abs());
+        let color = if k % 3 == 0 {
+            tone(0xffffff).opacity(alpha)
+        } else {
+            tone(0xffd466).opacity(alpha)
+        };
+        let sz = if k % 4 == 0 { 1.3 } else { 0.9 };
+        draw(
+            window,
+            sleigh_x - 4. * u - px_off,
+            base_y + py_off,
+            sz,
+            sz,
+            color,
+        );
+    }
+
+    // 2. Sleigh body, crimson coat, golden runners, toy sack & Santa Claus.
+    let runner_gold = tone(0xf7c548);
+    let sleigh_red = tone(0xb81d2a);
+    let sleigh_trim = tone(0xffdd78);
+    let santa_red = tone(0xe02838);
+    let white = tone(0xffffff);
+    let skin = tone(0xffd2b3);
+    let dark = tone(0x231715);
+    let boot = tone(0x1b1d24);
+    let sack_tan = tone(0xa86b3a);
+
+    // Curved golden runners & struts
+    draw(
+        window,
+        sleigh_x - 1. * u,
+        base_y + 7.5 * u,
+        15. * u / u,
+        1.,
+        runner_gold,
+    );
+    draw(
+        window,
+        sleigh_x + 13. * u,
+        base_y + 6.5 * u,
+        2.,
+        1.,
+        runner_gold,
+    );
+    draw(
+        window,
+        sleigh_x + 14.5 * u,
+        base_y + 5.2 * u,
+        1.5,
+        1.5,
+        runner_gold,
+    );
+    draw(
+        window,
+        sleigh_x + 2. * u,
+        base_y + 6. * u,
+        1.,
+        1.5,
+        runner_gold,
+    );
+    draw(
+        window,
+        sleigh_x + 10. * u,
+        base_y + 6. * u,
+        1.,
+        1.5,
+        runner_gold,
+    );
+
+    // Sleigh hull
+    draw(
+        window,
+        sleigh_x + 0.5 * u,
+        base_y + 2.5 * u,
+        12.5,
+        3.8,
+        sleigh_red,
+    );
+    draw(
+        window,
+        sleigh_x - 0.5 * u,
+        base_y + 1.5 * u,
+        3.,
+        2.5,
+        sleigh_red,
+    );
+    draw(
+        window,
+        sleigh_x + 10.5 * u,
+        base_y + 1.5 * u,
+        3.2,
+        2.5,
+        sleigh_red,
+    );
+    draw(
+        window,
+        sleigh_x + 0.5 * u,
+        base_y + 2.2 * u,
+        12.5,
+        0.8,
+        sleigh_trim,
+    );
+
+    // Glowing front sleigh lantern
+    let lantern_pulse = 0.65 + 0.35 * (t * 6.).sin().abs();
+    draw(
+        window,
+        sleigh_x + 13.2 * u,
+        base_y + 1.0 * u,
+        1.4,
+        1.4,
+        tone(0xffea78),
+    );
+    draw(
+        window,
+        sleigh_x + 12.5 * u,
+        base_y + 0.3 * u,
+        2.8,
+        2.8,
+        tone(0xffd24d).opacity(0.28 * lantern_pulse),
+    );
+
+    // Sack of gifts on back of sleigh + colorful gift tops
+    draw(
+        window,
+        sleigh_x + 1.2 * u,
+        base_y - 0.6 * u,
+        4.2,
+        3.4,
+        sack_tan,
+    );
+    draw(
+        window,
+        sleigh_x + 1.6 * u,
+        base_y - 1.5 * u,
+        1.4,
+        1.2,
+        tone(0x37c978),
+    );
+    draw(
+        window,
+        sleigh_x + 3.4 * u,
+        base_y - 1.3 * u,
+        1.4,
+        1.1,
+        tone(0x4cb8ff),
+    );
+
+    // Santa Claus seated in middle of sleigh
+    draw(
+        window,
+        sleigh_x + 6. * u,
+        base_y - 0.8 * u,
+        3.8,
+        3.4,
+        santa_red,
+    ); // coat
+    draw(window, sleigh_x + 6. * u, base_y + 1.0 * u, 3.8, 0.8, dark); // belt
+    draw(
+        window,
+        sleigh_x + 7.5 * u,
+        base_y + 1.0 * u,
+        1.0,
+        0.8,
+        sleigh_trim,
+    ); // buckle
+    draw(window, sleigh_x + 8.6 * u, base_y + 1.6 * u, 1.5, 1.2, boot); // boots
+    draw(window, sleigh_x + 6.4 * u, base_y - 2.6 * u, 2.8, 1.9, skin); // face
+    draw(
+        window,
+        sleigh_x + 6.4 * u,
+        base_y - 1.5 * u,
+        3.2,
+        1.4,
+        white,
+    ); // beard
+    draw(
+        window,
+        sleigh_x + 6.2 * u,
+        base_y - 3.3 * u,
+        3.2,
+        0.9,
+        white,
+    ); // hat brim
+    draw(
+        window,
+        sleigh_x + 6.0 * u,
+        base_y - 4.7 * u,
+        2.8,
+        1.5,
+        santa_red,
+    ); // hat
+    draw(
+        window,
+        sleigh_x + 5.1 * u,
+        base_y - 4.4 * u,
+        1.1,
+        1.1,
+        white,
+    ); // pom-pom
+
+    // 3. Reins + 3 galloping reindeer (Rudolph is index 2 at front).
+    let team_start = sleigh_x + 15.5 * u;
+    let lead_nose_x = team_start + 2. * 13.5 * u + 8.5 * u;
+    // Golden reins stretching from Santa's hand to the team
+    draw(
+        window,
+        sleigh_x + 9.5 * u,
+        base_y + 0.6 * u,
+        (lead_nose_x - (sleigh_x + 9.5 * u)) / u,
+        0.55,
+        tone(0xf7c548).opacity(0.85),
+    );
+
+    let deer_coat = tone(0x8d5734);
+    let deer_belly = tone(0xb3784d);
+    let deer_antler = tone(0xe4c79c);
+    let red_collar = tone(0xd92638);
+    let bell_gold = tone(0xffe066);
+
+    for r in 0..3usize {
+        let phase = t * 8.0 - r as f32 * 0.95;
+        let stride = phase.sin();
+        let bounce = (phase * 0.5).cos() * 2.2;
+        let rx = team_start + r as f32 * 13.5 * u;
+        let ry = base_y + (1.2 - r as f32 * 0.4) * u + bounce;
+
+        // Body & belly
+        draw(window, rx, ry + 0.8 * u, 6.2, 2.6, deer_coat);
+        draw(window, rx + 0.8 * u, ry + 2.8 * u, 4.4, 0.7, deer_belly);
+        // Tail
+        draw(window, rx - 0.8 * u, ry + 0.6 * u, 1.1, 0.9, white);
+        // Neck & head
+        draw(window, rx + 4.8 * u, ry - 1.3 * u, 1.9, 2.6, deer_coat);
+        draw(window, rx + 5.2 * u, ry - 2.3 * u, 3.0, 1.6, deer_coat);
+        // Festive collar + golden sleigh bell
+        draw(window, rx + 4.6 * u, ry + 0.2 * u, 2.2, 0.7, red_collar);
+        draw(window, rx + 6.4 * u, ry + 0.7 * u, 0.8, 0.8, bell_gold);
+        // Branching antlers
+        draw(window, rx + 5.1 * u, ry - 4.2 * u, 0.65, 2.0, deer_antler);
+        draw(window, rx + 4.3 * u, ry - 4.0 * u, 0.65, 1.0, deer_antler);
+        draw(window, rx + 6.0 * u, ry - 4.5 * u, 0.65, 1.1, deer_antler);
+
+        // Animated galloping legs (front/back swing oppositely)
+        let front_off = stride * 1.4 * u;
+        let back_off = -stride * 1.4 * u;
+        draw(
+            window,
+            rx + 0.6 * u + back_off * 0.5,
+            ry + 3.2 * u,
+            0.9,
+            2.5,
+            deer_coat,
+        );
+        draw(
+            window,
+            rx + 1.5 * u - back_off * 0.5,
+            ry + 3.2 * u,
+            0.9,
+            2.4,
+            deer_coat,
+        );
+        draw(
+            window,
+            rx + 4.3 * u + front_off * 0.6,
+            ry + 3.0 * u,
+            0.9,
+            2.5,
+            deer_coat,
+        );
+        draw(
+            window,
+            rx + 5.2 * u - front_off * 0.6,
+            ry + 3.0 * u,
+            0.9,
+            2.4,
+            deer_coat,
+        );
+
+        // Lead reindeer = Rudolph with glowing red nose!
+        if r == 2 {
+            let nose_glow = 0.65 + 0.35 * (t * 7.5).sin().abs();
+            draw(window, rx + 8.0 * u, ry - 1.9 * u, 1.3, 1.2, tone(0xff2838));
+            draw(
+                window,
+                rx + 7.2 * u,
+                ry - 2.6 * u,
+                2.8,
+                2.6,
+                tone(0xff2838).opacity(0.32 * nose_glow),
+            );
+        } else {
+            draw(window, rx + 7.9 * u, ry - 1.8 * u, 0.8, 0.8, dark);
         }
     }
 }

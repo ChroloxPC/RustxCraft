@@ -364,58 +364,20 @@ impl Render for Launcher {
         }
         root = root.children(self.toast_float());
         if let Some(opening) = &self.opening {
-            // The wordmark arrives letter by letter, then gives way to the launcher; a click or
-            // a key skips ahead.
-            let gone = 1. - ease_out_cubic(reveal / 0.6);
-            let word = div()
-                .flex()
-                .font_family(theme::PIXEL)
-                .text_size(px(theme::WORDMARK.px * 0.5))
-                .line_height(px(theme::WORDMARK.px * 0.5))
-                .font_weight(FontWeight::BOLD)
-                .text_color(t.ink)
-                .children("RUSTXCRAFT".chars().enumerate().map(|(i, c)| {
-                    let at = held - i as f32 * theme::STAGGER.as_secs_f32() * 1.5;
-                    let p = ease_out_cubic(at / theme::ENTER.as_secs_f32());
-                    div()
-                        .relative()
-                        .opacity(p)
-                        .top(px(theme::RISE * 2. * (1. - p)))
-                        .child(c.to_string())
-                }));
-            root = root.child(
-                div()
-                    .id("opening")
-                    .track_focus(&opening.focus)
-                    .absolute()
-                    .top_0()
-                    .left_0()
-                    .size_full()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .bg(t.page.opacity(gone))
-                    .when(reveal == 0., |d| d.cursor_pointer())
-                    .child(
-                        div()
-                            .relative()
-                            .top(px(-24. * (1. - gone)))
-                            .opacity(gone)
-                            .child(word),
-                    )
-                    .when(reveal == 0., |d| {
-                        d.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            let overlay =
+                opening_animation::overlay(opening, held, reveal, &t).when(reveal == 0., |d| {
+                    d.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        this.skip_opening();
+                        cx.notify();
+                    }))
+                    .on_key_down(cx.listener(
+                        |this, _: &KeyDownEvent, _, cx| {
                             this.skip_opening();
                             cx.notify();
-                        }))
-                        .on_key_down(cx.listener(
-                            |this, _: &KeyDownEvent, _, cx| {
-                                this.skip_opening();
-                                cx.notify();
-                            },
-                        ))
-                    }),
-            );
+                        },
+                    ))
+                });
+            root = root.child(overlay);
         }
         div()
             .flex()
@@ -446,27 +408,17 @@ impl Launcher {
     /// Where the opening is: the reveal's progress (1 when there is no opening) and how long
     /// the wordmark has been showing, in seconds.
     pub(crate) fn opening_phase(&mut self, window: &mut Window) -> (f32, f32) {
-        // Reduced motion: the wordmark's arrival and the reveal are all motion, so no opening.
-        if motion::still() {
-            self.opening = None;
-        }
         let loaded = !matches!(self.releases, Load::Loading);
         let Some(opening) = &mut self.opening else {
             return (1., 10.);
         };
-        let held = opening.started.get_or_insert_with(Instant::now).elapsed();
-        if opening.reveal.is_none() && ((held >= OPENING_HOLD && loaded) || held >= OPENING_MAX) {
-            opening.reveal = Some(Instant::now());
+        match opening.advance(window, loaded) {
+            Some(pair) => pair,
+            None => {
+                self.opening = None;
+                (1., 10.)
+            }
         }
-        let reveal = opening.reveal.map_or(0., |at| {
-            at.elapsed().as_secs_f32() / OPENING_REVEAL.as_secs_f32()
-        });
-        if reveal >= 1. {
-            self.opening = None;
-            return (1., 10.);
-        }
-        window.request_animation_frame();
-        (reveal, held.as_secs_f32())
     }
 
     /// `rustxcraft-launcher benchmark`: scroll the page a little on every frame, back to the top at
@@ -484,7 +436,7 @@ impl Launcher {
 
     pub(crate) fn skip_opening(&mut self) {
         if let Some(opening) = &mut self.opening {
-            opening.reveal.get_or_insert_with(Instant::now);
+            opening.skip();
         }
     }
 }

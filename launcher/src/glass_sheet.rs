@@ -6,9 +6,9 @@
 use super::*;
 use crate::glass_instance::section;
 use crate::glass_ui::{self as ui, white};
+use new_instance::NewKind;
 use rustxcraft_launcher::instances::{Channel, Icon, Instance, Kind as InstanceKind, Plays};
 use rustxcraft_theme::glass::{ink, radius};
-use new_instance::NewKind;
 use servers_page::Field;
 
 /// The sheet's sections.
@@ -1053,10 +1053,16 @@ mod tests {
             (|d| d.icon = Some(Icon::Colour("#6b4bff".into())), general),
             (|d| d.picture = true, general),
             (
-                |d| d.rustxcraft = Some((Some("nightly-2026-11-13-aaaaaaa".into()), Channel::Stable)),
+                |d| {
+                    d.rustxcraft =
+                        Some((Some("nightly-2026-11-13-aaaaaaa".into()), Channel::Stable))
+                },
                 installation,
             ),
-            (|d| d.rustxcraft = Some((None, Channel::Nightly)), installation),
+            (
+                |d| d.rustxcraft = Some((None, Channel::Nightly)),
+                installation,
+            ),
             // The Hooks section was opened and a command typed.
             (
                 |d| {

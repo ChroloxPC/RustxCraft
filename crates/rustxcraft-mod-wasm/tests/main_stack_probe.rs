@@ -84,8 +84,9 @@ fn memory(label: &str) {
         .parse()
         .unwrap();
     #[cfg(not(target_os = "linux"))]
-    let kib =
-        rustxcraft_threads::process_memory::resident_bytes().expect("resident memory counter") / 1024;
+    let kib = rustxcraft_threads::process_memory::resident_bytes()
+        .expect("resident memory counter")
+        / 1024;
     let metric = if cfg!(target_os = "linux") {
         "VmRSS"
     } else if cfg!(windows) {

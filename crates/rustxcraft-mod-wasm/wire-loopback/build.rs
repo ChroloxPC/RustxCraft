@@ -2,11 +2,11 @@
 //! file of tests/wire_loopback/, and the guest's one Hooks object assembled from those files' `impl <Feature>Hooks`
 //! blocks. A package of its own, so that editing a test reruns only this script: rustxcraft-mod-wasm's rerun would
 //! rebuild its library and every crate above it.
-#[path = "../../../packaging/executable_link.rs"]
+#[path = "../../../archive/packaging/executable_link.rs"]
 mod executable_link;
 
 fn main() {
-    println!("cargo:rerun-if-changed=../../../packaging/executable_link.rs");
+    println!("cargo:rerun-if-changed=../../../archive/packaging/executable_link.rs");
     let os = std::env::var("CARGO_CFG_TARGET_OS").unwrap();
     let env = std::env::var("CARGO_CFG_TARGET_ENV").unwrap_or_default();
     for arg in executable_link::arguments(&os, &env) {

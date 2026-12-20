@@ -1,10 +1,15 @@
 //! Download plan construction from Mojang version JSON and asset indexes.
 
-use crate::pins::{MojangSources, VersionPins, is_valid_sha1_hex, safe_relative_path};
+use crate::pins::{
+    MojangSources, VersionPins, is_valid_sha1_hex, maven_relative_path, safe_relative_path,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashSet;
+use std::fs::{self, File};
+use std::io;
 use std::path::{Path, PathBuf};
+use zip::ZipArchive;
 
 /// Target operating system & CPU architecture used to evaluate Mojang library rules.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -119,6 +124,25 @@ impl ResourcePlan {
         platform: &TargetPlatform,
         wanted: WantedResources,
     ) -> Result<Self, String> {
+        Self::from_version_json_with_sources(
+            pins,
+            version_json,
+            root,
+            platform,
+            wanted,
+            &MojangSources::live(),
+        )
+    }
+
+    /// Builds the pre-asset-index download plan using explicit [`MojangSources`].
+    pub fn from_version_json_with_sources(
+        pins: &VersionPins,
+        version_json: &Value,
+        root: &Path,
+        platform: &TargetPlatform,
+        wanted: WantedResources,
+        sources: &MojangSources,
+    ) -> Result<Self, String> {
         let v = &pins.version;
         let versions_dir = root.join("versions").join(v);
         let version_json_path = versions_dir.join(format!("{v}.json"));
@@ -134,15 +158,21 @@ impl ResourcePlan {
         )?);
 
         let server_jar_path = if wanted.server_jar {
-            let server_path = versions_dir.join(format!("{v}-server.jar"));
-            items.push(resolve_jar(
-                version_json,
-                "server",
-                &pins.server_sha1,
-                server_path.clone(),
-                v,
-            )?);
-            Some(server_path)
+            if !non_null(&version_json["downloads"]["server"]).is_some()
+                && pins.server_sha1.is_empty()
+            {
+                None
+            } else {
+                let server_path = versions_dir.join(format!("{v}-server.jar"));
+                items.push(resolve_jar(
+                    version_json,
+                    "server",
+                    &pins.server_sha1,
+                    server_path.clone(),
+                    v,
+                )?);
+                Some(server_path)
+            }
         } else {
             None
         };
@@ -151,12 +181,30 @@ impl ResourcePlan {
             let libs = version_json["libraries"]
                 .as_array()
                 .ok_or_else(|| format!("Version {v} JSON is missing 'libraries' array"))?;
+            let all_names: Vec<&str> = libs.iter().filter_map(|l| l["name"].as_str()).collect();
             for library in libs {
-                if !library_applies(library, platform) {
+                if !library_applies(library, platform)
+                    || !native_library_matches(library, platform, &all_names)
+                {
                     continue;
                 }
                 if let Some(artifact) = non_null(&library["downloads"]["artifact"]) {
                     items.push(library_item(artifact, root)?);
+                } else if library["downloads"]["classifiers"].is_null()
+                    && let Some(coord) = library["name"].as_str()
+                {
+                    let rel = maven_relative_path(coord)?;
+                    let rel_str = rel.to_string_lossy().replace('\\', "/");
+                    items.push(DownloadItem {
+                        url: sources.library_url(library["url"].as_str(), &rel_str),
+                        path: root.join("libraries").join(rel),
+                        sha1: library["sha1"]
+                            .as_str()
+                            .unwrap_or_default()
+                            .to_ascii_lowercase(),
+                        size: library["size"].as_u64(),
+                        label: coord.to_owned(),
+                    });
                 }
                 if let Some(classifier_key) = native_classifier(library, platform)
                     && let Some(native) =
@@ -184,15 +232,17 @@ impl ResourcePlan {
 
         let (asset_index_path, asset_index_url, asset_index_sha1, asset_index_size) =
             if wanted.assets {
-                let index = non_null(&version_json["assetIndex"])
-                    .ok_or_else(|| format!("Version {v} JSON is missing 'assetIndex'"))?;
-                let id = str_field(index, "id", "assetIndex")?;
-                let url = str_field(index, "url", "assetIndex")?.to_owned();
-                let sha1 = str_field(index, "sha1", "assetIndex")?.to_ascii_lowercase();
-                let path = root
-                    .join("assets/indexes")
-                    .join(safe_relative_path(&format!("{id}.json"))?);
-                (Some(path), Some(url), Some(sha1), index["size"].as_u64())
+                if let Some(index) = non_null(&version_json["assetIndex"]) {
+                    let id = str_field(index, "id", "assetIndex")?;
+                    let url = str_field(index, "url", "assetIndex")?.to_owned();
+                    let sha1 = str_field(index, "sha1", "assetIndex")?.to_ascii_lowercase();
+                    let path = root
+                        .join("assets/indexes")
+                        .join(safe_relative_path(&format!("{id}.json"))?);
+                    (Some(path), Some(url), Some(sha1), index["size"].as_u64())
+                } else {
+                    return Err(format!("Version {v} JSON is missing 'assetIndex'"));
+                }
             } else {
                 (None, None, None, None)
             };
@@ -224,11 +274,13 @@ impl ResourcePlan {
             .ok_or("Asset index JSON is missing 'objects' map")?;
         let before = self.items.len();
         for (name, entry) in objects {
-            let Some(hash) = entry["hash"].as_str() else {
-                continue;
-            };
+            let hash = entry["hash"]
+                .as_str()
+                .ok_or_else(|| format!("Asset index entry {name:?} is missing 'hash'"))?;
             if !is_valid_sha1_hex(hash) {
-                continue;
+                return Err(format!(
+                    "Asset index entry {name:?} has invalid SHA-1 hash {hash:?}"
+                ));
             }
             let lower = hash.to_ascii_lowercase();
             self.items.push(DownloadItem {
@@ -241,6 +293,142 @@ impl ResourcePlan {
         }
         dedup_items(&mut self.items);
         Ok(self.items.len() - before)
+    }
+}
+
+/// Resolves the ordered, deduplicated runtime classpath (libraries + client JAR) for `platform`.
+pub fn resolve_classpath(
+    version_json: &Value,
+    version_id: &str,
+    root: &Path,
+    platform: &TargetPlatform,
+) -> Result<Vec<PathBuf>, String> {
+    let libs = version_json["libraries"]
+        .as_array()
+        .ok_or_else(|| format!("Version {version_id} JSON is missing 'libraries' array"))?;
+    let all_names: Vec<&str> = libs.iter().filter_map(|l| l["name"].as_str()).collect();
+    let mut seen_coords = HashSet::new();
+    let mut classpath = Vec::new();
+    for library in libs {
+        if !library_applies(library, platform)
+            || !native_library_matches(library, platform, &all_names)
+        {
+            continue;
+        }
+        let coord_key = library["name"]
+            .as_str()
+            .map(maven_coord_key)
+            .unwrap_or_default();
+        if !coord_key.is_empty() && !seen_coords.insert(coord_key) {
+            continue;
+        }
+        if let Some(rel) = library["downloads"]["artifact"]["path"].as_str() {
+            let path = root.join("libraries").join(safe_relative_path(rel)?);
+            if !classpath.contains(&path) {
+                classpath.push(path);
+            }
+        } else if library["downloads"]["classifiers"].is_null()
+            && let Some(coord) = library["name"].as_str()
+        {
+            let path = root.join("libraries").join(maven_relative_path(coord)?);
+            if !classpath.contains(&path) {
+                classpath.push(path);
+            }
+        }
+    }
+    let jar_id = version_json["jar"].as_str().unwrap_or(version_id);
+    classpath.push(
+        root.join("versions")
+            .join(safe_relative_path(jar_id)?)
+            .join(format!("{jar_id}.jar")),
+    );
+    Ok(classpath)
+}
+
+/// Safely extracts native library classifiers for `platform` into `natives_dir`, cleaning stale files first.
+pub fn extract_natives(
+    version_json: &Value,
+    root: &Path,
+    platform: &TargetPlatform,
+    natives_dir: &Path,
+) -> Result<usize, String> {
+    if natives_dir.exists() {
+        fs::remove_dir_all(natives_dir)
+            .map_err(|e| format!("Failed cleaning {}: {e}", natives_dir.display()))?;
+    }
+    fs::create_dir_all(natives_dir)
+        .map_err(|e| format!("Failed creating {}: {e}", natives_dir.display()))?;
+
+    let Some(libs) = version_json["libraries"].as_array() else {
+        return Ok(0);
+    };
+    let all_names: Vec<&str> = libs.iter().filter_map(|l| l["name"].as_str()).collect();
+    let mut extracted = 0usize;
+
+    for library in libs {
+        if !library_applies(library, platform)
+            || !native_library_matches(library, platform, &all_names)
+        {
+            continue;
+        }
+        let Some(classifier) = native_classifier(library, platform) else {
+            continue;
+        };
+        let Some(rel) = library["downloads"]["classifiers"][classifier.as_str()]["path"].as_str()
+        else {
+            continue;
+        };
+        let jar_path = root.join("libraries").join(safe_relative_path(rel)?);
+        let file = File::open(&jar_path)
+            .map_err(|e| format!("Missing native JAR {}: {e}", jar_path.display()))?;
+        let mut zip = ZipArchive::new(file)
+            .map_err(|e| format!("Corrupted native JAR {}: {e}", jar_path.display()))?;
+        let excludes: Vec<&str> = library["extract"]["exclude"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .collect();
+
+        for idx in 0..zip.len() {
+            let mut entry = zip
+                .by_index(idx)
+                .map_err(|e| format!("Reading {}: {e}", jar_path.display()))?;
+            if entry.is_dir() {
+                continue;
+            }
+            let Some(enclosed) = entry.enclosed_name() else {
+                return Err(format!(
+                    "Unsafe path traversal entry in native JAR {}",
+                    jar_path.display()
+                ));
+            };
+            let rel_name = enclosed.to_string_lossy().replace('\\', "/");
+            if excludes.iter().any(|ex| rel_name.starts_with(ex)) {
+                continue;
+            }
+            let out_path = natives_dir.join(&enclosed);
+            if let Some(parent) = out_path.parent() {
+                fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+            }
+            let mut out =
+                File::create(&out_path).map_err(|e| format!("{}: {e}", out_path.display()))?;
+            io::copy(&mut entry, &mut out)
+                .map_err(|e| format!("Extracting {}: {e}", out_path.display()))?;
+            extracted += 1;
+        }
+    }
+    Ok(extracted)
+}
+
+fn maven_coord_key(coord: &str) -> String {
+    let mut parts = coord.split(':');
+    let g = parts.next().unwrap_or_default();
+    let a = parts.next().unwrap_or_default();
+    let _v = parts.next();
+    match parts.next() {
+        Some(c) => format!("{g}:{a}:{c}"),
+        None => format!("{g}:{a}"),
     }
 }
 
@@ -301,19 +489,80 @@ pub fn library_applies(library: &Value, platform: &TargetPlatform) -> bool {
     let Some(rules) = library["rules"].as_array() else {
         return true;
     };
+    if rules.is_empty() {
+        return true;
+    }
+    let is_arm64 = platform
+        .arch_aliases
+        .iter()
+        .any(|a| matches!(a.as_str(), "arm64" | "aarch64"));
     let mut allowed = false;
     for rule in rules {
-        let os_ok = rule["os"]["name"]
-            .as_str()
-            .is_none_or(|name| name == platform.os_name);
+        let os_ok = match rule["os"]["name"].as_str() {
+            Some(name) => {
+                let normalized = name
+                    .strip_suffix("-arm64")
+                    .filter(|_| is_arm64)
+                    .unwrap_or(name);
+                normalized == platform.os_name
+            }
+            None => true,
+        };
         let arch_ok = rule["os"]["arch"]
             .as_str()
             .is_none_or(|arch| platform.arch_aliases.iter().any(|a| a == arch));
-        if os_ok && arch_ok {
+        let features_ok = !rule.get("features").is_some_and(|f| match f {
+            Value::Object(map) => !map.is_empty(),
+            Value::Array(arr) => !arr.is_empty(),
+            Value::Null | Value::Bool(false) => false,
+            Value::String(s) => !s.is_empty(),
+            _ => true,
+        });
+        if os_ok && arch_ok && features_ok {
             allowed = rule["action"].as_str() == Some("allow");
         }
     }
     allowed
+}
+
+/// Filters modern `-natives-<os>` / `-natives-<os>-arm64` artifacts to match `platform`'s architecture.
+fn native_library_matches(library: &Value, platform: &TargetPlatform, all_names: &[&str]) -> bool {
+    let is_arm = platform
+        .arch_aliases
+        .iter()
+        .any(|a| matches!(a.as_str(), "arm64" | "aarch64"));
+    let is_x86_32 = platform
+        .arch_aliases
+        .iter()
+        .any(|a| matches!(a.as_str(), "x86" | "i686"));
+    let name = library["name"].as_str().unwrap_or("");
+    let parts: Vec<&str> = name.split(':').collect();
+    let (classifier, variant_template) = match parts.as_slice() {
+        [group, artifact, version] if artifact.contains("-natives-") => {
+            (*artifact, format!("{group}:{artifact}-{{}}:{version}"))
+        }
+        [_, _, _, classifier, ..] => (*classifier, format!("{name}-{{}}")),
+        _ => ("", String::new()),
+    };
+    let ends_with_tok = |s: &str, toks: &[&str]| {
+        toks.iter()
+            .any(|tok| s == *tok || s.strip_suffix(tok).is_some_and(|rest| rest.ends_with('-')))
+    };
+    if ends_with_tok(classifier, &["arm64", "aarch64", "aarch_64"]) {
+        return is_arm;
+    }
+    if ends_with_tok(classifier, &["x86_64", "x64"]) {
+        return !is_arm && !is_x86_32;
+    }
+    if ends_with_tok(classifier, &["x86", "i686"]) {
+        return is_x86_32;
+    }
+    if is_arm && classifier.contains("natives-") {
+        return !["arm64", "aarch64"]
+            .iter()
+            .any(|suffix| all_names.contains(&variant_template.replace("{}", suffix).as_str()));
+    }
+    true
 }
 
 /// Returns the native classifier key for `platform`, expanding `${arch}` if present.

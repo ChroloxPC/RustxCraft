@@ -4,6 +4,7 @@
 //! Nothing here runs in a release build, and nothing is written to the player's data.
 use super::*;
 use build_mode::ModKind;
+use instance_mods::ModRow;
 use rustxcraft_launcher::native_mods::{
     self as nm,
     fit::{self, Age, Verdict},
@@ -11,7 +12,6 @@ use rustxcraft_launcher::native_mods::{
     Route, Step,
 };
 use rustxcraft_platform::mod_package::mod_surface::uses::{Change, Misfit};
-use instance_mods::ModRow;
 
 /// What a preview puts in place of what the launcher reads from disk.
 #[derive(Default)]

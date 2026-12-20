@@ -144,20 +144,11 @@ pub fn pinned_dark(choice: Appearance) -> Option<bool> {
     }
 }
 
-/// The look Settings ask for: the accent and launcher theme, at the player's Glass and Blur. A
-/// theme is one look: RustxCraft's own is the night (an old light appearance became Taiga when the
-/// settings were read).
+/// The look Settings ask for: locked to the project's single Christmas Winter theme, with the
+/// player's Glass and Blur.
 pub fn from_settings(settings: &Settings, system: WindowAppearance) -> Theme {
-    let mut theme = Theme::for_appearance(Appearance::Dark, settings.accent, system);
-    if let Some(picked) = themes::theme(settings.theme.as_deref()) {
-        theme = theme.with_launcher_theme(picked);
-    }
-    // Performance mode keeps a painted sky's colours and drops what drifts over it.
-    // Its plates go solid too: no blurred copy of the sky to sample.
-    if settings.performance() {
-        theme.night.art.mood = night::Mood::Plain;
-        theme.look.own_sky = false;
-    }
+    let theme = Theme::for_appearance(Appearance::Dark, settings.accent, system)
+        .with_launcher_theme(&themes::CHRISTMAS_WINTER);
     theme.with_glass(settings.glass_tint(), settings.glass_blur())
 }
 

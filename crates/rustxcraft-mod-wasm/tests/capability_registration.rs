@@ -7,10 +7,10 @@ mod no_hooks;
 #[path = "../src/test_stack.rs"]
 mod test_stack;
 
-use rustxcraft_mod_package::Package;
-use rustxcraft_mod_wasm::{WasmPackage, load};
 use mod_api::prelude::ItemsHost;
 use mod_api::{Hooks, ModEntry, Registrar, RegistrationContext};
+use rustxcraft_mod_package::Package;
+use rustxcraft_mod_wasm::{WasmPackage, load};
 
 struct Earlier;
 #[mod_api::__subscriptions]
@@ -55,7 +55,8 @@ fn with_guest(conflict: Option<&str>, f: impl FnOnce() + Send) {
     test_stack::on_guest_stack(|| {
         let path = std::env::var("RUSTXCRAFT_WASM_FIXTURE")
             .expect("build tests/fixture with cargo rustxcraft-mod build --wasm");
-        let std = std::env::var("RUSTXCRAFT_WASM_STD").expect("build the fixture's shared wasm std");
+        let std =
+            std::env::var("RUSTXCRAFT_WASM_STD").expect("build the fixture's shared wasm std");
         let path = std::path::Path::new(&path);
         let manifest = Package::read(path).unwrap().manifest;
         let mut infos = vec![package_info("wasm_fixture"), package_info(fixture::PROBE)];

@@ -293,7 +293,10 @@ impl Launcher {
                 // A lost connection in plain words; anything else after what failed.
                 let said = match e.starts_with("No connection") {
                     true => download_error(e),
-                    false => trf("Couldn't load RustxCraft's versions. {error}", &[("error", e)]),
+                    false => trf(
+                        "Couldn't load RustxCraft's versions. {error}",
+                        &[("error", e)],
+                    ),
                 };
                 return page.child(state_card(said, true, cx));
             }
@@ -668,7 +671,8 @@ impl Launcher {
                     line.push(tag.clone());
                 }
                 if let Some(about) = build_import::about(&tag) {
-                    let base = rustxcraft_launcher::nightly::label(&about.base).unwrap_or(about.base);
+                    let base =
+                        rustxcraft_launcher::nightly::label(&about.base).unwrap_or(about.base);
                     line.push(trf("Game files from {base}", &[("base", &base)]));
                     line.push(about.file);
                 }

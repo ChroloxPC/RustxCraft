@@ -38,11 +38,23 @@ pub struct Versions {
     pub all: Vec<Version>,
 }
 
+/// Result of loading Mojang's version list, preserving any refresh error when falling back to cache.
+#[derive(Clone, Debug)]
+pub struct LoadOutcome {
+    pub versions: Versions,
+    pub from_cache: bool,
+    pub refresh_error: Option<String>,
+}
+
 impl Versions {
     pub fn parse(text: &str) -> Result<Versions, String> {
+        let trimmed = text.trim();
+        if trimmed.is_empty() {
+            return Err("Mojang's version list was empty".into());
+        }
         let json: serde_json::Value =
-            serde_json::from_str(text).map_err(|e| format!("Mojang's version list: {e}"))?;
-        let all = json["versions"]
+            serde_json::from_str(trimmed).map_err(|e| format!("Mojang's version list: {e}"))?;
+        let all: Vec<Version> = json["versions"]
             .as_array()
             .ok_or("Mojang's version list has no versions")?
             .iter()
@@ -54,15 +66,24 @@ impl Versions {
                     "old_alpha" => Kind::OldAlpha,
                     _ => return None,
                 };
+                let id = v["id"].as_str()?.trim();
+                let url = v["url"].as_str()?.trim();
+                let sha1 = v["sha1"].as_str()?.trim();
+                if id.is_empty() || url.is_empty() {
+                    return None;
+                }
                 Some(Version {
-                    id: v["id"].as_str()?.to_string(),
+                    id: id.to_string(),
                     kind,
-                    url: v["url"].as_str()?.to_string(),
-                    sha1: v["sha1"].as_str()?.to_string(),
+                    url: url.to_string(),
+                    sha1: sha1.to_string(),
                     released: v["releaseTime"].as_str().unwrap_or("").to_string(),
                 })
             })
             .collect();
+        if all.is_empty() {
+            return Err("Mojang's version list contained no valid entries".into());
+        }
         let latest = |key: &str| json["latest"][key].as_str().unwrap_or("").to_string();
         Ok(Versions {
             latest_release: latest("release"),
@@ -100,9 +121,14 @@ fn cache() -> PathBuf {
         .join("version_manifest_v2.json")
 }
 
-/// Mojang's list, fetched now and kept; the kept one when Mojang can't be reached.
+/// Mojang's list, fetched now and kept atomically; the kept one when Mojang can't be reached.
 pub fn load() -> Result<Versions, String> {
-    load_with(&cache(), &|url| {
+    load_outcome().map(|out| out.versions)
+}
+
+/// Loads Mojang's list and reports whether it came from a cache fallback after a network error.
+pub fn load_outcome() -> Result<LoadOutcome, String> {
+    load_outcome_with(&cache(), &|url| {
         String::from_utf8(crate::downloads::get_bytes(url)?).map_err(|e| e.to_string())
     })
 }
@@ -111,15 +137,36 @@ fn load_with(
     cache: &Path,
     fetch: &dyn Fn(&str) -> Result<String, String>,
 ) -> Result<Versions, String> {
+    load_outcome_with(cache, fetch).map(|out| out.versions)
+}
+
+fn load_outcome_with(
+    cache: &Path,
+    fetch: &dyn Fn(&str) -> Result<String, String>,
+) -> Result<LoadOutcome, String> {
     match fetch(MANIFEST).and_then(|text| Versions::parse(&text).map(|v| (v, text))) {
         Ok((versions, text)) => {
-            let _ =
-                fs::create_dir_all(cache.parent().unwrap()).and_then(|_| fs::write(cache, text));
-            Ok(versions)
+            if let Err(err) = crate::sources::write_file(cache, text.as_bytes()) {
+                eprintln!("warning: could not cache {}: {err}", cache.display());
+            }
+            Ok(LoadOutcome {
+                versions,
+                from_cache: false,
+                refresh_error: None,
+            })
         }
-        Err(e) => fs::read_to_string(cache)
-            .map_err(|_| format!("Mojang's version list could not be fetched: {e}"))
-            .and_then(|text| Versions::parse(&text)),
+        Err(e) => {
+            let text = fs::read_to_string(cache)
+                .map_err(|_| format!("Mojang's version list could not be fetched: {e}"))?;
+            let versions = Versions::parse(&text).map_err(|parse_err| {
+                format!("Mojang's version list could not be fetched ({e}); cached manifest invalid ({parse_err})")
+            })?;
+            Ok(LoadOutcome {
+                versions,
+                from_cache: true,
+                refresh_error: Some(e),
+            })
+        }
     }
 }
 
@@ -152,7 +199,8 @@ mod tests {
 
     #[test]
     fn the_kept_list_shows_offline() {
-        let dir = std::env::temp_dir().join(format!("rustxcraft-mc-versions-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("rustxcraft-mc-versions-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let cache = dir.join("minecraft/version_manifest_v2.json");
         let offline = |_: &str| -> Result<String, String> { Err("no network".into()) };
@@ -165,6 +213,13 @@ mod tests {
         };
         assert_eq!(load_with(&cache, &online).unwrap().latest_release, "1.21.4");
         assert_eq!(load_with(&cache, &offline).unwrap().all.len(), 3);
+        let fallback = load_outcome_with(&cache, &offline).unwrap();
+        assert!(fallback.from_cache);
+        assert!(fallback.refresh_error.is_some());
+        assert!(Versions::parse("").is_err());
+        assert!(
+            Versions::parse(r#"{"latest":{"release":"","snapshot":""},"versions":[]}"#).is_err()
+        );
         fs::remove_dir_all(&dir).unwrap();
     }
 }

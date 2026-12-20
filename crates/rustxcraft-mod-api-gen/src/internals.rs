@@ -1621,7 +1621,10 @@ mod tests {
                 "crates/rustxcraft-client/Cargo.toml",
                 "[package]\nname = 'rustxcraft-client'\nversion = '0.1.0'\n",
             );
-            fixture.put("crates/rustxcraft-client/src/lib.rs", "mod game; mod entry;\n");
+            fixture.put(
+                "crates/rustxcraft-client/src/lib.rs",
+                "mod game; mod entry;\n",
+            );
             fixture.put("crates/rustxcraft-client/src/game.rs", game);
             fixture.put("crates/rustxcraft-client/src/entry.rs", "fn start() {}\n");
             fixture
@@ -1712,7 +1715,10 @@ mod tests {
             "crates/rustxcraft-client/src/game/optional.rs",
             "#![cfg(feature = \"extra\")]\nfn optional_helper() {}",
         );
-        fixture.put("crates/rustxcraft-client/src/game/runtime.rs", "fn live() {}");
+        fixture.put(
+            "crates/rustxcraft-client/src/game/runtime.rs",
+            "fn live() {}",
+        );
         let src = fixture.0.join("crates/rustxcraft-client/src");
         for every_build in [false, true] {
             let files = crate::source::game_files(&src, every_build).unwrap();
@@ -1817,7 +1823,8 @@ mod tests {
         fs::rename(&fixture.0, &moved).unwrap();
         fixture.0 = moved;
         let files =
-            crate::source::game_files(&fixture.0.join("crates/rustxcraft-client/src"), true).unwrap();
+            crate::source::game_files(&fixture.0.join("crates/rustxcraft-client/src"), true)
+                .unwrap();
         assert!(files.iter().all(|file| file.path.starts_with(&fixture.0)));
         let modules: BTreeSet<_> = files.iter().map(|file| file.module.as_str()).collect();
         assert!(modules.contains("rustxcraft_client::game::feature"));
@@ -2184,8 +2191,8 @@ union Value { #[cfg(windows)] windows: u32, #[cfg(test)] test_field: u32 }
             .unwrap();
         assert!(!entry.shape_only);
         assert_eq!(entry.opaque_reason, None);
-        let text =
-            fs::read_to_string(fixture.0.join("crates/rustxcraft-items/src/item_stack.rs")).unwrap();
+        let text = fs::read_to_string(fixture.0.join("crates/rustxcraft-items/src/item_stack.rs"))
+            .unwrap();
         assert!(
             text.contains("pub struct ItemStack { pub count: u8 }"),
             "{text}"
@@ -2386,7 +2393,10 @@ pub struct ItemStack { a: First, b: Second, c: second::Kind }
             BTreeMap::from([
                 ("First".into(), "rustxcraft_items::first::Kind".into()),
                 ("Second".into(), "rustxcraft_items::second::Kind".into()),
-                ("second::Kind".into(), "rustxcraft_items::second::Kind".into()),
+                (
+                    "second::Kind".into(),
+                    "rustxcraft_items::second::Kind".into()
+                ),
             ])
         );
         let first = shapes
@@ -2764,7 +2774,13 @@ const LABEL: &str = "é"; struct AfterUnicode;
     #[test]
     fn a_method_fingerprint_follows_its_impl_bounds_but_not_trait_docs() {
         let hashes = |game: &str| by_key(&widen_with(&Fixture::new(game).0, &[]).unwrap().entries);
-        let key = |path: &str, kind| (format!("rustxcraft_client::game::{path}"), kind, String::new());
+        let key = |path: &str, kind| {
+            (
+                format!("rustxcraft_client::game::{path}"),
+                kind,
+                String::new(),
+            )
+        };
         let loose = hashes(
             "struct Slots<K>(K);\nimpl<K: PartialEq> Slots<K> { fn new(k: K) -> Self { Self(k) } }\ntrait Ctl {\n    /// One.\n    fn go(&self);\n}\n",
         );

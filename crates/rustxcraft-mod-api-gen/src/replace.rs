@@ -1931,7 +1931,8 @@ mod tests {
                 ]),
             }
         );
-        let lib = fs::read_to_string(root.path().join("crates/rustxcraft-client/src/lib.rs")).unwrap();
+        let lib =
+            fs::read_to_string(root.path().join("crates/rustxcraft-client/src/lib.rs")).unwrap();
         assert!(lib.starts_with("#![deny(unsafe_code)]\n"), "{lib}");
         assert!(lib.contains("pub static __REPLACE: [::std::sync::atomic::AtomicPtr<()>; 2]"));
         let low = fs::read_to_string(root.path().join("crates/rustxcraft-low/src/lib.rs")).unwrap();

@@ -14,8 +14,7 @@ fn every_accent_reads_as_well_as_the_violet() {
     for base in [
         NIGHT.blocks(),
         DAWN.blocks(),
-        NORD_DARK.blocks(),
-        TAIGA_NIGHT.blocks(),
+        CHRISTMAS_WINTER_NIGHT.blocks(),
     ] {
         for accent in Accent::ALL
             .into_iter()
@@ -200,20 +199,15 @@ fn a_typed_colour_is_worn_as_is_and_survives_settings_json() {
 }
 
 #[test]
-fn each_theme_brings_back_its_own_accent() {
+fn single_christmas_winter_theme_remembers_accent() {
     let mut kept = std::collections::BTreeMap::new();
-    assert_eq!(starting_accent(None, &kept), Accent::VIOLET);
-    assert_eq!(starting_accent(Some("sunrise"), &kept).rgb(), 0xc2366f);
-    kept.insert("sunrise".to_string(), Accent::TEAL);
-    kept.insert(RUSTXCRAFT.to_string(), Accent::PINK);
-    assert_eq!(starting_accent(Some("sunrise"), &kept), Accent::TEAL);
-    assert_eq!(starting_accent(None, &kept), Accent::PINK);
-    // A theme this launcher doesn't know is RustxCraft's own.
+    assert_eq!(starting_accent(None, &kept).rgb(), 0xc22030);
+    kept.insert(RUSTXCRAFT.to_string(), Accent::TEAL);
+    assert_eq!(starting_accent(Some("nord"), &kept), Accent::TEAL);
+    assert_eq!(starting_accent(None, &kept), Accent::TEAL);
     assert_eq!(accent_key(Some("from_the_future")), RUSTXCRAFT);
     assert_eq!(
-        starting_accent(Some("from_the_future"), &kept),
-        Accent::PINK
+        theme(Some("anything")).map(|t| t.id),
+        Some("christmas_winter")
     );
-    // The older themes keep their ids.
-    assert!(theme(Some("first_light")).is_some() && theme(Some("nord")).is_some());
 }

@@ -456,6 +456,16 @@ struct Run<'a> {
 }
 
 const PARITY: &str = "mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity";
+const ARCHIVE_PARITY: &str = "archive/mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity";
+
+fn parity_dir(root: &Path) -> PathBuf {
+    let primary = root.join(PARITY);
+    if primary.is_dir() {
+        primary
+    } else {
+        root.join(ARCHIVE_PARITY)
+    }
+}
 
 impl Run<'_> {
     /// Opens the next stage of `steps`.
@@ -479,7 +489,7 @@ impl Run<'_> {
     }
 
     fn oracle(&self, name: &str) -> PathBuf {
-        self.root.join(PARITY).join(name)
+        parity_dir(&self.root).join(name)
     }
 
     fn previous(&self, key: &str) -> Option<&Value> {

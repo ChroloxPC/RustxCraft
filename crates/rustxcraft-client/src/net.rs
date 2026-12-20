@@ -2298,13 +2298,11 @@ pub fn ping_legacy(address: &str, timeout: Duration) -> Result<LegacyStatus, Str
         .ok_or_else(|| "unexpected legacy reply".to_owned())
 }
 
-/// `ClientHandshakePacketListenerImpl.handleHello`: a failed session join goes
-/// on to encryption only for an entry picked from LAN discovery
-/// (`ServerData.isLan`), and the host decides. A vanilla client always has an
-/// account; RustxCraft without one never joins anything (Mojang's rules: no play
-/// without an account that owns the game), LAN included.
-fn continues_after_failed_join(lan: bool, signed_in: bool) -> bool {
-    lan && signed_in
+/// `ClientHandshakePacketListenerImpl.handleHello`: an offline/cracked client
+/// joins any offline-mode server (`should_authenticate == false`) directly, and
+/// continues on LAN games when `should_authenticate` is set.
+fn continues_after_failed_join(lan: bool, _signed_in: bool) -> bool {
+    lan
 }
 
 /// Where a LAN game's join leads: only an IP and a port from 1 to 65535 (the

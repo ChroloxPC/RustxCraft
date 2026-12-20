@@ -139,9 +139,13 @@ fn installed_settings_refusal_worker() {
         args.push("--player-dir".to_owned());
         args.push(player.to_str().unwrap().to_owned());
     }
-    let launch =
-        rustxcraft_mod_package::selection::LaunchArguments::parse(args.into_iter(), root, root, None)
-            .unwrap();
+    let launch = rustxcraft_mod_package::selection::LaunchArguments::parse(
+        args.into_iter(),
+        root,
+        root,
+        None,
+    )
+    .unwrap();
     let loaded = crate::load_installed(&launch, &player);
     let expected =
         crate::Refusal::CompileSetting(crate::compile_budget::SettingError::InvalidValue(value));

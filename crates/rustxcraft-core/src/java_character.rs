@@ -554,7 +554,7 @@ mod tests {
         let dump = Command::new("java")
             .arg(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../tools/JavaCharacterTables.java"
+                "/../../archive/tools/JavaCharacterTables.java"
             ))
             .arg("dump")
             .output()

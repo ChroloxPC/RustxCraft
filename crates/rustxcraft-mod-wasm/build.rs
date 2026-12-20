@@ -1,4 +1,4 @@
-#[path = "../../packaging/executable_link.rs"]
+#[path = "../../archive/packaging/executable_link.rs"]
 mod executable_link;
 // The benchmark includes the same fixture root natively, so it needs the identical module list.
 #[allow(dead_code)]
@@ -6,7 +6,7 @@ mod executable_link;
 mod fixture_build;
 
 fn main() {
-    println!("cargo:rerun-if-changed=../../packaging/executable_link.rs");
+    println!("cargo:rerun-if-changed=../../archive/packaging/executable_link.rs");
     println!("cargo:rerun-if-changed=../rustxcraft-guest-stack/src/guest_stack_constants.rs");
     let os = std::env::var("CARGO_CFG_TARGET_OS").unwrap();
     let env = std::env::var("CARGO_CFG_TARGET_ENV").unwrap_or_default();

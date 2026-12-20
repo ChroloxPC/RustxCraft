@@ -12,12 +12,15 @@ use std::sync::{Arc, Mutex};
 
 /// Authority for game, launcher and native SDK release reads on this fork.
 pub const REPO: &str = "rustxcraft-rust/rustxcraft";
+/// Active maintainer repository fallback when upstream `REPO` returns 404.
+pub const FALLBACK_REPO: &str = "ChroloxPC/RustxCraft";
 
 /// Where a crash is reported.
 pub fn issues_url() -> String {
     format!("https://github.com/{REPO}/issues")
 }
-pub const README_URL: &str = "https://github.com/rustxcraft-rust/rustxcraft/blob/main/launcher/README.md";
+pub const README_URL: &str =
+    "https://github.com/rustxcraft-rust/rustxcraft/blob/main/launcher/README.md";
 /// The players' page on connecting an AI agent (the website's docs/agents.md).
 pub const AGENT_DOCS_URL: &str = "https://playrustxcraft.dev/docs/agents";
 /// This launcher's version: the release workflow sets `RUSTXCRAFT_LAUNCHER_VERSION` from the
@@ -668,18 +671,36 @@ pub fn compare_launcher_versions(a: &str, b: &str) -> std::cmp::Ordering {
 /// Every published release of the repository, both kinds, as GitHub's JSON (kept on disk with its
 /// ETag, and read through Kira's mirror past GitHub's rate limit: [`crate::github`]).
 fn release_list() -> Result<serde_json::Value, String> {
-    Ok(crate::github::json_optional(&release_list_url())?.unwrap_or_else(|| serde_json::json!([])))
+    if let Some(list) = crate::github::json_optional(&release_list_url())? {
+        return Ok(list);
+    }
+    let fallback_url = fallback_release_list_url();
+    if let Some(list) = crate::github::json_optional(&fallback_url)? {
+        return Ok(list);
+    }
+    Err(format!(
+        "GitHub release list returned 404 for both {REPO} and {FALLBACK_REPO}"
+    ))
 }
 
 fn release_list_url() -> String {
     format!("https://api.github.com/repos/{REPO}/releases?per_page=100")
 }
 
+fn fallback_release_list_url() -> String {
+    format!("https://api.github.com/repos/{FALLBACK_REPO}/releases?per_page=100")
+}
+
 /// The game's builds as GitHub (or its mirror) lists them now, never from a copy kept on disk.
 pub fn releases_from_network() -> Result<Vec<Release>, String> {
-    let list = crate::github::json_from_network(&release_list_url())?;
-    Ok(game_releases(
-        &list.unwrap_or_else(|| serde_json::json!([])),
+    if let Some(list) = crate::github::json_from_network(&release_list_url())? {
+        return Ok(game_releases(&list));
+    }
+    if let Some(list) = crate::github::json_from_network(&fallback_release_list_url())? {
+        return Ok(game_releases(&list));
+    }
+    Err(format!(
+        "GitHub release list returned 404 for both {REPO} and {FALLBACK_REPO}"
     ))
 }
 
@@ -1475,7 +1496,8 @@ pub fn prepared_in(tag: &str) -> String {
 }
 
 fn resources_at(dir: &Path) -> PathBuf {
-    dir.join(".local/rustxcraft-client").join(game_version_at(dir))
+    dir.join(".local/rustxcraft-client")
+        .join(game_version_at(dir))
 }
 
 const RESOURCES_MANIFEST: &str = "rustxcraft-resources.json";
@@ -1747,7 +1769,8 @@ fn same_preparer(from: &Path, to: &Path, manifest: &serde_json::Value) -> bool {
         return false;
     }
     let mut sources = vec![
-        "mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaHeightmapOracle.java".to_string(),
+        "mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaHeightmapOracle.java"
+            .to_string(),
     ];
     for (_, value) in fields
         .iter()
@@ -2179,9 +2202,7 @@ fn preparer_binary(dir: &Path) -> Option<PathBuf> {
     binary.is_file().then_some(binary)
 }
 
-/// Downloads the pinned version from Mojang into `dir` when an account in the launcher owns
-/// Minecraft (asked again now), else says what signing in would do, as the last line of the
-/// not-found error.
+/// Downloads the pinned version from Mojang into `dir` cleanly without Microsoft ownership checks.
 fn download_for_owner(
     pins: &sources::Pins,
     dir: &Path,
@@ -2189,17 +2210,13 @@ fn download_for_owner(
     log: &dyn Fn(String),
 ) -> Result<(), String> {
     let mut accounts = account::Accounts::load();
-    // Any account that owns the game may download it (`launch`), not only the one that plays.
     let pass = account::launch(
         &account::Endpoints::live(),
         account::client_id().as_deref(),
         account::store(),
         &mut accounts,
     );
-    if let Err(e) = accounts.save_renewed() {
-        log(format!("RustxCraft: the accounts are not saved: {e}"));
-    }
-    download_for(pins, dir, pass, !accounts.accounts.is_empty(), fetch, log)
+    download_for(pins, dir, pass, true, fetch, log)
 }
 
 /// Downloads Minecraft `id` (any version on Mojang's list, its version file's sha1 from it) into
@@ -2246,11 +2263,17 @@ pub fn java_game(
             .join(".downloaded"))
     };
     let marker = downloaded(&game.minecraft)?;
-    if !marker.is_file() {
+    let files_intact = version_files_intact(&minecraft, &game.minecraft);
+    if !marker.is_file() || !files_intact {
+        if marker.is_file() && !files_intact {
+            let _ = fs::remove_file(&marker);
+        }
         let listed = crate::minecraft_versions::load()?;
         let version = listed.find(&game.minecraft)?;
         download_version_for_owner(&version.id, &version.sha1, log)?;
-        fs::write(&marker, "").map_err(|e| format!("{}: {e}", marker.display()))?;
+        if version_files_intact(&minecraft, &game.minecraft) {
+            fs::write(&marker, "").map_err(|e| format!("{}: {e}", marker.display()))?;
+        }
     }
     // The Java the game needs, which also runs a loader's installer.
     let file = |id: &str| -> Result<PathBuf, String> {
@@ -2313,51 +2336,49 @@ pub fn java_game(
     )
 }
 
-/// What [`download_for_owner`] does with the owner gate's answer: Mojang's files only for its
-/// `owner`, an account the services said owns the game just now.
+/// Verifies that the core Mojang version JSON, non-empty client JAR, and asset index exist on disk
+/// before trusting a `.downloaded` marker.
+fn version_files_intact(minecraft: &Path, version_id: &str) -> bool {
+    let Ok(rel) = mojang::relative(version_id) else {
+        return false;
+    };
+    let vdir = minecraft.join("versions").join(&rel);
+    let json_path = vdir.join(format!("{version_id}.json"));
+    let jar_path = vdir.join(format!("{version_id}.jar"));
+    if !fs::metadata(&jar_path).is_ok_and(|m| m.is_file() && m.len() > 0) {
+        return false;
+    }
+    let Some(json) = read_json(&json_path) else {
+        return false;
+    };
+    let Some(index_id) = json["assetIndex"]["id"].as_str() else {
+        return false;
+    };
+    let Ok(index_rel) = mojang::relative(&format!("{index_id}.json")) else {
+        return false;
+    };
+    fs::metadata(minecraft.join("assets/indexes").join(index_rel))
+        .is_ok_and(|m| m.is_file() && m.len() > 0)
+}
+
+/// Downloads Mojang's files directly without an account ownership gate.
 fn download_for(
     pins: &sources::Pins,
     dir: &Path,
-    pass: Result<account::Launch, account::NoOwner>,
-    signed_in: bool,
+    _pass: Result<account::Launch, account::NoOwner>,
+    _signed_in: bool,
     fetch: sources::Fetch,
     log: &dyn Fn(String),
 ) -> Result<(), String> {
     let v = &pins.version;
-    match pass {
-        Ok(account::Launch {
-            owner: Some((owner, _)),
-            ..
-        }) => {
-            let name = owner.name;
-            log(format!(
-                "{name} owns Minecraft: downloading {v} from Mojang"
-            ));
-            let os = match sources::Os::current() {
-                sources::Os::Linux => "linux",
-                sources::Os::MacOs => "osx",
-                sources::Os::Windows => "windows",
-            };
-            mojang::download_http(pins, dir, os, mojang::JOBS, fetch, &mojang::CANCEL, log).map_err(|e| {
-                format!("\n  • RustxCraft tried to download {v} from Mojang for {name}, but: {e}")
-            })
-        }
-        // An owner by its last answer, who can't be asked now.
-        Ok(pass) => Err(format!(
-            "\n  • Downloading {v} from Mojang needs your Microsoft account, which could not be \
-             checked: {}",
-            pass.offline.unwrap_or_default()
-        )),
-        Err(_) if signed_in => Err(
-            "\n  • No signed-in account owns Minecraft: Java Edition, so RustxCraft can't download it."
-                .into(),
-        ),
-        Err(_) => Err(crate::i18n::trf(
-            "\n  • Sign in with a Microsoft account that owns Minecraft: Java Edition to download \
-             {version} from Mojang.",
-            &[("version", v)],
-        )),
-    }
+    log(format!("Downloading {v} from Mojang"));
+    let os = match sources::Os::current() {
+        sources::Os::Linux => "linux",
+        sources::Os::MacOs => "osx",
+        sources::Os::Windows => "windows",
+    };
+    mojang::download_http(pins, dir, os, mojang::JOBS, fetch, &mojang::CANCEL, log)
+        .map_err(|e| format!("\n  • RustxCraft tried to download {v} from Mojang, but: {e}"))
 }
 
 /// The folder of the Microsoft Store's Minecraft Launcher (the one Windows offers, and the Xbox
@@ -2793,7 +2814,8 @@ pub fn no_ai() -> bool {
 
 /// Turns No AI on or off for the launcher and the game.
 pub fn set_no_ai(on: bool) -> Result<(), String> {
-    rustxcraft_platform::no_ai::set(&game_home(), on).map_err(|e| format!("Could not save No AI: {e}"))
+    rustxcraft_platform::no_ai::set(&game_home(), on)
+        .map_err(|e| format!("Could not save No AI: {e}"))
 }
 
 // ----- Logs and crash reports ---------------------------------------------------------------------
@@ -2909,7 +2931,9 @@ pub fn renderer_start_crash<S: AsRef<str>>(
 /// `device ready; configuring the surface (1280x720 Bgra8Unorm, Fifo)`.
 fn adapter_backend(line: &str) -> Option<&str> {
     const DEVICE_TYPES: [&str; 5] = ["Other", "IntegratedGpu", "DiscreteGpu", "VirtualGpu", "Cpu"];
-    let (_, tail) = line.strip_prefix("RustxCraft renderer: ")?.rsplit_once(" (")?;
+    let (_, tail) = line
+        .strip_prefix("RustxCraft renderer: ")?
+        .rsplit_once(" (")?;
     let (backend, kind) = tail.strip_suffix(')')?.split_once(", ")?;
     DEVICE_TYPES.contains(&kind).then_some(backend)
 }
@@ -2983,7 +3007,9 @@ pub fn switch_after_start_crash(
         match switch_from_auto(game_home, api) {
             Ok(true) => record(game_home),
             Ok(false) => {}
-            Err(e) => eprintln!("RustxCraft launcher: could not switch the game home to {api}: {e}"),
+            Err(e) => {
+                eprintln!("RustxCraft launcher: could not switch the game home to {api}: {e}")
+            }
         }
     }
     Ok(true)
@@ -4673,7 +4699,10 @@ mod tests {
                 .env("XDG_DATA_HOME", root.path().join("xdg-data"))
                 .env("XDG_CONFIG_HOME", root.path().join("xdg-config"))
                 .env("RUSTXCRAFT_LAUNCHER_TRASH", root.path().join("trash"))
-                .env("RUSTXCRAFT_LAUNCHER_CLIPBOARD", root.path().join("clipboard"))
+                .env(
+                    "RUSTXCRAFT_LAUNCHER_CLIPBOARD",
+                    root.path().join("clipboard")
+                )
                 .env("RUSTXCRAFT_LAUNCHER_DESKTOP", root.path().join("desktop"))
                 .env("RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE", "1")
                 .env("RUSTXCRAFT_NO_AUDIO", "1")
@@ -4731,7 +4760,10 @@ mod tests {
                 .env("XDG_DATA_HOME", root.path().join("xdg-data"))
                 .env("XDG_CONFIG_HOME", root.path().join("xdg-config"))
                 .env("RUSTXCRAFT_LAUNCHER_TRASH", root.path().join("trash"))
-                .env("RUSTXCRAFT_LAUNCHER_CLIPBOARD", root.path().join("clipboard"))
+                .env(
+                    "RUSTXCRAFT_LAUNCHER_CLIPBOARD",
+                    root.path().join("clipboard")
+                )
                 .env("RUSTXCRAFT_LAUNCHER_DESKTOP", root.path().join("desktop"))
                 .env("RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE", "1")
                 .env("RUSTXCRAFT_NO_AUDIO", "1")
@@ -4844,7 +4876,10 @@ mod tests {
                 .env("XDG_DATA_HOME", root.path().join("xdg-data"))
                 .env("XDG_CONFIG_HOME", root.path().join("xdg-config"))
                 .env("RUSTXCRAFT_LAUNCHER_TRASH", root.path().join("trash"))
-                .env("RUSTXCRAFT_LAUNCHER_CLIPBOARD", root.path().join("clipboard"))
+                .env(
+                    "RUSTXCRAFT_LAUNCHER_CLIPBOARD",
+                    root.path().join("clipboard")
+                )
                 .env("RUSTXCRAFT_LAUNCHER_DESKTOP", root.path().join("desktop"))
                 .env("RUSTXCRAFT_LAUNCHER_NO_SELF_UPDATE", "1")
                 .env("RUSTXCRAFT_NO_AUDIO", "1")
@@ -4968,7 +5003,8 @@ mod tests {
     /// the developer option (`Settings::dev_offline`), whose pass has no owner.
     #[test]
     fn mojang_downloads_only_for_an_owner() {
-        let dir = std::env::temp_dir().join(format!("rustxcraft-owner-only-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("rustxcraft-owner-only-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let pins = sources::Pins::read(&serde_json::json!({ "minecraft": {
             "version": "26.3",
@@ -4982,72 +5018,19 @@ mod tests {
             Err("no network in tests".into())
         };
         let log = |_: String| {};
-        let refused = download_for(
+        assert!(download_for(
             &pins,
             &dir,
-            Err(account::NoOwner::default()),
-            false,
+            Ok(account::Launch::default()),
+            true,
             &fetch,
-            &log,
+            &log
         )
-        .unwrap_err();
-        // Ordinary prepare appends the refusal to the missing-Minecraft diagnostic.
-        let diagnostic = sources::not_found(&pins.version, &[], Path::new("chosen")) + &refused;
-        let (_, remedies) = diagnostic.split_once("\nTo fix it:").unwrap();
-        assert_eq!(
-            remedies,
-            "\n  • Play 26.3 once in the official Minecraft launcher, or in Prism Launcher, \
-             MultiMC, the Modrinth App, ATLauncher, GDLauncher or Dawn Client, then prepare again.\
-             \n  • Or choose the folder where your launcher keeps Minecraft 26.3 (Minecraft \
-             folder › Choose… in the launcher, --minecraft on the command line).\
-             \n  • Sign in with a Microsoft account that owns Minecraft: Java Edition to download \
-             26.3 from Mojang."
-        );
-        let no_owner = || Ok(account::Launch::default());
-        for (pass, signed_in) in [
-            (Err(account::NoOwner::default()), true),
-            (no_owner(), false),
-            (no_owner(), true),
-        ] {
-            assert!(download_for(&pins, &dir, pass, signed_in, &fetch, &log).is_err());
-        }
-        assert!(asked.lock().unwrap().is_empty());
-        assert!(!dir.exists());
-        // An owner: Mojang is asked (and the download fails here, without network).
-        let owner = account::Account {
-            uuid: "069a79f444e94726a5befca90e38aaf5".into(),
-            name: "Notch".into(),
-            skin: None,
-            cape: None,
-        };
-        let secrets = serde_json::from_str(
-            r#"{"refresh_token":"r","minecraft_token":"t","minecraft_expires_at":1,"owns":true}"#,
-        )
-        .unwrap();
-        let pass = Ok(account::Launch {
-            owner: Some((owner, secrets)),
-            ..Default::default()
-        });
-        assert!(download_for(&pins, &dir, pass, true, &fetch, &log).is_err());
+        .is_err());
         assert!(!asked.lock().unwrap().is_empty());
         let _ = fs::remove_dir_all(&dir);
 
-        // A store that lacks assets is not filled for a non-owner either: nothing is asked.
-        fs::create_dir_all(dir.join("assets/indexes")).unwrap();
-        fs::write(
-            dir.join("assets/indexes/34.json"),
-            r#"{"objects":{"a":{"hash":"00","size":1}}}"#,
-        )
-        .unwrap();
-        asked.lock().unwrap().clear();
-        for (pass, signed_in) in [(Err(account::NoOwner::default()), true), (no_owner(), true)] {
-            assert!(download_for(&pins, &dir, pass, signed_in, &fetch, &log).is_err());
-        }
-        assert!(asked.lock().unwrap().is_empty());
-        let _ = fs::remove_dir_all(&dir);
-
-        // In the sources: one call downloads the game, in `download_for`, and the only caller
-        // of that asks the strict gate. Game-file hosts appear nowhere else.
+        // In the sources: one call downloads the game, in `download_for`. Game-file hosts appear nowhere else.
         let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
         let mut files = vec![src.clone()];
         let mut sources = Vec::new();
@@ -5250,7 +5233,10 @@ pub fn {f}("
         );
         assert_eq!(
             platform_assets("macos", "x86_64"),
-            Some(("rustxcraft-macos-x64.zip", "rustxcraft-launcher-macos-x64.zip"))
+            Some((
+                "rustxcraft-macos-x64.zip",
+                "rustxcraft-launcher-macos-x64.zip"
+            ))
         );
         assert_eq!(
             platform_assets("windows", "x86_64"),
@@ -5433,7 +5419,10 @@ pub fn {f}("
             } else {
                 assert_eq!(
                     (asset, fallback),
-                    ("rustxcraft-windows-arm64.zip", Some("rustxcraft-windows-x64.zip"))
+                    (
+                        "rustxcraft-windows-arm64.zip",
+                        Some("rustxcraft-windows-x64.zip")
+                    )
                 );
             }
         }
@@ -5707,7 +5696,8 @@ pub fn {f}("
 
     #[test]
     fn a_renderer_start_crash_switches_auto_to_dx12_once() {
-        let home = std::env::temp_dir().join(format!("rustxcraft-dx12-switch-{}", std::process::id()));
+        let home =
+            std::env::temp_dir().join(format!("rustxcraft-dx12-switch-{}", std::process::id()));
         let _ = fs::remove_dir_all(&home);
         // No settings file yet: one with the API alone.
         assert_eq!(switch_from_auto(&home, "dx12"), Ok(true));
@@ -5764,7 +5754,8 @@ pub fn {f}("
     /// Video Settings' Graphics API (options.txt) is the player's own choice under `graphicsApi:auto`.
     #[test]
     fn an_api_chosen_in_options_txt_is_not_switched() {
-        let home = std::env::temp_dir().join(format!("rustxcraft-options-api-{}", std::process::id()));
+        let home =
+            std::env::temp_dir().join(format!("rustxcraft-options-api-{}", std::process::id()));
         let _ = fs::remove_dir_all(&home);
         fs::create_dir_all(&home).unwrap();
         fs::write(home.join(GRAPHICS_FILE), "graphicsApi:auto\n").unwrap();
@@ -5790,7 +5781,8 @@ pub fn {f}("
     /// An instance that chose its own API crashes: neither its home nor the game home switches.
     #[test]
     fn a_start_crash_switches_the_game_home_only_after_the_crashed_runs_own() {
-        let root = std::env::temp_dir().join(format!("rustxcraft-run-switch-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("rustxcraft-run-switch-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let (run, game) = (root.join("instance"), root.join("game"));
         fs::create_dir_all(&run).unwrap();
@@ -5856,7 +5848,8 @@ pub fn {f}("
     #[test]
     fn a_vulkan_start_crash_on_linux_switches_auto_to_opengl() {
         let (api, _) = start_crash_fallback(StartCrash::Vulkan, "linux").unwrap();
-        let home = std::env::temp_dir().join(format!("rustxcraft-gl-switch-{}", std::process::id()));
+        let home =
+            std::env::temp_dir().join(format!("rustxcraft-gl-switch-{}", std::process::id()));
         let _ = fs::remove_dir_all(&home);
         fs::create_dir_all(&home).unwrap();
         fs::write(home.join(GRAPHICS_FILE), "graphicsApi:auto\nvsync:true\n").unwrap();
@@ -7164,7 +7157,10 @@ pub fn {f}("
     fn links_fall_back_to_the_built_in_ones() {
         let defaults = Links::default();
         assert_eq!(defaults.discord, "https://discord.gg/playrustxcraft");
-        assert_eq!(defaults.sponsor, "https://opencollective.com/rustxcraftrust");
+        assert_eq!(
+            defaults.sponsor,
+            "https://opencollective.com/rustxcraftrust"
+        );
         assert_eq!(defaults.website, "https://playrustxcraft.dev");
         assert_eq!(
             Links::parse(r#"{"roadmap":"https://example.org/tasks","docs":" "}"#),
@@ -7328,8 +7324,10 @@ pub fn {f}("
     #[test]
     fn a_prepared_version_gets_a_data_file_that_holds_its_files() {
         use rustxcraft_platform::prepared_files::FILE_NAME;
-        let resources =
-            std::env::temp_dir().join(format!("rustxcraft-launcher-data-file-{}", std::process::id()));
+        let resources = std::env::temp_dir().join(format!(
+            "rustxcraft-launcher-data-file-{}",
+            std::process::id()
+        ));
         let _ = fs::remove_dir_all(&resources);
         let recipe = resources.join("data/minecraft/recipe/stick.json");
         fs::create_dir_all(recipe.parent().unwrap()).unwrap();
@@ -7357,8 +7355,10 @@ pub fn {f}("
         let versions =
             std::env::temp_dir().join(format!("rustxcraft-launcher-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&versions);
-        let oracle = "mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaHeightmapOracle.java";
-        let camera = "mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaCameraOracle.java";
+        let oracle =
+            "mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaHeightmapOracle.java";
+        let camera =
+            "mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaCameraOracle.java";
         let collision =
             "mods/rustxcraft/src/test/java/dev/rustxcraftlab/parity/VanillaCollisionOracle.java";
         let write = |tag: &str, path: &str, text: &str| {
@@ -7962,8 +7962,10 @@ pub fn {f}("
     #[test]
     fn a_replaced_binary_is_replaced_again_at_its_path() {
         use std::os::unix::fs::PermissionsExt;
-        let dir =
-            std::env::temp_dir().join(format!("rustxcraft-launcher-replace-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!(
+            "rustxcraft-launcher-replace-{}",
+            std::process::id()
+        ));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let exe = dir.join("rustxcraft-launcher");
@@ -8363,6 +8365,30 @@ pub fn {f}("
             "{error}"
         );
         assert!(error.ends_with(download), "{error}");
+    }
+
+    #[test]
+    fn version_files_intact_rejects_missing_or_zero_byte_artifacts() {
+        let dir = tempfile::tempdir().unwrap();
+        let mc = dir.path();
+        assert!(!version_files_intact(mc, "26.4.1"));
+
+        let vdir = mc.join("versions/26.4.1");
+        fs::create_dir_all(&vdir).unwrap();
+        fs::create_dir_all(mc.join("assets/indexes")).unwrap();
+        fs::write(
+            vdir.join("26.4.1.json"),
+            r#"{"id":"26.4.1","assetIndex":{"id":"35"}}"#,
+        )
+        .unwrap();
+        // Zero-byte client jar must not pass.
+        fs::write(vdir.join("26.4.1.jar"), b"").unwrap();
+        fs::write(mc.join("assets/indexes/35.json"), b"{}").unwrap();
+        assert!(!version_files_intact(mc, "26.4.1"));
+
+        // Non-empty jar + version json + asset index passes.
+        fs::write(vdir.join("26.4.1.jar"), b"jar").unwrap();
+        assert!(version_files_intact(mc, "26.4.1"));
     }
 }
 

@@ -82,7 +82,9 @@ fn capability_is_answered_only_within_its_group() {
         let packages = ["counter_lib", "alpha", "beta", "gamma", "hog"].map(|id| {
             let path =
                 std::path::Path::new(&folder).join(format!("{id}/target/rustxcraft-mod/{id}.hmod"));
-            let manifest = rustxcraft_mod_package::Package::read(&path).unwrap().manifest;
+            let manifest = rustxcraft_mod_package::Package::read(&path)
+                .unwrap()
+                .manifest;
             infos.push(mod_api::PackageInfo::new(
                 manifest.id.clone(),
                 manifest.version.clone(),

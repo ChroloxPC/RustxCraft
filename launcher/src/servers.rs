@@ -713,8 +713,8 @@ pub fn run_managed(
 ) -> Result<(), Problem> {
     let supervisor = command(dir, args).map_err(Problem::plain)?;
     let mut engine =
-        rustxcraft_server_launch::engine_command(Path::new(supervisor.get_program()), dir).map_err(
-            |error| {
+        rustxcraft_server_launch::engine_command(Path::new(supervisor.get_program()), dir)
+            .map_err(|error| {
                 let mut problem = Problem::plain(error.to_string());
                 if matches!(
                     error,
@@ -723,8 +723,7 @@ pub fn run_managed(
                     problem.fix = Some(Fix::Prepare);
                 }
                 problem
-            },
-        )?;
+            })?;
     crate::jars::prepare_launch(&mut engine, &crate::launch::Launch::default(), permission)
         .map_err(|error| Problem::plain(error.to_string()))?;
     // Windows has no holder for a supervisor-hosted engine: the game only leases units that are
@@ -970,7 +969,7 @@ impl Default for NewServer {
             difficulty: "normal".into(),
             max_players: 10,
             friends_only: true,
-            check_accounts: true,
+            check_accounts: false,
             players: Vec::new(),
             eula: false,
         }
@@ -979,12 +978,12 @@ impl Default for NewServer {
 
 /// A port nobody listens on, from `from` up, and not one of `taken`.
 pub fn free_port(from: u16, taken: &[u16]) -> u16 {
-    let bind = if cfg!(test) || std::env::var_os("RUSTXCRAFT_TEST_LOOPBACK").is_some_and(|v| v == "1")
-    {
-        "127.0.0.1"
-    } else {
-        "0.0.0.0"
-    };
+    let bind =
+        if cfg!(test) || std::env::var_os("RUSTXCRAFT_TEST_LOOPBACK").is_some_and(|v| v == "1") {
+            "127.0.0.1"
+        } else {
+            "0.0.0.0"
+        };
     (from..u16::MAX)
         .find(|p| !taken.contains(p) && std::net::TcpListener::bind((bind, *p)).is_ok())
         .unwrap_or(from)
@@ -1085,7 +1084,9 @@ pub fn create(spec: &NewServer, tag: Option<&str>, log: &dyn Fn(String)) -> Resu
         let tag = tag.ok_or_else(|| {
             Problem::plain("Install a RustxCraft version first (Versions page), then prepare it.")
         })?;
-        log(format!("Setting up the server programs from RustxCraft {tag}"));
+        log(format!(
+            "Setting up the server programs from RustxCraft {tag}"
+        ));
         set_up(tag).map_err(|e| {
             if e.contains("prepared") {
                 Problem {

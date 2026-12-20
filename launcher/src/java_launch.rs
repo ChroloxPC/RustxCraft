@@ -245,6 +245,9 @@ pub fn unpack_natives(
     os: &str,
     to: &Path,
 ) -> Result<(), String> {
+    if to.exists() {
+        let _ = fs::remove_dir_all(to);
+    }
     fs::create_dir_all(to).map_err(|e| format!("{}: {e}", to.display()))?;
     for library in version["libraries"].as_array().into_iter().flatten() {
         if !allowed(&library["rules"], os, &[]) {
@@ -378,7 +381,7 @@ pub fn command(version: &Value, launch: &Launch) -> Result<Command, String> {
         ("auth_session", format!("token:{}:{}", p.token, p.uuid)),
         ("auth_xuid", p.xuid.clone()),
         ("clientid", String::new()),
-        ("user_type", "msa".into()),
+        ("user_type", "legacy".into()),
         ("user_properties", "{}".into()),
         ("version_name", id.to_string()),
         (

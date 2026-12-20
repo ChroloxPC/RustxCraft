@@ -164,7 +164,7 @@ impl Title {
                 }
                 let notice = &lang::get_or(
                     "rustxcraft.title.not_affiliated",
-                    "Not affiliated with Mojang or Microsoft",
+                    "Not affiliated with Mojang Studios",
                 );
                 // TitleScreen.init's `PlainTextButton`: the text's width wide, 10
                 // high at `height - 10`; `extractContents` underlines it while
@@ -173,7 +173,7 @@ impl Title {
                 let rect = [w - tw - 2.0, h - 10.0, tw, 10.0];
                 self.credits_button.set(rect);
                 crate::widgets::record_with_id(
-                    Some("not-affiliated-with-mojang-or-microsoft"),
+                    Some("not-affiliated-with-mojang"),
                     notice,
                     rect,
                     true,
@@ -702,7 +702,7 @@ impl Title {
                 phases(crate::screen_draw::RenderPhase::Background, batch);
                 let message = lang::get_or(
                     "multiplayerWarning.message",
-                    "Caution: Online play is offered by third-party servers that are not owned, operated, or supervised by Mojang Studios or Microsoft. During online play, you may be exposed to unmoderated chat messages or other types of user-generated content that may not be suitable for everyone.",
+                    "Caution: Online play is offered by third-party servers that are not owned, operated, or supervised by Mojang Studios. During online play, you may be exposed to unmoderated chat messages or other types of user-generated content that may not be suitable for everyone.",
                 );
                 // The message sits in a text box `width - 100` wide with 4 px
                 // inside, left aligned (FittingMultiLineTextWidget).

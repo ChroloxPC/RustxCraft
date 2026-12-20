@@ -4,9 +4,11 @@
 pub mod activation;
 pub mod downloader;
 pub mod importer;
+pub mod installer;
 pub mod java_bootstrap;
 pub mod pins;
 pub mod planner;
+pub mod versions;
 pub mod windows_paths;
 
 pub use activation::{activate_resources, has_prepared_manifest, prune_raw_downloads};
@@ -14,9 +16,29 @@ pub use downloader::{DownloadConfig, DownloadProgress, DownloadedGameFiles, Down
 pub use importer::{
     ArchiveClassification, ArchiveKind, ImportResult, classify_archive, install_archive,
 };
-pub use java_bootstrap::{ResolvedJava, cleanup_temporary_java, resolve_java_runtime};
-pub use pins::{ManifestVersion, MojangSources, VersionManifest, VersionPins};
-pub use planner::{DownloadItem, ResourcePlan, TargetPlatform, WantedResources};
+pub use installer::{
+    EngineCompatibility, InstallOptions, InstallSummary, classify_engine_compatibility,
+    install_version,
+};
+pub use java_bootstrap::{
+    DiscoveredJava, ResolvedJava, cleanup_temporary_java, detect_available_javas,
+    inspect_java_home, resolve_java_runtime,
+};
+pub use pins::{
+    LIBRARIES_BASE, LatestVersions, ManifestVersion, MojangSources, PISTON_DATA_BASE,
+    PISTON_META_BASE, RESOURCES_BASE, VERSION_MANIFEST_V2_URL, VersionFilter, VersionKind,
+    VersionManifest, VersionPins, maven_relative_path,
+};
+pub use planner::{
+    DownloadItem, ResourcePlan, TargetPlatform, WantedResources, extract_natives, resolve_classpath,
+};
+pub use versions::{
+    AssetIndexRef, CatalogEntry, DEFAULT_MANIFEST_TTL_SECS, DownloadDescriptor, InstallState,
+    InstallStateRecord, JavaRequirement, JavaVersionSpec, ManifestCache, ManifestLoadResult,
+    ManifestSource, VersionArguments, VersionDiskStatus, VersionDownloads, VersionMetadata,
+    build_catalog, inspect_version_disk, read_install_state, scan_local_versions,
+    write_install_state,
+};
 pub use windows_paths::RustxCraftPaths;
 
 use std::fs;

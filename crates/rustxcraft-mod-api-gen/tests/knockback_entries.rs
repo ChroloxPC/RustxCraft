@@ -12,7 +12,8 @@ fn retained_knockback_entries_apply_hook_edits_cancel_and_delegate_once() {
         ("entries", "mobs/knockback.rs"),
         ("player_entries", "game/mobs/creatures/knockback.rs"),
     ] {
-        let source = fs::read_to_string(root.join("crates/rustxcraft-client/src").join(path)).unwrap();
+        let source =
+            fs::read_to_string(root.join("crates/rustxcraft-client/src").join(path)).unwrap();
         let mut file = syn::parse_file(&source).unwrap();
         // Let the fixture call both entry forms; leave signatures and bodies intact.
         for item in &mut file.items {

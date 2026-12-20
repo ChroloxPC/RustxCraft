@@ -47,7 +47,12 @@ fn generate_output(
 ) -> Result<(), String> {
     track(root, !matches!(&target, Target::Vocab))?;
     let inventory = if matches!(target, Target::Vocab) {
-        let path = root.join("tools/layering/mod_vocab_state.json");
+        let primary = root.join("tools/layering/mod_vocab_state.json");
+        let path = if primary.exists() {
+            primary
+        } else {
+            root.join("archive/tools/layering/mod_vocab_state.json")
+        };
         crate::rerun_if_changed(&path.display());
         vocab_boundary::inventory(root)?
     } else {

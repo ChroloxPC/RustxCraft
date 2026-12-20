@@ -1,7 +1,7 @@
 //! The SDK's source-staging command for replacement methods below the game crate.
+use mod_surface::build_data::{self, Build};
 use rustxcraft_mod_api_gen::functions::FunctionIndex;
 use rustxcraft_mod_api_gen::patch::{self, Extras};
-use mod_surface::build_data::{self, Build};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;

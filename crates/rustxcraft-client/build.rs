@@ -1,6 +1,6 @@
 //! Generates the native mod API, and gives the Windows executable RustxCraft's icon and its stack
 //! (`packaging/windows/exe.rs`, shared with the official executable's build script).
-#[path = "../../packaging/windows/exe.rs"]
+#[path = "../../archive/packaging/windows/exe.rs"]
 mod windows_exe;
 
 fn main() {
@@ -51,7 +51,7 @@ fn main() {
         std::env::var("CARGO_CFG_TARGET_ENV").expect("Cargo must provide the target environment");
     println!(
         "cargo:rerun-if-changed={}",
-        root.join("packaging/executable_link.rs").display()
+        root.join("archive/packaging/executable_link.rs").display()
     );
     println!(
         "cargo:rerun-if-changed={}",
