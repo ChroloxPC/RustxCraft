@@ -73,7 +73,7 @@ pub struct Account {
     pub uuid: String,
     pub name: String,
     #[serde(default)]
-    pub skin: Option<String>,
+    pub skin: Option<(String, String)>,
     #[serde(default)]
     pub cape: Option<String>,
 }
@@ -292,15 +292,11 @@ pub struct GameSession {
 
 pub fn discard_unread_sessions() {}
 
-pub fn session_for_game(_game_home: &Path, _tag: Option<&str>) -> Result<GameSession, NoOwner> {
+pub fn session_for_game(_game_home: &Path) -> Result<GameSession, NoOwner> {
     Ok(GameSession::default())
 }
 
-pub fn session_for_game_as(
-    _game_home: &Path,
-    _who: &str,
-    _tag: Option<&str>,
-) -> Result<GameSession, NoOwner> {
+pub fn session_for_game_as(_game_home: &Path, _who: &str) -> Result<GameSession, String> {
     Ok(GameSession::default())
 }
 

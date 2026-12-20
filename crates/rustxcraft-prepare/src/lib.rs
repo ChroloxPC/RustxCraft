@@ -686,7 +686,7 @@ fn prepare_impl(
         Some(hold_lock(&resources, log)?)
     };
     let manifest_path = resources.join("rustxcraft-resources.json");
-    let oracle = root.join(PARITY).join("VanillaHeightmapOracle.java");
+    let oracle = parity_dir(root).join("VanillaHeightmapOracle.java");
     let jar_hashes = pool::map(&[&found.jars["client"], &found.jars["server"]], |jar| {
         digest(jar, "sha256")
     })?;

@@ -51,7 +51,7 @@ pub(crate) fn key(root: &Path) -> Result<String, String> {
     let compiler = fs::read_to_string(root.join("crates/rustxcraft-prepare/src/exporters.rs"))
         .unwrap_or_else(|_| include_str!("exporters.rs").into());
     hash.update(compiler.replace('\r', ""));
-    let mut sources = files(&root.join(PARITY))?;
+    let mut sources = files(&crate::parity_dir(root))?;
     sources.retain(|p| p.extension().is_some_and(|e| e == "java"));
     sources.push(root.join("research-lock.json"));
     for path in sources {
