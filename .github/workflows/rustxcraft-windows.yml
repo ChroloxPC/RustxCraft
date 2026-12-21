@@ -294,22 +294,42 @@ jobs:
             crates/rustxcraft-mod-package/HORIZON_MIXINS_LICENSE
       - uses: actions/download-artifact@v4
         with:
-          pattern: win-*
-          merge-multiple: true
-          path: dist/rustxcraft-windows-x64
+          name: win-cli-prepare
+          path: stage/bundle
+      - uses: actions/download-artifact@v4
+        with:
+          name: win-client
+          path: stage/bundle
+      - uses: actions/download-artifact@v4
+        with:
+          name: win-launcher
+          path: stage/bundle
       - name: Stage & verify unified Windows bundle + setup installer
         shell: bash
         run: |
           set -euo pipefail
-          cp research-lock.json dist/rustxcraft-windows-x64/
-          cp LICENSE_PROVENANCE.md dist/rustxcraft-windows-x64/
-          cp archive/packaging/windows/DXC-NOTICE.txt dist/rustxcraft-windows-x64/
-          cp crates/rustxcraft-mod-package/HORIZON_MIXINS_LICENSE dist/rustxcraft-windows-x64/
-          cp dist/rustxcraft-windows-x64/rustxcraft-launcher.exe dist/rustxcraft-windows-x64/rustxcraft-launcher-setup.exe
-          for exe in rustxcraft.exe rustxcraft-prepare.exe rustxcraft-client.exe rustxcraft-launcher.exe rustxcraft-launcher-setup.exe; do
-            test -f "dist/rustxcraft-windows-x64/$exe"
+          TAG="${GITHUB_REF_NAME:-dev}"
+          ZIP_NAME="RustxCraft-${TAG}-Windows-x64.zip"
+          mkdir -p dist/rustxcraft-windows-x64
+          cp research-lock.json stage/bundle/
+          cp LICENSE_PROVENANCE.md stage/bundle/
+          cp archive/packaging/windows/DXC-NOTICE.txt stage/bundle/
+          cp crates/rustxcraft-mod-package/HORIZON_MIXINS_LICENSE stage/bundle/
+          for exe in rustxcraft.exe rustxcraft-prepare.exe rustxcraft-client.exe rustxcraft-launcher.exe; do
+            test -f "stage/bundle/$exe"
           done
-          (cd dist/rustxcraft-windows-x64 && sha256sum * > SHA256SUMS.txt)
+          cp stage/bundle/rustxcraft-launcher.exe dist/rustxcraft-windows-x64/rustxcraft-launcher-setup.exe
+          python - "$ZIP_NAME" <<'PY'
+          import os, sys, zipfile
+          zip_path = os.path.join("dist", "rustxcraft-windows-x64", sys.argv[1])
+          bundle_dir = os.path.join("stage", "bundle")
+          with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+              for name in sorted(os.listdir(bundle_dir)):
+                  full = os.path.join(bundle_dir, name)
+                  if os.path.isfile(full):
+                      zf.write(full, arcname=name)
+          PY
+          (cd dist/rustxcraft-windows-x64 && sha256sum rustxcraft-launcher-setup.exe "$ZIP_NAME" > SHA256SUMS.txt)
           ls -lh dist/rustxcraft-windows-x64/
           cat dist/rustxcraft-windows-x64/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
@@ -326,7 +346,12 @@ jobs:
         run: |
           set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
+          ZIP_NAME="RustxCraft-${TAG}-Windows-x64.zip"
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --title "RustxCraft $TAG" --generate-notes
           fi
-          gh release upload "$TAG" dist/rustxcraft-windows-x64/* --clobber
+          gh release upload "$TAG" \
+            "dist/rustxcraft-windows-x64/rustxcraft-launcher-setup.exe" \
+            "dist/rustxcraft-windows-x64/$ZIP_NAME" \
+            "dist/rustxcraft-windows-x64/SHA256SUMS.txt" \
+            --clobber
