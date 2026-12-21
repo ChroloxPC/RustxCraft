@@ -31,12 +31,15 @@ pub(super) fn tidy(fields: &mut Map<String, Value>) {
     }
 }
 
-/// A theme is one look now: the light appearance became the Taiga theme, and dark or the system's
-/// opens on the saved theme. Saved back as dark, so this runs once.
-pub(super) fn settle(settings: &mut Settings) {
+/// RustxCraft uses one locked Christmas Winter theme: every saved appearance or legacy theme id
+/// settles onto `christmas_winter` in dark mode. When no valid accent was explicitly picked,
+/// default to Christmas Winter's starting accent.
+pub(super) fn settle(settings: &mut Settings, has_accent: bool) {
     settings.theme = Some(crate::themes::CHRISTMAS_WINTER.id.to_string());
-    settings.accent =
-        crate::themes::starting_accent(settings.theme.as_deref(), &settings.theme_accents);
+    if !has_accent {
+        settings.accent =
+            crate::themes::starting_accent(settings.theme.as_deref(), &settings.theme_accents);
+    }
     settings.appearance = Appearance::Dark;
 }
 

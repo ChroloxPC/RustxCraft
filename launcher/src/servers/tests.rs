@@ -40,6 +40,14 @@ fn create_asks_init_and_config_set() {
     };
     assert_eq!(
         init_args(&open, "old", 25565).join(" "),
+        "init --yes --world old --port 25565 --no-whitelist --offline"
+    );
+    let checked = NewServer {
+        check_accounts: true,
+        ..open
+    };
+    assert_eq!(
+        init_args(&checked, "old", 25565).join(" "),
         "init --yes --world old --port 25565 --no-whitelist"
     );
     assert_eq!(

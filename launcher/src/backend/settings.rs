@@ -326,6 +326,7 @@ impl Settings {
 
     fn parse_checked(text: &str) -> serde_json::Result<Self> {
         let mut value = serde_json::from_str::<serde_json::Value>(text)?;
+        let mut has_accent = false;
         if let Some(fields) = value.as_object_mut() {
             // An appearance from a newer launcher is Dark, not a reason to lose every setting.
             if fields
@@ -351,6 +352,7 @@ impl Settings {
             }) {
                 fields.remove("accent");
             }
+            has_accent = fields.contains_key("accent");
             // A glass or blur that isn't a number is the default, not a reason to lose the rest.
             for key in ["glass", "blur"] {
                 if fields.get(key).is_some_and(|v| !v.is_number()) {
@@ -366,7 +368,7 @@ impl Settings {
             }
         }
         let mut settings: Self = serde_json::from_value(value)?;
-        look_settings::settle(&mut settings);
+        look_settings::settle(&mut settings, has_accent);
         Ok(settings)
     }
     /// Whether the launcher keeps its entry in the applications menu (Linux).

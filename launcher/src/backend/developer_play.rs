@@ -41,6 +41,11 @@ pub fn client_as(tag: &str, who: Option<&str>) -> Result<Command, String> {
     if let Some(session) = session {
         if let Some(file) = session.file {
             cmd.arg("--session-file").arg(file);
+        } else {
+            let name = who
+                .map(str::to_owned)
+                .unwrap_or_else(crate::offline_profiles::active_name);
+            cmd.arg("--name").arg(&name);
         }
         cmd.envs(session.env);
         if let Some(e) = session.offline {

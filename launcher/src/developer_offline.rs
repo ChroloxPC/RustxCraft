@@ -17,11 +17,6 @@ pub fn enabled(tag: &str) -> bool {
         .or_else(|| crate::build_import::about(tag).map(|a| a.base))
         .unwrap_or_else(|| tag.to_owned());
     let directory = crate::backend::version_dir(&base);
-    // With no Microsoft sign-in configured (RUSTXCRAFT_MSA_CLIENT_ID), any installed version plays
-    // offline single-player instead of refusing to start.
-    if crate::account::client_id().is_none() {
-        return directory.join(".installed").is_file();
-    }
     if std::env::var_os(ENV).as_deref() != Some(std::ffi::OsStr::new("1")) {
         return false;
     }
@@ -161,9 +156,20 @@ mod tests {
     fn account_gate_is_preserved_without_opt_in_and_for_signed_lineage() {
         if let Ok(tag) = std::env::var("OFFLINE_GATE_TEST_TAG") {
             assert!(!enabled(&tag));
+            // With Microsoft auth removed, client_as does not refuse with a Microsoft sign-in hint
+            // or lock into developer single-player; this mock version fails only because it is unprepared.
             let error = crate::backend::client_as(&tag, None).unwrap_err();
             assert!(
-                error.contains(crate::i18n::tr(crate::backend::SIGN_IN_HINT)),
+                !error.contains(crate::i18n::tr(crate::backend::SIGN_IN_HINT)),
+                "{error}"
+            );
+            assert!(
+                !error.contains(crate::i18n::tr(NOTICE))
+                    && !error.contains(crate::i18n::tr(REBUILD)),
+                "{error}"
+            );
+            assert!(
+                error.contains(&crate::backend::prepare_hint(&tag)),
                 "{error}"
             );
             return;

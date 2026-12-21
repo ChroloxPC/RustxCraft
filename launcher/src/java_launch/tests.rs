@@ -102,7 +102,7 @@ fn a_modern_version_gets_its_rules_placeholders_and_classpath() {
     assert_eq!(a[at("--accessToken") + 1], "mc-token");
     assert_eq!(a[at("--assetIndex") + 1], "19");
     assert_eq!(a[at("--gameDir") + 1], game.to_string_lossy());
-    assert_eq!(a[at("--userType") + 1], "msa");
+    assert_eq!(a[at("--userType") + 1], "legacy");
     // Features are off: no demo, no custom size.
     assert!(!a.iter().any(|x| x == "--demo" || x == "--width"));
     let sep = if cfg!(windows) { ";" } else { ":" };

@@ -29,6 +29,9 @@ impl Launcher {
                 self.owner = Some(true);
                 if let Some(file) = file {
                     cmd.arg("--session-file").arg(file);
+                } else {
+                    let name = rustxcraft_launcher::offline_profiles::active_name();
+                    cmd.arg("--name").arg(&name);
                 }
                 cmd.envs(env);
                 // Still play, offline, and say why.

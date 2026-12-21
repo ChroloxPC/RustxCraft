@@ -6072,7 +6072,8 @@ pub fn {f}("
     #[test]
     fn the_accent_is_violet_unless_picked_and_an_unknown_one_keeps_the_rest() {
         use crate::themes::Accent;
-        assert_eq!(Settings::parse("{}").accent, Accent::VIOLET);
+        let default_accent = crate::themes::CHRISTMAS_WINTER.accent.accent();
+        assert_eq!(Settings::parse("{}").accent, default_accent);
         let teal =
             Settings::parse(r#"{"accent": "teal", "background": "background-0123456789ab.png"}"#);
         assert_eq!(
@@ -6082,15 +6083,18 @@ pub fn {f}("
         let future = Settings::parse(r#"{"accent": "plaid", "game_args": "--x"}"#);
         assert_eq!(
             (future.accent, future.game_args.as_str()),
-            (Accent::VIOLET, "--x")
+            (default_accent, "--x")
         );
     }
 
     #[test]
     fn an_old_appearance_moves_to_a_theme_and_an_unknown_one_keeps_the_rest() {
         assert_eq!(Settings::parse("{}").appearance, Appearance::Dark);
-        assert_eq!(Settings::parse("{}").theme, None);
-        // Light, alone or under a theme, opens on Taiga and keeps the rest.
+        assert_eq!(
+            Settings::parse("{}").theme.as_deref(),
+            Some("christmas_winter")
+        );
+        // Light, alone or under a legacy theme, locks onto Christmas Winter and keeps the rest.
         for text in [
             r#"{"appearance": "light", "game_args": "--x"}"#,
             r#"{"appearance": "light", "theme": "deep_ocean", "game_args": "--x"}"#,
@@ -6102,17 +6106,17 @@ pub fn {f}("
                     light.theme.as_deref(),
                     light.game_args.as_str()
                 ),
-                (Appearance::Dark, Some("taiga"), "--x"),
+                (Appearance::Dark, Some("christmas_winter"), "--x"),
                 "{text}"
             );
         }
-        // Dark and the system's keep the saved theme's look.
+        // Dark and the system's also lock onto the single Christmas Winter theme.
         for appearance in ["dark", "system"] {
             let text = format!(r#"{{"appearance": "{appearance}", "theme": "nord"}}"#);
             let kept = Settings::parse(&text);
             assert_eq!(
                 (kept.appearance, kept.theme.as_deref()),
-                (Appearance::Dark, Some("nord"))
+                (Appearance::Dark, Some("christmas_winter"))
             );
         }
         let future =
@@ -6123,9 +6127,9 @@ pub fn {f}("
                 future.theme.as_deref(),
                 future.game_args.as_str()
             ),
-            (Appearance::Dark, Some("nord"), "--x")
+            (Appearance::Dark, Some("christmas_winter"), "--x")
         );
-        // Saved back as dark, so a migrated light stays on Taiga only until the player picks.
+        // Saved back as dark.
         let text = serde_json::to_string(&Settings::parse(r#"{"appearance": "light"}"#)).unwrap();
         assert!(text.contains(r#""appearance":"dark""#), "{text}");
     }
